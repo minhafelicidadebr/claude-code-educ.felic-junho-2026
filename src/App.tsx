@@ -18,6 +18,7 @@ import Ferramentas from "@/pages/Ferramentas";
 import Diagnosticos from "@/pages/Diagnosticos";
 import Academia from "@/pages/Academia";
 import IAMentora from "@/pages/IAMentora";
+import Loja from "@/pages/Loja";
 import NotFound from "@/pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -55,7 +56,7 @@ const AppRoutes = () => {
       <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
       <Route path="/missoes" element={<ProtectedRoute><Missions /></ProtectedRoute>} />
       <Route path="/scoreboard" element={<ProtectedRoute><Scoreboard /></ProtectedRoute>} />
-      <Route path="/loja" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
+      <Route path="/loja" element={<ProtectedRoute><Loja /></ProtectedRoute>} />
       <Route path="/ferramentas" element={<ProtectedRoute><Ferramentas /></ProtectedRoute>} />
       <Route path="/ferramentas/:id" element={<ProtectedRoute><Ferramentas /></ProtectedRoute>} />
       <Route path="/diagnosticos" element={<ProtectedRoute><Diagnosticos /></ProtectedRoute>} />
