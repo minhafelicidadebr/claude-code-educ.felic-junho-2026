@@ -2,25 +2,86 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
-import Index from "./pages/Index";
-import NotFound from "./pages/NotFound";
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+
+import { AuthProvider, useAuth } from "@/contexts/AuthContext";
+import { GamificationProvider } from "@/contexts/GamificationContext";
+import { AppShell } from "@/components/layout/AppShell";
+
+// Pages
+import Login from "@/pages/Login";
+import Dashboard from "@/pages/Dashboard";
+import Missions from "@/pages/Missions";
+import Profile from "@/pages/Profile";
+import Scoreboard from "@/pages/Scoreboard";
+import Ferramentas from "@/pages/Ferramentas";
+import Diagnosticos from "@/pages/Diagnosticos";
+import NotFound from "@/pages/NotFound";
 
 const queryClient = new QueryClient();
 
+// Protected Route Wrapper
+const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
+  const { user } = useAuth();
+  
+  if (!user) {
+    return <Navigate to="/login" replace />;
+  }
+
+  return <AppShell>{children}</AppShell>;
+};
+
+// Public Route (redirect if logged in)
+const PublicRoute = ({ children }: { children: React.ReactNode }) => {
+  const { user } = useAuth();
+  
+  if (user) {
+    return <Navigate to="/dashboard" replace />;
+  }
+
+  return <>{children}</>;
+};
+
+const AppRoutes = () => {
+  return (
+    <Routes>
+      {/* Public Routes */}
+      <Route path="/login" element={<PublicRoute><Login /></PublicRoute>} />
+      
+      {/* Protected Routes */}
+      <Route path="/" element={<Navigate to="/dashboard" replace />} />
+      <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
+      <Route path="/missoes" element={<ProtectedRoute><Missions /></ProtectedRoute>} />
+      <Route path="/scoreboard" element={<ProtectedRoute><Scoreboard /></ProtectedRoute>} />
+      <Route path="/loja" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
+      <Route path="/ferramentas" element={<ProtectedRoute><Ferramentas /></ProtectedRoute>} />
+      <Route path="/ferramentas/:id" element={<ProtectedRoute><Ferramentas /></ProtectedRoute>} />
+      <Route path="/diagnosticos" element={<ProtectedRoute><Diagnosticos /></ProtectedRoute>} />
+      <Route path="/diagnosticos/:id" element={<ProtectedRoute><Diagnosticos /></ProtectedRoute>} />
+      <Route path="/educar" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
+      <Route path="/turma" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
+      <Route path="/ia-mentora" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
+      <Route path="/perfil" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
+      
+      {/* Catch All */}
+      <Route path="*" element={<NotFound />} />
+    </Routes>
+  );
+};
+
 const App = () => (
   <QueryClientProvider client={queryClient}>
-    <TooltipProvider>
-      <Toaster />
-      <Sonner />
-      <BrowserRouter>
-        <Routes>
-          <Route path="/" element={<Index />} />
-          {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
-          <Route path="*" element={<NotFound />} />
-        </Routes>
-      </BrowserRouter>
-    </TooltipProvider>
+    <AuthProvider>
+      <GamificationProvider>
+        <TooltipProvider>
+          <Toaster />
+          <Sonner />
+          <BrowserRouter>
+            <AppRoutes />
+          </BrowserRouter>
+        </TooltipProvider>
+      </GamificationProvider>
+    </AuthProvider>
   </QueryClientProvider>
 );
 
