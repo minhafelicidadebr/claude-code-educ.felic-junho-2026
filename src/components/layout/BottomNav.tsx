@@ -1,12 +1,12 @@
 import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { LayoutGrid, CalendarCheck, Trophy, ShoppingBag, User } from 'lucide-react';
+import { LayoutGrid, Heart, CalendarCheck, Trophy, User } from 'lucide-react';
 
 const NAV_ITEMS = [
   { icon: LayoutGrid, label: 'Início', to: '/dashboard' },
+  { icon: Heart, label: 'Check-in', to: '/checkin' },
   { icon: CalendarCheck, label: 'Missões', to: '/missoes' },
   { icon: Trophy, label: 'Ranking', to: '/scoreboard' },
-  { icon: ShoppingBag, label: 'Loja', to: '/loja' },
   { icon: User, label: 'Perfil', to: '/perfil' },
 ];
 
