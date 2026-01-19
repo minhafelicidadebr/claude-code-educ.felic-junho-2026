@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState, ReactNode, useEffect } from 'react';
-import { GamificationStats, CheckInEntry } from '../lib/types';
+import { GamificationStats, CheckInEntry, DiagnosticResult } from '../lib/types';
 import { calculateLevel, LEVELS } from '../lib/gamification-data';
 import { useToast } from '@/hooks/use-toast';
 
@@ -7,6 +7,7 @@ type WellbeingState = 'THRIVING' | 'STABLE' | 'AT_RISK_ANXIETY' | 'AT_RISK_BURNO
 
 interface GamificationContextType {
   stats: GamificationStats;
+  diagnosticResults: DiagnosticResult[];
   currentLevel: ReturnType<typeof calculateLevel>['current'];
   levelProgress: number;
   xpToNextLevel: number;
@@ -15,6 +16,7 @@ interface GamificationContextType {
   completeMission: (missionId: string, xpReward: number) => void;
   addBadge: (badgeId: string) => void;
   recordCheckIn: (entry: CheckInEntry) => void;
+  saveDiagnosticResult: (result: DiagnosticResult) => void;
   incrementStreak: () => void;
   resetStreak: () => void;
 }
@@ -35,12 +37,21 @@ export const GamificationProvider: React.FC<{ children: ReactNode }> = ({ childr
     const stored = localStorage.getItem('gamification_stats');
     return stored ? JSON.parse(stored) : INITIAL_STATS;
   });
+
+  const [diagnosticResults, setDiagnosticResults] = useState<DiagnosticResult[]>(() => {
+    const stored = localStorage.getItem('diagnostic_results');
+    return stored ? JSON.parse(stored) : [];
+  });
   
   const { toast } = useToast();
 
   useEffect(() => {
     localStorage.setItem('gamification_stats', JSON.stringify(stats));
   }, [stats]);
+
+  useEffect(() => {
+    localStorage.setItem('diagnostic_results', JSON.stringify(diagnosticResults));
+  }, [diagnosticResults]);
 
   const levelInfo = calculateLevel(stats.xp);
   const currentLevel = levelInfo.current;
@@ -118,6 +129,14 @@ export const GamificationProvider: React.FC<{ children: ReactNode }> = ({ childr
     incrementStreak();
   };
 
+  const saveDiagnosticResult = (result: DiagnosticResult) => {
+    setDiagnosticResults(prev => [...prev, result]);
+    toast({
+      title: "📊 Diagnóstico Salvo!",
+      description: "Seu resultado foi registrado com sucesso.",
+    });
+  };
+
   const incrementStreak = () => {
     setStats(prev => ({ ...prev, streak: prev.streak + 1 }));
   };
@@ -129,6 +148,7 @@ export const GamificationProvider: React.FC<{ children: ReactNode }> = ({ childr
   return (
     <GamificationContext.Provider value={{
       stats,
+      diagnosticResults,
       currentLevel,
       levelProgress,
       xpToNextLevel,
@@ -137,6 +157,7 @@ export const GamificationProvider: React.FC<{ children: ReactNode }> = ({ childr
       completeMission,
       addBadge,
       recordCheckIn,
+      saveDiagnosticResult,
       incrementStreak,
       resetStreak,
     }}>

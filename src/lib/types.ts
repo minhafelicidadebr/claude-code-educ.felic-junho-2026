@@ -84,3 +84,13 @@ export interface Badge {
   rarity: 'COMMON' | 'RARE' | 'EPIC' | 'LEGENDARY';
   condition: string;
 }
+
+export interface DiagnosticResult {
+  id: string;
+  surveyId: string;
+  date: string;
+  scores: Record<'P' | 'E' | 'R' | 'M' | 'A' | 'V', number>;
+  overallScore: number;
+  answers: Record<string, number>;
+  timeSpent: number;
+}
