@@ -24,10 +24,10 @@ export const SIDEBAR_ITEMS: NavItem[] = [
     roles: 'ALL_AUTHED' 
   },
   {
-    label: "Minha Turma",
-    to: "/turma",
-    icon: "Users",
-    roles: [Role.PROFESSOR_MENTOR, Role.GESTOR_ESCOLAR, Role.ADMIN_REDE, Role.ESTUDANTE, Role.LIDER_ESTUDANTIL]
+    label: "Check-in Diário",
+    to: "/checkin",
+    icon: "Heart",
+    roles: 'ALL_AUTHED'
   },
   { 
     label: "Diagnósticos", 
@@ -36,10 +36,10 @@ export const SIDEBAR_ITEMS: NavItem[] = [
     roles: [Role.ESTUDANTE, Role.LIDER_ESTUDANTIL, Role.PROFESSOR_MENTOR, Role.GESTOR_ESCOLAR, Role.ADMIN_REDE] 
   },
   {
-    label: "Escola de Pais",
-    to: "/familia",
-    icon: "HeartHandshake",
-    roles: [Role.FAMILIA]
+    label: "Minha Turma",
+    to: "/turma",
+    icon: "Users",
+    roles: [Role.PROFESSOR_MENTOR, Role.GESTOR_ESCOLAR, Role.ADMIN_REDE, Role.ESTUDANTE, Role.LIDER_ESTUDANTIL]
   },
   { 
     label: "Missões da Semana", 
@@ -58,6 +58,12 @@ export const SIDEBAR_ITEMS: NavItem[] = [
     to: "/ferramentas",
     icon: "LayoutTemplate",
     roles: [Role.ESTUDANTE, Role.LIDER_ESTUDANTIL, Role.PROFESSOR_MENTOR, Role.GESTOR_ESCOLAR]
+  },
+  {
+    label: "Escola de Pais",
+    to: "/familia",
+    icon: "HeartHandshake",
+    roles: [Role.FAMILIA]
   },
   { 
     label: "Loja de Recompensas", 

@@ -1,16 +1,17 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useGamification } from '@/contexts/GamificationContext';
 import { Role } from '@/lib/types';
-import { PERMA_CONFIG } from '@/lib/gamification-data';
 import { 
   Flame, Trophy, BookOpen, Heart, TrendingUp, 
   PlayCircle, CheckCircle2, ClipboardList, ChevronRight,
-  Zap, Target, Users, Activity
+  Zap, Target, Users, Activity, Smile, BarChart3
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
+import { format, parseISO, isToday } from 'date-fns';
+import { ptBR } from 'date-fns/locale';
 
 // Welcome Banner Component
 const WelcomeBanner = ({ userName, xp }: { userName: string; xp: number }) => {
@@ -120,10 +121,87 @@ const StatCard = ({ label, value, colorClass, icon }: { label: string; value: Re
   </div>
 );
 
+// Quick Check-in Card
+const QuickCheckInCard = () => {
+  const navigate = useNavigate();
+  const { stats } = useGamification();
+  
+  const todayCheckIn = stats.checkInHistory.find(c => isToday(parseISO(c.date)));
+  const lastCheckIn = stats.checkInHistory[stats.checkInHistory.length - 1];
+
+  return (
+    <div 
+      onClick={() => navigate('/checkin')}
+      className="bg-gradient-to-br from-perma-r/20 to-card rounded-2xl p-6 border border-perma-r/30 cursor-pointer group card-interactive relative overflow-hidden"
+    >
+      <div className="absolute top-0 right-0 w-32 h-32 bg-perma-r/10 rounded-full blur-[40px] pointer-events-none" />
+      
+      <div className="relative z-10">
+        <div className="flex items-center justify-between mb-4">
+          <div className="flex items-center gap-2">
+            <div className="p-2 rounded-xl bg-perma-r/20">
+              <Heart className="h-5 w-5 text-perma-r" />
+            </div>
+            <h3 className="font-bold text-foreground">Check-in Diário</h3>
+          </div>
+          {todayCheckIn ? (
+            <span className="text-[10px] font-bold text-perma-m bg-perma-m/20 px-2 py-1 rounded-full flex items-center gap-1">
+              <CheckCircle2 className="h-3 w-3" />
+              FEITO
+            </span>
+          ) : (
+            <span className="text-[10px] font-bold text-streak bg-streak/20 px-2 py-1 rounded-full animate-pulse">
+              PENDENTE
+            </span>
+          )}
+        </div>
+        
+        {todayCheckIn ? (
+          <div className="flex items-center gap-4">
+            <div className="flex items-center gap-2">
+              <Smile className="h-4 w-4 text-muted-foreground" />
+              <span className="text-sm text-muted-foreground">Humor: <strong className="text-foreground">{todayCheckIn.mood}/5</strong></span>
+            </div>
+            <div className="flex items-center gap-2">
+              <Zap className="h-4 w-4 text-muted-foreground" />
+              <span className="text-sm text-muted-foreground">Energia: <strong className="text-foreground">{todayCheckIn.energy}/5</strong></span>
+            </div>
+          </div>
+        ) : (
+          <p className="text-sm text-muted-foreground">
+            Registre como você está se sentindo e ganhe <strong className="text-xp">+25 XP</strong>
+          </p>
+        )}
+        
+        <div className="flex items-center justify-between mt-4 pt-4 border-t border-border/50">
+          <div className="flex items-center gap-2 text-xs text-muted-foreground">
+            <Flame className="h-3 w-3 text-streak" />
+            <span>{stats.streak} dias seguidos</span>
+          </div>
+          <ChevronRight className="h-4 w-4 text-muted-foreground group-hover:text-foreground group-hover:translate-x-1 transition-all" />
+        </div>
+      </div>
+    </div>
+  );
+};
+
 // Wellbeing Pulse Chart
 const WellbeingPulse = () => {
-  const weekData = [40, 60, 55, 70, 65, 80, 75];
-  const days = ['S', 'T', 'Q', 'Q', 'S', 'S', 'D'];
+  const { stats, diagnosticResults } = useGamification();
+  const navigate = useNavigate();
+  
+  // Use real check-in data if available
+  const recentCheckIns = stats.checkInHistory.slice(-7);
+  const weekData = recentCheckIns.length > 0 
+    ? recentCheckIns.map(c => ((c.mood + c.energy) / 2) * 20)
+    : [40, 60, 55, 70, 65, 80, 75];
+  
+  const days = recentCheckIns.length > 0
+    ? recentCheckIns.map(c => format(parseISO(c.date), 'EEEEE', { locale: ptBR }))
+    : ['S', 'T', 'Q', 'Q', 'S', 'S', 'D'];
+
+  const hasCompletedDiagnostic = diagnosticResults.length > 0;
+  const lastDiagnostic = diagnosticResults[diagnosticResults.length - 1];
 
   return (
     <div className="h-full bg-card rounded-2xl p-6 border border-border relative overflow-hidden">
@@ -135,22 +213,41 @@ const WellbeingPulse = () => {
           <Heart className="h-4 w-4 text-perma-r" />
           Pulso de Bem-Estar
         </h3>
-        <span className="text-[10px] font-bold text-perma-m bg-perma-m/10 px-2 py-1 rounded border border-perma-m/20">+5% vs semana</span>
+        {recentCheckIns.length > 1 && (
+          <span className="text-[10px] font-bold text-perma-m bg-perma-m/10 px-2 py-1 rounded border border-perma-m/20">
+            {stats.checkInHistory.length} check-ins
+          </span>
+        )}
       </div>
       <div className="flex items-end gap-2 h-32 mt-2 relative z-10">
         {weekData.map((h, i) => (
           <div key={i} className="flex-1 flex flex-col items-center gap-2 group">
             <div 
-              className={`w-full rounded-t-sm transition-all duration-500 group-hover:opacity-80 relative ${i === 6 ? 'bg-perma-r shadow-[0_0_15px_hsl(var(--perma-r)/0.4)]' : 'bg-muted'}`} 
+              className={`w-full rounded-t-sm transition-all duration-500 group-hover:opacity-80 relative ${i === weekData.length - 1 ? 'bg-perma-r shadow-[0_0_15px_hsl(var(--perma-r)/0.4)]' : 'bg-muted'}`} 
               style={{ height: `${h}%` }}
             />
             <span className="text-[10px] text-muted-foreground font-mono">{days[i]}</span>
           </div>
         ))}
       </div>
-      <p className="text-xs text-muted-foreground mt-6 text-center border-t border-border pt-4">
-        Sua força da semana: <strong className="text-foreground">Engajamento (Flow)</strong>.
-      </p>
+      
+      {/* Quick link to diagnostics */}
+      <div 
+        onClick={() => navigate('/diagnosticos')}
+        className="mt-4 pt-4 border-t border-border cursor-pointer group"
+      >
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <BarChart3 className="h-4 w-4 text-primary" />
+            <span className="text-xs text-muted-foreground">
+              {hasCompletedDiagnostic 
+                ? `PERMA: ${lastDiagnostic.overallScore.toFixed(1)}/5.0` 
+                : 'Faça seu diagnóstico PERMA+V'}
+            </span>
+          </div>
+          <ChevronRight className="h-4 w-4 text-muted-foreground group-hover:text-foreground group-hover:translate-x-1 transition-all" />
+        </div>
+      </div>
     </div>
   );
 };
@@ -201,22 +298,30 @@ const MiniLeaderboard = () => {
 
 export const Dashboard = () => {
   const { user } = useAuth();
-  const { stats, wellbeingState } = useGamification();
+  const { stats, wellbeingState, diagnosticResults } = useGamification();
   
   if (!user) return null;
 
   const isStudent = user.role === Role.ESTUDANTE || user.role === Role.LIDER_ESTUDANTIL;
+  const lastDiagnostic = diagnosticResults[diagnosticResults.length - 1];
 
   return (
     <div className="space-y-8 animate-fade-in pb-20 md:pb-0">
       {/* Welcome Banner */}
       <WelcomeBanner userName={user.name} xp={stats.xp} />
 
+      {/* Quick Check-in Card - Prominent on mobile */}
+      <QuickCheckInCard />
+
       {/* Stats Row */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         <StatCard label="Sequência" value={<span className="flex items-center gap-2">{stats.streak} Dias 🔥</span>} colorClass="bg-streak" />
         <StatCard label="Missões" value={stats.completedMissions.length} colorClass="bg-primary" />
-        <StatCard label="PERMA Atual" value="7.2/10" colorClass="bg-perma-m" />
+        <StatCard 
+          label="PERMA Atual" 
+          value={lastDiagnostic ? `${lastDiagnostic.overallScore.toFixed(1)}/5` : '--'} 
+          colorClass="bg-perma-m" 
+        />
         <StatCard label="Badges" value={stats.badges.length} colorClass="bg-badge" />
       </div>
 
