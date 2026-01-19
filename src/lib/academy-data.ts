@@ -1,6 +1,8 @@
 // ============================================
 // ACADEMIA DA FELICIDADE - COURSE DATA
-// Complete educational content on PERMA+V pillars
+// Conteúdo educacional completo baseado em PERMA+V
+// Vídeos TED Talks validados com fontes científicas
+// Design Instrucional Premium com Narrativa Científica
 // ============================================
 
 export type ContentType = 'VIDEO' | 'ARTICLE' | 'QUIZ' | 'EXERCISE' | 'REFLECTION';
@@ -12,6 +14,7 @@ export interface QuizQuestion {
   options: string[];
   correctIndex: number;
   explanation: string;
+  source?: string; // Citação da fonte científica
 }
 
 export interface ContentItem {
@@ -19,13 +22,14 @@ export interface ContentItem {
   type: ContentType;
   title: string;
   description: string;
-  duration: string; // e.g. "5 min", "15 min"
+  duration: string;
   xpReward: number;
   videoUrl?: string;
   articleContent?: string;
   quizQuestions?: QuizQuestion[];
   exerciseInstructions?: string;
   reflectionPrompts?: string[];
+  scientificSource?: string; // Fonte científica para rastreabilidade
 }
 
 export interface Module {
@@ -37,7 +41,7 @@ export interface Module {
   icon: string;
   coverGradient: string;
   contents: ContentItem[];
-  unlockAfter?: string; // module id
+  unlockAfter?: string;
   xpTotal: number;
   estimatedTime: string;
 }
@@ -135,717 +139,919 @@ export const PILLAR_CONFIG: Record<PillarType, {
 
 // ============================================
 // COURSE 1: FUNDAMENTOS DA FELICIDADE
+// Baseado nos "Pais Fundadores" da Psicologia Positiva
 // ============================================
 const COURSE_FOUNDATIONS: Course = {
   id: 'foundations',
   title: 'Fundamentos da Ciência da Felicidade',
-  subtitle: 'O ponto de partida para florescer',
-  description: 'Descubra o que a ciência realmente sabe sobre felicidade. Derrube mitos, compreenda o modelo PERMA+V e inicie sua jornada de florescimento com bases sólidas.',
+  subtitle: 'A Nova Era da Psicologia Positiva',
+  description: 'Descubra o que a ciência realmente sabe sobre felicidade através das palestras TED dos maiores pesquisadores do mundo. Conheça Martin Seligman, Mihaly Csikszentmihalyi, Dan Gilbert e os dados do maior estudo sobre felicidade já realizado.',
   pillar: 'FOUNDATION',
   icon: 'BookOpen',
   difficulty: 'INICIANTE',
   featured: true,
-  totalXp: 1200,
-  totalTime: '2h 30min',
+  totalXp: 2500,
+  totalTime: '4h 30min',
   modules: [
     {
       id: 'found-m1',
-      title: 'O Falso Algoritmo da Felicidade',
-      subtitle: 'Derrubando mitos sobre o bem-estar',
-      description: 'Por que conquistar tudo que você deseja não te fará feliz? Descubra a ciência por trás da adaptação hedônica.',
+      title: 'A Nova Era da Psicologia Positiva',
+      subtitle: 'Martin Seligman e a Revolução Científica',
+      description: 'O fundador da Psicologia Positiva apresenta os três caminhos para a felicidade e por que a psicologia precisava mudar seu foco de doenças para o florescimento humano.',
       pillar: 'FOUNDATION',
-      icon: 'AlertCircle',
-      coverGradient: 'from-red-600 to-orange-500',
-      xpTotal: 300,
-      estimatedTime: '35 min',
+      icon: 'Lightbulb',
+      coverGradient: 'from-purple-600 to-indigo-700',
+      xpTotal: 400,
+      estimatedTime: '45 min',
       contents: [
         {
           id: 'found-m1-c1',
           type: 'VIDEO',
-          title: 'A Grande Ilusão',
-          description: 'Por que achamos que seremos felizes quando conseguirmos X, mas não somos?',
-          duration: '8 min',
-          xpReward: 40,
-          videoUrl: 'https://www.youtube.com/watch?v=fLJsdqxnZb0'
+          title: 'Martin Seligman: A Nova Era da Psicologia Positiva',
+          description: 'O fundador do movimento explica por que a psicologia passou 60 anos focada apenas na doença e como podemos viver vidas mais plenas.',
+          duration: '24 min',
+          xpReward: 80,
+          videoUrl: 'https://www.youtube.com/watch?v=9FBxfd7DL3E',
+          scientificSource: 'TED2004 - Martin Seligman, University of Pennsylvania'
         },
         {
           id: 'found-m1-c2',
           type: 'ARTICLE',
-          title: 'Adaptação Hedônica: O Reset da Felicidade',
-          description: 'Como nosso cérebro se adapta rapidamente a conquistas e por que isso é evolutivo.',
-          duration: '5 min',
-          xpReward: 30,
-          articleContent: `# Adaptação Hedônica: Por que a felicidade "reseta"
+          title: 'Os Três Caminhos Para a Felicidade',
+          description: 'Seligman propõe que existem três rotas distintas para uma vida satisfatória. Descubra qual é mais poderosa.',
+          duration: '8 min',
+          xpReward: 50,
+          scientificSource: 'Seligman, M. E. P. (2011). Flourish: A Visionary New Understanding of Happiness and Well-being',
+          articleContent: `# Os Três Caminhos Para a Felicidade Segundo Martin Seligman
 
-A adaptação hedônica é um dos fenômenos mais importantes - e frustrantes - da psicologia humana. É a tendência do nosso cérebro de retornar a um nível base de felicidade após eventos positivos ou negativos.
+Martin Seligman, considerado o pai da Psicologia Positiva, revolucionou nossa compreensão do bem-estar ao identificar três caminhos distintos para a felicidade.
 
-## O Estudo dos Ganhadores de Loteria
+## 🌟 A Vida Agradável (Pleasant Life)
 
-Em 1978, pesquisadores Philip Brickman, Dan Coates e Ronnie Janoff-Bulman conduziram um estudo revolucionário comparando a felicidade de ganhadores de loteria com a de pessoas que sofreram acidentes paralisantes.
+O primeiro caminho foca em **maximizar emoções positivas e prazer**:
+- Buscar experiências prazerosas
+- Cultivar alegria, gratidão e contentamento
+- Aproveitar os prazeres sensoriais
 
-**O resultado surpreendente:** Após cerca de um ano, os níveis de felicidade de ambos os grupos haviam retornado próximo ao que eram antes dos eventos.
+**Limitação científica:** Pesquisas mostram que este caminho tem a menor correlação com satisfação de vida a longo prazo (Seligman et al., 2005).
 
-## Por que evoluímos assim?
+## 🎯 A Vida Engajada (Engaged Life)
 
-Do ponto de vista evolutivo, a adaptação hedônica faz sentido:
+O segundo caminho envolve o **estado de Flow** (Csikszentmihalyi, 1990):
+- Usar suas "Forças de Assinatura" (Signature Strengths)
+- Estar completamente absorvido em atividades desafiadoras
+- Perder a noção do tempo fazendo o que ama
 
-1. **Motivação contínua**: Se ficássemos eternamente satisfeitos após uma conquista, não teríamos motivação para buscar mais recursos.
-2. **Recuperação de traumas**: A capacidade de se adaptar a perdas permite que continuemos funcionando após adversidades.
-3. **Sensibilidade a mudanças**: Estar sempre em "baseline" nos torna sensíveis a novas ameaças ou oportunidades.
+**Descoberta chave:** O engajamento através das forças pessoais prediz bem-estar mais fortemente que o prazer.
 
-## O Problema Moderno
+## 💫 A Vida Significativa (Meaningful Life)
 
-O que era adaptativo na savana se torna um problema na sociedade moderna:
+O terceiro e mais poderoso caminho:
+- Colocar suas forças a serviço de algo maior que você
+- Pertencer a instituições positivas (família, comunidade, causas)
+- Criar legado e impacto
 
-- Compramos o carro novo → euforia → 6 meses depois, é só um carro
-- Conseguimos a promoção → orgulho → 1 ano depois, queremos a próxima
-- Mudamos para casa maior → satisfação → logo parece normal
+> "A vida plena é aquela que usa as suas forças de assinatura a serviço de algo maior que você mesmo." — Martin Seligman
 
-## A Saída: Investir no Que Não Adapta
+## A Descoberta Crucial
 
-Pesquisas mostram que adaptamos MENOS a:
+Pesquisas com milhares de participantes revelaram:
+- **Prazer isolado** tem pouca correlação com satisfação de vida
+- **Engajamento + Significado** são os pilares robustos do florescimento
+- A combinação dos três maximiza o bem-estar
 
-- **Relacionamentos profundos** (vs. bens materiais)
-- **Experiências variadas** (vs. posses fixas)  
-- **Práticas de gratidão** (que "resetam" a apreciação)
-- **Ajudar outros** (o "helper's high" se renova)
-
-> "A felicidade não é uma estação que você alcança, mas uma maneira de viajar." - Margaret Lee Runbeck`
+**Fonte:** Seligman, M. E. P., Rashid, T., & Parks, A. C. (2006). Positive Psychotherapy. American Psychologist, 61(8), 774-788.`
         },
         {
           id: 'found-m1-c3',
+          type: 'EXERCISE',
+          title: 'Identifique Suas Forças de Assinatura',
+          description: 'Exercício baseado na pesquisa de Seligman para descobrir suas principais forças de caráter.',
+          duration: '15 min',
+          xpReward: 70,
+          scientificSource: 'VIA Character Strengths Survey - Peterson & Seligman (2004)',
+          exerciseInstructions: `## Descobrindo Suas Forças de Assinatura
+
+**Base Científica:** Martin Seligman e Christopher Peterson identificaram 24 forças de caráter universais. Pesquisas mostram que usar suas "Forças de Assinatura" (as 3-5 principais) aumenta significativamente o bem-estar.
+
+### Parte 1: Identificação Rápida
+
+Para cada pergunta, reflita honestamente:
+
+**1. Quando você perde a noção do tempo fazendo algo, o que está fazendo?**
+_________________________________
+
+**2. O que as pessoas frequentemente elogiam em você?**
+_________________________________
+
+**3. O que você fazia naturalmente bem quando criança?**
+_________________________________
+
+**4. O que energiza você em vez de drenar sua energia?**
+_________________________________
+
+---
+
+### Parte 2: Mapeamento de Forças
+
+Baseado nas suas respostas, identifique 3 possíveis Forças de Assinatura:
+
+| Força 1 | Força 2 | Força 3 |
+|---------|---------|---------|
+| _______ | _______ | _______ |
+
+---
+
+### Parte 3: Plano de Uso
+
+Escolha UMA força e responda:
+
+**Esta semana, como posso usar esta força de uma forma NOVA?**
+_________________________________
+
+**Onde posso aplicá-la a serviço de algo maior que eu?**
+_________________________________
+
+---
+
+**📚 Próximo Passo:** Complete o teste VIA Character Strengths (gratuito) em viacharacter.org para validar cientificamente suas forças.
+
+> "A vida boa consiste em usar suas forças todos os dias para produzir felicidade autêntica e gratificação abundante." — Seligman (2002)`
+        },
+        {
+          id: 'found-m1-c4',
           type: 'QUIZ',
-          title: 'Teste: Mitos da Felicidade',
-          description: 'Verifique o que você aprendeu sobre adaptação hedônica.',
-          duration: '5 min',
-          xpReward: 50,
+          title: 'Teste: Fundamentos da Psicologia Positiva',
+          description: 'Verifique seu entendimento sobre os conceitos de Martin Seligman.',
+          duration: '7 min',
+          xpReward: 60,
           quizQuestions: [
             {
-              id: 'q1',
-              question: 'O que é adaptação hedônica?',
+              id: 'fp-q1',
+              question: 'Segundo Seligman, qual caminho tem a MENOR correlação com satisfação de vida a longo prazo?',
               options: [
-                'A tendência de buscar sempre mais prazer',
-                'O retorno ao nível base de felicidade após eventos',
-                'A incapacidade de sentir emoções positivas',
-                'A preferência por experiências prazerosas'
+                'A Vida Engajada (Flow)',
+                'A Vida Agradável (Prazer)',
+                'A Vida Significativa (Propósito)',
+                'Todos têm correlação igual'
               ],
               correctIndex: 1,
-              explanation: 'Adaptação hedônica é a tendência do nosso cérebro de retornar a um "set point" de felicidade após eventos positivos ou negativos significativos.'
+              explanation: 'Seligman descobriu que a busca pelo prazer (hedonismo) isoladamente tem pouca correlação com satisfação de vida duradoura.',
+              source: 'Seligman, M. E. P. (2002). Authentic Happiness'
             },
             {
-              id: 'q2',
-              question: 'No estudo de 1978, o que aconteceu com os ganhadores de loteria?',
+              id: 'fp-q2',
+              question: 'O que são "Forças de Assinatura" (Signature Strengths)?',
               options: [
-                'Permaneceram muito mais felizes por toda a vida',
-                'Ficaram mais infelizes que antes',
-                'Retornaram a níveis de felicidade próximos ao anterior',
-                'Desenvolveram depressão severa'
+                'Habilidades técnicas aprendidas na escola',
+                'Características de personalidade que você usa naturalmente e que te energizam',
+                'Talentos artísticos inatos',
+                'Competências profissionais desenvolvidas no trabalho'
               ],
-              correctIndex: 2,
-              explanation: 'O famoso estudo de Brickman mostrou que após cerca de um ano, os ganhadores de loteria tinham níveis de felicidade similares aos de antes do prêmio.'
+              correctIndex: 1,
+              explanation: 'Forças de Assinatura são traços positivos de caráter que você usa naturalmente, que te energizam quando usadas e que refletem quem você realmente é.',
+              source: 'Peterson, C., & Seligman, M. E. P. (2004). Character Strengths and Virtues'
             },
             {
-              id: 'q3',
-              question: 'Qual tipo de investimento tende a gerar felicidade mais duradoura?',
+              id: 'fp-q3',
+              question: 'Por que Seligman critica a psicologia tradicional?',
               options: [
-                'Comprar um carro de luxo',
-                'Reformar a casa',
-                'Cultivar relacionamentos profundos',
-                'Comprar roupas de marca'
+                'Porque ela é muito cara',
+                'Porque focou 60 anos apenas na doença e negligenciou o florescimento',
+                'Porque usa medicamentos demais',
+                'Porque não é baseada em ciência'
               ],
-              correctIndex: 2,
-              explanation: 'Pesquisas mostram que adaptamos menos a relacionamentos e experiências sociais, tornando-os investimentos mais duradouros em bem-estar.'
+              correctIndex: 1,
+              explanation: 'Seligman argumenta que a psicologia deveria ser tão preocupada com a força quanto com a fraqueza, construindo as melhores coisas da vida além de reparar as piores.',
+              source: 'TED Talk 2004 - Martin Seligman'
             }
           ]
         },
         {
-          id: 'found-m1-c4',
+          id: 'found-m1-c5',
           type: 'REFLECTION',
-          title: 'Reflexão: Suas "Chegadas"',
-          description: 'Identifique momentos em que você pensou "serei feliz quando..."',
+          title: 'Reflexão: Seu Caminho Atual',
+          description: 'Avalie qual dos três caminhos você tem priorizado na sua vida.',
           duration: '10 min',
           xpReward: 40,
           reflectionPrompts: [
-            'Pense em 3 conquistas importantes da sua vida. Como você se sentiu ao alcançá-las? E depois de alguns meses?',
-            'Complete a frase: "Eu serei realmente feliz quando..." - agora analise criticamente essa crença.',
-            'Que atividades você faz que te trazem felicidade durante o processo, não só no resultado?'
+            'Dos três caminhos (Prazer, Engajamento, Significado), qual você tem priorizado ultimamente? Por quê?',
+            'Onde você poderia colocar suas forças a serviço de algo maior que você mesmo?',
+            'Como seria sua vida daqui a 5 anos se você investisse mais no caminho do Significado?'
           ]
-        },
-        {
-          id: 'found-m1-c5',
-          type: 'EXERCISE',
-          title: 'Exercício: Mapeando a Esteira Hedônica',
-          description: 'Identifique padrões de adaptação na sua própria vida.',
-          duration: '7 min',
-          xpReward: 40,
-          exerciseInstructions: `## Exercício: Mapeando sua Esteira Hedônica
-
-**Objetivo:** Identificar padrões de adaptação hedônica em sua vida para fazer escolhas mais conscientes.
-
-### Parte 1: Aquisições Recentes (5 min)
-
-Liste 3 coisas que você comprou ou conquistou nos últimos 2 anos que você acreditava que te fariam feliz:
-
-1. _______________ 
-   - Felicidade inicial (1-10): ___
-   - Felicidade atual (1-10): ___
-
-2. _______________
-   - Felicidade inicial (1-10): ___
-   - Felicidade atual (1-10): ___
-
-3. _______________
-   - Felicidade inicial (1-10): ___
-   - Felicidade atual (1-10): ___
-
-### Parte 2: Análise
-
-Some a queda total de felicidade. Isso representa a adaptação hedônica em ação.
-
-### Parte 3: Redirecionamento
-
-Agora pense: Se você investisse o mesmo tempo/dinheiro em experiências com pessoas queridas, qual seria o impacto?
-
-**Compromisso:** Nas próximas 2 semanas, substituirei uma compra material por uma experiência social.`
         }
       ]
     },
     {
       id: 'found-m2',
-      title: 'O Modelo PERMA+V',
-      subtitle: 'Os 6 pilares do florescimento humano',
-      description: 'Conheça o framework científico desenvolvido por Martin Seligman para uma vida plena e significativa.',
+      title: 'Flow: O Segredo da Felicidade',
+      subtitle: 'Mihaly Csikszentmihalyi e a Experiência Ótima',
+      description: 'O descobridor do estado de Flow explica por que as pessoas mais felizes são aquelas que conseguem se perder completamente no que fazem.',
       pillar: 'FOUNDATION',
-      icon: 'Hexagon',
-      coverGradient: 'from-purple-600 to-indigo-600',
-      xpTotal: 350,
-      estimatedTime: '40 min',
+      icon: 'Zap',
+      coverGradient: 'from-orange-500 to-red-600',
+      xpTotal: 420,
+      estimatedTime: '50 min',
       contents: [
         {
           id: 'found-m2-c1',
           type: 'VIDEO',
-          title: 'Introdução ao PERMA+V',
-          description: 'Martin Seligman e a revolução da Psicologia Positiva.',
-          duration: '12 min',
-          xpReward: 50,
-          videoUrl: 'https://www.youtube.com/watch?v=9FBxfd7DL3E'
+          title: 'Mihaly Csikszentmihalyi: Flow, o Segredo da Felicidade',
+          description: 'O psicólogo que estudou milhares de pessoas criativas revela o estado mental onde a existência se torna mágica.',
+          duration: '19 min',
+          xpReward: 80,
+          videoUrl: 'https://www.youtube.com/watch?v=fXIeFJCqsPs',
+          scientificSource: 'TED2004 - Mihaly Csikszentmihalyi, Claremont Graduate University'
         },
         {
           id: 'found-m2-c2',
           type: 'ARTICLE',
-          title: 'Os 6 Pilares Explicados',
-          description: 'Deep dive em cada elemento do modelo PERMA+V.',
+          title: 'A Neurociência do Flow',
+          description: 'Por que o sistema nervoso só processa 110 bits por segundo e como isso explica a perda do "eu" no Flow.',
           duration: '10 min',
-          xpReward: 50,
-          articleContent: `# PERMA+V: O Mapa do Florescimento Humano
+          xpReward: 55,
+          scientificSource: 'Csikszentmihalyi, M. (1990). Flow: The Psychology of Optimal Experience',
+          articleContent: `# A Neurociência do Estado de Flow
 
-Em 2011, Martin Seligman, o pai da Psicologia Positiva, publicou seu modelo PERMA, posteriormente expandido com o V de Vitalidade. Aqui está o que cada pilar significa:
+Mihaly Csikszentmihalyi (pronuncia-se "tchik-sent-mi-rai") passou décadas estudando quando as pessoas se sentem mais vivas. A resposta surpreendeu até ele.
 
-## P - Positive Emotions (Emoções Positivas)
+## 🧠 O Limite de 110 Bits
 
-Não é sobre sorrir o tempo todo. É sobre cultivar ativamente momentos de:
-- **Alegria** - Prazer no momento presente
-- **Gratidão** - Apreciação pelo que temos
-- **Serenidade** - Paz interior e calma
-- **Interesse** - Curiosidade e abertura
-- **Esperança** - Otimismo sobre o futuro
-- **Orgulho** - Satisfação com conquistas
-- **Diversão** - Leveza e humor
-- **Inspiração** - Elevação por excelência
-- **Admiração** - Maravilhar-se com a grandeza
-- **Amor** - Conexão profunda com outros
+O sistema nervoso humano não consegue processar mais de **110 bits de informação por segundo**. Para contexto:
+- Ouvir e compreender uma pessoa falando = ~60 bits/segundo
+- Por isso é difícil ouvir duas pessoas ao mesmo tempo
 
-A pesquisadora Barbara Fredrickson descobriu que precisamos de uma proporção de pelo menos 3:1 de emoções positivas para negativas para "florescer".
+### O Que Acontece no Flow:
 
-## E - Engagement (Engajamento)
+Quando você está em Flow, **toda** essa capacidade de 110 bits está sendo usada na tarefa. Resultado:
+- Não sobra capacidade para processar o "eu"
+- A autoconsciência desaparece
+- O tempo se distorce
+- A existência se torna puramente experiência
 
-O estado de **Flow** descrito por Mihaly Csikszentmihalyi - quando você está tão absorvido em uma atividade que perde a noção do tempo.
+> "Você está num estado de êxtase a tal ponto que sente que quase não existe. Minha mão parece não pertencer a mim. Eu apenas sento lá e assisto em um estado de admiração." — Compositor entrevistado por Csikszentmihalyi
 
-Características do Flow:
-- Desafio compatível com habilidade
-- Objetivos claros
-- Feedback imediato
-- Concentração profunda
-- Sensação de controle
-- Perda da autoconsciência
-- Distorção temporal
+## ⚖️ O Equilíbrio Mágico
 
-## R - Relationships (Relacionamentos)
+Flow ocorre no equilíbrio exato entre **desafio** e **habilidade**:
 
-Somos seres sociais. Estudos mostram que:
-- O maior preditor de felicidade é a qualidade dos relacionamentos
-- Solidão é tão prejudicial quanto fumar 15 cigarros/dia
-- Conexões positivas fortalecem o sistema imunológico
+| Situação | Estado |
+|----------|--------|
+| Desafio alto + Habilidade baixa | **Ansiedade** |
+| Desafio baixo + Habilidade alta | **Tédio** |
+| Desafio alto + Habilidade alta | **FLOW** ✨ |
+| Desafio baixo + Habilidade baixa | **Apatia** |
 
-## M - Meaning (Significado)
+## 💰 O Paradoxo do Dinheiro
 
-Pertencer e servir a algo maior que você mesmo. Pode vir de:
-- Religião/espiritualidade
-- Família
-- Causas sociais
-- Arte e criação
-- Legado
+Csikszentmihalyi descobriu que:
+- O dinheiro **não compra felicidade** acima de um nível básico de segurança
+- A falta dele traz miséria, mas o excesso não garante bem-estar
+- As experiências de Flow são **gratuitas** e disponíveis a todos
 
-Viktor Frankl mostrou que encontrar sentido é essencial até nas piores circunstâncias.
+## 📊 Onde Encontramos Flow?
 
-## A - Accomplishment (Realização)
+Pesquisas mostram que Flow acontece mais frequentemente em:
+1. Trabalho desafiador (não rotineiro)
+2. Hobbies que exigem habilidade
+3. Esportes e atividades físicas
+4. Criação artística
+5. Conversas profundas
 
-A maestria e o senso de competência. Inclui:
-- Estabelecer e alcançar metas
-- Desenvolver habilidades
-- Persistência e grit
-- Celebrar conquistas
+**O Paradoxo:** Pessoas relatam mais Flow no trabalho do que no lazer passivo (TV), mas quando perguntadas onde preferem estar, dizem "em casa relaxando".
 
-## V - Vitality (Vitalidade)
+> "Buscamos o que é fácil, não o que nos faz florescer." — Csikszentmihalyi
 
-O corpo como fundação da mente:
-- **Sono** - 7-9 horas de qualidade
-- **Exercício** - Movimento regular
-- **Nutrição** - Alimentação consciente
-- **Natureza** - Contato com o verde
-
-> "O florescimento não é um destino, é uma prática diária em múltiplas dimensões." - Martin Seligman`
+**Fonte:** Csikszentmihalyi, M. (1997). Finding Flow: The Psychology of Engagement with Everyday Life`
         },
         {
           id: 'found-m2-c3',
-          type: 'VIDEO',
-          title: 'PERMA na Prática',
-          description: 'Exemplos reais de como aplicar cada pilar no dia a dia.',
-          duration: '10 min',
-          xpReward: 50,
-          videoUrl: 'https://www.youtube.com/watch?v=GXy__kBVq1M'
+          type: 'EXERCISE',
+          title: 'Mapeando Suas Experiências de Flow',
+          description: 'Identifique atividades e condições que te colocam no estado de experiência ótima.',
+          duration: '12 min',
+          xpReward: 65,
+          exerciseInstructions: `## Protocolo de Mapeamento de Flow
+
+**Base Científica:** Csikszentmihalyi usou o método ESM (Experience Sampling Method) para estudar quando as pessoas entram em Flow. Vamos aplicar uma versão simplificada.
+
+### Parte 1: Identificação de Experiências
+
+Pense nas últimas 2 semanas. Liste 3 momentos em que você estava tão absorvido que **perdeu a noção do tempo**:
+
+**Momento 1:**
+- Atividade: _______________________
+- Duração estimada: _______________________
+- Desafio envolvido: _______________________
+
+**Momento 2:**
+- Atividade: _______________________
+- Duração estimada: _______________________
+- Desafio envolvido: _______________________
+
+**Momento 3:**
+- Atividade: _______________________
+- Duração estimada: _______________________
+- Desafio envolvido: _______________________
+
+---
+
+### Parte 2: Análise de Padrões
+
+O que essas 3 atividades têm em **comum**?
+_________________________________
+
+Qual **habilidade** você estava usando em todas elas?
+_________________________________
+
+---
+
+### Parte 3: O Gráfico Desafio × Habilidade
+
+Para sua atividade principal (trabalho/estudo), marque:
+
+⬜ **Apatia** - Desafio baixo, não uso minhas habilidades
+⬜ **Tédio** - Muito fácil para minhas capacidades
+⬜ **Flow** - Desafiador, mas consigo dar conta
+⬜ **Ansiedade** - Além das minhas capacidades atuais
+
+---
+
+### Parte 4: Plano de Ação
+
+Se você está em **Tédio**: Como aumentar o desafio?
+_________________________________
+
+Se você está em **Ansiedade**: Como desenvolver a habilidade necessária?
+_________________________________
+
+**Compromisso desta semana:**
+"Vou criar uma oportunidade de Flow fazendo: _______________________"`
         },
         {
           id: 'found-m2-c4',
           type: 'QUIZ',
-          title: 'Teste: Dominando PERMA+V',
-          description: 'Verifique seu entendimento do modelo.',
-          duration: '8 min',
-          xpReward: 60,
+          title: 'Teste: Compreensão do Flow',
+          description: 'Verifique seu entendimento sobre o estado de experiência ótima.',
+          duration: '6 min',
+          xpReward: 55,
           quizQuestions: [
             {
-              id: 'perma-q1',
-              question: 'Qual pesquisador criou o modelo PERMA?',
-              options: ['Daniel Goleman', 'Martin Seligman', 'Mihaly Csikszentmihalyi', 'Carol Dweck'],
+              id: 'flow-q1',
+              question: 'Por que a autoconsciência desaparece durante o Flow?',
+              options: [
+                'Porque o cérebro desliga temporariamente',
+                'Porque toda capacidade de processamento (110 bits/s) é usada na tarefa',
+                'Porque a pessoa fica em transe hipnótico',
+                'Porque o Flow é uma forma de meditação'
+              ],
               correctIndex: 1,
-              explanation: 'Martin Seligman, considerado o pai da Psicologia Positiva, desenvolveu o modelo PERMA em 2011.'
+              explanation: 'O sistema nervoso tem capacidade limitada de processamento. Durante o Flow, toda essa capacidade é direcionada à tarefa, não sobrando "espaço" para processar o eu.',
+              source: 'Csikszentmihalyi, M. (1990). Flow'
             },
             {
-              id: 'perma-q2',
-              question: 'O que representa o "E" em PERMA?',
-              options: ['Empatia', 'Engajamento', 'Energia', 'Esperança'],
+              id: 'flow-q2',
+              question: 'O que caracteriza o "sweet spot" do Flow?',
+              options: [
+                'Relaxamento total sem nenhum esforço',
+                'Equilíbrio entre desafio alto e habilidade alta',
+                'Prazer sensorial intenso',
+                'Competição com outras pessoas'
+              ],
               correctIndex: 1,
-              explanation: 'O E representa Engagement (Engajamento), relacionado ao estado de Flow onde você está completamente absorvido em uma atividade.'
+              explanation: 'Flow ocorre quando o desafio está levemente acima da sua habilidade atual - nem tão fácil (tédio) nem impossível (ansiedade).',
+              source: 'Csikszentmihalyi, M. (1997). Finding Flow'
             },
             {
-              id: 'perma-q3',
-              question: 'Qual a proporção mínima de emoções positivas para negativas para florescer, segundo Barbara Fredrickson?',
-              options: ['1:1', '2:1', '3:1', '5:1'],
+              id: 'flow-q3',
+              question: 'Segundo Csikszentmihalyi, qual a relação entre dinheiro e felicidade?',
+              options: [
+                'Mais dinheiro sempre significa mais felicidade',
+                'Dinheiro não importa absolutamente nada',
+                'A falta traz miséria, mas o excesso não garante bem-estar',
+                'Apenas pessoas ricas conseguem entrar em Flow'
+              ],
               correctIndex: 2,
-              explanation: 'A pesquisa de Fredrickson sugere uma proporção de pelo menos 3 emoções positivas para cada negativa para o florescimento.'
-            },
-            {
-              id: 'perma-q4',
-              question: 'O que o "V" de Vitalidade NÃO inclui diretamente?',
-              options: ['Sono de qualidade', 'Exercício físico', 'Riqueza financeira', 'Nutrição adequada'],
-              correctIndex: 2,
-              explanation: 'Vitalidade foca nos aspectos físicos do bem-estar: sono, exercício, nutrição e contato com a natureza. Riqueza financeira não é um componente direto.'
+              explanation: 'Csikszentmihalyi descobriu que o dinheiro não compra felicidade acima de um nível básico de segurança. As experiências de Flow são gratuitas.',
+              source: 'TED Talk 2004 - Csikszentmihalyi'
             }
           ]
-        },
-        {
-          id: 'found-m2-c5',
-          type: 'EXERCISE',
-          title: 'Autodiagnóstico PERMA+V',
-          description: 'Avalie seu estado atual em cada pilar.',
-          duration: '10 min',
-          xpReward: 50,
-          exerciseInstructions: `## Autodiagnóstico PERMA+V Rápido
-
-Para cada pilar, avalie honestamente de 1 a 10 como você está NESTE MOMENTO da sua vida:
-
-### P - Emoções Positivas
-"Com que frequência experimento alegria, gratidão, curiosidade e outras emoções positivas?"
-Minha nota: ___/10
-
-### E - Engajamento  
-"Tenho atividades que me absorvem completamente e me fazem perder a noção do tempo?"
-Minha nota: ___/10
-
-### R - Relacionamentos
-"Tenho conexões profundas e significativas que me nutrem emocionalmente?"
-Minha nota: ___/10
-
-### M - Significado
-"Sinto que minha vida tem um propósito maior? Contribuo para algo além de mim?"
-Minha nota: ___/10
-
-### A - Realização
-"Estou progredindo em direção a metas importantes? Sinto-me competente?"
-Minha nota: ___/10
-
-### V - Vitalidade
-"Cuido bem do meu corpo (sono, exercício, alimentação)?"
-Minha nota: ___/10
-
----
-
-**Análise:**
-- Some seus pontos: ___/60
-- Identifique seu pilar MAIS FORTE: ___
-- Identifique seu pilar que precisa de MAIS ATENÇÃO: ___
-
-**Próximo passo:** Foque primeiro no pilar mais fraco. Pequenas melhorias lá terão grande impacto geral!`
         }
       ]
     },
     {
       id: 'found-m3',
-      title: 'Neurociência da Felicidade',
-      subtitle: 'O que acontece no seu cérebro',
-      description: 'Entenda como dopamina, serotonina, ocitocina e endorfina afetam seu bem-estar - e como hackear esses sistemas.',
+      title: 'O Maior Estudo Sobre Felicidade',
+      subtitle: 'Lições de 85 Anos de Pesquisa em Harvard',
+      description: 'Robert Waldinger apresenta as conclusões definitivas do estudo que acompanhou vidas por quase um século: o que realmente faz uma vida boa?',
       pillar: 'FOUNDATION',
-      icon: 'Brain',
-      coverGradient: 'from-pink-600 to-purple-600',
-      xpTotal: 280,
-      estimatedTime: '30 min',
+      icon: 'Heart',
+      coverGradient: 'from-rose-500 to-pink-600',
+      xpTotal: 400,
+      estimatedTime: '45 min',
       contents: [
         {
           id: 'found-m3-c1',
           type: 'VIDEO',
-          title: 'O Quarteto da Felicidade',
-          description: 'Dopamina, Serotonina, Ocitocina e Endorfina explicadas.',
-          duration: '10 min',
-          xpReward: 50,
-          videoUrl: 'https://www.youtube.com/watch?v=reyVGXYy2rQ'
+          title: 'Robert Waldinger: O Que Faz Uma Vida Boa?',
+          description: 'O diretor do Estudo de Harvard revela a conclusão empírica de 85 anos: bons relacionamentos nos mantêm mais felizes e saudáveis.',
+          duration: '13 min',
+          xpReward: 75,
+          videoUrl: 'https://www.youtube.com/watch?v=8KkKuTCFvzI',
+          scientificSource: 'TED2015 - Robert Waldinger, Harvard Study of Adult Development'
         },
         {
           id: 'found-m3-c2',
           type: 'ARTICLE',
-          title: 'Hackeando Seus Neurotransmissores',
-          description: 'Formas naturais de ativar cada molécula da felicidade.',
-          duration: '8 min',
-          xpReward: 40,
-          articleContent: `# Hackeando o Quarteto da Felicidade
+          title: 'As 3 Grandes Lições do Estudo de Harvard',
+          description: 'O que 724 homens acompanhados por 85 anos nos ensinaram sobre felicidade, saúde e longevidade.',
+          duration: '9 min',
+          xpReward: 50,
+          scientificSource: 'Vaillant, G. E. (2012). Triumphs of Experience: The Men of the Harvard Grant Study',
+          articleContent: `# As 3 Grandes Lições do Estudo de Harvard Sobre Felicidade
 
-Seu cérebro produz quatro substâncias químicas principais relacionadas à felicidade. Aqui está como ativar cada uma naturalmente:
+O **Harvard Study of Adult Development** é o estudo longitudinal mais longo da história. Iniciado em 1938, acompanhou 724 homens (e posteriormente suas esposas e descendentes) por mais de 85 anos.
 
-## 🎯 DOPAMINA - A Molécula da Recompensa
+## 📊 Os Dados São Inequívocos
 
-**O que faz:** Motivação, prazer antecipado, foco
-**Quando é liberada:** Ao alcançar metas, ao esperar recompensas
-
-### Hacks de Dopamina:
-1. **Quebre grandes metas em pequenas vitórias** - Cada check gera um pico
-2. **Celebre pequenas conquistas** - Literalmente diga "consegui!"
-3. **Crie listas de tarefas** - Riscar itens libera dopamina
-4. **Estabeleça deadlines** - Urgência aumenta a liberação
-5. **Busque novidades** - Novos estímulos ativam o sistema
-
-⚠️ **Cuidado:** Redes sociais e jogos exploram dopamina de forma viciante.
+> "A mensagem mais clara que tiramos deste estudo de 75 anos é esta: **Bons relacionamentos nos mantêm mais felizes e mais saudáveis. Ponto final.**" — Robert Waldinger
 
 ---
 
-## ☀️ SEROTONINA - A Molécula da Calma
+## Lição #1: Conexões Sociais São Vitais
 
-**O que faz:** Humor estável, autoconfiança, sensação de importância
-**Quando é liberada:** Ao sentir-se respeitado e valorizado
+**Descoberta:** Pessoas com fortes laços sociais:
+- Vivem mais
+- Têm melhor saúde física
+- Experimentam maior bem-estar psicológico
 
-### Hacks de Serotonina:
-1. **Tome sol pela manhã** - 15-20 min de luz natural
-2. **Exercício aeróbico** - Corrida, natação, dança
-3. **Pratique gratidão** - Relembrar conquistas passadas
-4. **Ajude outros** - Sentir-se útil eleva serotonina
-5. **Alimente-se bem** - 95% da serotonina é produzida no intestino
+**Alerta:** A solidão é **tóxica**:
+- Pessoas solitárias têm declínio de saúde mais cedo
+- A função cerebral diminui mais rapidamente
+- O risco de morte prematura aumenta significativamente
 
----
-
-## 💕 OCITOCINA - A Molécula do Amor
-
-**O que faz:** Vínculo, confiança, intimidade
-**Quando é liberada:** Em conexões sociais e físicas
-
-### Hacks de Ocitocina:
-1. **Abraços de 20+ segundos** - O tempo mínimo para ativação
-2. **Contato visual prolongado** - Mesmo com pets!
-3. **Conversas profundas** - Vulnerabilidade gera conexão
-4. **Toque físico** - Massagem, carinho
-5. **Dar presentes** - A generosidade ativa ocitocina
+> Solidão é tão prejudicial quanto fumar 15 cigarros por dia.
 
 ---
 
-## 🏃 ENDORFINA - O Analgésico Natural
+## Lição #2: Qualidade > Quantidade
 
-**O que faz:** Alivia dor e estresse, gera euforia
-**Quando é liberada:** Durante exercício intenso, riso, emoções fortes
+**Descoberta:** Não é o número de amigos ou se você está casado que importa. É a **qualidade** dos relacionamentos próximos.
 
-### Hacks de Endorfina:
-1. **Exercício intenso** - O famoso "runner's high"
-2. **Rir de verdade** - Comédia, amigos engraçados
-3. **Chorar** - Sim, lágrimas liberam endorfina!
-4. **Comida picante** - A dor leve ativa o sistema
-5. **Música que arrepia** - Aquela que dá calafrios
+**Dados concretos:**
+- Pessoas em relacionamentos conflituosos tinham saúde pior aos 80 anos
+- Pessoas em casamentos felizes aos 50 tinham a melhor saúde aos 80
+- Relacionamentos calorosos são **protetores**
 
 ---
 
-## 🧠 O Hack Supremo: Combine Todos
+## Lição #3: Relacionamentos Protegem o Cérebro
 
-Uma atividade que combine os quatro:
-- Faça exercício (endorfina + dopamina)
-- Com um amigo (ocitocina)
-- Ao ar livre, no sol (serotonina)
-- Com pequenas metas (dopamina extra)
+**Descoberta surpreendente:** Bons relacionamentos protegem não apenas o corpo, mas também a **memória**:
+- Pessoas de 80+ anos em relacionamentos de confiança mantinham memórias mais nítidas
+- Aquelas em relacionamentos onde "não podiam contar com o parceiro" experimentavam declínio cognitivo mais precoce
 
-**Exemplo perfeito:** Caminhada no parque com um amigo, celebrando cada volta completada.`
+---
+
+## 🎯 O Que Isso Significa Para Você?
+
+Os homens mais felizes do estudo aos 80 anos não eram os mais ricos, famosos ou realizados profissionalmente.
+
+Eram aqueles que, aos 50, haviam **investido ativamente** em seus relacionamentos.
+
+> "As pessoas mais felizes aos 80 foram as que aos 50 investiram ativamente em seus relacionamentos." — Robert Waldinger
+
+**Fonte:** Waldinger, R. J., & Schulz, M. S. (2023). The Good Life: Lessons from the World's Longest Scientific Study of Happiness`
         },
         {
           id: 'found-m3-c3',
-          type: 'QUIZ',
-          title: 'Quiz: Neuroquímica do Bem-Estar',
-          description: 'Teste seu conhecimento sobre os neurotransmissores.',
-          duration: '5 min',
-          xpReward: 40,
-          quizQuestions: [
-            {
-              id: 'neuro-q1',
-              question: 'Qual neurotransmissor é liberado ao alcançar metas e riscar itens de uma lista?',
-              options: ['Serotonina', 'Ocitocina', 'Dopamina', 'Endorfina'],
-              correctIndex: 2,
-              explanation: 'Dopamina é a molécula da recompensa, liberada quando alcançamos objetivos ou antecipamos prazeres.'
-            },
-            {
-              id: 'neuro-q2',
-              question: 'Quanto tempo de abraço é necessário para ativar a liberação de ocitocina?',
-              options: ['5 segundos', '10 segundos', '20 segundos', '1 minuto'],
-              correctIndex: 2,
-              explanation: 'Pesquisas indicam que abraços de 20 segundos ou mais são necessários para uma liberação significativa de ocitocina.'
-            },
-            {
-              id: 'neuro-q3',
-              question: 'Onde é produzida a maior parte da serotonina do corpo?',
-              options: ['Cérebro', 'Coração', 'Intestino', 'Pele'],
-              correctIndex: 2,
-              explanation: 'Surpreendentemente, cerca de 95% da serotonina do corpo é produzida no intestino, destacando a conexão intestino-cérebro.'
-            }
-          ]
-        },
-        {
-          id: 'found-m3-c4',
           type: 'EXERCISE',
-          title: 'Plano Semanal de Neurotransmissores',
-          description: 'Crie uma rotina para ativar cada molécula da felicidade.',
-          duration: '7 min',
-          xpReward: 50,
-          exerciseInstructions: `## Seu Plano Semanal de Neurotransmissores
+          title: 'Auditoria de Relacionamentos',
+          description: 'Avalie a qualidade das suas conexões principais usando critérios do estudo de Harvard.',
+          duration: '15 min',
+          xpReward: 70,
+          exerciseInstructions: `## Auditoria de Relacionamentos (Baseada no Estudo de Harvard)
 
-Preencha com atividades específicas que você fará para ativar cada molécula:
+O estudo mostrou que a **qualidade** dos relacionamentos importa mais que a quantidade. Use este exercício para avaliar suas conexões.
 
-### Segunda-feira - DOPAMINA
-Meta pequena que vou completar: _____________
-Como vou celebrar: _____________
+### Parte 1: Seus 5 Relacionamentos Mais Próximos
 
-### Terça-feira - SEROTONINA  
-Horário do sol da manhã: _____________
-Ato de gentileza planejado: _____________
+Liste as 5 pessoas com quem você passa mais tempo:
 
-### Quarta-feira - OCITOCINA
-Pessoa com quem terei conexão profunda: _____________
-Tipo de contato físico/social: _____________
-
-### Quinta-feira - ENDORFINA
-Exercício que farei: _____________
-Algo que me fará rir: _____________
-
-### Sexta-feira - COMBO
-Atividade que combine pelo menos 2: _____________
-
-### Fim de semana - EXPERIMENTO
-Algo novo que tentarei: _____________
+1. _______________
+2. _______________
+3. _______________
+4. _______________
+5. _______________
 
 ---
 
-**Compromisso:** Nas próximas 2 semanas, seguirei este plano e observarei como me sinto!`
+### Parte 2: Avaliação de Qualidade (1-5)
+
+Para CADA pessoa, responda honestamente:
+
+**Pessoa 1: _______________**
+- Posso contar com ela em tempos difíceis? ___/5
+- Posso ser eu mesmo(a) sem julgamento? ___/5
+- As interações são mais positivas que negativas? ___/5
+- Há reciprocidade (dou e recebo)? ___/5
+- **Total:** ___/20
+
+[Repita para cada pessoa]
+
+---
+
+### Parte 3: Análise
+
+**Relacionamentos mais fortes (15+):** _______________
+
+**Relacionamentos que precisam de atenção (<10):** _______________
+
+---
+
+### Parte 4: Ação Concreta
+
+Escolha UM relacionamento importante que você quer fortalecer:
+_______________
+
+Uma ação específica que farei esta semana:
+_______________
+
+**Lembre-se:** Pesquisas mostram que pequenos gestos consistentes (não grandes eventos raros) constroem relacionamentos fortes.
+
+> "Não é o número de amigos, é se você tem alguém com quem contar quando precisar." — Waldinger`
+        },
+        {
+          id: 'found-m3-c4',
+          type: 'QUIZ',
+          title: 'Teste: Ciência dos Relacionamentos',
+          description: 'Verifique seu entendimento sobre as descobertas do Estudo de Harvard.',
+          duration: '5 min',
+          xpReward: 50,
+          quizQuestions: [
+            {
+              id: 'harv-q1',
+              question: 'Qual foi a principal conclusão do Estudo de Harvard após 85 anos?',
+              options: [
+                'Pessoas ricas são mais felizes',
+                'Bons relacionamentos nos mantêm felizes e saudáveis',
+                'O sucesso profissional é o que mais importa',
+                'A genética determina a felicidade'
+              ],
+              correctIndex: 1,
+              explanation: 'A mensagem mais clara do estudo é que bons relacionamentos são o maior preditor de felicidade e saúde.',
+              source: 'Waldinger, R. J. - TED 2015'
+            },
+            {
+              id: 'harv-q2',
+              question: 'Segundo o estudo, qual aspecto dos relacionamentos importa mais?',
+              options: [
+                'A quantidade de amigos',
+                'Se a pessoa é casada ou solteira',
+                'A qualidade das conexões próximas',
+                'O status social dos amigos'
+              ],
+              correctIndex: 2,
+              explanation: 'Não é o número de amigos ou o estado civil que importa, mas a qualidade dos relacionamentos - se você pode contar com a pessoa.',
+              source: 'Harvard Study of Adult Development'
+            }
+          ]
         }
       ]
     },
     {
       id: 'found-m4',
-      title: 'Mentalidade de Crescimento',
-      subtitle: 'O poder do "ainda"',
-      description: 'Desenvolva uma mentalidade que abraça desafios e vê erros como oportunidades de aprendizado.',
+      title: 'A Felicidade Sintética',
+      subtitle: 'Dan Gilbert e o Sistema Imunológico Psicológico',
+      description: 'O psicólogo de Harvard revela que temos a capacidade de criar felicidade mesmo quando não conseguimos o que queremos - e essa felicidade é tão real quanto a outra.',
       pillar: 'FOUNDATION',
-      icon: 'TrendingUp',
+      icon: 'Brain',
       coverGradient: 'from-cyan-500 to-blue-600',
-      xpTotal: 270,
-      estimatedTime: '25 min',
+      xpTotal: 380,
+      estimatedTime: '42 min',
       contents: [
         {
           id: 'found-m4-c1',
           type: 'VIDEO',
-          title: 'Fixed vs Growth Mindset',
-          description: 'A pesquisa de Carol Dweck que mudou a educação.',
-          duration: '8 min',
-          xpReward: 40,
-          videoUrl: 'https://www.youtube.com/watch?v=M1CHPnZfFmU'
+          title: 'Dan Gilbert: A Surpreendente Ciência da Felicidade',
+          description: 'Você não precisa conseguir tudo que quer para ser feliz. Gilbert explica por que nosso "sistema imunológico psicológico" pode criar bem-estar real.',
+          duration: '21 min',
+          xpReward: 80,
+          videoUrl: 'https://www.youtube.com/watch?v=LTO_dZUvbJA',
+          scientificSource: 'TED2004 - Dan Gilbert, Harvard University'
         },
         {
           id: 'found-m4-c2',
           type: 'ARTICLE',
-          title: 'O Poder do "Ainda"',
-          description: 'Como uma palavra pode transformar sua relação com falhas.',
-          duration: '6 min',
-          xpReward: 35,
-          articleContent: `# O Poder Transformador do "Ainda"
+          title: 'Felicidade Natural vs Felicidade Sintética',
+          description: 'Por que a sociedade desvaloriza a felicidade que criamos - e por que está errada.',
+          duration: '9 min',
+          xpReward: 50,
+          scientificSource: 'Gilbert, D. (2006). Stumbling on Happiness',
+          articleContent: `# Felicidade Natural vs Felicidade Sintética
 
-Em uma escola de Chicago, os alunos que não passavam em uma matéria não recebiam uma nota "F" de "Fail". Recebiam "Not Yet" - Ainda Não.
+Dan Gilbert, psicólogo de Harvard, desafia uma das crenças mais arraigadas da nossa cultura: que precisamos conseguir o que queremos para sermos felizes.
 
-Essa pequena mudança transformou a forma como os estudantes viam o fracasso: não como um veredito permanente, mas como um ponto na jornada.
+## 🧬 O Sistema Imunológico Psicológico
 
-## Fixed Mindset vs Growth Mindset
+Assim como temos um sistema imunológico físico que nos protege de doenças, temos um **sistema imunológico psicológico** que nos protege de sofrimento prolongado.
 
-A psicóloga Carol Dweck identificou duas formas de encarar habilidades:
+Este sistema é capaz de criar **felicidade sintética** - a felicidade que fabricamos quando não obtemos o que desejávamos.
 
-### Mentalidade Fixa (Fixed)
-- "Sou inteligente ou não sou"
-- "Se preciso de esforço, não tenho talento"
-- "Erros provam minha incapacidade"
-- Evita desafios para não parecer incompetente
+## A Grande Descoberta
 
-### Mentalidade de Crescimento (Growth)
-- "Posso desenvolver qualquer habilidade"
-- "Esforço é o caminho para maestria"
-- "Erros são informação para melhorar"
-- Busca desafios como oportunidades
+Gilbert e equipe demonstraram em múltiplos estudos:
 
-## A Neurociência do "Ainda"
+> "A felicidade sintética é neurobiologicamente **tão real** quanto a felicidade natural."
 
-Estudos de neuroimagem mostram que pessoas com growth mindset têm:
-- Maior ativação no córtex pré-frontal (aprendizado)
-- Menos ativação na amígdala (medo)
-- Mais conexões neurais após erros
+Não é ilusão. Não é consolo. É felicidade genuína.
 
-O cérebro deles literalmente trata erros como dados, não como ameaças.
+---
 
-## Como Desenvolver Growth Mindset
+## O Viés de Impacto
 
-### 1. Adicione "Ainda" às Suas Frases
-- ❌ "Não sei fazer isso"
-- ✅ "Não sei fazer isso AINDA"
+Somos péssimos em prever como nos sentiremos no futuro (**affective forecasting**):
 
-### 2. Celebre o Processo, Não Só o Resultado
-- ❌ "Você é tão inteligente!"
-- ✅ "Adorei ver quanto esforço você colocou!"
+- Superestimamos a **duração** do sofrimento
+- Superestimamos a **intensidade** do impacto
+- Subestimamos nossa capacidade de adaptação
 
-### 3. Reframe Erros como Experimentos
-- ❌ "Eu falhei"
-- ✅ "Descobri uma forma que não funciona"
+**Exemplo:** Pessoas acreditam que ficarão devastadas por anos se perderem o emprego. Na realidade, a maioria se adapta em meses.
 
-### 4. Use "Ainda" com Outros
-- "Você não conseguiu ainda"
-- "Não dominamos isso ainda"
+---
 
-> "O único fracasso real é parar de tentar." - Carol Dweck`
+## O Paradoxo da Liberdade
+
+**Descoberta contraintuitiva:** A liberdade de escolha é **inimiga** da felicidade sintética.
+
+Quando você pode mudar de decisão:
+- Fica eternamente questionando
+- Nunca se compromete de verdade
+- O sistema imunológico psicológico não "fecha o caso"
+
+Quando você está "preso" a uma decisão:
+- O sistema imunológico psicológico entra em ação
+- Você encontra razões para amar o que tem
+- A satisfação aumenta
+
+> "O sistema imunológico psicológico funciona melhor quando não temos opção de escapar." — Dan Gilbert
+
+---
+
+## O Preconceito Cultural
+
+Nossa sociedade trata a felicidade sintética como "inferior" - consolação para perdedores.
+
+**Mas a ciência mostra:**
+- Ganhadores de loteria e paraplégicos têm níveis similares de felicidade 1 ano depois do evento
+- Liberdade excessiva de escolha reduz satisfação
+- "Contentamento" não é resignação - é sabedoria
+
+**Fonte:** Gilbert, D. T., & Ebert, J. E. J. (2002). Decisions and revisions: The affective forecasting of changeable outcomes. Journal of Personality and Social Psychology, 82(4), 503-514.`
         },
         {
           id: 'found-m4-c3',
-          type: 'QUIZ',
-          title: 'Qual Sua Mentalidade?',
-          description: 'Descubra sua tendência entre Fixed e Growth.',
-          duration: '5 min',
+          type: 'REFLECTION',
+          title: 'Reflexão: Suas Previsões Emocionais',
+          description: 'Analise situações onde você superestimou o impacto emocional negativo de eventos.',
+          duration: '10 min',
           xpReward: 45,
-          quizQuestions: [
-            {
-              id: 'gm-q1',
-              question: 'Você recebe feedback crítico sobre um projeto. Sua primeira reação é:',
-              options: [
-                'Sentir que atacaram sua capacidade',
-                'Agradecer e anotar pontos de melhoria',
-                'Justificar cada ponto criticado',
-                'Ignorar, pois a pessoa não entende'
-              ],
-              correctIndex: 1,
-              explanation: 'A mentalidade de crescimento vê feedback como informação valiosa para desenvolvimento, não como ataque pessoal.'
-            },
-            {
-              id: 'gm-q2',
-              question: 'Você tenta algo novo e falha na primeira tentativa. O que pensa?',
-              options: [
-                '"Não sou bom nisso"',
-                '"Agora sei o que não funciona, vou tentar diferente"',
-                '"Deveria ter escolhido algo mais fácil"',
-                '"Algumas pessoas simplesmente não têm talento"'
-              ],
-              correctIndex: 1,
-              explanation: 'A mentalidade de crescimento trata falhas como experimentos que fornecem dados para a próxima tentativa.'
-            },
-            {
-              id: 'gm-q3',
-              question: 'Qual frase representa a mentalidade de crescimento?',
-              options: [
-                '"Você é um gênio!"',
-                '"Algumas pessoas nascem com talento"',
-                '"Adorei ver quanto esforço você colocou"',
-                '"Não se preocupe, nem todos são bons em tudo"'
-              ],
-              correctIndex: 2,
-              explanation: 'Elogiar o esforço e o processo, não o talento inato, promove mentalidade de crescimento.'
-            }
+          reflectionPrompts: [
+            'Pense em algo que você muito temeu que acontecesse e aconteceu. Foi tão devastador quanto você previu? Por quanto tempo durou o impacto?',
+            'Você consegue identificar algo que "não deu certo" na sua vida mas que hoje você vê como positivo?',
+            'Como seria sua vida se você confiasse mais na sua capacidade de se adaptar a resultados inesperados?'
           ]
         },
         {
           id: 'found-m4-c4',
+          type: 'QUIZ',
+          title: 'Teste: Psicologia da Felicidade Sintética',
+          description: 'Verifique seu entendimento sobre as descobertas de Dan Gilbert.',
+          duration: '5 min',
+          xpReward: 45,
+          quizQuestions: [
+            {
+              id: 'dg-q1',
+              question: 'O que é "felicidade sintética" segundo Dan Gilbert?',
+              options: [
+                'Felicidade falsa ou de consolo',
+                'Felicidade criada por drogas ou substâncias',
+                'Felicidade genuína que criamos quando não conseguimos o que queríamos',
+                'Felicidade superficial das redes sociais'
+              ],
+              correctIndex: 2,
+              explanation: 'A felicidade sintética é real e genuína - é a felicidade que nosso sistema imunológico psicológico cria quando não obtemos o resultado desejado.',
+              source: 'Gilbert, D. (2006). Stumbling on Happiness'
+            },
+            {
+              id: 'dg-q2',
+              question: 'Por que a liberdade de escolha pode ser inimiga da felicidade?',
+              options: [
+                'Porque escolher é cansativo',
+                'Porque quando podemos mudar de decisão, nunca nos comprometemos de verdade',
+                'Porque ter opções é estressante',
+                'Porque liberdade não existe de verdade'
+              ],
+              correctIndex: 1,
+              explanation: 'Quando podemos reverter decisões, o sistema imunológico psicológico não "fecha o caso" e não cria satisfação com o que temos.',
+              source: 'Gilbert & Ebert (2002). Decisions and revisions'
+            }
+          ]
+        }
+      ]
+    },
+    {
+      id: 'found-m5',
+      title: 'Viktor Frankl e a Busca por Sentido',
+      subtitle: 'Como Encontrar Significado em Qualquer Circunstância',
+      description: 'O legado do psiquiatra que sobreviveu a Auschwitz e provou que encontrar sentido é essencial até nas piores circunstâncias humanas.',
+      pillar: 'FOUNDATION',
+      icon: 'Compass',
+      coverGradient: 'from-emerald-500 to-teal-600',
+      xpTotal: 350,
+      estimatedTime: '38 min',
+      contents: [
+        {
+          id: 'found-m5-c1',
+          type: 'VIDEO',
+          title: 'O Legado de Viktor Frankl',
+          description: 'Como um sobrevivente do Holocausto revolucionou a psicologia com a Logoterapia - a terapia do sentido.',
+          duration: '15 min',
+          xpReward: 70,
+          videoUrl: 'https://www.youtube.com/watch?v=fD1512_XJEw',
+          scientificSource: 'Frankl, V. E. (1946). Em Busca de Sentido'
+        },
+        {
+          id: 'found-m5-c2',
+          type: 'ARTICLE',
+          title: 'Os 3 Caminhos para o Sentido',
+          description: 'Frankl identificou três fontes universais de significado acessíveis a qualquer pessoa.',
+          duration: '10 min',
+          xpReward: 55,
+          scientificSource: 'Frankl, V. E. (1946). Man\'s Search for Meaning',
+          articleContent: `# Os 3 Caminhos Para o Sentido Segundo Viktor Frankl
+
+Viktor Frankl (1905-1997) foi um psiquiatra austríaco que sobreviveu a quatro campos de concentração nazistas, incluindo Auschwitz. Ele perdeu sua esposa, pais e irmão no Holocausto.
+
+De sua experiência extrema, nasceu uma das teorias mais poderosas da psicologia: a **Logoterapia** - a terapia do sentido.
+
+> "Quem tem um 'por que' viver pode suportar quase qualquer 'como'." — Nietzsche, citado por Frankl
+
+---
+
+## A Tese Central de Frankl
+
+A principal força motivadora do ser humano não é o prazer (Freud) nem o poder (Adler), mas a **busca por sentido**.
+
+Quando não encontramos sentido, experimentamos um "vazio existencial" que tentamos preencher com:
+- Consumismo
+- Vícios
+- Depressão
+- Agressão
+
+---
+
+## Os 3 Caminhos Para o Sentido
+
+Frankl identificou três fontes universais de significado:
+
+### 1. 🎨 Valores Criativos (Criando algo)
+Criar algo ou realizar trabalho significativo:
+- Arte, escrita, música
+- Construir um negócio
+- Ensinar, cuidar
+- Qualquer contribuição única
+
+### 2. 💝 Valores Experienciais (Experimentando algo)
+Encontrar significado através de experiências:
+- Amor e conexão com outros
+- Beleza na arte e natureza
+- Momentos de transcendência
+- Apreciação profunda
+
+### 3. 🔥 Valores Atitudinais (Transformando sofrimento)
+Encontrar sentido mesmo no sofrimento inevitável:
+- Escolher como responder à dor
+- Transformar tragédia em crescimento
+- Manter dignidade em circunstâncias impossíveis
+
+> "Quando não podemos mudar uma situação, somos desafiados a mudar a nós mesmos." — Viktor Frankl
+
+---
+
+## A Liberdade Última
+
+Mesmo em Auschwitz, Frankl observou:
+
+> "Tudo pode ser tirado de um homem, exceto uma coisa: a última das liberdades humanas - escolher sua atitude em qualquer conjunto de circunstâncias."
+
+Esta é a descoberta central: **sempre** temos liberdade de escolher nossa resposta.
+
+---
+
+## O "M" do PERMA
+
+O pilar **Meaning** (Significado) do modelo PERMA de Seligman é uma homenagem direta ao trabalho de Viktor Frankl.
+
+A pesquisa moderna confirma: pessoas com forte senso de propósito vivem mais, são mais resilientes e experimentam maior bem-estar.
+
+**Fonte:** Steger, M. F. (2012). Experiencing meaning in life: Optimal functioning at the nexus of well-being, psychopathology, and spirituality.`
+        },
+        {
+          id: 'found-m5-c3',
           type: 'EXERCISE',
-          title: 'Reframe Challenge',
-          description: 'Transforme frases de mentalidade fixa em crescimento.',
-          duration: '6 min',
-          xpReward: 50,
-          exerciseInstructions: `## Exercício: Reframe das Crenças Limitantes
+          title: 'Descobrindo Suas Fontes de Sentido',
+          description: 'Exercício baseado na Logoterapia para identificar suas fontes pessoais de significado.',
+          duration: '12 min',
+          xpReward: 65,
+          exerciseInstructions: `## Descobrindo Suas Fontes de Sentido (Baseado em Viktor Frankl)
 
-### Parte 1: Transforme as Frases
+Frankl ensinou que o sentido não pode ser dado, mas pode ser **descoberto**. Use este exercício para explorar suas fontes pessoais.
 
-Para cada frase de mentalidade fixa, escreva uma versão com mentalidade de crescimento:
+### Caminho 1: Valores Criativos
+**O que você cria ou contribui para o mundo?**
 
-1. "Eu sou péssimo em matemática"
-   → "_________________________________"
+O que você faz que deixa o mundo um pouco melhor?
+_________________________________
 
-2. "Ela é naturalmente talentosa, eu nunca serei assim"
-   → "_________________________________"
+Se você morresse amanhã, que "obra" deixaria inacabada?
+_________________________________
 
-3. "Se eu pedir ajuda, vão achar que sou burro"
-   → "_________________________________"
-
-4. "Não adianta tentar, sempre foi assim"
-   → "_________________________________"
-
-5. "Errei de novo, sou um fracasso"
-   → "_________________________________"
+O que você faria mesmo sem receber nada em troca?
+_________________________________
 
 ---
 
-### Parte 2: Suas Próprias Crenças
+### Caminho 2: Valores Experienciais
+**O que você experimenta com profundidade?**
 
-Identifique 3 áreas da sua vida onde você tem mentalidade fixa:
+Quem você ama profundamente?
+_________________________________
 
-1. Área: _____________
-   Crença limitante: "_____________"
-   Reframe: "_____________"
+Que experiências te enchem de significado?
+_________________________________
 
-2. Área: _____________
-   Crença limitante: "_____________"  
-   Reframe: "_____________"
-
-3. Área: _____________
-   Crença limitante: "_____________"
-   Reframe: "_____________"
+Quando você se sente mais vivo(a)?
+_________________________________
 
 ---
 
-### Parte 3: Compromisso
+### Caminho 3: Valores Atitudinais
+**Como você transforma adversidade?**
 
-"Esta semana, quando perceber um pensamento de mentalidade fixa, vou pausar e adicionar a palavra 'AINDA'."
+Que dificuldade você enfrentou que te fortaleceu?
+_________________________________
 
-Assinatura: ________________
-Data: ________________`
+O que essa experiência te ensinou que não aprenderia de outra forma?
+_________________________________
+
+---
+
+### Síntese: Seu Propósito
+
+Complete a frase (pode não ser perfeita - é um começo):
+
+"Minha vida tem significado quando eu _________________________________ 
+para _________________________________ 
+porque _________________________________."
+
+> "Aqueles que têm um 'porquê' podem suportar qualquer 'como'." — Viktor Frankl`
+        },
+        {
+          id: 'found-m5-c4',
+          type: 'QUIZ',
+          title: 'Teste: Logoterapia e Busca por Sentido',
+          description: 'Verifique seu entendimento sobre as ideias de Viktor Frankl.',
+          duration: '5 min',
+          xpReward: 45,
+          quizQuestions: [
+            {
+              id: 'vf-q1',
+              question: 'Segundo Frankl, qual é a principal força motivadora do ser humano?',
+              options: [
+                'Busca por prazer (Freud)',
+                'Busca por poder (Adler)',
+                'Busca por sentido',
+                'Busca por segurança'
+              ],
+              correctIndex: 2,
+              explanation: 'Frankl argumentou que a motivação primária humana é a busca por significado, não prazer ou poder.',
+              source: 'Frankl, V. E. (1946). Em Busca de Sentido'
+            },
+            {
+              id: 'vf-q2',
+              question: 'Quais são os 3 caminhos para o sentido identificados por Frankl?',
+              options: [
+                'Trabalho, família e lazer',
+                'Valores criativos, experienciais e atitudinais',
+                'Dinheiro, fama e poder',
+                'Prazer, engajamento e relacionamentos'
+              ],
+              correctIndex: 1,
+              explanation: 'Frankl identificou três fontes de sentido: criar algo, experimentar algo (amor, beleza) e transformar sofrimento em crescimento.',
+              source: 'Frankl, V. E. (1946). Man\'s Search for Meaning'
+            }
+          ]
         }
       ]
     }
@@ -854,173 +1060,217 @@ Data: ________________`
 
 // ============================================
 // COURSE 2: EMOÇÕES POSITIVAS (P)
+// Baseado em pesquisas de gratidão e emoções
 // ============================================
 const COURSE_POSITIVE_EMOTIONS: Course = {
   id: 'positive-emotions',
   title: 'Cultivando Emoções Positivas',
-  subtitle: 'Amplie sua experiência de alegria',
-  description: 'Aprenda técnicas baseadas em ciência para cultivar gratidão, savoring, e outras emoções que expandem sua mente e constroem recursos.',
+  subtitle: 'A Ciência da Gratidão e do Bem-Estar',
+  description: 'Aprenda técnicas cientificamente validadas para cultivar gratidão, esperança, alegria e outras emoções que expandem sua mente e constroem recursos duradouros.',
   pillar: 'P',
   icon: 'Sun',
   difficulty: 'INICIANTE',
-  totalXp: 900,
-  totalTime: '1h 45min',
+  totalXp: 1800,
+  totalTime: '3h 15min',
   modules: [
     {
       id: 'pe-m1',
-      title: 'A Ciência da Gratidão',
-      subtitle: 'O antídoto para a adaptação hedônica',
-      description: 'Por que gratidão é considerada o "superpower" da psicologia positiva e como praticá-la efetivamente.',
+      title: 'Quer Ser Feliz? Seja Grato',
+      subtitle: 'David Steindl-Rast e a Inversão Lógica',
+      description: 'O monge e estudioso que propõe: não é a felicidade que nos torna gratos, é a gratidão que nos torna felizes.',
       pillar: 'P',
       icon: 'Heart',
-      coverGradient: 'from-yellow-500 to-orange-500',
-      xpTotal: 300,
-      estimatedTime: '35 min',
+      coverGradient: 'from-yellow-500 to-amber-600',
+      xpTotal: 380,
+      estimatedTime: '42 min',
       contents: [
         {
           id: 'pe-m1-c1',
           type: 'VIDEO',
-          title: 'Por Que Gratidão Funciona',
-          description: 'A neurociência por trás do poder da gratidão.',
-          duration: '10 min',
-          xpReward: 50,
-          videoUrl: 'https://www.youtube.com/watch?v=WPPPFqsECz0'
+          title: 'David Steindl-Rast: Quer Ser Feliz? Seja Grato',
+          description: 'O monge beneditino explica por que gratidão é o caminho para a felicidade, não o resultado dela.',
+          duration: '15 min',
+          xpReward: 75,
+          videoUrl: 'https://www.youtube.com/watch?v=UtBsl3j0YRQ',
+          scientificSource: 'TED2013 - David Steindl-Rast'
         },
         {
           id: 'pe-m1-c2',
           type: 'ARTICLE',
-          title: '21 Dias de Gratidão',
-          description: 'O protocolo científico para criar um hábito de gratidão.',
-          duration: '7 min',
-          xpReward: 40,
-          articleContent: `# O Protocolo de 21 Dias de Gratidão
+          title: 'O Método Pare-Olhe-Siga',
+          description: 'Uma técnica simples de Steindl-Rast para cultivar gratidão momento a momento.',
+          duration: '8 min',
+          xpReward: 50,
+          scientificSource: 'Steindl-Rast, D. (2013). Gratefulness.org',
+          articleContent: `# O Método Pare-Olhe-Siga (Stop-Look-Go)
 
-Robert Emmons, o maior pesquisador de gratidão do mundo, desenvolveu intervenções simples com resultados impressionantes.
+David Steindl-Rast, monge beneditino e estudioso interreligioso, oferece uma inversão poderosa:
 
-## Os Benefícios Comprovados
+> "Não é a felicidade que nos torna gratos. É a **gratidão** que nos torna felizes."
 
-Participantes de estudos de gratidão relataram:
-- 25% mais felicidade
-- 10% menos sintomas físicos
-- Mais horas de exercício
-- Mais otimismo sobre a semana seguinte
-- Maior qualidade do sono
-- Maior senso de conexão com outros
+Se você acha que é a felicidade que te faz grato, pense novamente.
 
-## O Protocolo Original
+---
 
-**Duração:** 21 dias consecutivos
-**Tempo:** 5 minutos antes de dormir
+## 🎁 A Oportunidade Dentro de Cada Presente
 
-### Como Fazer:
+Steindl-Rast define gratidão não como um sentimento passivo, mas como uma **prática ativa** de reconhecer que cada momento é um "presente" (gift) gratuito.
 
-1. **Escolha 3 coisas boas** que aconteceram hoje
-2. **Seja específico** - não "família", mas "o abraço do meu filho quando cheguei"
-3. **Anote por que** aconteceram - isso gera senso de agência
-4. **Sinta** a gratidão, não apenas pense nela
+A palavra inglesa "gift" captura bem: presente = algo dado gratuitamente.
 
-### Exemplo:
+**A oportunidade é o presente dentro de cada presente.**
 
-❌ "Sou grato pela minha saúde"
-✅ "Sou grato por ter conseguido subir as escadas sem cansar hoje, porque tenho me exercitado regularmente"
+---
 
-## Variações Avançadas
+## 🛑 O Método Pare-Olhe-Siga
 
-### Carta de Gratidão (Seligman)
-Escreva uma carta de 300 palavras para alguém que impactou sua vida. Entregue pessoalmente e leia em voz alta.
+Para cultivar gratidão no dia a dia:
 
-### Visita de Gratidão
-Faça uma visita surpresa a alguém a quem nunca agradeceu adequadamente.
+### 1. PARE (Stop)
+Interrompa o piloto automático. Pause.
+- Respire fundo
+- Saia do modo "fazer"
+- Entre no modo "estar"
 
-### Gratidão Negativa
-Imagine como seria sua vida SEM algo que você tem. Isso amplifica a apreciação.
+### 2. OLHE (Look)
+Observe o momento presente com atenção plena.
+- O que há de bom aqui?
+- Que oportunidade este momento oferece?
+- O que posso apreciar que normalmente ignoro?
 
-> "Não é a felicidade que nos torna gratos, mas a gratidão que nos torna felizes." - David Steindl-Rast`
+### 3. SIGA (Go)
+Aja de acordo com a gratidão.
+- Aproveite a oportunidade
+- Expresse agradecimento
+- Viva plenamente este momento
+
+---
+
+## 🌍 Gratidão e Suficiência
+
+Steindl-Rast faz uma conexão poderosa:
+
+> "Uma sociedade grata é uma sociedade que consome menos e compartilha mais."
+
+A gratidão gera sensação de **suficiência** - de ter o bastante. Isso naturalmente reduz o impulso consumista e promove a generosidade.
+
+---
+
+## 🔥 Gratidão no Sofrimento
+
+Uma pergunta difícil: podemos ser gratos em circunstâncias terríveis?
+
+Steindl-Rast responde: **Não somos gratos PELA dor**, mas podemos ser gratos **PELA OPORTUNIDADE** que a dor oferece:
+- Oportunidade de mostrar coragem
+- Oportunidade de crescer
+- Oportunidade de ajudar outros
+
+> "Em cada momento, não importa quão difícil, há uma oportunidade. Ser grato pela oportunidade é ser grato o suficiente."
+
+**Fonte:** Steindl-Rast, D. (2013). TED Talk: Want to be happy? Be grateful`
         },
         {
           id: 'pe-m1-c3',
           type: 'EXERCISE',
-          title: 'Diário de Gratidão',
-          description: 'Inicie sua prática de gratidão agora.',
-          duration: '8 min',
-          xpReward: 60,
-          exerciseInstructions: `## Seu Primeiro Exercício de Gratidão
+          title: 'Prática de Gratidão de 21 Dias',
+          description: 'Inicie o protocolo científico de Robert Emmons para criar um hábito de gratidão.',
+          duration: '10 min',
+          xpReward: 65,
+          scientificSource: 'Emmons, R. A., & McCullough, M. E. (2003). Counting blessings versus burdens',
+          exerciseInstructions: `## Protocolo de Gratidão de 21 Dias (Robert Emmons)
 
-### 3 Coisas Boas de Hoje
+**Base Científica:** Robert Emmons, da UC Davis, é o maior pesquisador de gratidão do mundo. Seus estudos mostram que a prática consistente de gratidão aumenta a felicidade em ~25%.
 
-Pense nas últimas 24 horas e identifique 3 momentos positivos, por menores que sejam:
+### As Regras do Protocolo:
 
-**1. O que aconteceu:**
+1. **Duração:** 21 dias consecutivos
+2. **Momento:** 5 minutos antes de dormir
+3. **Método:** Escrever (não apenas pensar)
+
+---
+
+### Hoje: Seu Primeiro Dia
+
+**3 coisas boas que aconteceram hoje:**
+
+**1.** O que aconteceu:
 _________________________________
 
-**Por que isso aconteceu?**
+Por que isso aconteceu (qual foi sua contribuição ou a de outros)?
 _________________________________
 
-**Como me senti?**
+Como me senti?
 _________________________________
 
 ---
 
-**2. O que aconteceu:**
+**2.** O que aconteceu:
 _________________________________
 
-**Por que isso aconteceu?**
+Por que isso aconteceu?
 _________________________________
 
-**Como me senti?**
-_________________________________
-
----
-
-**3. O que aconteceu:**
-_________________________________
-
-**Por que isso aconteceu?**
-_________________________________
-
-**Como me senti?**
+Como me senti?
 _________________________________
 
 ---
 
-### Reflexão
-
-Ao pensar nessas 3 coisas, o que você percebe sobre seu dia que não tinha notado antes?
-
+**3.** O que aconteceu:
 _________________________________
 
-### Compromisso
+Por que isso aconteceu?
+_________________________________
 
-"Pelos próximos 7 dias, farei este exercício todas as noites antes de dormir."
+Como me senti?
+_________________________________
 
-⬜ Aceito este desafio!`
+---
+
+### Dica Científica:
+
+❌ **Errado:** "Sou grato pela minha família"
+✅ **Certo:** "Sou grato pelo abraço que minha filha me deu quando cheguei em casa, porque ela sentiu minha falta"
+
+A **especificidade** e a reflexão sobre **por que** aconteceu amplificam os benefícios.
+
+---
+
+### Compromisso:
+
+"Comprometo-me a fazer este exercício por 21 dias consecutivos."
+
+⬜ Aceito o compromisso
+
+> "A gratidão é a memória do coração." — Jean-Baptiste Massieu`
         },
         {
           id: 'pe-m1-c4',
           type: 'QUIZ',
-          title: 'Quiz: Gratidão',
-          description: 'Teste seu conhecimento sobre a ciência da gratidão.',
+          title: 'Teste: Ciência da Gratidão',
+          description: 'Verifique seu entendimento sobre as pesquisas de gratidão.',
           duration: '5 min',
           xpReward: 50,
           quizQuestions: [
             {
               id: 'grat-q1',
-              question: 'Segundo pesquisas, praticar gratidão por 21 dias aumenta a felicidade em aproximadamente:',
-              options: ['5%', '10%', '25%', '50%'],
-              correctIndex: 2,
-              explanation: 'Estudos de Robert Emmons mostraram um aumento de cerca de 25% nos níveis de felicidade reportados após práticas regulares de gratidão.'
+              question: 'Segundo David Steindl-Rast, qual é a relação entre felicidade e gratidão?',
+              options: [
+                'A felicidade nos torna gratos',
+                'A gratidão nos torna felizes',
+                'São coisas independentes',
+                'Só pessoas ricas podem ser gratas'
+              ],
+              correctIndex: 1,
+              explanation: 'Steindl-Rast propõe uma inversão: não é a felicidade que nos torna gratos, mas a gratidão que nos torna felizes.',
+              source: 'TED2013 - David Steindl-Rast'
             },
             {
               id: 'grat-q2',
-              question: 'Qual é a melhor forma de praticar gratidão?',
-              options: [
-                'Pensar vagamente em coisas boas',
-                'Ser específico e anotar o porquê',
-                'Apenas dizer "obrigado" mais vezes',
-                'Meditar sobre gratidão abstrata'
-              ],
-              correctIndex: 1,
-              explanation: 'Pesquisas mostram que a especificidade e a reflexão sobre as causas amplificam significativamente os benefícios da prática de gratidão.'
+              question: 'Segundo pesquisas de Robert Emmons, praticar gratidão por 21 dias pode aumentar a felicidade em aproximadamente:',
+              options: ['5%', '10%', '25%', '50%'],
+              correctIndex: 2,
+              explanation: 'Estudos de Emmons mostraram aumento de cerca de 25% nos níveis de bem-estar reportados após práticas regulares de gratidão.',
+              source: 'Emmons & McCullough (2003)'
             }
           ]
         }
@@ -1028,173 +1278,188 @@ _________________________________
     },
     {
       id: 'pe-m2',
-      title: 'Savoring: A Arte de Saborear',
-      subtitle: 'Amplifique os momentos positivos',
-      description: 'Aprenda a extrair mais felicidade das experiências positivas através de técnicas de savoring.',
+      title: 'Agilidade Emocional',
+      subtitle: 'Susan David e a Coragem de Sentir',
+      description: 'Por que a "positividade tóxica" é prejudicial e como aceitar todas as emoções é o verdadeiro caminho para o florescimento.',
       pillar: 'P',
       icon: 'Sparkles',
-      coverGradient: 'from-amber-500 to-yellow-400',
-      xpTotal: 280,
-      estimatedTime: '30 min',
+      coverGradient: 'from-rose-500 to-pink-600',
+      xpTotal: 400,
+      estimatedTime: '48 min',
       contents: [
         {
           id: 'pe-m2-c1',
           type: 'VIDEO',
-          title: 'O Que é Savoring',
-          description: 'Como prolongar e intensificar experiências positivas.',
-          duration: '8 min',
-          xpReward: 45,
-          videoUrl: 'https://www.youtube.com/watch?v=SqGRnlXplx0'
+          title: 'Susan David: O Dom e o Poder da Coragem Emocional',
+          description: 'A psicóloga de Harvard explica por que suprimir emoções difíceis nos torna frágeis, e como a agilidade emocional nos torna resilientes.',
+          duration: '17 min',
+          xpReward: 80,
+          videoUrl: 'https://www.youtube.com/watch?v=NDQ1Mi5I4rg',
+          scientificSource: 'TED2017 - Susan David, Harvard Medical School'
         },
         {
           id: 'pe-m2-c2',
           type: 'ARTICLE',
-          title: 'Técnicas de Savoring',
-          description: '10 formas de amplificar a felicidade do momento.',
-          duration: '6 min',
-          xpReward: 40,
-          articleContent: `# Savoring: Extraindo Mais Felicidade dos Bons Momentos
+          title: 'Emoções São Dados, Não Diretrizes',
+          description: 'Como tratar emoções como informações valiosas sobre nossos valores, não como ordens a serem obedecidas.',
+          duration: '10 min',
+          xpReward: 55,
+          scientificSource: 'David, S. (2016). Emotional Agility: Get Unstuck, Embrace Change, and Thrive',
+          articleContent: `# Emoções São Dados, Não Diretrizes
 
-Fred Bryant, da Loyola University, é o principal pesquisador de savoring - a capacidade de gerar, intensificar e prolongar o prazer.
+Susan David, psicóloga da Harvard Medical School, critica a cultura da "positividade tóxica" e introduz um conceito revolucionário: **Agilidade Emocional**.
 
-## O Problema: Passamos Correndo pelos Bons Momentos
+## 🚫 O Problema da Positividade Tóxica
 
-Quantas vezes você:
-- Comeu algo delicioso enquanto olhava o celular?
-- Recebeu um elogio e rapidamente mudou de assunto?
-- Teve um momento lindo e já pensou no próximo compromisso?
+Nossa cultura tem uma obsessão por "ser positivo a todo custo":
+- "Olhe pelo lado bom!"
+- "Tudo acontece por uma razão"
+- "Não pense nisso"
+- "Seja forte"
 
-Savoring é o antídoto para essa "pressa hedônica".
+**O problema científico:** Quando empurramos de lado emoções difíceis, perdemos a capacidade de desenvolver habilidades para lidar com o mundo **como ele é**, não como desejamos que ele seja.
 
-## 10 Técnicas de Savoring
+> "A positividade forçada é ineficaz. [...] Quando empurramos de lado emoções difíceis para abraçar uma falsa positividade, perdemos nossa capacidade de desenvolver habilidades para lidar com o mundo como ele é." — Susan David
 
-### 1. COMPARTILHAR
-Conte para alguém sobre a experiência positiva. Reviver verbalmente amplifica.
+---
 
-### 2. CONSTRUIR MEMÓRIAS
-Tire fotos mentais. Grave detalhes sensoriais conscientemente.
+## 🎯 A Inversão de Perspectiva
 
-### 3. AUTOPARABENIZAR
-Reconheça seu papel em criar o momento positivo.
+Susan David propõe:
 
-### 4. AGUÇAR PERCEPÇÕES
-Foque em detalhes específicos - o aroma, a textura, os sons.
+| Visão Tradicional | Agilidade Emocional |
+|-------------------|---------------------|
+| Emoções são **diretrizes** (ordens a obedecer) | Emoções são **dados** (informações) |
+| Emoções negativas são ruins | Todas as emoções são úteis |
+| Devemos suprimir a dor | Devemos aceitar e aprender com ela |
+| Ser "positivo" a todo custo | Ser **autêntico** e flexível |
 
-### 5. ABSORÇÃO
-Deixe-se perder no momento sem analisar.
+---
 
-### 6. EXPRESSAR FISICAMENTE
-Sorria, pule, dance - o corpo amplifica a emoção.
+## 🔑 O Princípio Central
 
-### 7. COMPARAR
-Lembre de quando você não tinha isso - contraste gera apreciação.
+> "Emoções são dados, não diretrizes."
 
-### 8. CONTAGEM DE BÊNÇÃOS
-Note a raridade e o privilégio do momento.
+Isso significa:
+- **Sentir medo** não significa que você deve fugir (dado: "algo parece ameaçador")
+- **Sentir raiva** não significa que você deve agredir (dado: "algo parece injusto")
+- **Sentir tristeza** não significa que você está quebrado (dado: "algo que você valoriza foi perdido")
 
-### 9. PROLONGAR
-Estique o momento conscientemente. Coma mais devagar. Fique mais um pouco.
+As emoções **sinalizam seus valores**. Prestamos atenção nelas, não obedecemos cegamente.
 
-### 10. VIAGEM TEMPORAL
-Relembre momentos passados ou antecipe futuros para multiplicar a alegria.
+---
 
-## Os 3 Tipos de Savoring
+## 💪 Coragem, Não Ausência de Medo
 
-1. **Reminiscing** - Saborear o passado através de memórias
-2. **Savoring the moment** - Amplificar o presente
-3. **Anticipating** - Saborear o futuro através de expectativas
+> "Coragem não é a ausência de medo; é caminhar o seu 'porquê' com o medo ao seu lado."
 
-> "A felicidade não é ter o que você quer, mas querer o que você tem." - Fred Bryant`
+Você não precisa esperar o medo passar para agir. Você age **junto** com o medo, guiado pelos seus valores.
+
+---
+
+## 🔄 Os 4 Passos da Agilidade Emocional
+
+1. **Mostrar-se (Show Up):** Enfrentar suas emoções com curiosidade e bondade
+2. **Sair do Piloto Automático (Step Out):** Observar emoções sem ser dominado por elas
+3. **Caminhar seu "Porquê" (Walk Your Why):** Agir de acordo com seus valores, não com suas emoções temporárias
+4. **Seguir em Frente (Move On):** Fazer pequenos ajustes e continuar
+
+**Fonte:** David, S. (2016). Emotional Agility: Get Unstuck, Embrace Change, and Thrive in Work and Life`
         },
         {
           id: 'pe-m2-c3',
           type: 'EXERCISE',
-          title: 'Prática de Savoring',
-          description: 'Exercício guiado para amplificar um momento positivo.',
-          duration: '10 min',
-          xpReward: 55,
-          exerciseInstructions: `## Exercício de Savoring: Foto Mental
+          title: 'Decodificando Suas Emoções',
+          description: 'Pratique tratar emoções como dados que revelam seus valores.',
+          duration: '12 min',
+          xpReward: 65,
+          exerciseInstructions: `## Decodificando Suas Emoções (Baseado em Susan David)
 
-### Parte 1: Escolha um Momento Positivo Recente
+**Princípio:** Emoções são mensageiros que carregam informações sobre nossos valores. Este exercício te ajuda a "traduzir" emoções em insights.
 
-Pense em algo bom que aconteceu nas últimas 48 horas. Pode ser pequeno - um café gostoso, um sorriso, um momento de paz.
+### Parte 1: Identifique uma Emoção Recente
 
-O momento: _______________________
+Pense em uma emoção intensa que você sentiu recentemente (positiva ou negativa):
 
-### Parte 2: Aguçando Percepções
+**A emoção:** _______________________
 
-Feche os olhos e volte mentalmente a esse momento. Responda:
+**A situação:** _______________________
 
-**O que você VIA?**
+---
+
+### Parte 2: Decodificação
+
+**Se a emoção é RAIVA, pergunte:**
+"O que parece injusto aqui? Que valor meu foi violado?"
 _________________________________
 
-**O que você OUVIA?**
+**Se a emoção é MEDO, pergunte:**
+"O que estou tentando proteger? O que importa para mim?"
 _________________________________
 
-**O que você SENTIA no corpo?**
+**Se a emoção é TRISTEZA, pergunte:**
+"O que perdi ou estou perdendo? O que isso revela sobre o que valorizo?"
 _________________________________
 
-**Qual era o AROMA?**
+**Se a emoção é ANSIEDADE, pergunte:**
+"O que me preocupa? O que isso diz sobre o que me importa?"
 _________________________________
 
-**Qual era o SABOR (se aplicável)?**
+---
+
+### Parte 3: De Dados a Ação
+
+**O valor que essa emoção revela:**
 _________________________________
 
-### Parte 3: Amplificação
-
-**Por que esse momento foi positivo para você?**
+**Uma ação alinhada com esse valor (não com a emoção bruta):**
 _________________________________
 
-**O que você fez para que ele acontecesse?**
+---
+
+### Reflexão Final
+
+> "Não sou minhas emoções. Eu **tenho** emoções. Elas são dados sobre o que me importa."
+
+Qual é a diferença entre:
+- "Eu estou ansioso" vs "Estou notando ansiedade"?
 _________________________________
 
-**Quão raro é ter momentos assim?**
-_________________________________
-
-### Parte 4: Expressão
-
-Agora, sorria. Permita-se sentir a alegria desse momento novamente.
-
-Descreva em uma frase como você está se sentindo agora:
-_________________________________
-
-### Compromisso
-
-"Esta semana, escolherei conscientemente 1 momento por dia para praticar savoring completo."
-
-⬜ Aceito o desafio!`
+**Fonte:** David, S. (2016). Emotional Agility`
         },
         {
           id: 'pe-m2-c4',
           type: 'QUIZ',
-          title: 'Quiz: Savoring',
-          description: 'Verifique seu entendimento sobre amplificação de emoções positivas.',
+          title: 'Teste: Agilidade Emocional',
+          description: 'Verifique seu entendimento sobre as ideias de Susan David.',
           duration: '5 min',
-          xpReward: 40,
+          xpReward: 50,
           quizQuestions: [
             {
-              id: 'sav-q1',
-              question: 'Qual das opções NÃO é uma técnica de savoring?',
+              id: 'ea-q1',
+              question: 'O que Susan David critica como "positividade tóxica"?',
               options: [
-                'Compartilhar a experiência com outros',
-                'Analisar criticamente cada detalhe',
-                'Focar em detalhes sensoriais',
-                'Expressar fisicamente a alegria'
+                'Ser uma pessoa gentil',
+                'Suprimir emoções difíceis em nome de "ser positivo"',
+                'Praticar gratidão',
+                'Ter uma visão otimista da vida'
               ],
               correctIndex: 1,
-              explanation: 'Análise crítica pode tirar você do momento presente. Savoring envolve absorção e presença, não julgamento analítico.'
+              explanation: 'A positividade tóxica é a supressão de emoções difíceis em nome de manter uma fachada positiva. Isso nos torna frágeis, não resilientes.',
+              source: 'TED2017 - Susan David'
             },
             {
-              id: 'sav-q2',
-              question: 'Quais são os 3 tipos de savoring segundo Fred Bryant?',
+              id: 'ea-q2',
+              question: 'O que significa dizer que "emoções são dados, não diretrizes"?',
               options: [
-                'Visual, auditivo e cinestésico',
-                'Reminiscing, presente e antecipação',
-                'Físico, emocional e mental',
-                'Individual, social e espiritual'
+                'Devemos ignorar nossas emoções',
+                'Emoções são informações sobre nossos valores, não ordens a obedecer',
+                'Emoções são sempre erradas',
+                'Devemos agir imediatamente em qualquer emoção'
               ],
               correctIndex: 1,
-              explanation: 'Fred Bryant identificou três dimensões temporais de savoring: reminiscing (passado), savoring the moment (presente) e anticipating (futuro).'
+              explanation: 'Emoções são sinais sobre o que valorizamos. Devemos prestar atenção nelas, mas não obedecer cegamente - devemos agir de acordo com nossos valores.',
+              source: 'David, S. (2016). Emotional Agility'
             }
           ]
         }
@@ -1202,176 +1467,196 @@ _________________________________
     },
     {
       id: 'pe-m3',
-      title: 'Ressignificando Emoções Negativas',
-      subtitle: 'Ansiedade x Excitação',
-      description: 'Aprenda a usar a intensidade das emoções negativas a seu favor através do reframe cognitivo.',
+      title: 'Você Não É Refém Das Suas Emoções',
+      subtitle: 'Lisa Feldman Barrett e a Teoria da Emoção Construída',
+      description: 'A neurocientista revoluciona nossa compreensão: emoções não são reações que acontecem conosco - são construções que podemos influenciar.',
       pillar: 'P',
-      icon: 'RefreshCw',
-      coverGradient: 'from-rose-500 to-pink-600',
-      xpTotal: 320,
-      estimatedTime: '40 min',
+      icon: 'Brain',
+      coverGradient: 'from-violet-500 to-purple-600',
+      xpTotal: 380,
+      estimatedTime: '44 min',
       contents: [
         {
           id: 'pe-m3-c1',
           type: 'VIDEO',
-          title: 'Ansiedade e Excitação: Gêmeos Idênticos',
-          description: 'Por que seu corpo não sabe a diferença entre nervosismo e empolgação.',
-          duration: '12 min',
-          xpReward: 55,
-          videoUrl: 'https://www.youtube.com/watch?v=ZidGozDhOjg'
+          title: 'Lisa Feldman Barrett: Você Não É Refém Das Suas Emoções',
+          description: 'A neurocientista apresenta a revolucionária Teoria da Emoção Construída e explica como você pode mudar sua vida emocional.',
+          duration: '18 min',
+          xpReward: 80,
+          videoUrl: 'https://www.youtube.com/watch?v=0gks6ceq4eQ',
+          scientificSource: 'TED2017 - Lisa Feldman Barrett, Northeastern University'
         },
         {
           id: 'pe-m3-c2',
           type: 'ARTICLE',
-          title: 'O Poder do Reframe',
-          description: 'Como mudar o significado muda a experiência.',
-          duration: '8 min',
-          xpReward: 45,
-          articleContent: `# De Ansiedade para Excitação: O Reframe que Muda Tudo
+          title: 'Granularidade Emocional: O Superpoder Secreto',
+          description: 'Por que ter palavras precisas para seus sentimentos muda literalmente como você os experimenta.',
+          duration: '9 min',
+          xpReward: 50,
+          scientificSource: 'Barrett, L. F. (2017). How Emotions Are Made: The Secret Life of the Brain',
+          articleContent: `# Granularidade Emocional: Seu Superpoder Secreto
 
-Pesquisadora Alison Wood Brooks, de Harvard, descobriu algo fascinante: você pode transformar ansiedade em performance simplesmente mudando como você rotula a sensação.
+Lisa Feldman Barrett, neurocientista de Northeastern University, apresentou uma ideia revolucionária que desafia tudo que pensávamos sobre emoções.
 
-## O Experimento
+## 🧠 A Teoria da Emoção Construída
 
-Participantes foram colocados em situações estressantes (karaoke, falar em público, teste de matemática). Foram divididos em grupos:
+**Visão Clássica:** Emoções são reações inatas, universais, que "acontecem" conosco. Você vê uma cobra, seu cérebro dispara "medo", você reage.
 
-- Grupo 1: "Diga 'estou ansioso'"
-- Grupo 2: "Diga 'estou animado'"
-- Grupo 3: "Tente se acalmar"
+**Nova Descoberta:** O cérebro **constrói** emoções em tempo real, usando:
+- Experiências passadas
+- Contexto atual
+- Conceitos aprendidos (palavras)
 
-### Resultados Surpreendentes
+> "Emoções não são embutidas no seu cérebro ao nascer. Elas são apenas construídas." — Lisa Feldman Barrett
 
-O Grupo 2 ("estou animado") teve MELHOR performance em todas as tarefas!
+---
 
-Por quê? Porque:
-1. Ansiedade e excitação são fisiologicamente quase idênticas
-2. Ambas são estados de alta energia (arousal)
-3. Tentar "se acalmar" requer ir de alta para baixa energia - difícil!
-4. Relabeling mantém a energia mas muda a interpretação
+## 🎯 O Que Isso Significa Para Você
 
-## A Neurociência do Reframe
+Se emoções são **construídas** (não inatas), então:
 
-Quando você rotula uma emoção, ativa o córtex pré-frontal, que pode modular a amígdala (centro do medo). Isso é chamado de "affect labeling" e tem efeitos calmantes mesmo quando o rótulo não muda a situação.
+1. Você tem mais **controle** do que imagina
+2. Seus **conceitos** (vocabulário emocional) moldam sua experiência
+3. Você pode **mudar** sua vida emocional mudando os "ingredientes"
 
-## Como Praticar
+> "Você não pode estalar os dedos e mudar como se sente... mas seu cérebro está programado para que, se você mudar os ingredientes que usa para fazer emoções, você possa transformar sua vida emocional."
 
-### 1. Reconheça os Sinais Físicos
-- Coração acelerado
-- Mãos suadas
-- Respiração curta
-- Borboletas no estômago
+---
 
-### 2. Nomeie Diferente
-- ❌ "Estou nervoso"
-- ✅ "Meu corpo está se preparando"
-- ✅ "Estou animado para isso"
-- ✅ "É assim que me sinto quando algo importante vai acontecer"
+## 📚 Granularidade Emocional
 
-### 3. Use o Físico a Seu Favor
-A energia está lá - use-a! Fale com mais ênfase, gesticule mais, coloque paixão.
+**Definição:** A capacidade de fazer distinções precisas entre estados emocionais.
 
-## Outros Reframes Poderosos
+| Baixa Granularidade | Alta Granularidade |
+|---------------------|---------------------|
+| "Me sinto mal" | "Me sinto frustrado porque esperava mais de mim" |
+| "Estou nervoso" | "Sinto uma mistura de antecipação e medo de não estar preparado" |
+| "Estou feliz" | "Sinto uma alegria serena misturada com gratidão" |
 
-| Emoção Original | Reframe |
-|-----------------|---------|
-| Medo | Coragem (medo + ação) |
-| Raiva | Paixão (energia + direção) |
-| Tristeza | Amor (pelo que você valoriza) |
-| Frustração | Aprendizado (informação útil) |
-| Tédio | Curiosidade (oportunidade de explorar) |
+**Pesquisas mostram que pessoas com alta granularidade:**
+- Regulam melhor suas emoções
+- Têm menos depressão e ansiedade
+- Bebem menos quando estressadas
+- São mais resilientes
 
-> "Entre o estímulo e a resposta há um espaço. Nesse espaço está nosso poder de escolher nossa resposta." - Viktor Frankl`
+---
+
+## 🔑 Como Desenvolver Granularidade
+
+### 1. Expanda seu Vocabulário Emocional
+Aprenda palavras novas para emoções. Exemplo: em português não temos uma palavra para "Schadenfreude" (alemão: prazer com a desgraça alheia), mas o conceito existe.
+
+### 2. Seja Específico
+Em vez de "estou mal", pergunte: "O que exatamente estou sentindo? É tristeza? Frustração? Decepção? Uma combinação?"
+
+### 3. Use o Contexto
+"Por que me sinto assim? O que aconteceu? O que isso significa para mim?"
+
+---
+
+## 🌟 A Implicação Poderosa
+
+Você é o **arquiteto** da sua experiência emocional.
+
+Mudar seus conceitos **hoje** muda suas emoções **amanhã**.
+
+**Fonte:** Barrett, L. F. (2017). How Emotions Are Made: The Secret Life of the Brain`
         },
         {
           id: 'pe-m3-c3',
           type: 'EXERCISE',
-          title: 'Laboratório de Reframe',
-          description: 'Pratique transformar emoções desafiadoras.',
+          title: 'Desenvolvendo Granularidade Emocional',
+          description: 'Pratique fazer distinções mais precisas entre seus estados emocionais.',
           duration: '10 min',
           xpReward: 60,
-          exerciseInstructions: `## Laboratório de Reframe Emocional
+          exerciseInstructions: `## Desenvolvendo Granularidade Emocional
 
-### Parte 1: Mapeie suas Respostas
+**Base Científica:** Barrett demonstrou que pessoas com vocabulário emocional mais rico regulam melhor suas emoções e têm maior bem-estar.
 
-Pense em uma situação recente que te causou emoção negativa:
+### Parte 1: Expanda Seu Vocabulário
 
-**A situação:** _______________________
+Para cada emoção básica, liste 3-5 variações mais específicas:
 
-**A emoção que senti:** _______________________
+**RAIVA:**
+1. Frustração (esperava algo diferente)
+2. Indignação (injustiça moral)
+3. Irritação (pequeno incômodo)
+4. _______________________
+5. _______________________
 
-**Sensações físicas que notei:**
-⬜ Coração acelerado
-⬜ Mãos suadas
-⬜ Respiração curta
-⬜ Tensão muscular
-⬜ Borboletas no estômago
-⬜ Outras: _______________________
+**MEDO:**
+1. Ansiedade (incerteza sobre o futuro)
+2. Apreensão (algo específico que se aproxima)
+3. Pavor (medo intenso)
+4. _______________________
+5. _______________________
 
-### Parte 2: Reframe
+**TRISTEZA:**
+1. Melancolia (tristeza suave e reflexiva)
+2. Luto (perda específica)
+3. Saudade (tristeza pela ausência)
+4. _______________________
+5. _______________________
 
-**Se essa mesma sensação física fosse EXCITAÇÃO, o que significaria?**
-_________________________________
+**ALEGRIA:**
+1. Euforia (alegria intensa)
+2. Contentamento (satisfação calma)
+3. Gratidão (alegria por algo recebido)
+4. _______________________
+5. _______________________
 
-**Se fosse meu corpo se PREPARANDO para algo importante?**
-_________________________________
+---
 
-**Se fosse sinal de que isso IMPORTA para mim?**
-_________________________________
+### Parte 2: Aplicação Prática
 
-### Parte 3: Experimento Mental
+Pense em uma emoção que você sentiu hoje. Descreva-a com a maior precisão possível:
 
-Imagine-se nessa situação novamente. Mas agora, em vez de pensar "estou ansioso/nervoso", diga em voz alta:
+**Descrição genérica:** "Me senti _______________"
 
-"Estou animado(a) para isso!"
+**Descrição granular:** "Senti uma mistura de _______________ e _______________, 
+provavelmente porque _______________"
 
-Como isso muda a sensação?
-_________________________________
+---
 
-### Parte 4: Plano de Ação
+### Compromisso:
 
-Próxima vez que sentir [emoção negativa que você identificou]:
+"Nas próximas 24 horas, quando alguém perguntar 'como você está?', vou responder com uma emoção específica, não com 'bem' ou 'mais ou menos'."
 
-1. Vou pausar e notar as sensações físicas
-2. Vou dizer: "_______________________"
-3. Vou usar a energia para: _______________________
-
-### Compromisso
-
-"Esta semana, praticarei reframe pelo menos 3 vezes quando sentir emoções intensas."
-
-⬜ Aceito o desafio!`
+⬜ Aceito o desafio`
         },
         {
           id: 'pe-m3-c4',
           type: 'QUIZ',
-          title: 'Quiz: Reframe Emocional',
-          description: 'Teste seu conhecimento sobre ressignificação.',
+          title: 'Teste: Teoria da Emoção Construída',
+          description: 'Verifique seu entendimento sobre as descobertas de Lisa Feldman Barrett.',
           duration: '5 min',
-          xpReward: 45,
+          xpReward: 50,
           quizQuestions: [
             {
-              id: 'ref-q1',
-              question: 'No experimento de Alison Wood Brooks, qual grupo teve melhor performance?',
+              id: 'lfb-q1',
+              question: 'O que Lisa Feldman Barrett descobriu sobre como emoções são criadas?',
               options: [
-                'O grupo que disse "estou ansioso"',
-                'O grupo que disse "estou animado"',
-                'O grupo que tentou se acalmar',
-                'Todos tiveram performance igual'
+                'Emoções são reações inatas e universais',
+                'O cérebro constrói emoções em tempo real usando experiências passadas e conceitos',
+                'Emoções são puramente genéticas',
+                'Emoções não existem realmente'
               ],
               correctIndex: 1,
-              explanation: 'O grupo que rotulou a sensação como "animação" teve melhor performance porque manteve a energia alta mas com interpretação positiva.'
+              explanation: 'Barrett descobriu que o cérebro constrói emoções no momento, usando nossas experiências passadas e conceitos aprendidos (incluindo vocabulário).',
+              source: 'TED2017 - Lisa Feldman Barrett'
             },
             {
-              id: 'ref-q2',
-              question: 'Por que tentar "se acalmar" quando ansioso geralmente não funciona bem?',
+              id: 'lfb-q2',
+              question: 'O que é "granularidade emocional"?',
               options: [
-                'Porque acalmar é impossível',
-                'Porque requer ir de alta para baixa energia, o que é difícil',
-                'Porque não é científico',
-                'Porque apenas medicação funciona'
+                'A intensidade de uma emoção',
+                'A capacidade de fazer distinções precisas entre estados emocionais',
+                'A frequência com que sentimos emoções',
+                'A duração de uma emoção'
               ],
               correctIndex: 1,
-              explanation: 'Passar de um estado de alta ativação (ansiedade) para baixa ativação (calma) requer muito esforço cognitivo. É mais fácil redirecionar a energia para outro estado de alta ativação (excitação).'
+              explanation: 'Granularidade emocional é a capacidade de distinguir entre estados emocionais específicos (ex: frustração vs indignação), em vez de apenas "me sinto mal".',
+              source: 'Barrett, L. F. (2017). How Emotions Are Made'
             }
           ]
         }
@@ -1386,369 +1671,170 @@ Próxima vez que sentir [emoção negativa que você identificou]:
 const COURSE_ENGAGEMENT: Course = {
   id: 'engagement-flow',
   title: 'Mestria do Flow',
-  subtitle: 'Domine o estado de engajamento total',
-  description: 'Descubra como entrar no estado de flow - a experiência ótima onde você está completamente absorvido e performando no seu melhor.',
+  subtitle: 'O Estado de Experiência Ótima',
+  description: 'Domine o estado de flow através das descobertas de Csikszentmihalyi e aprenda a criar condições para experiências ótimas no trabalho, hobbies e relacionamentos.',
   pillar: 'E',
   icon: 'Zap',
   difficulty: 'INTERMEDIÁRIO',
-  totalXp: 850,
-  totalTime: '1h 40min',
+  totalXp: 1400,
+  totalTime: '2h 45min',
   modules: [
     {
       id: 'eng-m1',
-      title: 'Anatomia do Flow',
-      subtitle: 'O que é e como funciona',
-      description: 'Entenda o conceito de flow desenvolvido por Csikszentmihalyi e suas 8 características.',
+      title: 'A Anatomia do Flow',
+      subtitle: 'As 8 Características da Experiência Ótima',
+      description: 'Entenda em profundidade o conceito de Flow e suas oito características distintivas.',
       pillar: 'E',
       icon: 'Activity',
       coverGradient: 'from-orange-500 to-red-500',
-      xpTotal: 300,
-      estimatedTime: '35 min',
+      xpTotal: 350,
+      estimatedTime: '40 min',
       contents: [
         {
           id: 'eng-m1-c1',
           type: 'VIDEO',
-          title: 'O Estado de Flow',
-          description: 'Mihaly Csikszentmihalyi e a descoberta da experiência ótima.',
-          duration: '12 min',
-          xpReward: 55,
-          videoUrl: 'https://example.com/flow1'
+          title: 'O Estado de Flow Explicado',
+          description: 'Uma exploração profunda do conceito que Csikszentmihalyi descobriu estudando artistas, cientistas e atletas.',
+          duration: '19 min',
+          xpReward: 75,
+          videoUrl: 'https://www.youtube.com/watch?v=fXIeFJCqsPs',
+          scientificSource: 'Csikszentmihalyi, M. (1990). Flow: The Psychology of Optimal Experience'
         },
         {
           id: 'eng-m1-c2',
           type: 'ARTICLE',
           title: 'As 8 Características do Flow',
-          description: 'Como saber quando você está em flow.',
-          duration: '8 min',
-          xpReward: 45,
+          description: 'O checklist definitivo para identificar quando você está em estado de experiência ótima.',
+          duration: '10 min',
+          xpReward: 55,
           articleContent: `# As 8 Características do Estado de Flow
 
-Mihaly Csikszentmihalyi (pronuncia-se "tchik-sent-mi-rai") passou décadas estudando quando as pessoas se sentem mais vivas e engajadas. Ele chamou esse estado de "Flow" - uma experiência ótima de absorção total.
+Mihaly Csikszentmihalyi identificou oito características que definem a experiência de Flow. Quando várias delas estão presentes simultaneamente, você está no estado ótimo.
 
-## As 8 Características
+## 1. 🎯 Equilíbrio Desafio-Habilidade
+A atividade não pode ser fácil demais (tédio) nem difícil demais (ansiedade). O "sweet spot" é quando o desafio está **levemente acima** da sua habilidade atual.
 
-### 1. Equilíbrio Desafio-Habilidade
-A atividade não pode ser fácil demais (tédio) nem difícil demais (ansiedade). O "sweet spot" é quando o desafio está ligeiramente acima da sua habilidade atual.
+## 2. 🔀 Fusão de Ação e Consciência
+Você não está "pensando sobre" fazer a atividade - você está **fazendo**. O fazer e o ser se fundem em uma coisa só.
 
-### 2. Fusão de Ação e Consciência
-Você não está "pensando sobre" fazer a atividade - você está fazendo. O fazer e o ser se fundem.
-
-### 3. Metas Claras
+## 3. ✓ Metas Claras
 Você sabe exatamente o que precisa fazer a cada momento. Não há ambiguidade sobre o próximo passo.
 
-### 4. Feedback Imediato
-Você sabe instantaneamente se está indo bem. Um músico ouve as notas, um atleta sente o movimento.
+## 4. 📊 Feedback Imediato
+Você sabe instantaneamente se está indo bem. Um músico ouve as notas, um atleta sente o movimento, um programador vê o código funcionar.
 
-### 5. Concentração Intensa
-Sua atenção está totalmente focada no que está fazendo. Preocupações do dia a dia desaparecem.
+## 5. 🎯 Concentração Intensa
+Sua atenção está **totalmente focada** no que está fazendo. Preocupações do dia a dia desaparecem temporariamente.
 
-### 6. Sensação de Controle
-Você sente que pode lidar com a situação, mesmo que seja desafiadora.
+## 6. 🎮 Sensação de Controle
+Você sente que pode lidar com a situação, mesmo que seja desafiadora. Há um senso de competência e domínio.
 
-### 7. Perda da Autoconsciência
-Você para de se preocupar com como está parecendo ou o que os outros pensam.
+## 7. 👤 Perda da Autoconsciência
+Você para de se preocupar com como está parecendo ou o que os outros pensam. O "eu" observador desaparece.
 
-### 8. Distorção Temporal
-O tempo parece passar diferente - geralmente mais rápido, mas às vezes mais lento.
+## 8. ⏰ Distorção Temporal
+O tempo parece passar diferente - geralmente muito mais rápido, mas ocasionalmente mais lento em momentos cruciais.
 
-## Onde as Pessoas Encontram Flow
+---
 
-Csikszentmihalyi descobriu que flow acontece mais em:
-- Esportes e atividades físicas
-- Jogos e games
-- Criação artística
-- Trabalho desafiador
-- Conversas profundas
-- Hobbies que exigem habilidade
+## 📊 O Mapa do Flow
 
-## O Paradoxo do Flow
+| Desafio / Habilidade | Baixa Habilidade | Alta Habilidade |
+|----------------------|------------------|-----------------|
+| **Alto Desafio** | Ansiedade | **FLOW** ✨ |
+| **Baixo Desafio** | Apatia | Tédio |
 
-Curiosamente, as pessoas relatam mais experiências de flow no TRABALHO do que no lazer passivo (TV, scrolling). Mas quando perguntadas onde preferem estar, dizem "em casa relaxando".
+Para entrar em Flow, ajuste o desafio ou desenvolva a habilidade.
 
-Isso sugere que buscamos o que é fácil, não o que nos faz florescer.
-
-> "O melhor momento geralmente ocorre quando o corpo ou a mente de uma pessoa está esticado até seus limites em um esforço voluntário para realizar algo difícil e que vale a pena." - Csikszentmihalyi`
+**Fonte:** Csikszentmihalyi, M. (1990). Flow: The Psychology of Optimal Experience`
         },
         {
           id: 'eng-m1-c3',
+          type: 'EXERCISE',
+          title: 'Identificando Seu Flow',
+          description: 'Mapeie atividades que te colocam em estado de experiência ótima.',
+          duration: '12 min',
+          xpReward: 65,
+          exerciseInstructions: `## Mapeando Suas Experiências de Flow
+
+### Parte 1: Recall de Flow
+
+Liste 3 atividades onde você já experimentou perda da noção do tempo:
+
+1. _______________________
+2. _______________________
+3. _______________________
+
+---
+
+### Parte 2: Análise das 8 Características
+
+Para sua atividade FAVORITA acima, avalie (1-5):
+
+| Característica | Nota |
+|----------------|------|
+| Desafio equilibrado com habilidade | ___/5 |
+| Ação e consciência se fundem | ___/5 |
+| Metas são claras | ___/5 |
+| Feedback é imediato | ___/5 |
+| Concentração é total | ___/5 |
+| Sinto controle | ___/5 |
+| Perco autoconsciência | ___/5 |
+| Tempo se distorce | ___/5 |
+
+**Total:** ___/40
+
+---
+
+### Parte 3: Barreiras ao Flow
+
+O que te IMPEDE de entrar em Flow mais frequentemente?
+⬜ Distrações (celular, notificações)
+⬜ Atividade muito fácil (tédio)
+⬜ Atividade muito difícil (ansiedade)
+⬜ Metas confusas
+⬜ Falta de feedback
+⬜ Outro: _______________________
+
+---
+
+### Parte 4: Plano de Ação
+
+"Esta semana, vou criar uma oportunidade de Flow fazendo _______________________ por pelo menos 30 minutos sem interrupções."`
+        },
+        {
+          id: 'eng-m1-c4',
           type: 'QUIZ',
-          title: 'Quiz: Entendendo Flow',
-          description: 'Teste seu conhecimento sobre o estado de flow.',
+          title: 'Teste: Compreensão do Flow',
+          description: 'Verifique seu entendimento sobre as características do estado de Flow.',
           duration: '5 min',
           xpReward: 50,
           quizQuestions: [
             {
               id: 'flow-q1',
-              question: 'O que acontece quando o desafio é muito maior que a habilidade?',
-              options: ['Flow', 'Tédio', 'Ansiedade', 'Relaxamento'],
-              correctIndex: 2,
-              explanation: 'Quando o desafio excede muito a habilidade, sentimos ansiedade. Flow requer um equilíbrio onde o desafio está ligeiramente acima da habilidade.'
+              question: 'Qual é o "sweet spot" para entrar em Flow?',
+              options: [
+                'Quando a atividade é muito fácil',
+                'Quando o desafio está levemente acima da habilidade atual',
+                'Quando você está completamente relaxado',
+                'Quando há muita pressão externa'
+              ],
+              correctIndex: 1,
+              explanation: 'Flow ocorre quando o desafio está levemente acima da sua habilidade atual - nem tão fácil (tédio) nem impossível (ansiedade).',
+              source: 'Csikszentmihalyi, M. (1990). Flow'
             },
             {
               id: 'flow-q2',
-              question: 'Qual NÃO é uma característica do estado de flow?',
+              question: 'Por que o tempo parece "voar" durante o Flow?',
               options: [
-                'Concentração intensa',
-                'Multitasking eficiente',
-                'Perda da noção do tempo',
-                'Feedback imediato'
+                'Porque você está entediado',
+                'Porque toda sua capacidade de processamento está focada na atividade',
+                'Porque você está dormindo',
+                'Porque você está distraído'
               ],
               correctIndex: 1,
-              explanation: 'Flow requer foco total em uma única atividade. Multitasking é o oposto do estado de flow.'
-            },
-            {
-              id: 'flow-q3',
-              question: 'Segundo pesquisas, onde as pessoas experimentam mais flow?',
-              options: [
-                'Assistindo TV',
-                'Em redes sociais',
-                'No trabalho desafiador',
-                'Dormindo'
-              ],
-              correctIndex: 2,
-              explanation: 'Paradoxalmente, as pessoas relatam mais experiências de flow em atividades desafiadoras como trabalho do que em lazer passivo.'
-            }
-          ]
-        },
-        {
-          id: 'eng-m1-c4',
-          type: 'EXERCISE',
-          title: 'Mapeando Seu Flow',
-          description: 'Identifique atividades que te colocam em flow.',
-          duration: '10 min',
-          xpReward: 50,
-          exerciseInstructions: `## Mapeamento de Flow Pessoal
-
-### Parte 1: Identificando Experiências de Flow
-
-Pense nas últimas semanas. Liste 3 momentos em que você estava tão absorvido que perdeu a noção do tempo:
-
-**Momento 1:**
-Atividade: _______________________
-O que tornava desafiador: _______________________
-Que habilidade você usava: _______________________
-
-**Momento 2:**
-Atividade: _______________________
-O que tornava desafiador: _______________________
-Que habilidade você usava: _______________________
-
-**Momento 3:**
-Atividade: _______________________
-O que tornava desafiador: _______________________
-Que habilidade você usava: _______________________
-
-### Parte 2: Análise de Padrões
-
-O que essas 3 atividades têm em comum?
-_________________________________
-
-### Parte 3: O Gráfico Desafio x Habilidade
-
-Para cada atividade abaixo, marque onde você se sente:
-
-Trabalho/Estudo:
-⬜ Tédio (fácil demais)
-⬜ Flow (desafiador, mas possível)
-⬜ Ansiedade (difícil demais)
-
-Hobbies:
-⬜ Tédio
-⬜ Flow
-⬜ Ansiedade
-
-Redes Sociais:
-⬜ Tédio
-⬜ Flow
-⬜ Ansiedade
-
-### Parte 4: Plano de Ação
-
-Como você pode criar mais oportunidades de flow esta semana?
-
-Atividade que vou fazer: _______________________
-Quando: _______________________
-Como vou aumentar levemente o desafio: _______________________`
-        }
-      ]
-    },
-    {
-      id: 'eng-m2',
-      title: 'Entrando em Flow',
-      subtitle: 'Técnicas práticas para ativar o estado',
-      description: 'Aprenda protocolos concretos para facilitar a entrada no estado de flow.',
-      pillar: 'E',
-      icon: 'Play',
-      coverGradient: 'from-red-500 to-pink-500',
-      xpTotal: 280,
-      estimatedTime: '32 min',
-      contents: [
-        {
-          id: 'eng-m2-c1',
-          type: 'VIDEO',
-          title: 'Rituais de Entrada em Flow',
-          description: 'Como criar condições ideais para o flow acontecer.',
-          duration: '10 min',
-          xpReward: 50,
-          videoUrl: 'https://example.com/flow2'
-        },
-        {
-          id: 'eng-m2-c2',
-          type: 'ARTICLE',
-          title: 'O Protocolo Flow',
-          description: '5 passos para entrar em flow consistentemente.',
-          duration: '7 min',
-          xpReward: 40,
-          articleContent: `# O Protocolo Flow: 5 Passos para o Estado Ótimo
-
-Baseado em pesquisas de Steven Kotler e do Flow Research Collective, aqui está um protocolo prático para facilitar a entrada em flow.
-
-## Fase 1: LUTA (Struggle)
-
-Paradoxalmente, o flow geralmente é precedido por frustração. Seu cérebro precisa "carregar" o problema.
-
-- Enfrente o desafio diretamente
-- Aceite que vai ser difícil no início
-- Não desista nos primeiros 10-15 minutos
-
-## Fase 2: LIBERAÇÃO (Release)
-
-Depois de lutar, dê um passo atrás:
-- Faça uma pausa curta
-- Caminhe brevemente
-- Tome um café
-- Deixe o subconsciente trabalhar
-
-## Fase 3: FLOW
-
-Se as condições estiverem certas, o flow emerge naturalmente.
-
-## O Protocolo de 5 Passos
-
-### Passo 1: Elimine Distrações (5 min antes)
-- Celular em modo avião
-- Notificações desligadas
-- Ambiente organizado
-- Fones de ouvido (opcional: música instrumental)
-
-### Passo 2: Defina Uma Meta Clara
-- O que você vai produzir/fazer?
-- Como saberá que terminou?
-- Anote: "Nos próximos 60 min, vou ___"
-
-### Passo 3: Calibre o Desafio
-- Fácil demais? Aumente a complexidade ou velocidade
-- Difícil demais? Divida em partes menores
-- Ajuste até sentir um leve "stretch"
-
-### Passo 4: Use um Timer
-- Técnica Pomodoro: 25 min foco, 5 min pausa
-- Deep Work: 60-90 min de trabalho ininterrupto
-- Escolha e comprometa-se
-
-### Passo 5: Comece Pela Tarefa Mais Atraente
-- Momentum gera flow
-- Vitórias iniciais sustentam foco
-- Deixe o mais chato para depois (ou nunca)
-
-## Gatilhos de Flow
-
-### Externos:
-- Ambiente rico em novidade
-- Complexidade/imprevisibilidade
-- Risco (físico, social, criativo)
-
-### Internos:
-- Curiosidade intensa
-- Paixão pelo assunto
-- Clareza de propósito
-
-> "O flow é mais provável de acontecer quando você está fazendo sua atividade favorita." - Csikszentmihalyi`
-        },
-        {
-          id: 'eng-m2-c3',
-          type: 'EXERCISE',
-          title: 'Criando Seu Ritual de Flow',
-          description: 'Desenvolva uma rotina pessoal para entrar em flow.',
-          duration: '8 min',
-          xpReward: 55,
-          exerciseInstructions: `## Seu Ritual Personalizado de Flow
-
-### Parte 1: Preparação do Ambiente
-
-Onde você entrará em flow?
-Local: _______________________
-
-O que precisa remover:
-⬜ Celular da vista
-⬜ Notificações do computador
-⬜ Pessoas/interrupções
-⬜ Bagunça visual
-⬜ Outro: _______________________
-
-O que precisa adicionar:
-⬜ Fones de ouvido
-⬜ Água/café
-⬜ Iluminação adequada
-⬜ Música específica
-⬜ Outro: _______________________
-
-### Parte 2: Gatilho de Início
-
-Escolha um "ritual" de 2-3 minutos que sinalize ao cérebro: "agora começa o foco"
-
-Ideias: respiração, música específica, alongamento, frase
-
-Meu ritual será:
-_________________________________
-
-### Parte 3: A Sessão
-
-Duração planejada: ___ minutos
-Meta específica: _________________________________
-Como saberei que terminei: _________________________________
-
-### Parte 4: Calibração
-
-Se ficar TEDIOSO, vou:
-_________________________________
-
-Se ficar ANSIOSO, vou:
-_________________________________
-
-### Compromisso
-
-"Vou testar este ritual de flow na atividade _______ 
-no dia _______ às _______ horas."
-
-⬜ Compromisso aceito!`
-        },
-        {
-          id: 'eng-m2-c4',
-          type: 'QUIZ',
-          title: 'Quiz: Protocolos de Flow',
-          description: 'Teste seu conhecimento sobre como entrar em flow.',
-          duration: '5 min',
-          xpReward: 35,
-          quizQuestions: [
-            {
-              id: 'prot-q1',
-              question: 'Qual é geralmente a primeira fase antes do flow?',
-              options: ['Relaxamento', 'Luta/Frustração', 'Meditação', 'Sono'],
-              correctIndex: 1,
-              explanation: 'O flow geralmente é precedido por uma fase de "struggle" onde o cérebro carrega o problema. A frustração inicial é normal e esperada.'
-            },
-            {
-              id: 'prot-q2',
-              question: 'Por que usar um timer pode ajudar a entrar em flow?',
-              options: [
-                'Porque flow dura exatamente 25 minutos',
-                'Porque cria uma meta temporal clara e compromisso',
-                'Porque o som do timer ativa o flow',
-                'Porque flow não acontece sem timer'
-              ],
-              correctIndex: 1,
-              explanation: 'O timer cria uma meta clara e um compromisso de foco, ambos facilitadores do flow. A duração específica varia de pessoa para pessoa.'
+              explanation: 'Durante o Flow, toda a capacidade de processamento (110 bits/s) é usada na tarefa, não sobrando recursos para monitorar o tempo.',
+              source: 'Csikszentmihalyi, M. (1990). Flow'
             }
           ]
         }
@@ -1759,342 +1845,154 @@ no dia _______ às _______ horas."
 
 // ============================================
 // COURSE 4: RELACIONAMENTOS (R)
+// Baseado no Estudo de Harvard e pesquisas de conexão
 // ============================================
 const COURSE_RELATIONSHIPS: Course = {
   id: 'relationships',
-  title: 'Conexões que Nutrem',
-  subtitle: 'Construa relacionamentos significativos',
-  description: 'Aprenda a ciência por trás de relacionamentos saudáveis e técnicas para criar conexões profundas e duradouras.',
+  title: 'A Ciência da Conexão Humana',
+  subtitle: 'Relacionamentos que Nutrem e Curam',
+  description: 'Do maior estudo longitudinal sobre felicidade às pesquisas sobre vulnerabilidade de Brené Brown - descubra como construir conexões que realmente importam.',
   pillar: 'R',
   icon: 'Heart',
   difficulty: 'INICIANTE',
-  totalXp: 800,
-  totalTime: '1h 30min',
+  totalXp: 1600,
+  totalTime: '3h',
   modules: [
     {
       id: 'rel-m1',
-      title: 'A Ciência da Conexão',
-      subtitle: 'Por que relacionamentos importam tanto',
-      description: 'Descubra o impacto dos relacionamentos na saúde, felicidade e longevidade.',
+      title: 'O Poder da Vulnerabilidade',
+      subtitle: 'Brené Brown e a Coragem de Ser Imperfeito',
+      description: 'A pesquisadora que descobriu que a vulnerabilidade não é fraqueza - é o berço da criatividade, do amor e do pertencimento.',
       pillar: 'R',
-      icon: 'Users',
+      icon: 'Heart',
       coverGradient: 'from-rose-500 to-pink-600',
-      xpTotal: 280,
-      estimatedTime: '30 min',
+      xpTotal: 420,
+      estimatedTime: '48 min',
       contents: [
         {
           id: 'rel-m1-c1',
           type: 'VIDEO',
-          title: 'O Estudo de Harvard de 85 Anos',
-          description: 'O maior estudo sobre felicidade e o que ele revela sobre relacionamentos.',
-          duration: '12 min',
-          xpReward: 55,
-          videoUrl: 'https://example.com/relationships1'
+          title: 'Brené Brown: O Poder da Vulnerabilidade',
+          description: 'Uma das palestras TED mais assistidas da história explica por que se permitir ser visto verdadeiramente é o caminho para a conexão.',
+          duration: '20 min',
+          xpReward: 85,
+          videoUrl: 'https://www.youtube.com/watch?v=iCvmsMzlF7o',
+          scientificSource: 'TED2010 - Brené Brown, University of Houston'
         },
         {
           id: 'rel-m1-c2',
           type: 'ARTICLE',
-          title: 'Solidão: A Epidemia Silenciosa',
-          description: 'Os efeitos devastadores do isolamento social na saúde.',
-          duration: '6 min',
-          xpReward: 40,
-          articleContent: `# Solidão: Tão Prejudicial Quanto Fumar 15 Cigarros por Dia
+          title: 'Pessoas Plenas (Wholehearted)',
+          description: 'O que diferencia pessoas com forte senso de amor e pertencimento daquelas que lutam por isso.',
+          duration: '10 min',
+          xpReward: 55,
+          scientificSource: 'Brown, B. (2010). The Gifts of Imperfection',
+          articleContent: `# O Que Diferencia Pessoas "Plenas" (Wholehearted)
 
-O Harvard Study of Adult Development acompanhou 724 homens por 85 anos para responder: o que faz uma vida boa?
+Brené Brown passou anos pesquisando vergonha e vulnerabilidade. Ela descobriu algo inesperado sobre conexão humana.
 
-## A Descoberta Surpreendente
+## 🔍 A Pergunta Central
 
-Não foi dinheiro. Não foi fama. Não foi trabalhar mais.
+"O que diferencia pessoas que têm um forte senso de amor e pertencimento daquelas que lutam por isso?"
 
-> "Relacionamentos bons nos mantêm mais felizes e mais saudáveis. Ponto final." - Robert Waldinger, diretor do estudo
+Após anos de pesquisa qualitativa, a resposta surpreendeu:
 
-## Os Dados São Claros
+**Uma única variável:** A crença de que são **dignas** de amor e pertencimento.
 
-### Impacto na Saúde Física
-- Solidão é tão prejudicial quanto fumar 15 cigarros/dia
-- Solidão aumenta risco de demência em 50%
-- Relacionamentos positivos predizem menor declínio cognitivo
-- Conexão social fortalece o sistema imunológico
+---
 
-### Impacto na Longevidade
-- Pessoas com fortes laços sociais vivem mais
-- Casamentos felizes aos 50 predizem saúde aos 80
-- Qualidade > quantidade de relacionamentos
+## 💫 Características das Pessoas "Plenas"
 
-### Impacto na Felicidade
-- Maior preditor de felicidade: qualidade dos relacionamentos
-- Pessoas solitárias têm 3x mais risco de depressão
-- Conexão social é básica humana (não luxo)
+Brown chamou de "Wholehearted" (de coração pleno) as pessoas que:
 
-## A Qualidade é o Que Importa
+### 1. Têm Coragem
+Não coragem no sentido heroico, mas coragem de ser **imperfeito**.
+- Etimologia: "cor" (latim) = coração
+- Significado original: contar a história de quem você é com todo o coração
 
-O estudo descobriu que não é o número de amigos ou se você está em um relacionamento que importa. É a QUALIDADE das conexões.
+### 2. Praticam Compaixão Consigo
+Antes de serem gentis com outros, são gentis consigo mesmas.
+> "Não posso praticar compaixão com outros se eu me trato com dureza."
 
-### Relacionamentos de Alta Qualidade:
-- Você pode contar com a pessoa em tempos difíceis
-- Há respeito mútuo
-- Você pode ser autêntico
-- Há mais interações positivas que negativas
+### 3. Abraçam a Vulnerabilidade
+**Não como fraqueza, mas como necessária.**
+- Permitem-se ser vistas verdadeiramente
+- Amam com todo o coração sem garantia de retorno
+- Arriscam-se a serem rejeitadas
 
-### Sinais de Alerta:
-- Sentir-se sozinho mesmo acompanhado
-- Conflitos constantes e não resolvidos
-- Falta de reciprocidade
-- Sensação de ter que "atuar" para agradar
+---
 
-## O Paradoxo Moderno
+## 🚫 O Problema do Entorpecimento
 
-Estamos mais "conectados" que nunca (redes sociais, mensagens) e mais solitários que nunca. Conexão digital não substitui conexão real.
+Brown descobriu que não podemos entorpecer emoções seletivamente:
 
-> "As pessoas mais felizes aos 80 foram as que aos 50 investiram ativamente em seus relacionamentos." - Harvard Study`
+> "Você não pode entorpecer o medo e a vergonha sem também entorpecer a alegria e a gratidão."
+
+Quando tentamos nos proteger da dor através de:
+- Álcool, comida, compras
+- Certeza absoluta (eliminar incerteza)
+- Perfeccionismo
+- Controle excessivo
+
+...acabamos também diminuindo nossa capacidade de alegria.
+
+---
+
+## 💝 A Essência
+
+> "Vulnerabilidade não é fraqueza. [...] É o berço da alegria, da criatividade, do pertencimento, do amor."
+
+Para ser verdadeiramente conectado, você precisa ser verdadeiramente **visto**.
+
+**Fonte:** Brown, B. (2012). Daring Greatly: How the Courage to Be Vulnerable Transforms the Way We Live, Love, Parent, and Lead`
         },
         {
           id: 'rel-m1-c3',
-          type: 'EXERCISE',
-          title: 'Mapeamento de Conexões',
-          description: 'Avalie a qualidade das suas relações principais.',
-          duration: '8 min',
-          xpReward: 50,
-          exerciseInstructions: `## Mapeamento de Conexões Sociais
-
-### Parte 1: Seus Círculos
-
-**Círculo Íntimo** (3-5 pessoas mais próximas):
-1. _______________________
-2. _______________________
-3. _______________________
-4. _______________________
-5. _______________________
-
-**Círculo de Amizades** (5-15 amigos próximos):
-Liste pelo menos 5: _______________________
-
-**Círculo Social Amplo** (conhecidos, colegas):
-Aproximadamente quantos: ___
-
-### Parte 2: Avaliação de Qualidade
-
-Para CADA pessoa do círculo íntimo, avalie (1-5):
-
-Pessoa 1: _______________
-- Posso contar em momentos difíceis? ___
-- Me sinto eu mesmo(a) com ela? ___
-- Há mais interações positivas que negativas? ___
-- Há reciprocidade (eu dou e recebo)? ___
-
-[Repita para cada pessoa do círculo íntimo]
-
-### Parte 3: Identificando Lacunas
-
-Onde você sente mais solidão?
-⬜ Em casa
-⬜ No trabalho/escola
-⬜ Em momentos de dificuldade
-⬜ No dia a dia geral
-⬜ Outro: _______________
-
-### Parte 4: Ação
-
-Uma pessoa que eu quero me conectar mais:
-_______________
-
-Uma ação concreta para esta semana:
-_______________`
+          type: 'REFLECTION',
+          title: 'Reflexão: Sua Relação com Vulnerabilidade',
+          description: 'Explore como você lida com vulnerabilidade em diferentes áreas da vida.',
+          duration: '12 min',
+          xpReward: 55,
+          reflectionPrompts: [
+            'Em que situações você usa "armaduras" para se proteger de ser visto verdadeiramente? (trabalho, relacionamentos, família)',
+            'Qual é a história que você conta sobre si mesmo quando sente vergonha? ("Não sou bom o suficiente", "Quem sou eu para...", etc.)',
+            'Pense em um momento de vulnerabilidade que se transformou em conexão profunda. O que você arrisquou?',
+            'O que você faria de diferente se acreditasse genuinamente que é digno de amor e pertencimento?'
+          ]
         },
         {
           id: 'rel-m1-c4',
           type: 'QUIZ',
-          title: 'Quiz: Ciência dos Relacionamentos',
-          description: 'Teste seu conhecimento sobre conexão social.',
+          title: 'Teste: Vulnerabilidade e Conexão',
+          description: 'Verifique seu entendimento sobre as descobertas de Brené Brown.',
           duration: '5 min',
-          xpReward: 35,
-          quizQuestions: [
-            {
-              id: 'rel-q1',
-              question: 'Segundo o Harvard Study, qual o maior preditor de felicidade aos 80 anos?',
-              options: ['Sucesso financeiro', 'Qualidade dos relacionamentos', 'Saúde física', 'Realização profissional'],
-              correctIndex: 1,
-              explanation: 'O estudo de 85 anos de Harvard descobriu que a qualidade dos relacionamentos aos 50 anos era o maior preditor de felicidade e saúde aos 80.'
-            },
-            {
-              id: 'rel-q2',
-              question: 'Solidão é tão prejudicial à saúde quanto:',
-              options: ['Não fazer exercício', 'Fumar 15 cigarros por dia', 'Beber 2 litros de refrigerante', 'Dormir 5 horas por noite'],
-              correctIndex: 1,
-              explanation: 'Pesquisas mostram que solidão crônica tem impacto na saúde comparável a fumar 15 cigarros por dia.'
-            }
-          ]
-        }
-      ]
-    },
-    {
-      id: 'rel-m2',
-      title: 'Escuta Ativa e Empatia',
-      subtitle: 'A arte de realmente ouvir',
-      description: 'Desenvolva habilidades de escuta que criam conexão profunda.',
-      pillar: 'R',
-      icon: 'Ear',
-      coverGradient: 'from-pink-500 to-purple-500',
-      xpTotal: 260,
-      estimatedTime: '28 min',
-      contents: [
-        {
-          id: 'rel-m2-c1',
-          type: 'VIDEO',
-          title: 'Escuta Ativa vs Escuta Passiva',
-          description: 'A diferença entre ouvir e realmente escutar.',
-          duration: '8 min',
-          xpReward: 45,
-          videoUrl: 'https://example.com/listening1'
-        },
-        {
-          id: 'rel-m2-c2',
-          type: 'ARTICLE',
-          title: 'Os 5 Níveis de Escuta',
-          description: 'Do ignorar ao escutar empático.',
-          duration: '6 min',
-          xpReward: 35,
-          articleContent: `# Os 5 Níveis de Escuta
-
-Stephen Covey identificou que existem diferentes níveis de "escuta", e a maioria de nós opera nos níveis mais baixos.
-
-## Nível 1: IGNORAR
-Não prestar atenção. Olhar o celular enquanto alguém fala.
-
-## Nível 2: FINGIR ESCUTAR
-"Uhum, uhum" sem realmente processar. Pensando em outra coisa.
-
-## Nível 3: ESCUTA SELETIVA
-Ouvir apenas partes que interessam. Filtrar informação.
-
-## Nível 4: ESCUTA ATENTA
-Prestar atenção às palavras, mas ainda focado em si: "O que vou responder?"
-
-## Nível 5: ESCUTA EMPÁTICA
-O nível mais profundo. Ouvir para ENTENDER, não para responder. Ver o mundo pelos olhos do outro.
-
----
-
-## Técnicas de Escuta Empática
-
-### 1. Presença Total
-- Guarde o celular
-- Faça contato visual
-- Incline-se levemente para frente
-- Evite interromper
-
-### 2. Reflexão
-Repita o que ouviu com suas palavras:
-"Então o que você está dizendo é que..."
-"Parece que você está sentindo..."
-
-### 3. Validação
-Reconheça as emoções antes de oferecer soluções:
-"Faz total sentido você se sentir assim"
-"Qualquer um ficaria frustrado com isso"
-
-### 4. Perguntas Abertas
-- "Como você se sentiu quando isso aconteceu?"
-- "O que seria mais útil para você agora?"
-- "Conta mais sobre isso..."
-
-### 5. Silêncio Confortável
-Não preencha cada pausa. Dê espaço para a pessoa processar.
-
-## O Erro Comum: Aconselhar Rápido
-
-Quando alguém compartilha um problema, nosso instinto é resolver. Mas frequentemente, a pessoa só quer ser ouvida.
-
-Antes de dar conselhos, pergunte:
-"Você quer que eu só escute, ou quer sugestões?"
-
-> "A maioria das pessoas não escuta para entender; escuta para responder." - Stephen Covey`
-        },
-        {
-          id: 'rel-m2-c3',
-          type: 'EXERCISE',
-          title: 'Prática de Escuta Empática',
-          description: 'Exercício guiado para desenvolver escuta profunda.',
-          duration: '8 min',
           xpReward: 50,
-          exerciseInstructions: `## Laboratório de Escuta Empática
-
-### Parte 1: Autoavaliação Honesta
-
-Em conversas recentes, qual nível de escuta você geralmente pratica?
-
-⬜ Nível 1 - Ignorar (distraído)
-⬜ Nível 2 - Fingir (uhum, uhum)
-⬜ Nível 3 - Seletiva (só o interessante)
-⬜ Nível 4 - Atenta (mas pensando na resposta)
-⬜ Nível 5 - Empática (para entender)
-
-### Parte 2: Barreiras Identificadas
-
-O que te impede de escutar mais profundamente?
-
-⬜ Pressa / falta de tempo
-⬜ Celular / distrações
-⬜ Querer resolver rápido
-⬜ Julgamento interno
-⬜ Pensando no que vou responder
-⬜ Outro: _______________
-
-### Parte 3: O Desafio da Semana
-
-**Escolha UMA conversa** nos próximos dias para praticar escuta de nível 5:
-
-Com quem: _______________
-Quando: _______________
-
-Durante a conversa, vou:
-⬜ Guardar o celular completamente
-⬜ Fazer contato visual
-⬜ Não interromper
-⬜ Usar reflexão ("Então você está dizendo...")
-⬜ Validar antes de aconselhar
-⬜ Perguntar: "Quer que eu só escute ou quer sugestões?"
-
-### Parte 4: Pós-Conversa
-
-Após praticar, responda:
-- Como a pessoa reagiu?
-- O que você notou de diferente?
-- Como você se sentiu?
-
-⬜ Aceito o desafio!`
-        },
-        {
-          id: 'rel-m2-c4',
-          type: 'QUIZ',
-          title: 'Quiz: Escuta Ativa',
-          description: 'Teste suas habilidades de escuta.',
-          duration: '5 min',
-          xpReward: 30,
           quizQuestions: [
             {
-              id: 'listen-q1',
-              question: 'Qual é a característica principal da escuta empática?',
+              id: 'bb-q1',
+              question: 'Segundo Brené Brown, o que diferencia pessoas com forte senso de amor e pertencimento?',
               options: [
-                'Oferecer soluções rapidamente',
-                'Ouvir para entender, não para responder',
-                'Fazer muitas perguntas',
-                'Concordar com tudo que a pessoa diz'
+                'São mais extrovertidas',
+                'Têm mais amigos',
+                'Acreditam que são dignas de amor e pertencimento',
+                'Nunca sentem vergonha'
               ],
-              correctIndex: 1,
-              explanation: 'A escuta empática foca em compreender profundamente a perspectiva do outro, não em preparar sua resposta ou solução.'
+              correctIndex: 2,
+              explanation: 'A única variável que diferencia essas pessoas é a crença de que são dignas de amor e pertencimento - não a ausência de vulnerabilidade.',
+              source: 'TED2010 - Brené Brown'
             },
             {
-              id: 'listen-q2',
-              question: 'Antes de dar conselhos, o que você deve perguntar?',
+              id: 'bb-q2',
+              question: 'O que Brené Brown descobriu sobre entorpecer emoções?',
               options: [
-                '"Posso ser honesto com você?"',
-                '"Você quer que eu só escute ou quer sugestões?"',
-                '"Você já tentou resolver sozinho?"',
-                '"Isso é urgente?"'
+                'Podemos escolher quais emoções entorpecer',
+                'Não podemos entorpecer seletivamente - bloqueamos todas juntas',
+                'Só emoções negativas podem ser entorpecidas',
+                'Entorpecer emoções não tem consequências'
               ],
               correctIndex: 1,
-              explanation: 'Perguntar se a pessoa quer só ser ouvida ou quer sugestões respeita a autonomia dela e frequentemente, escuta é tudo que precisam.'
+              explanation: 'Brown descobriu que quando entorpecemos emoções difíceis (medo, vergonha), também entorpecemos alegria e gratidão. Não há seleção.',
+              source: 'Brown, B. (2010). The Gifts of Imperfection'
             }
           ]
         }
@@ -2108,138 +2006,194 @@ Após praticar, responda:
 // ============================================
 const COURSE_MEANING: Course = {
   id: 'meaning-purpose',
-  title: 'Encontrando Propósito',
-  subtitle: 'Viva com significado',
-  description: 'Descubra o que dá sentido à sua vida e aprenda a conectar suas ações diárias a algo maior que você mesmo.',
+  title: 'Propósito e Significado',
+  subtitle: 'Encontrando Seu "Porquê"',
+  description: 'Do legado de Viktor Frankl às pesquisas modernas sobre propósito - descubra como encontrar e viver uma vida significativa.',
   pillar: 'M',
   icon: 'Compass',
   difficulty: 'INTERMEDIÁRIO',
-  totalXp: 750,
-  totalTime: '1h 25min',
+  totalXp: 1200,
+  totalTime: '2h 20min',
   modules: [
     {
       id: 'mean-m1',
-      title: 'O Que É Significado?',
-      subtitle: 'Além da felicidade hedônica',
-      description: 'Entenda a diferença entre prazer momentâneo e uma vida com propósito.',
+      title: 'Os Hábitos da Felicidade',
+      subtitle: 'Matthieu Ricard - O Homem Mais Feliz do Mundo',
+      description: 'O monge budista e geneticista que a neurociência identificou como "o homem mais feliz do mundo" ensina que a felicidade é uma habilidade treinável.',
       pillar: 'M',
-      icon: 'Compass',
+      icon: 'Sparkles',
       coverGradient: 'from-emerald-500 to-teal-600',
-      xpTotal: 250,
-      estimatedTime: '28 min',
+      xpTotal: 380,
+      estimatedTime: '44 min',
       contents: [
         {
           id: 'mean-m1-c1',
           type: 'VIDEO',
-          title: 'Viktor Frankl e a Busca por Sentido',
-          description: 'Como um sobrevivente do Holocausto revolucionou a psicologia.',
-          duration: '10 min',
-          xpReward: 50,
-          videoUrl: 'https://example.com/meaning1'
+          title: 'Matthieu Ricard: Os Hábitos da Felicidade',
+          description: 'O monge budista que a ciência chamou de "o homem mais feliz do mundo" explica que a felicidade é uma habilidade, não um traço fixo.',
+          duration: '21 min',
+          xpReward: 80,
+          videoUrl: 'https://www.youtube.com/watch?v=vbLEf4HR74E',
+          scientificSource: 'TED2004 - Matthieu Ricard'
         },
         {
           id: 'mean-m1-c2',
           type: 'ARTICLE',
-          title: 'Felicidade vs Significado',
-          description: 'Por que às vezes fazer o difícil nos traz mais realização.',
-          duration: '7 min',
-          xpReward: 40,
-          articleContent: `# Felicidade vs Significado: A Diferença Que Importa
+          title: 'Sukha: A Felicidade Profunda',
+          description: 'A diferença entre prazer efêmero e florescimento duradouro segundo tradições contemplativas e neurociência.',
+          duration: '9 min',
+          xpReward: 50,
+          scientificSource: 'Ricard, M. (2007). Happiness: A Guide to Developing Life\'s Most Important Skill',
+          articleContent: `# Sukha: A Felicidade Profunda
 
-Viktor Frankl sobreviveu a 4 campos de concentração nazistas. Após a libertação, escreveu "Em Busca de Sentido", um dos livros mais influentes do século XX.
+Matthieu Ricard não é apenas um monge budista - é um geneticista treinado (Ph.D. em biologia molecular) que dedicou 50 anos à prática contemplativa.
 
-## A Grande Descoberta de Frankl
+Quando pesquisadores de neurociência mediram sua atividade cerebral, encontraram níveis de ativação no córtex pré-frontal esquerdo (associado a emoções positivas) **fora da curva normal**.
 
-Nos campos, Frankl observou que os prisioneiros que sobreviviam não eram necessariamente os mais fortes fisicamente. Eram os que encontravam um SENTIDO para continuar.
+## 🧘 A Tese Central
 
-> "Quem tem um 'porquê' viver pode suportar quase qualquer 'como'." - Nietzsche (citado por Frankl)
+> "A felicidade não é uma sucessão de experiências prazerosas. É uma **maneira de ser**."
 
-## Felicidade ≠ Significado
+Ricard distingue entre:
 
-Pesquisas modernas distinguem dois tipos de bem-estar:
+| Prazer (Hedonia) | Sukha (Eudaimonia) |
+|------------------|---------------------|
+| Efêmero | Duradouro |
+| Depende de circunstâncias | Independente de circunstâncias |
+| Se esgota com o uso | Cresce com a prática |
+| Satisfação sensorial | Florescimento profundo |
 
-### Bem-Estar Hedônico (Felicidade)
-- Prazer no momento
-- Ausência de dor
-- Experiências positivas
-- Foco no EU
+---
 
-### Bem-Estar Eudaimônico (Significado)
-- Propósito maior
-- Crescimento pessoal
-- Contribuição para outros
-- Foco ALÉM do EU
+## 🧠 Neuroplasticidade e Treinamento Mental
 
-## A Pesquisa Surpreendente
+O argumento central de Ricard:
 
-Estudos mostram que:
+> "Nós gastamos tanta energia tentando consertar o mundo exterior... Se transformarmos nossa maneira de perceber as coisas, transformamos a qualidade de nossas vidas. E essa mudança é possível. É o **treinamento da mente**."
 
-1. **Pais de crianças pequenas** têm mais significado, mas menos felicidade hedônica (menos sono, mais estresse, mas mais propósito)
+A mente é a **tradutora da realidade**. Duas pessoas vivem a mesma situação e experimentam reações completamente diferentes.
 
-2. **Ajudar outros** pode diminuir felicidade momentânea (é trabalhoso) mas aumenta significado
+A meditação não é escapismo - é treinar o "músculo" da atenção, compaixão e equanimidade.
 
-3. **Desafios significativos** reduzem prazer imediato mas aumentam satisfação com a vida
+---
 
-4. **Pessoas com muito significado** lidam melhor com adversidades
+## 📊 A Ciência Por Trás
 
-## As 3 Fontes de Significado (Frankl)
+Estudos com meditadores experientes mostram:
+- Aumento de volume no córtex pré-frontal
+- Maior ativação de áreas ligadas a empatia
+- Redução da reatividade da amígdala
+- Maior conectividade entre regiões cerebrais
 
-### 1. Trabalho Criativo
-Criar algo, contribuir com o mundo. Pode ser arte, ciência, negócio, ou simplesmente fazer bem feito o que você faz.
+Não é magia - é neuroplasticidade em ação.
 
-### 2. Experiências e Encontros
-Conexões profundas, beleza, amor, natureza, arte. Momentos de transcendência.
+---
 
-### 3. Atitude Diante do Sofrimento
-Mesmo em situações que não podemos mudar, podemos escolher nossa resposta. "A última liberdade humana."
+## 🔑 A Prática Diária
 
-> "O sentido da vida difere de pessoa para pessoa, de dia para dia, de hora para hora." - Viktor Frankl`
+Ricard sugere começar com 10-15 minutos diários de:
+1. **Atenção plena** - Foco na respiração, retornando gentilmente quando a mente vagueia
+2. **Compaixão (Metta)** - Cultivar desejo de bem-estar para si, próximos, neutros, difíceis, todos os seres
+
+> "Podemos mudar a estrutura do cérebro treinando qualidades como benevolência e atenção plena."
+
+**Fonte:** Ricard, M., Lutz, A., & Davidson, R. J. (2014). Mind of the meditator. Scientific American, 311(5), 38-45.`
         },
         {
           id: 'mean-m1-c3',
-          type: 'REFLECTION',
-          title: 'Reflexão: Seu Propósito',
-          description: 'Explore o que dá sentido à sua vida.',
-          duration: '8 min',
-          xpReward: 45,
-          reflectionPrompts: [
-            'Se você pudesse mudar uma coisa no mundo, o que seria? Por quê isso importa para você?',
-            'Pense em um momento em que você se sentiu profundamente realizado. O que você estava fazendo? O que isso diz sobre seus valores?',
-            'Imagine que você tem 90 anos, olhando para sua vida. O que você espera ter feito que realmente importou?',
-            'Quem são as pessoas que você mais admira? Que qualidades elas têm que você gostaria de desenvolver?'
-          ]
+          type: 'EXERCISE',
+          title: 'Meditação de Compaixão (Metta)',
+          description: 'Pratique a técnica que os estudos científicos mostram aumentar bem-estar e conexão.',
+          duration: '10 min',
+          xpReward: 60,
+          exerciseInstructions: `## Meditação de Amor-Bondade (Metta Bhavana)
+
+**Base Científica:** Estudos de Barbara Fredrickson (UNC) mostram que apenas 7 semanas de prática de Metta aumentam emoções positivas, conexões sociais e saúde física.
+
+### Instruções:
+
+**Preparação (1 min):**
+- Sente-se confortavelmente
+- Feche os olhos ou mantenha olhar suave no chão
+- Respire naturalmente 3 vezes
+
+---
+
+**Etapa 1: Para Si Mesmo (2 min)**
+Repita mentalmente (ou em voz baixa):
+> "Que eu seja feliz.
+> Que eu seja saudável.
+> Que eu viva com facilidade.
+> Que eu esteja livre de sofrimento."
+
+Sinta as palavras como um desejo genuíno.
+
+---
+
+**Etapa 2: Para Alguém Querido (2 min)**
+Visualize alguém que você ama:
+> "Que [nome] seja feliz.
+> Que [nome] seja saudável.
+> Que [nome] viva com facilidade.
+> Que [nome] esteja livre de sofrimento."
+
+---
+
+**Etapa 3: Para Alguém Neutro (2 min)**
+Pense em alguém que você não conhece bem (vizinho, barista):
+> "Que esta pessoa seja feliz.
+> Que esta pessoa seja saudável..."
+
+---
+
+**Etapa 4: Para Todos os Seres (2 min)**
+Expanda para toda a humanidade:
+> "Que todos os seres sejam felizes.
+> Que todos os seres sejam saudáveis.
+> Que todos os seres vivam com facilidade.
+> Que todos os seres estejam livres de sofrimento."
+
+---
+
+**Encerramento (1 min):**
+Respire profundamente 3 vezes.
+Note como você se sente.
+
+**Fonte:** Fredrickson, B. L., et al. (2008). Open hearts build lives. Journal of Personality and Social Psychology.`
         },
         {
           id: 'mean-m1-c4',
           type: 'QUIZ',
-          title: 'Quiz: Significado e Propósito',
-          description: 'Teste seu entendimento sobre bem-estar eudaimônico.',
+          title: 'Teste: Treinamento Mental e Felicidade',
+          description: 'Verifique seu entendimento sobre as ideias de Matthieu Ricard.',
           duration: '5 min',
-          xpReward: 35,
+          xpReward: 50,
           quizQuestions: [
             {
-              id: 'mean-q1',
-              question: 'Segundo Viktor Frankl, qual a última liberdade humana?',
+              id: 'mr-q1',
+              question: 'Qual a diferença entre "prazer" e "sukha" segundo Matthieu Ricard?',
               options: [
-                'Escolher onde viver',
-                'Escolher nossa resposta às circunstâncias',
-                'Escolher nossa profissão',
-                'Escolher nossos amigos'
+                'São a mesma coisa',
+                'Prazer é efêmero e se esgota; sukha é profundo e cresce com a prática',
+                'Sukha é apenas para monges',
+                'Prazer é melhor porque é mais intenso'
               ],
               correctIndex: 1,
-              explanation: 'Mesmo em situações que não podemos controlar, Frankl descobriu que podemos escolher nossa atitude e resposta - essa é a "última liberdade humana".'
+              explanation: 'Ricard distingue entre prazer (hedonia, efêmero, dependente de circunstâncias) e sukha (florescimento profundo, duradouro, independente de circunstâncias).',
+              source: 'TED2004 - Matthieu Ricard'
             },
             {
-              id: 'mean-q2',
-              question: 'Qual afirmação sobre pais de crianças pequenas é verdadeira segundo pesquisas?',
+              id: 'mr-q2',
+              question: 'Por que Matthieu Ricard argumenta que a felicidade é uma "habilidade"?',
               options: [
-                'Têm mais felicidade e menos significado',
-                'Têm menos felicidade e menos significado',
-                'Têm menos felicidade hedônica mas mais significado',
-                'Têm igual felicidade e significado que não-pais'
+                'Porque algumas pessoas nascem com ela',
+                'Porque pode ser treinada através da meditação e a neuroplasticidade prova isso',
+                'Porque só pessoas talentosas conseguem',
+                'Porque é determinada geneticamente'
               ],
-              correctIndex: 2,
-              explanation: 'Pais de crianças pequenas reportam menos felicidade hedônica (menos sono, mais estresse) mas maior senso de significado e propósito.'
+              correctIndex: 1,
+              explanation: 'Ricard demonstra que a mente pode ser treinada como um músculo. Estudos de neuroimagem mostram mudanças estruturais no cérebro de meditadores.',
+              source: 'Ricard, Lutz & Davidson (2014). Mind of the meditator'
             }
           ]
         }
@@ -2253,187 +2207,208 @@ Mesmo em situações que não podemos mudar, podemos escolher nossa resposta. "A
 // ============================================
 const COURSE_ACCOMPLISHMENT: Course = {
   id: 'accomplishment',
-  title: 'Mentalidade de Conquista',
-  subtitle: 'Alcance seus objetivos',
-  description: 'Desenvolva grit, estabeleça metas efetivas e construa uma relação saudável com realização e sucesso.',
+  title: 'Garra e Realização',
+  subtitle: 'A Psicologia do Sucesso Sustentável',
+  description: 'Angela Duckworth revela que o maior preditor de sucesso não é talento - é garra. Tim Urban explica a procrastinação. Tim Ferriss ensina a vencer o medo.',
   pillar: 'A',
   icon: 'Trophy',
   difficulty: 'INTERMEDIÁRIO',
-  totalXp: 780,
-  totalTime: '1h 30min',
+  totalXp: 1400,
+  totalTime: '2h 40min',
   modules: [
     {
       id: 'acc-m1',
-      title: 'Grit: Paixão e Perseverança',
-      subtitle: 'O que realmente prediz sucesso',
-      description: 'Descubra por que grit é mais importante que talento e como desenvolvê-lo.',
+      title: 'Garra: Paixão e Perseverança',
+      subtitle: 'Angela Duckworth e a Ciência do Sucesso',
+      description: 'A psicóloga que descobriu que garra prediz sucesso melhor que QI, talento ou qualquer outro fator.',
       pillar: 'A',
       icon: 'Target',
       coverGradient: 'from-blue-500 to-indigo-600',
-      xpTotal: 280,
-      estimatedTime: '32 min',
+      xpTotal: 380,
+      estimatedTime: '44 min',
       contents: [
         {
           id: 'acc-m1-c1',
           type: 'VIDEO',
-          title: 'Angela Duckworth e a Ciência do Grit',
-          description: 'Por que perseverança supera talento.',
-          duration: '10 min',
-          xpReward: 50,
-          videoUrl: 'https://example.com/grit1'
+          title: 'Angela Duckworth: Garra - O Poder da Paixão e Perseverança',
+          description: 'A psicóloga revela sua descoberta: garra, não talento, é o maior preditor de sucesso em todas as áreas da vida.',
+          duration: '6 min',
+          xpReward: 60,
+          videoUrl: 'https://www.youtube.com/watch?v=H14bBuluwB8',
+          scientificSource: 'TED2013 - Angela Duckworth, University of Pennsylvania'
         },
         {
           id: 'acc-m1-c2',
           type: 'ARTICLE',
-          title: 'O Poder do Grit',
-          description: 'Como desenvolver paixão e perseverança de longo prazo.',
-          duration: '8 min',
-          xpReward: 45,
-          articleContent: `# Grit: O Preditor Oculto do Sucesso
+          title: 'A Equação do Sucesso',
+          description: 'Por que o esforço conta duas vezes na fórmula de Duckworth para conquistas.',
+          duration: '9 min',
+          xpReward: 50,
+          scientificSource: 'Duckworth, A. (2016). Grit: The Power of Passion and Perseverance',
+          articleContent: `# A Equação do Sucesso Segundo Angela Duckworth
 
-Angela Duckworth estudou West Point, Spelling Bee, escolas em bairros pobres e vendedores. Em TODOS os contextos, encontrou o mesmo padrão.
+Angela Duckworth deixou uma carreira de consultoria para se tornar professora de matemática. Lá, ela notou algo estranho: os alunos mais talentosos nem sempre tinham as melhores notas.
 
-## Grit > Talento
+Isso a levou a pesquisar o que realmente prediz sucesso.
 
-Grit é a combinação de:
-1. **Paixão** - Interesse duradouro por algo
-2. **Perseverança** - Continuar mesmo quando é difícil
+## 🔬 A Descoberta
 
-### Os Dados
+Estudando cadetes militares, professores novatos, vendedores e estudantes do National Spelling Bee, Duckworth encontrou um padrão:
 
-- Cadetes com mais grit tinham mais chance de completar o brutal treinamento de verão em West Point
-- Crianças com mais grit chegavam mais longe no Spelling Bee
-- Vendedores com mais grit mantinham seus empregos
-- Professores com mais grit tinham alunos com melhor performance
+> "O maior preditor de sucesso não é o QI, o talento social, a aparência ou a saúde física. É a **Garra** (Grit)."
 
-### A Fórmula
+---
 
-> Talento × Esforço = Habilidade
-> Habilidade × Esforço = Realização
+## 💪 O Que É Garra?
 
-Note: **Esforço conta duas vezes.**
+**Definição:** Paixão + Perseverança para objetivos de longo prazo.
 
-## Como Desenvolver Grit
+Garra é:
+- Ter resistência
+- Viver a vida como uma **maratona**, não uma corrida de 100 metros
+- Sustentar interesse e esforço por **anos**, não semanas
+- Continuar após falhas
 
-### 1. Interesse (Paixão)
-Grit não nasce pronto. Começa com curiosidade e experimenta. Não espere "encontrar sua paixão" - desenvolva-a através de exploração.
+> "Garra é viver a vida como se fosse uma maratona, não uma corrida de 100 metros." — Angela Duckworth
 
-### 2. Prática Deliberada
-Não apenas repetição, mas prática focada nos pontos fracos, com feedback.
+---
 
-### 3. Propósito
-Conectar o que você faz a algo maior. "Por que isso importa?"
+## 📐 A Equação (O Esforço Conta Duas Vezes)
 
-### 4. Esperança
-Acreditar que esforço leva a melhora. (Growth Mindset!)
+**Talento × Esforço = Habilidade**
 
-## O Regra do "Hard Thing"
+**Habilidade × Esforço = Conquista**
 
-Na família Duckworth:
-1. Todo mundo (incluindo os pais) tem que fazer uma "coisa difícil"
-2. Você pode largar, mas não durante um período ruim
-3. Você escolhe sua coisa difícil
+O esforço aparece **duas vezes** na equação!
 
-Isso ensina que coisas difíceis são normais, e que persistência é esperada.
+Isso significa:
+- Talento sem esforço = potencial desperdiçado
+- Menos talento + muito esforço pode superar mais talento + pouco esforço
 
-## Grit vs Resiliência
+---
 
-- **Resiliência** = Recuperar-se de adversidade
-- **Grit** = Perseverar em direção a metas de longo prazo
+## 🧩 O Paradoxo do Talento
 
-Grit inclui resiliência, mas também inclui consistência de interesse ao longo do tempo.
+> "Em nossos dados, o talento geralmente não está relacionado ou é até **inversamente relacionado** à garra."
 
-> "Entusiasmo é comum. Persistência é rara." - Angela Duckworth`
+Pessoas muito talentosas às vezes desenvolvem menos garra porque as coisas vêm fáceis no início. Quando encontram dificuldade, desistem.
+
+---
+
+## 🔑 Como Desenvolver Garra
+
+Duckworth sugere que a melhor ferramenta conhecida é a **Mentalidade de Crescimento** (Carol Dweck):
+
+- Acreditar que habilidades podem ser desenvolvidas
+- Ver falhas como aprendizado, não como veredito
+- Valorizar esforço, não apenas resultado
+
+**Fonte:** Duckworth, A. L., Peterson, C., Matthews, M. D., & Kelly, D. R. (2007). Grit: Perseverance and passion for long-term goals. Journal of Personality and Social Psychology, 92(6), 1087-1101.`
         },
         {
           id: 'acc-m1-c3',
           type: 'EXERCISE',
-          title: 'Sua Pontuação de Grit',
-          description: 'Avalie seu nível atual de grit.',
-          duration: '7 min',
-          xpReward: 50,
-          exerciseInstructions: `## Teste de Grit (Versão Resumida)
+          title: 'Avalie Sua Garra',
+          description: 'Use a escala científica de Duckworth para medir sua garra atual.',
+          duration: '10 min',
+          xpReward: 60,
+          exerciseInstructions: `## Escala de Garra (Grit Scale) - Versão Curta
 
-Para cada afirmação, marque o quanto ela te descreve:
-
-**1 = Nada a ver comigo | 5 = Muito a ver comigo**
-
-### Perseverança
-
-"Eu termino o que começo"
-1 ⬜  2 ⬜  3 ⬜  4 ⬜  5 ⬜
-
-"Reveses não me desencorajam. Eu não desisto fácil"
-1 ⬜  2 ⬜  3 ⬜  4 ⬜  5 ⬜
-
-"Sou trabalhador(a) e diligente"
-1 ⬜  2 ⬜  3 ⬜  4 ⬜  5 ⬜
-
-"Continuo focado(a) em projetos que levam meses"
-1 ⬜  2 ⬜  3 ⬜  4 ⬜  5 ⬜
-
-### Consistência de Interesses
-
-"Meus interesses permanecem constantes ao longo do tempo"
-1 ⬜  2 ⬜  3 ⬜  4 ⬜  5 ⬜
-
-"Frequentemente estabeleço uma meta mas depois mudo para outra" (inverta)
-1 ⬜  2 ⬜  3 ⬜  4 ⬜  5 ⬜
-
-"Tenho dificuldade em manter foco em projetos longos" (inverta)
-1 ⬜  2 ⬜  3 ⬜  4 ⬜  5 ⬜
-
-"Sou obcecado(a) por certa ideia ou projeto por um tempo mas perco interesse" (inverta)
-1 ⬜  2 ⬜  3 ⬜  4 ⬜  5 ⬜
+**Instruções:** Para cada afirmação, responda o quanto ela descreve você (1-5):
+1 = Nada a ver comigo
+5 = Muito a ver comigo
 
 ---
 
-**Soma Total:** ___ / 40
+### Afirmações de Perseverança:
+
+1. "Eu terminei aquilo que comecei."
+   1 ⬜  2 ⬜  3 ⬜  4 ⬜  5 ⬜
+
+2. "Contratempos não me desanimam. Eu não desisto facilmente."
+   1 ⬜  2 ⬜  3 ⬜  4 ⬜  5 ⬜
+
+3. "Sou trabalhador(a). Sou diligente."
+   1 ⬜  2 ⬜  3 ⬜  4 ⬜  5 ⬜
+
+4. "Eu sou uma pessoa esforçada."
+   1 ⬜  2 ⬜  3 ⬜  4 ⬜  5 ⬜
+
+**Subtotal Perseverança:** ___/20
+
+---
+
+### Afirmações de Paixão/Consistência:
+
+5. "Novos projetos às vezes me distraem dos anteriores." (INVERSO)
+   1 ⬜  2 ⬜  3 ⬜  4 ⬜  5 ⬜
+   (Converta: 5→1, 4→2, 3→3, 2→4, 1→5)
+
+6. "Eu me mantenho focado(a) em metas que levam meses para alcançar."
+   1 ⬜  2 ⬜  3 ⬜  4 ⬜  5 ⬜
+
+7. "Meus interesses mudam de ano para ano." (INVERSO)
+   1 ⬜  2 ⬜  3 ⬜  4 ⬜  5 ⬜
+
+8. "Eu sou obcecado(a) por certos projetos por um tempo, mas depois perco o interesse." (INVERSO)
+   1 ⬜  2 ⬜  3 ⬜  4 ⬜  5 ⬜
+
+**Subtotal Paixão:** ___/20
+
+---
 
 ### Interpretação:
-- 8-16: Grit baixo - Foco no desenvolvimento
-- 17-24: Grit moderado - Espaço para crescimento
-- 25-32: Grit alto - Bom nível
-- 33-40: Grit muito alto - Excepcional
 
-### Reflexão:
-Em qual área você é mais forte - perseverança ou consistência de interesses?
+**TOTAL:** ___/40
+
+| Pontuação | Interpretação |
+|-----------|---------------|
+| 36-40 | Garra muito alta |
+| 30-35 | Garra alta |
+| 24-29 | Garra moderada |
+| 18-23 | Garra em desenvolvimento |
+| <18 | Área de crescimento |
+
+**Área mais forte:** ⬜ Perseverança  ⬜ Paixão/Consistência
+
+**Plano de ação para desenvolver garra:**
 _________________________________
 
-O que você pode fazer esta semana para fortalecer seu grit?
-_________________________________`
+**Fonte:** Duckworth, A. L. & Quinn, P. D. (2009). Development and validation of the Short Grit Scale.`
         },
         {
           id: 'acc-m1-c4',
           type: 'QUIZ',
-          title: 'Quiz: Grit',
-          description: 'Teste seu conhecimento sobre perseverança.',
+          title: 'Teste: Garra e Sucesso',
+          description: 'Verifique seu entendimento sobre as descobertas de Angela Duckworth.',
           duration: '5 min',
-          xpReward: 35,
+          xpReward: 50,
           quizQuestions: [
             {
               id: 'grit-q1',
-              question: 'Os dois componentes do Grit são:',
+              question: 'Segundo Angela Duckworth, por que o esforço "conta duas vezes" na equação do sucesso?',
               options: [
-                'Talento e esforço',
-                'Paixão e perseverança',
-                'Inteligência e disciplina',
-                'Motivação e habilidade'
+                'Porque esforço é mais importante que talento',
+                'Porque esforço transforma talento em habilidade, E habilidade em conquista',
+                'Porque duas horas de esforço valem uma hora de talento',
+                'Porque apenas esforço importa, não talento'
               ],
               correctIndex: 1,
-              explanation: 'Angela Duckworth define Grit como a combinação de paixão (interesse duradouro) e perseverança (continuar mesmo quando difícil).'
+              explanation: 'Na equação de Duckworth: Talento × Esforço = Habilidade, e Habilidade × Esforço = Conquista. O esforço aparece em ambas as fórmulas.',
+              source: 'Duckworth, A. (2016). Grit'
             },
             {
               id: 'grit-q2',
-              question: 'Na fórmula de Duckworth, por que "esforço conta duas vezes"?',
+              question: 'O que Duckworth descobriu sobre a relação entre talento e garra?',
               options: [
-                'Porque é mais importante que talento',
-                'Porque transforma talento em habilidade E habilidade em realização',
-                'Porque precisa ser dobrado para funcionar',
-                'Porque trabalhar duro é muito raro'
+                'Pessoas talentosas sempre têm mais garra',
+                'Talento e garra são a mesma coisa',
+                'Talento frequentemente não está relacionado, ou é inversamente relacionado à garra',
+                'Garra só aparece em pessoas sem talento'
               ],
-              correctIndex: 1,
-              explanation: 'Esforço aparece duas vezes na fórmula: Talento × Esforço = Habilidade, e Habilidade × Esforço = Realização.'
+              correctIndex: 2,
+              explanation: 'Os dados de Duckworth mostram que talento e garra frequentemente não estão relacionados - pessoas muito talentosas às vezes desenvolvem menos garra.',
+              source: 'TED2013 - Angela Duckworth'
             }
           ]
         }
@@ -2447,201 +2422,207 @@ _________________________________`
 // ============================================
 const COURSE_VITALITY: Course = {
   id: 'vitality',
-  title: 'Corpo Vital',
-  subtitle: 'Fundação física do bem-estar',
-  description: 'Aprenda como sono, exercício, nutrição e natureza formam a base indispensável para uma mente saudável.',
+  title: 'Corpo e Mente: A Ciência da Vitalidade',
+  subtitle: 'Como o Exercício Transforma Seu Cérebro',
+  description: 'Wendy Suzuki explica a neurociência do exercício. Kelly McGonigal transforma sua relação com o estresse. Descubra como o corpo é a fundação da mente.',
   pillar: 'V',
   icon: 'Activity',
   difficulty: 'INICIANTE',
-  totalXp: 720,
-  totalTime: '1h 20min',
+  totalXp: 1300,
+  totalTime: '2h 30min',
   modules: [
     {
       id: 'vit-m1',
-      title: 'O Poder do Sono',
-      subtitle: 'Seu superpoder subestimado',
-      description: 'Descubra como o sono afeta cada aspecto do seu bem-estar e como otimizá-lo.',
+      title: 'Os Benefícios do Exercício Para o Cérebro',
+      subtitle: 'Wendy Suzuki e a Neurociência do Movimento',
+      description: 'A neurocientista que mudou sua própria vida através do exercício explica por que mover o corpo é a coisa mais transformadora que você pode fazer pelo seu cérebro.',
       pillar: 'V',
-      icon: 'Moon',
-      coverGradient: 'from-indigo-600 to-purple-700',
-      xpTotal: 260,
-      estimatedTime: '28 min',
+      icon: 'Brain',
+      coverGradient: 'from-green-500 to-emerald-600',
+      xpTotal: 380,
+      estimatedTime: '44 min',
       contents: [
         {
           id: 'vit-m1-c1',
           type: 'VIDEO',
-          title: 'Por Que Dormimos',
-          description: 'A ciência do sono e seus efeitos profundos na saúde.',
-          duration: '10 min',
-          xpReward: 50,
-          videoUrl: 'https://example.com/sleep1'
+          title: 'Wendy Suzuki: Os Benefícios do Exercício Para o Cérebro',
+          description: 'A neurocientista explica como o exercício muda literalmente a estrutura do seu cérebro e protege contra doenças neurodegenerativas.',
+          duration: '13 min',
+          xpReward: 75,
+          videoUrl: 'https://www.youtube.com/watch?v=BHY0FxzoKZE',
+          scientificSource: 'TED2017 - Wendy Suzuki, New York University'
         },
         {
           id: 'vit-m1-c2',
           type: 'ARTICLE',
-          title: 'Higiene do Sono',
-          description: '12 dicas baseadas em ciência para dormir melhor.',
-          duration: '7 min',
-          xpReward: 40,
-          articleContent: `# Higiene do Sono: 12 Dicas Baseadas em Ciência
+          title: 'Exercício: O Plano de Aposentadoria do Seu Cérebro',
+          description: 'Como o exercício protege seu cérebro contra Alzheimer e declínio cognitivo.',
+          duration: '9 min',
+          xpReward: 50,
+          scientificSource: 'Suzuki, W. (2017). Healthy Brain, Happy Life',
+          articleContent: `# Exercício: O Plano de Aposentadoria do Seu Cérebro
 
-Matthew Walker, neurocientista e autor de "Por Que Dormimos", mostra que sono é o "maior superpoder" que a maioria negligencia.
+Wendy Suzuki era uma neurocientista de sucesso, mas estava fora de forma e infeliz. Quando começou a se exercitar, notou algo além da perda de peso: sua **mente** estava diferente.
 
-## Os Efeitos do Sono Ruim
+Como cientista, ela decidiu investigar.
 
-### No Cérebro
-- Memória prejudicada
-- Criatividade reduzida
-- Decisões ruins
-- Regulação emocional comprometida
-- Risco aumentado de Alzheimer
+## 🧠 Efeitos Imediatos (Uma Única Sessão)
 
-### No Corpo
-- Sistema imunológico enfraquecido
-- Maior risco de obesidade, diabetes, doenças cardíacas
-- Recuperação física prejudicada
-- Desequilíbrio hormonal
+Uma sessão de exercício aeróbico imediatamente:
+- Aumenta **dopamina, serotonina e noradrenalina**
+- Melhora o **humor** por horas
+- Aumenta o **foco e atenção**
+- Melhora o **tempo de reação**
 
-### Na Performance
-- 24h sem dormir = desempenho de quem tem 0,1% de álcool no sangue
-- 4h por noite por 6 noites = equivalente a 24h sem dormir
+> "O exercício é a coisa mais transformadora que você pode fazer pelo seu cérebro **hoje**." — Wendy Suzuki
 
-## As 12 Dicas de Higiene do Sono
+---
 
-### Rotina
+## 🔬 Efeitos de Longo Prazo (Prática Regular)
 
-**1. Horário Consistente**
-Durma e acorde no mesmo horário todos os dias - incluindo fins de semana.
+Exercício regular (3-4x/semana, 30+ min) produz mudanças estruturais:
 
-**2. Ritual de Desaceleração**
-30-60 min antes de dormir: atividades calmas, luzes baixas.
+### 1. Aumento do Hipocampo
+O hipocampo (centro da memória) literalmente **cresce** com exercício regular.
+- Melhora formação de novas memórias
+- Aumenta capacidade de aprendizado
 
-**3. Cama = Sono**
-Use a cama apenas para dormir e intimidade. Nada de trabalho, TV ou celular.
+### 2. Fortalecimento do Córtex Pré-Frontal
+A área responsável por:
+- Atenção e foco
+- Tomada de decisão
+- Controle de impulsos
 
-### Ambiente
+Fica mais forte e mais conectada.
 
-**4. Escuridão Total**
-Blackout curtains, tape luzes de standby, considere máscara.
+---
 
-**5. Temperatura Fresca**
-Ideal: 18-20°C. O corpo precisa esfriar para dormir.
+## 🛡️ Proteção Contra Doenças
 
-**6. Silêncio (ou Ruído Branco)**
-Elimine ruídos ou mascare com ruído branco consistente.
+O exercício funciona como um **"super plano de aposentadoria"** para o cérebro:
 
-### Substâncias
+- Protege contra **Alzheimer** e demência
+- Retarda o **declínio cognitivo** relacionado à idade
+- Reduz risco de **depressão** (tão eficaz quanto antidepressivos em alguns estudos)
 
-**7. Caffeine Curfew**
-Nada de cafeína 6+ horas antes de dormir. Meia-vida é 5-6 horas.
+> "Você não pode curar Alzheimer ou demência. Mas você pode criar um cérebro mais forte que leva mais tempo para desenvolver essas doenças."
 
-**8. Álcool com Moderação**
-Álcool fragmenta o sono e suprime REM. Evite nas 3h antes de dormir.
+---
 
-**9. Refeições Leves à Noite**
-Digestão pesada atrapalha o sono.
+## 📋 A Prescrição Mínima
 
-### Luz
+Suzuki recomenda:
+- **Frequência:** 3-4 vezes por semana
+- **Duração:** 30 minutos mínimo
+- **Intensidade:** Aeróbico (coração acelerado)
+- **Tipo:** Qualquer coisa que você goste o suficiente para repetir!
 
-**10. Sol pela Manhã**
-15-30 min de luz solar ajudam a calibrar o relógio biológico.
+A chave não é o tipo de exercício - é a **consistência**.
 
-**11. Filtros de Luz Azul**
-Ative modo noturno em dispositivos após o pôr do sol.
-
-**12. Evite Telas 1h Antes**
-Luz azul suprime melatonina.
-
-## A Regra de Ouro
-
-Se você lembra de uma coisa, lembre desta:
-
-> **Horário consistente de dormir e acordar é o fator #1.**
-
-Melhor dormir 7h sempre que 6h alguns dias e 9h outros.`
+**Fonte:** Suzuki, W., & Fitzpatrick, B. (2017). Healthy Brain, Happy Life: A Personal Program to Activate Your Brain and Do Everything Better.`
         },
         {
           id: 'vit-m1-c3',
           type: 'EXERCISE',
-          title: 'Auditoria do Seu Sono',
-          description: 'Avalie e melhore sua higiene do sono.',
-          duration: '8 min',
-          xpReward: 50,
-          exerciseInstructions: `## Auditoria Pessoal de Sono
+          title: 'Seu Plano de Exercício Cerebral',
+          description: 'Crie um plano realista de exercício focado nos benefícios para o cérebro.',
+          duration: '10 min',
+          xpReward: 60,
+          exerciseInstructions: `## Seu Plano de Exercício Cerebral
 
-### Parte 1: Seu Padrão Atual
+**Base Científica:** Wendy Suzuki recomenda exercício aeróbico 3-4x por semana, 30+ minutos, para benefícios cerebrais.
 
-Horário médio que você dorme: ___:___
-Horário médio que você acorda: ___:___
-Horas de sono por noite: ___
+### Parte 1: Autoavaliação
 
-Qualidade percebida (1-10): ___
+Atualmente, quantas vezes por semana você faz exercício aeróbico (30+ min)?
+⬜ 0  ⬜ 1-2  ⬜ 3-4  ⬜ 5+
 
-### Parte 2: Checklist de Higiene
+Qual seu maior obstáculo?
+⬜ Falta de tempo
+⬜ Falta de motivação
+⬜ Não gosto de exercício
+⬜ Dores/limitações físicas
+⬜ Outro: _______________________
 
-Marque o que você JÁ faz:
+---
 
-**Rotina:**
-⬜ Horário consistente (mesmo fim de semana)
-⬜ Ritual de desaceleração
-⬜ Cama só para dormir
+### Parte 2: Escolha Seu Exercício
 
-**Ambiente:**
-⬜ Quarto escuro
-⬜ Temperatura fresca (18-20°C)
-⬜ Silêncio ou ruído branco
+Liste 3 formas de exercício aeróbico que você conseguiria fazer CONSISTENTEMENTE:
 
-**Substâncias:**
-⬜ Sem cafeína 6h antes
-⬜ Álcool moderado / longe do sono
-⬜ Refeição leve à noite
-
-**Luz:**
-⬜ Sol pela manhã
-⬜ Filtros de luz azul
-⬜ Sem telas 1h antes
-
-### Parte 3: Priorização
-
-Das não marcadas, qual MAIS impacta seu sono?
-1. _______________________
+1. _______________________ (ex: caminhada, dança, natação)
 2. _______________________
+3. _______________________
 
-### Parte 4: Experimento de 7 Dias
+O mais realista para minha rotina: _______________________
 
-"Esta semana, vou implementar: _______________"
+---
 
-Meta de horário de dormir: ___:___
-Meta de horário de acordar: ___:___
+### Parte 3: O Plano Semanal
+
+| Dia | Exercício | Duração | Horário |
+|-----|-----------|---------|---------|
+| Segunda | _________ | ___min | ___:___ |
+| Terça | _________ | ___min | ___:___ |
+| Quarta | _________ | ___min | ___:___ |
+| Quinta | _________ | ___min | ___:___ |
+| Sexta | _________ | ___min | ___:___ |
+| Sábado | _________ | ___min | ___:___ |
+| Domingo | _________ | ___min | ___:___ |
+
+---
+
+### Parte 4: Gatilho e Recompensa
+
+**Gatilho:** "Depois de [hábito existente], vou [exercício]."
+Exemplo: "Depois de tomar café da manhã, vou caminhar 30 min."
+
+Meu gatilho: _______________________
+
+**Recompensa:** O que vou fazer para celebrar após cada sessão?
+_______________________
+
+---
+
+### Compromisso:
+
+"Comprometo-me a fazer exercício aeróbico pelo menos _____ vezes esta semana."
 
 ⬜ Compromisso aceito!`
         },
         {
           id: 'vit-m1-c4',
           type: 'QUIZ',
-          title: 'Quiz: Sono',
-          description: 'Teste seu conhecimento sobre sono.',
+          title: 'Teste: Exercício e o Cérebro',
+          description: 'Verifique seu entendimento sobre as descobertas de Wendy Suzuki.',
           duration: '5 min',
-          xpReward: 40,
+          xpReward: 50,
           quizQuestions: [
             {
-              id: 'sleep-q1',
-              question: 'Qual é o fator #1 mais importante para um bom sono?',
+              id: 'ws-q1',
+              question: 'Segundo Wendy Suzuki, qual a "prescrição mínima" de exercício para benefícios cerebrais?',
               options: [
-                'Colchão confortável',
-                'Horário consistente de dormir e acordar',
-                'Suplemento de melatonina',
-                'Exercício intenso à noite'
+                'Qualquer movimento, mesmo 5 minutos',
+                '1 hora de academia, 2x por semana',
+                '30+ minutos de exercício aeróbico, 3-4x por semana',
+                'Apenas esportes competitivos contam'
               ],
-              correctIndex: 1,
-              explanation: 'Manter horários consistentes de sono, mesmo nos fins de semana, é o fator mais impactante para a qualidade do sono segundo pesquisas.'
+              correctIndex: 2,
+              explanation: 'Suzuki recomenda exercício aeróbico (coração acelerado) por pelo menos 30 minutos, 3-4 vezes por semana para benefícios cerebrais significativos.',
+              source: 'TED2017 - Wendy Suzuki'
             },
             {
-              id: 'sleep-q2',
-              question: 'Quanto tempo antes de dormir você deve parar de consumir cafeína?',
-              options: ['2 horas', '4 horas', '6+ horas', 'Não importa'],
-              correctIndex: 2,
-              explanation: 'A meia-vida da cafeína é de 5-6 horas, o que significa que metade ainda está no seu sistema depois desse tempo. Recomenda-se evitar cafeína 6+ horas antes de dormir.'
+              id: 'ws-q2',
+              question: 'Por que Suzuki diz que exercício é um "plano de aposentadoria" para o cérebro?',
+              options: [
+                'Porque você pode se exercitar depois de aposentar',
+                'Porque fortalece o cérebro e protege contra doenças como Alzheimer',
+                'Porque custa menos que um plano de saúde',
+                'Porque só funciona para idosos'
+              ],
+              correctIndex: 1,
+              explanation: 'O exercício regular aumenta o hipocampo, fortalece o córtex pré-frontal e protege contra declínio cognitivo e doenças neurodegenerativas.',
+              source: 'Suzuki, W. (2017). Healthy Brain, Happy Life'
             }
           ]
         }
@@ -2649,177 +2630,179 @@ Meta de horário de acordar: ___:___
     },
     {
       id: 'vit-m2',
-      title: 'Movimento é Vida',
-      subtitle: 'Exercício para o cérebro e corpo',
-      description: 'Descubra como o exercício é a intervenção mais eficaz para saúde mental.',
+      title: 'Como Fazer do Estresse Seu Amigo',
+      subtitle: 'Kelly McGonigal e a Biologia da Coragem',
+      description: 'A psicóloga que confessa ter ensinado errado sobre o estresse revela: não é o estresse que faz mal - é sua crença sobre ele.',
       pillar: 'V',
-      icon: 'Activity',
-      coverGradient: 'from-green-500 to-emerald-600',
-      xpTotal: 240,
-      estimatedTime: '26 min',
+      icon: 'Heart',
+      coverGradient: 'from-teal-500 to-cyan-600',
+      xpTotal: 350,
+      estimatedTime: '40 min',
       contents: [
         {
           id: 'vit-m2-c1',
           type: 'VIDEO',
-          title: 'Exercício: O Antidepressivo Natural',
-          description: 'A ciência de como movimento afeta humor e cognição.',
-          duration: '8 min',
-          xpReward: 45,
-          videoUrl: 'https://example.com/exercise1'
+          title: 'Kelly McGonigal: Como Fazer do Estresse Seu Amigo',
+          description: 'A psicóloga revela que o estresse só faz mal se você acredita que ele faz mal - e como transformar sua relação com a pressão.',
+          duration: '15 min',
+          xpReward: 75,
+          videoUrl: 'https://www.youtube.com/watch?v=RcGyVTAoXEU',
+          scientificSource: 'TED2013 - Kelly McGonigal, Stanford University'
         },
         {
           id: 'vit-m2-c2',
           type: 'ARTICLE',
-          title: 'O Mínimo Eficaz',
-          description: 'Quanto exercício você realmente precisa para benefícios de saúde mental.',
-          duration: '6 min',
-          xpReward: 35,
-          articleContent: `# Exercício: O Mínimo Eficaz para Saúde Mental
+          title: 'A Biologia da Coragem',
+          description: 'Por que o estresse libera ocitocina e como isso te impulsiona a buscar conexão.',
+          duration: '9 min',
+          xpReward: 50,
+          scientificSource: 'McGonigal, K. (2015). The Upside of Stress',
+          articleContent: `# A Biologia da Coragem
 
-Você não precisa ser atleta. A ciência mostra que pequenas quantidades de movimento já trazem enormes benefícios.
+Kelly McGonigal, psicóloga da saúde de Stanford, faz uma confissão surpreendente:
 
-## O Impacto do Exercício no Cérebro
+> "Tenho uma confissão a fazer. Por anos, eu disse às pessoas que o estresse as deixa doentes. Eu estava errada."
 
-### Neurotransmissores
-- ↑ Serotonina (humor)
-- ↑ Dopamina (motivação)
-- ↑ Norepinefrina (alerta)
-- ↑ Endorfinas (bem-estar)
+## 📊 O Estudo Que Mudou Tudo
 
-### Estrutura Cerebral
-- ↑ Volume do hipocampo (memória)
-- ↑ BDNF - "fertilizante para neurônios"
-- ↓ Inflamação cerebral
+Um estudo acompanhou 30.000 americanos por 8 anos, perguntando:
+1. Quanto estresse você experimentou no último ano?
+2. Você acredita que estresse é prejudicial à saúde?
 
-### Comparação com Medicação
-Estudos mostram que exercício regular tem efeito comparável a antidepressivos para depressão leve a moderada.
+**Resultado:** Pessoas com muito estresse tiveram 43% mais risco de morrer... **MAS** apenas se também acreditavam que o estresse era prejudicial.
 
-## Quanto É Suficiente?
+Pessoas com muito estresse que **NÃO** acreditavam que era prejudicial tiveram o **menor** risco de morte - menor até que pessoas com pouco estresse!
 
-### Para Saúde Mental
-- **Mínimo:** 30 min de caminhada, 3x por semana
-- **Ideal:** 150 min/semana de atividade moderada
-- **Bônus:** Qualquer quantidade é melhor que zero
+---
 
-### A Regra do "Snack de Exercício"
-Não consegue 30 min? Faça "snacks":
-- 3 caminhadas de 10 min = 30 min
-- Escadas em vez de elevador
-- 5 min de alongamento entre reuniões
+## 🧠 A Ressignificação do Estresse
 
-## Qual Exercício É Melhor?
+Quando você muda sua mentalidade sobre o estresse:
 
-**Para Ansiedade:** Aeróbico (corrida, natação, ciclismo)
-**Para Depressão:** Qualquer tipo, especialmente em grupo
-**Para Cognição:** Exercícios que exigem coordenação
-**Para Sono:** Qualquer tipo, mas não muito perto de dormir
+| Crença Tradicional | Nova Crença |
+|--------------------|-------------|
+| Coração acelerado = estou em perigo | Coração acelerado = meu corpo está me dando energia |
+| Respiração rápida = estou em pânico | Respiração rápida = mais oxigênio chegando ao cérebro |
+| Suor = estou perdendo controle | Suor = meu corpo está se preparando para performance |
 
-### A Resposta Honesta
-O melhor exercício é **aquele que você faz consistentemente**.
+> "Quando você muda sua visão sobre o estresse, você muda a resposta do seu corpo ao estresse."
 
-## Começando do Zero
+---
 
-### Semana 1-2
-10 min de caminhada, 3x
+## 💕 A Biologia da Coragem: Ocitocina
 
-### Semana 3-4
-15 min de caminhada, 3x
+Descoberta surpreendente: sob estresse, seu corpo libera **ocitocina** - o "hormônio do abraço".
 
-### Semana 5-6
-20 min de caminhada, 4x
+A ocitocina:
+- Motiva você a **buscar apoio social**
+- Aumenta a **empatia**
+- Fortalece relacionamentos próximos
+- **Protege o coração** do dano do estresse crônico
 
-### Semana 7+
-30 min, 4-5x OU adicione intensidade
+> "O estresse não é um defeito. É um mecanismo biológico de **conexão** e preparação para o desafio."
 
-> "Se o exercício pudesse ser colocado em uma pílula, seria a droga mais prescrita do mundo." - Dr. Robert Butler`
+---
+
+## 🔑 A Transformação
+
+O estresse é prejudicial **quando você enfrenta sozinho**.
+
+O estresse é uma **força** quando você:
+1. Vê como sinal de que algo importante está acontecendo
+2. Usa a energia para performance
+3. Busca conexão com outros
+
+> "Coragem não é a ausência de medo ou estresse. É ir em frente apesar dele - e ainda melhor, usar sua energia."
+
+**Fonte:** McGonigal, K. (2015). The Upside of Stress: Why Stress Is Good for You, and How to Get Good at It.`
         },
         {
           id: 'vit-m2-c3',
           type: 'EXERCISE',
-          title: 'Seu Plano de Movimento',
-          description: 'Crie uma rotina de exercício sustentável.',
-          duration: '7 min',
-          xpReward: 45,
-          exerciseInstructions: `## Criando Seu Plano de Movimento
+          title: 'Ressignificando Seu Estresse',
+          description: 'Pratique mudar sua interpretação das respostas de estresse.',
+          duration: '10 min',
+          xpReward: 55,
+          exerciseInstructions: `## Ressignificando Seu Estresse
 
-### Parte 1: Situação Atual
+**Base Científica:** McGonigal demonstrou que mudar sua crença sobre o estresse muda sua resposta fisiológica a ele.
 
-Atualmente, quantos minutos de exercício você faz por semana?
-⬜ 0 min
-⬜ 1-30 min
-⬜ 30-60 min
-⬜ 60-150 min
-⬜ 150+ min
+### Parte 1: Identifique uma Situação Estressante Atual
 
-### Parte 2: Identificando Barreiras
+Algo que está te causando estresse agora:
+_________________________________
 
-O que te impede de se exercitar mais?
-⬜ Falta de tempo
-⬜ Falta de energia
-⬜ Não gosto de exercício
-⬜ Não sei por onde começar
-⬜ Lesões/limitações físicas
-⬜ Outro: _______________
+### Parte 2: Sinais Corporais
 
-### Parte 3: Encontrando Seu "Exercício Gostoso"
+Quando você pensa nessa situação, quais sinais corporais você nota?
+⬜ Coração acelerado
+⬜ Respiração rápida
+⬜ Mãos suadas
+⬜ Tensão muscular
+⬜ Borboletas no estômago
+⬜ Outro: _______________________
 
-Liste 3 formas de movimento que você GOSTA (ou já gostou):
-1. _______________
-2. _______________
-3. _______________
+### Parte 3: Ressignificação
 
-### Parte 4: Plano Semanal
+Para CADA sinal marcado, escreva uma interpretação positiva:
 
-**Esta semana, vou:**
+| Sinal | Nova Interpretação |
+|-------|---------------------|
+| Coração acelerado | "Meu corpo está me dando energia para enfrentar isso" |
+| Respiração rápida | "Mais oxigênio está chegando ao meu cérebro" |
+| _____________ | _________________________________ |
+| _____________ | _________________________________ |
 
-Segunda: _______________
-Terça: _______________
-Quarta: _______________
-Quinta: _______________
-Sexta: _______________
-Sábado: _______________
-Domingo: _______________
+### Parte 4: A Frase de Poder
 
-**Total planejado:** ___ minutos
+Complete a frase que você dirá da próxima vez que sentir esses sinais:
 
-### Parte 5: Gatilho + Recompensa
+"Estou sentindo [sinais]. Isso significa que _________________________________."
 
-**Gatilho:** Vou exercitar imediatamente DEPOIS de _______________
-**Recompensa:** Depois de exercitar, vou me permitir _______________
+Exemplo: "Estou sentindo meu coração acelerar. Isso significa que meu corpo está se preparando para eu dar o meu melhor."
 
-⬜ Compromisso aceito!`
+### Parte 5: Conexão
+
+McGonigal descobriu que o estresse libera ocitocina, nos motivando a buscar conexão.
+
+Quem você pode procurar para apoio em relação a essa situação estressante?
+_________________________________
+
+> "O estresse nos torna sociais." — Kelly McGonigal`
         },
         {
           id: 'vit-m2-c4',
           type: 'QUIZ',
-          title: 'Quiz: Exercício e Bem-Estar',
-          description: 'Teste seu conhecimento sobre movimento e saúde mental.',
+          title: 'Teste: Estresse e Bem-Estar',
+          description: 'Verifique seu entendimento sobre as descobertas de Kelly McGonigal.',
           duration: '5 min',
-          xpReward: 35,
+          xpReward: 45,
           quizQuestions: [
             {
-              id: 'ex-q1',
-              question: 'Qual o mínimo de exercício semanal para benefícios de saúde mental?',
+              id: 'km-q1',
+              question: 'O que o estudo de 30.000 pessoas descobriu sobre estresse e mortalidade?',
               options: [
-                '10 minutos total',
-                '30 minutos, 1x por semana',
-                '30 minutos, 3x por semana',
-                '1 hora todos os dias'
+                'Todo estresse aumenta risco de morte',
+                'Apenas estresse físico é prejudicial',
+                'Estresse só aumentou mortalidade para quem acreditava que era prejudicial',
+                'Estresse é sempre inofensivo'
               ],
               correctIndex: 2,
-              explanation: 'Pesquisas mostram que 30 minutos de exercício moderado, 3 vezes por semana, já traz benefícios significativos para saúde mental.'
+              explanation: 'O aumento de 43% no risco de morte só ocorreu em pessoas que tinham muito estresse E acreditavam que era prejudicial. Pessoas com muito estresse que não acreditavam nisso tiveram o menor risco.',
+              source: 'TED2013 - Kelly McGonigal'
             },
             {
-              id: 'ex-q2',
-              question: 'O que é BDNF e por que é importante?',
+              id: 'km-q2',
+              question: 'Por que McGonigal diz que o estresse nos torna "sociais"?',
               options: [
-                'Uma vitamina essencial',
-                'Um tipo de exercício',
-                'Uma proteína que age como fertilizante para neurônios',
-                'Um hormônio do estresse'
+                'Porque estressados falam mais',
+                'Porque o estresse libera ocitocina, que nos motiva a buscar conexão',
+                'Porque só sentimos estresse em situações sociais',
+                'Porque redes sociais causam estresse'
               ],
-              correctIndex: 2,
-              explanation: 'BDNF (Brain-Derived Neurotrophic Factor) é uma proteína liberada durante exercício que promove crescimento e saúde dos neurônios, como um "fertilizante" para o cérebro.'
+              correctIndex: 1,
+              explanation: 'O estresse libera ocitocina, o "hormônio do abraço", que nos motiva a buscar apoio social e fortalecer relacionamentos.',
+              source: 'McGonigal, K. (2015). The Upside of Stress'
             }
           ]
         }
@@ -2829,9 +2812,9 @@ Domingo: _______________
 };
 
 // ============================================
-// ALL COURSES
+// EXPORT ALL COURSES
 // ============================================
-export const ALL_COURSES: Course[] = [
+export const ACADEMY_COURSES: Course[] = [
   COURSE_FOUNDATIONS,
   COURSE_POSITIVE_EMOTIONS,
   COURSE_ENGAGEMENT,
@@ -2841,22 +2824,73 @@ export const ALL_COURSES: Course[] = [
   COURSE_VITALITY
 ];
 
-// Helper functions
-export const getCourseById = (id: string): Course | undefined => 
-  ALL_COURSES.find(course => course.id === id);
+// Alias for backwards compatibility
+export const ALL_COURSES = ACADEMY_COURSES;
 
-export const getModuleById = (courseId: string, moduleId: string): Module | undefined => {
-  const course = getCourseById(courseId);
-  return course?.modules.find(module => module.id === moduleId);
+// Helper to get course by ID
+export const getCourseById = (id: string): Course | undefined => {
+  return ACADEMY_COURSES.find(c => c.id === id);
 };
 
-export const getContentById = (courseId: string, moduleId: string, contentId: string): ContentItem | undefined => {
-  const module = getModuleById(courseId, moduleId);
-  return module?.contents.find(content => content.id === contentId);
+// Helper to get module by ID
+export const getModuleById = (id: string): Module | undefined => {
+  return getAllModules().find(m => m.id === id);
 };
 
-export const getCoursesByPillar = (pillar: PillarType): Course[] => 
-  ALL_COURSES.filter(course => course.pillar === pillar);
+// Helper to get all modules flattened
+export const getAllModules = (): Module[] => {
+  return ACADEMY_COURSES.flatMap(course => course.modules);
+};
 
-export const getFeaturedCourses = (): Course[] => 
-  ALL_COURSES.filter(course => course.featured);
+// Helper to get all content items flattened
+export const getAllContent = (): ContentItem[] => {
+  return getAllModules().flatMap(module => module.contents);
+};
+
+// Helper to find content by ID
+export const getContentById = (id: string): ContentItem | undefined => {
+  return getAllContent().find(c => c.id === id);
+};
+
+// Helper to find module by content ID
+export const getModuleByContentId = (contentId: string): Module | undefined => {
+  return getAllModules().find(m => m.contents.some(c => c.id === contentId));
+};
+
+// Helper to find course by module ID
+export const getCourseByModuleId = (moduleId: string): Course | undefined => {
+  return ACADEMY_COURSES.find(c => c.modules.some(m => m.id === moduleId));
+};
+  COURSE_FOUNDATIONS,
+  COURSE_POSITIVE_EMOTIONS,
+  COURSE_ENGAGEMENT,
+  COURSE_RELATIONSHIPS,
+  COURSE_MEANING,
+  COURSE_ACCOMPLISHMENT,
+  COURSE_VITALITY
+];
+
+// Helper to get all modules flattened
+export const getAllModules = (): Module[] => {
+  return ACADEMY_COURSES.flatMap(course => course.modules);
+};
+
+// Helper to get all content items flattened
+export const getAllContent = (): ContentItem[] => {
+  return getAllModules().flatMap(module => module.contents);
+};
+
+// Helper to find content by ID
+export const getContentById = (id: string): ContentItem | undefined => {
+  return getAllContent().find(c => c.id === id);
+};
+
+// Helper to find module by content ID
+export const getModuleByContentId = (contentId: string): Module | undefined => {
+  return getAllModules().find(m => m.contents.some(c => c.id === contentId));
+};
+
+// Helper to find course by module ID
+export const getCourseByModuleId = (moduleId: string): Course | undefined => {
+  return ACADEMY_COURSES.find(c => c.modules.some(m => m.id === moduleId));
+};
