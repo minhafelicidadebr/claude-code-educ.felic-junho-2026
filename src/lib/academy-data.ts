@@ -166,7 +166,7 @@ const COURSE_FOUNDATIONS: Course = {
           description: 'Por que achamos que seremos felizes quando conseguirmos X, mas não somos?',
           duration: '8 min',
           xpReward: 40,
-          videoUrl: 'https://example.com/video1'
+          videoUrl: 'https://www.youtube.com/watch?v=fLJsdqxnZb0'
         },
         {
           id: 'found-m1-c2',
@@ -328,7 +328,7 @@ Agora pense: Se você investisse o mesmo tempo/dinheiro em experiências com pes
           description: 'Martin Seligman e a revolução da Psicologia Positiva.',
           duration: '12 min',
           xpReward: 50,
-          videoUrl: 'https://example.com/video2'
+          videoUrl: 'https://www.youtube.com/watch?v=9FBxfd7DL3E'
         },
         {
           id: 'found-m2-c2',
@@ -413,7 +413,7 @@ O corpo como fundação da mente:
           description: 'Exemplos reais de como aplicar cada pilar no dia a dia.',
           duration: '10 min',
           xpReward: 50,
-          videoUrl: 'https://example.com/video3'
+          videoUrl: 'https://www.youtube.com/watch?v=GXy__kBVq1M'
         },
         {
           id: 'found-m2-c4',
@@ -517,7 +517,7 @@ Minha nota: ___/10
           description: 'Dopamina, Serotonina, Ocitocina e Endorfina explicadas.',
           duration: '10 min',
           xpReward: 50,
-          videoUrl: 'https://example.com/video4'
+          videoUrl: 'https://www.youtube.com/watch?v=reyVGXYy2rQ'
         },
         {
           id: 'found-m3-c2',
@@ -686,7 +686,7 @@ Algo novo que tentarei: _____________
           description: 'A pesquisa de Carol Dweck que mudou a educação.',
           duration: '8 min',
           xpReward: 40,
-          videoUrl: 'https://example.com/video5'
+          videoUrl: 'https://www.youtube.com/watch?v=M1CHPnZfFmU'
         },
         {
           id: 'found-m4-c2',
@@ -884,7 +884,7 @@ const COURSE_POSITIVE_EMOTIONS: Course = {
           description: 'A neurociência por trás do poder da gratidão.',
           duration: '10 min',
           xpReward: 50,
-          videoUrl: 'https://example.com/gratitude1'
+          videoUrl: 'https://www.youtube.com/watch?v=WPPPFqsECz0'
         },
         {
           id: 'pe-m1-c2',
@@ -1044,7 +1044,7 @@ _________________________________
           description: 'Como prolongar e intensificar experiências positivas.',
           duration: '8 min',
           xpReward: 45,
-          videoUrl: 'https://example.com/savoring1'
+          videoUrl: 'https://www.youtube.com/watch?v=SqGRnlXplx0'
         },
         {
           id: 'pe-m2-c2',
@@ -1218,7 +1218,7 @@ _________________________________
           description: 'Por que seu corpo não sabe a diferença entre nervosismo e empolgação.',
           duration: '12 min',
           xpReward: 55,
-          videoUrl: 'https://example.com/reframe1'
+          videoUrl: 'https://www.youtube.com/watch?v=ZidGozDhOjg'
         },
         {
           id: 'pe-m3-c2',

@@ -562,22 +562,42 @@ const ContentViewer: React.FC<{
   const renderContent = () => {
     switch (content.type) {
       case 'VIDEO':
+        // Extract YouTube video ID from URL
+        const getYouTubeId = (url: string): string | null => {
+          const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|&v=)([^#&?]*).*/;
+          const match = url.match(regExp);
+          return (match && match[2].length === 11) ? match[2] : null;
+        };
+        
+        const videoId = content.videoUrl ? getYouTubeId(content.videoUrl) : null;
+        
         return (
           <div className="space-y-4">
-            {/* Video Placeholder */}
-            <div className="aspect-video bg-secondary rounded-xl flex items-center justify-center border border-border relative overflow-hidden group cursor-pointer">
-              <div className="absolute inset-0 bg-gradient-to-br from-primary/20 to-accent/20" />
-              <div className="relative z-10 text-center">
-                <div className="w-20 h-20 rounded-full bg-white/90 flex items-center justify-center mx-auto mb-4 group-hover:scale-110 transition-transform shadow-lg">
-                  <Play className="h-8 w-8 text-primary ml-1" />
-                </div>
-                <p className="text-muted-foreground font-medium">Clique para assistir</p>
-                <p className="text-xs text-muted-foreground mt-1">
-                  <Clock className="h-3 w-3 inline mr-1" />
-                  {content.duration}
-                </p>
+            {videoId ? (
+              <div className="aspect-video rounded-xl overflow-hidden border border-border shadow-lg">
+                <iframe
+                  className="w-full h-full"
+                  src={`https://www.youtube.com/embed/${videoId}?rel=0&modestbranding=1`}
+                  title={content.title}
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                  allowFullScreen
+                />
               </div>
-            </div>
+            ) : (
+              <div className="aspect-video bg-secondary rounded-xl flex items-center justify-center border border-border relative overflow-hidden">
+                <div className="absolute inset-0 bg-gradient-to-br from-primary/20 to-accent/20" />
+                <div className="relative z-10 text-center">
+                  <div className="w-20 h-20 rounded-full bg-white/90 flex items-center justify-center mx-auto mb-4 shadow-lg">
+                    <Play className="h-8 w-8 text-primary ml-1" />
+                  </div>
+                  <p className="text-muted-foreground font-medium">Vídeo em breve</p>
+                  <p className="text-xs text-muted-foreground mt-1">
+                    <Clock className="h-3 w-3 inline mr-1" />
+                    {content.duration}
+                  </p>
+                </div>
+              </div>
+            )}
             
             <div className="prose prose-invert max-w-none">
               <p className="text-muted-foreground">{content.description}</p>
