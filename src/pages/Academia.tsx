@@ -411,7 +411,7 @@ const ModuleDetail: React.FC<{ courseId: string; moduleId: string }> = ({ course
   const [completedContents, setCompletedContents] = useState<Set<string>>(new Set());
   
   const course = getCourseById(courseId);
-  const module = course ? getModuleById(courseId, moduleId) : undefined;
+  const module = getModuleById(moduleId);
   
   if (!course || !module) {
     return (
