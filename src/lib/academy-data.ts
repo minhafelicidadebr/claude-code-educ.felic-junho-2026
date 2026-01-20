@@ -2861,36 +2861,3 @@ export const getModuleByContentId = (contentId: string): Module | undefined => {
 export const getCourseByModuleId = (moduleId: string): Course | undefined => {
   return ACADEMY_COURSES.find(c => c.modules.some(m => m.id === moduleId));
 };
-  COURSE_FOUNDATIONS,
-  COURSE_POSITIVE_EMOTIONS,
-  COURSE_ENGAGEMENT,
-  COURSE_RELATIONSHIPS,
-  COURSE_MEANING,
-  COURSE_ACCOMPLISHMENT,
-  COURSE_VITALITY
-];
-
-// Helper to get all modules flattened
-export const getAllModules = (): Module[] => {
-  return ACADEMY_COURSES.flatMap(course => course.modules);
-};
-
-// Helper to get all content items flattened
-export const getAllContent = (): ContentItem[] => {
-  return getAllModules().flatMap(module => module.contents);
-};
-
-// Helper to find content by ID
-export const getContentById = (id: string): ContentItem | undefined => {
-  return getAllContent().find(c => c.id === id);
-};
-
-// Helper to find module by content ID
-export const getModuleByContentId = (contentId: string): Module | undefined => {
-  return getAllModules().find(m => m.contents.some(c => c.id === contentId));
-};
-
-// Helper to find course by module ID
-export const getCourseByModuleId = (moduleId: string): Course | undefined => {
-  return ACADEMY_COURSES.find(c => c.modules.some(m => m.id === moduleId));
-};
