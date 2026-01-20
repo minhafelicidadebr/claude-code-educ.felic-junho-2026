@@ -1,6 +1,6 @@
 import React from 'react';
 import { useGamification } from '@/contexts/GamificationContext';
-import { useAuth } from '@/contexts/AuthContext';
+import { useSupabaseAuth } from '@/hooks/useAuth';
 import { BADGES, calculateLevel, LEVELS } from '@/lib/gamification-data';
 import { ROLE_LABELS } from '@/lib/rbac';
 import { Progress } from '@/components/ui/progress';
@@ -125,7 +125,7 @@ const StatsOverview = ({ stats }: { stats: { xp: number; streak: number; mission
 );
 
 export const Profile = () => {
-  const { user, logout } = useAuth();
+  const { user, signOut } = useSupabaseAuth();
   const { stats } = useGamification();
 
   if (!user) return null;
@@ -164,7 +164,7 @@ export const Profile = () => {
           <Button 
             variant="outline" 
             className="w-full mt-6"
-            onClick={logout}
+            onClick={signOut}
           >
             <LogOut className="h-4 w-4 mr-2" />
             Sair da Conta

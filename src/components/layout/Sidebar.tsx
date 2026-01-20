@@ -1,7 +1,7 @@
 import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import * as LucideIcons from 'lucide-react';
-import { useAuth } from '@/contexts/AuthContext';
+import { useSupabaseAuth } from '@/hooks/useAuth';
 import { SIDEBAR_ITEMS, hasRole } from '@/lib/rbac';
 
 const Icon = ({ name, className }: { name: string; className?: string }) => {
@@ -11,7 +11,7 @@ const Icon = ({ name, className }: { name: string; className?: string }) => {
 };
 
 export const Sidebar: React.FC = () => {
-  const { user } = useAuth();
+  const { user } = useSupabaseAuth();
   const location = useLocation();
 
   if (!user) return null;
