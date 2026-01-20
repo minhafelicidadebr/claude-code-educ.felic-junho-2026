@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
-import { useAuth } from '@/contexts/AuthContext';
+import { useSupabaseAuth } from '@/hooks/useAuth';
 import { useGamification } from '@/contexts/GamificationContext';
 import { 
   Bot, Send, Sparkles, Heart, Zap, Brain, Lightbulb,
@@ -63,7 +63,7 @@ const SUGGESTED_PROMPTS: SuggestedPrompt[] = [
 const CHAT_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/ai-mentor`;
 
 const IAMentora: React.FC = () => {
-  const { user } = useAuth();
+  const { user } = useSupabaseAuth();
   const { stats } = useGamification();
   
   const [messages, setMessages] = useState<Message[]>([]);

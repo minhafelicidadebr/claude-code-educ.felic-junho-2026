@@ -1,5 +1,5 @@
 import React from 'react';
-import { useAuth } from '@/contexts/AuthContext';
+import { useSupabaseAuth } from '@/hooks/useAuth';
 import { useGamification } from '@/contexts/GamificationContext';
 import { Role } from '@/lib/types';
 import { 
@@ -297,7 +297,7 @@ const MiniLeaderboard = () => {
 };
 
 export const Dashboard = () => {
-  const { user } = useAuth();
+  const { user } = useSupabaseAuth();
   const { stats, wellbeingState, diagnosticResults } = useGamification();
   
   if (!user) return null;

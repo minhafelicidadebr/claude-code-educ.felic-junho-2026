@@ -1,5 +1,5 @@
 import React from 'react';
-import { useAuth } from '@/contexts/AuthContext';
+import { useSupabaseAuth } from '@/hooks/useAuth';
 import { useGamification } from '@/contexts/GamificationContext';
 import { Role } from '@/lib/types';
 import { ROLE_LABELS } from '@/lib/rbac';
@@ -7,7 +7,7 @@ import { Bell, LogOut, Zap, Star, Menu } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 export const Topbar: React.FC = () => {
-  const { user, changeRole, logout } = useAuth();
+  const { user, signOut } = useSupabaseAuth();
   const { stats, currentLevel } = useGamification();
   
   if (!user) return null;
@@ -36,19 +36,6 @@ export const Topbar: React.FC = () => {
           </div>
         </div>
 
-        {/* Dev Context Switcher */}
-        <div className="hidden lg:flex items-center gap-2 mr-2 border-l border-border pl-4">
-          <select 
-            className="text-xs border border-border rounded p-1 bg-card text-muted-foreground hover:text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
-            value={user?.role}
-            onChange={(e) => changeRole(e.target.value as Role)}
-          >
-            {Object.values(Role).map((r) => (
-              <option key={r} value={r}>{r}</option>
-            ))}
-          </select>
-        </div>
-
         {/* Notification Bell */}
         <button className="p-2 rounded-full text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors relative">
           <Bell className="h-5 w-5" />
@@ -67,7 +54,7 @@ export const Topbar: React.FC = () => {
         </Link>
 
         <button 
-          onClick={logout}
+          onClick={signOut}
           className="ml-2 p-2 text-muted-foreground hover:text-destructive hover:bg-destructive/10 rounded-full transition-all"
           title="Sair"
         >

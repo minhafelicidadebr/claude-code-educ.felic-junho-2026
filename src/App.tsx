@@ -2,14 +2,15 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-router-dom";
 
-import { AuthProvider, useAuth } from "@/contexts/AuthContext";
+import { AuthProvider as SupabaseAuthProvider, useSupabaseAuth } from "@/hooks/useAuth";
 import { GamificationProvider } from "@/contexts/GamificationContext";
 import { AppShell } from "@/components/layout/AppShell";
+import { Loader2 } from "lucide-react";
 
 // Pages
-import Login from "@/pages/Login";
+import Auth from "@/pages/Auth";
 import Dashboard from "@/pages/Dashboard";
 import Missions from "@/pages/Missions";
 import Profile from "@/pages/Profile";
@@ -24,12 +25,27 @@ import NotFound from "@/pages/NotFound";
 
 const queryClient = new QueryClient();
 
+// Loading Screen Component
+const LoadingScreen = () => (
+  <div className="min-h-screen bg-background flex items-center justify-center">
+    <div className="flex flex-col items-center gap-4">
+      <Loader2 className="h-12 w-12 text-primary animate-spin" />
+      <p className="text-muted-foreground">Carregando Rede do Bem-Estar...</p>
+    </div>
+  </div>
+);
+
 // Protected Route Wrapper
 const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
-  const { user } = useAuth();
+  const { user, isLoading } = useSupabaseAuth();
+  const location = useLocation();
+  
+  if (isLoading) {
+    return <LoadingScreen />;
+  }
   
   if (!user) {
-    return <Navigate to="/login" replace />;
+    return <Navigate to="/auth" state={{ from: location }} replace />;
   }
 
   return <AppShell>{children}</AppShell>;
@@ -37,7 +53,11 @@ const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
 
 // Public Route (redirect if logged in)
 const PublicRoute = ({ children }: { children: React.ReactNode }) => {
-  const { user } = useAuth();
+  const { user, isLoading } = useSupabaseAuth();
+  
+  if (isLoading) {
+    return <LoadingScreen />;
+  }
   
   if (user) {
     return <Navigate to="/dashboard" replace />;
@@ -50,7 +70,8 @@ const AppRoutes = () => {
   return (
     <Routes>
       {/* Public Routes */}
-      <Route path="/login" element={<PublicRoute><Login /></PublicRoute>} />
+      <Route path="/auth" element={<PublicRoute><Auth /></PublicRoute>} />
+      <Route path="/login" element={<Navigate to="/auth" replace />} />
       
       {/* Protected Routes */}
       <Route path="/" element={<Navigate to="/dashboard" replace />} />
@@ -79,7 +100,7 @@ const AppRoutes = () => {
 
 const App = () => (
   <QueryClientProvider client={queryClient}>
-    <AuthProvider>
+    <SupabaseAuthProvider>
       <GamificationProvider>
         <TooltipProvider>
           <Toaster />
@@ -89,7 +110,7 @@ const App = () => (
           </BrowserRouter>
         </TooltipProvider>
       </GamificationProvider>
-    </AuthProvider>
+    </SupabaseAuthProvider>
   </QueryClientProvider>
 );
 
