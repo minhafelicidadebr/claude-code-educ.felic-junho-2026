@@ -1,4 +1,4 @@
-import { useCallback } from 'react';
+import { useCallback, useMemo } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import type { Database } from '@/integrations/supabase/types';
 import { DiagnosticResult } from '@/lib/types';
@@ -222,7 +222,7 @@ export const useGamificationDb = () => {
     return data;
   }, []);
 
-  return {
+  return useMemo(() => ({
     fetchGamificationData,
     addXp,
     completeMission,
@@ -230,5 +230,5 @@ export const useGamificationDb = () => {
     recordCheckIn,
     saveDiagnosticResult,
     refreshStats
-  };
+  }), [fetchGamificationData, addXp, completeMission, addBadge, recordCheckIn, saveDiagnosticResult, refreshStats]);
 };
