@@ -1,9 +1,13 @@
-import React, { createContext, useContext, useState, ReactNode, useEffect } from 'react';
+import React, { createContext, useContext, useState, ReactNode, useEffect, useCallback } from 'react';
 import { GamificationStats, CheckInEntry, DiagnosticResult } from '../lib/types';
 import { calculateLevel, LEVELS } from '../lib/gamification-data';
 import { useToast } from '@/hooks/use-toast';
+import { useSupabaseAuth } from '@/hooks/useAuth';
+import { useGamificationDb, FullGamificationData } from '@/hooks/useGamificationDb';
+import type { Database } from '@/integrations/supabase/types';
 
 type WellbeingState = 'THRIVING' | 'STABLE' | 'AT_RISK_ANXIETY' | 'AT_RISK_BURNOUT';
+type DbCheckIn = Database['public']['Tables']['check_ins']['Row'];
 
 interface GamificationContextType {
   stats: GamificationStats;
@@ -12,46 +16,89 @@ interface GamificationContextType {
   levelProgress: number;
   xpToNextLevel: number;
   wellbeingState: WellbeingState;
-  addXp: (amount: number, source: string) => void;
-  completeMission: (missionId: string, xpReward: number) => void;
-  addBadge: (badgeId: string) => void;
-  recordCheckIn: (entry: CheckInEntry) => void;
-  saveDiagnosticResult: (result: DiagnosticResult) => void;
-  incrementStreak: () => void;
-  resetStreak: () => void;
+  isLoading: boolean;
+  addXp: (amount: number, source: string) => Promise<void>;
+  completeMission: (missionId: string, xpReward: number) => Promise<void>;
+  addBadge: (badgeId: string) => Promise<void>;
+  recordCheckIn: (entry: CheckInEntry) => Promise<void>;
+  saveDiagnosticResult: (result: DiagnosticResult) => Promise<void>;
+  refreshData: () => Promise<void>;
 }
 
 const GamificationContext = createContext<GamificationContextType | undefined>(undefined);
 
 const INITIAL_STATS: GamificationStats = {
-  xp: 450,
-  streak: 3,
+  xp: 0,
+  streak: 0,
   completedMissions: [],
-  badges: ['b1'],
+  badges: [],
   checkInHistory: [],
-  coins: 150,
+  coins: 0,
 };
 
-export const GamificationProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
-  const [stats, setStats] = useState<GamificationStats>(() => {
-    const stored = localStorage.getItem('gamification_stats');
-    return stored ? JSON.parse(stored) : INITIAL_STATS;
-  });
+// Convert DB check-in to frontend format
+const mapDbCheckInToEntry = (checkIn: DbCheckIn): CheckInEntry => ({
+  date: checkIn.check_in_date,
+  mood: checkIn.mood,
+  energy: checkIn.energy,
+  note: checkIn.note || undefined
+});
 
-  const [diagnosticResults, setDiagnosticResults] = useState<DiagnosticResult[]>(() => {
-    const stored = localStorage.getItem('diagnostic_results');
-    return stored ? JSON.parse(stored) : [];
-  });
+// Convert DB diagnostic to frontend format
+const mapDbDiagnosticToResult = (dbResult: Database['public']['Tables']['diagnostic_results']['Row']): DiagnosticResult => ({
+  id: dbResult.id,
+  surveyId: dbResult.survey_id,
+  date: dbResult.completed_at,
+  scores: dbResult.scores as Record<'P' | 'E' | 'R' | 'M' | 'A' | 'V', number>,
+  overallScore: Number(dbResult.overall_score),
+  answers: dbResult.answers as Record<string, number>,
+  timeSpent: dbResult.time_spent || 0
+});
+
+export const GamificationProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
+  const { session } = useSupabaseAuth();
+  const userId = session?.user?.id;
+  
+  const [stats, setStats] = useState<GamificationStats>(INITIAL_STATS);
+  const [diagnosticResults, setDiagnosticResults] = useState<DiagnosticResult[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
   
   const { toast } = useToast();
+  const db = useGamificationDb();
+
+  // Load data from Supabase when user logs in
+  const loadGamificationData = useCallback(async () => {
+    if (!userId) {
+      setStats(INITIAL_STATS);
+      setDiagnosticResults([]);
+      setIsLoading(false);
+      return;
+    }
+
+    setIsLoading(true);
+    try {
+      const data = await db.fetchGamificationData(userId);
+      
+      setStats({
+        xp: data.stats?.xp || 0,
+        streak: data.stats?.streak || 0,
+        coins: data.stats?.coins || 0,
+        completedMissions: data.completedMissions,
+        badges: data.badges,
+        checkInHistory: data.checkInHistory.map(mapDbCheckInToEntry)
+      });
+
+      setDiagnosticResults(data.diagnosticResults.map(mapDbDiagnosticToResult));
+    } catch (error) {
+      console.error('Error loading gamification data:', error);
+    } finally {
+      setIsLoading(false);
+    }
+  }, [userId, db]);
 
   useEffect(() => {
-    localStorage.setItem('gamification_stats', JSON.stringify(stats));
-  }, [stats]);
-
-  useEffect(() => {
-    localStorage.setItem('diagnostic_results', JSON.stringify(diagnosticResults));
-  }, [diagnosticResults]);
+    loadGamificationData();
+  }, [loadGamificationData]);
 
   const levelInfo = calculateLevel(stats.xp);
   const currentLevel = levelInfo.current;
@@ -60,7 +107,7 @@ export const GamificationProvider: React.FC<{ children: ReactNode }> = ({ childr
 
   // Determine wellbeing state based on recent check-ins
   const wellbeingState: WellbeingState = React.useMemo(() => {
-    const recentCheckIns = stats.checkInHistory.slice(-7);
+    const recentCheckIns = stats.checkInHistory.slice(0, 7);
     if (recentCheckIns.length === 0) return 'STABLE';
     
     const avgMood = recentCheckIns.reduce((sum, c) => sum + c.mood, 0) / recentCheckIns.length;
@@ -72,22 +119,34 @@ export const GamificationProvider: React.FC<{ children: ReactNode }> = ({ childr
     return 'STABLE';
   }, [stats.checkInHistory]);
 
-  const addXp = (amount: number, source: string) => {
+  const addXp = async (amount: number, source: string) => {
+    if (!userId) return;
+
     const oldLevel = calculateLevel(stats.xp).current.level;
     
-    setStats(prev => {
-      const newXp = prev.xp + amount;
-      const newLevel = calculateLevel(newXp).current.level;
-      
-      if (newLevel > oldLevel) {
-        toast({
-          title: "🎉 Level Up!",
-          description: `Você alcançou o nível ${newLevel}: ${LEVELS[newLevel - 1]?.title}`,
-        });
-      }
-      
-      return { ...prev, xp: newXp };
-    });
+    const { error } = await db.addXp(userId, amount, source);
+    
+    if (error) {
+      toast({
+        variant: "destructive",
+        title: "Erro",
+        description: "Não foi possível adicionar XP.",
+      });
+      return;
+    }
+
+    // Optimistically update UI
+    const newXp = stats.xp + amount;
+    const newLevel = calculateLevel(newXp).current.level;
+    
+    setStats(prev => ({ ...prev, xp: newXp, coins: Math.floor(newXp / 100) }));
+
+    if (newLevel > oldLevel) {
+      toast({
+        title: "🎉 Level Up!",
+        description: `Você alcançou o nível ${newLevel}: ${LEVELS[newLevel - 1]?.title}`,
+      });
+    }
 
     toast({
       title: `+${amount} XP`,
@@ -95,20 +154,55 @@ export const GamificationProvider: React.FC<{ children: ReactNode }> = ({ childr
     });
   };
 
-  const completeMission = (missionId: string, xpReward: number) => {
+  const completeMission = async (missionId: string, xpReward: number) => {
+    if (!userId) return;
     if (stats.completedMissions.includes(missionId)) return;
     
+    const { error, alreadyCompleted } = await db.completeMission(userId, missionId, xpReward);
+    
+    if (alreadyCompleted) return;
+    
+    if (error) {
+      toast({
+        variant: "destructive",
+        title: "Erro",
+        description: "Não foi possível completar a missão.",
+      });
+      return;
+    }
+
+    // Optimistically update UI
     setStats(prev => ({
       ...prev,
       completedMissions: [...prev.completedMissions, missionId],
+      xp: prev.xp + xpReward,
+      coins: Math.floor((prev.xp + xpReward) / 100)
     }));
-    
-    addXp(xpReward, 'Missão Completada');
+
+    toast({
+      title: "🎯 Missão Completada!",
+      description: `+${xpReward} XP`,
+    });
   };
 
-  const addBadge = (badgeId: string) => {
+  const addBadge = async (badgeId: string) => {
+    if (!userId) return;
     if (stats.badges.includes(badgeId)) return;
     
+    const { error, alreadyEarned } = await db.addBadge(userId, badgeId);
+    
+    if (alreadyEarned) return;
+    
+    if (error) {
+      toast({
+        variant: "destructive",
+        title: "Erro",
+        description: "Não foi possível adicionar o badge.",
+      });
+      return;
+    }
+
+    // Optimistically update UI
     setStats(prev => ({
       ...prev,
       badges: [...prev.badges, badgeId],
@@ -120,29 +214,70 @@ export const GamificationProvider: React.FC<{ children: ReactNode }> = ({ childr
     });
   };
 
-  const recordCheckIn = (entry: CheckInEntry) => {
-    setStats(prev => ({
-      ...prev,
-      checkInHistory: [...prev.checkInHistory, entry],
-    }));
-    addXp(25, 'Check-in Diário');
-    incrementStreak();
-  };
+  const recordCheckIn = async (entry: CheckInEntry) => {
+    if (!userId) return;
+    
+    const { error, alreadyCheckedIn } = await db.recordCheckIn(
+      userId,
+      entry.mood,
+      entry.energy,
+      entry.note
+    );
+    
+    if (alreadyCheckedIn) {
+      toast({
+        title: "📝 Check-in já realizado",
+        description: "Você já fez seu check-in hoje!",
+      });
+      return;
+    }
+    
+    if (error) {
+      toast({
+        variant: "destructive",
+        title: "Erro",
+        description: "Não foi possível registrar o check-in.",
+      });
+      return;
+    }
 
-  const saveDiagnosticResult = (result: DiagnosticResult) => {
-    setDiagnosticResults(prev => [...prev, result]);
+    // Refresh data to get updated streak from trigger
+    await loadGamificationData();
+
     toast({
-      title: "📊 Diagnóstico Salvo!",
-      description: "Seu resultado foi registrado com sucesso.",
+      title: "✨ Check-in Registrado!",
+      description: "Seu bem-estar foi salvo com sucesso.",
     });
   };
 
-  const incrementStreak = () => {
-    setStats(prev => ({ ...prev, streak: prev.streak + 1 }));
+  const saveDiagnosticResult = async (result: DiagnosticResult) => {
+    if (!userId) return;
+    
+    const { error } = await db.saveDiagnosticResult(userId, result);
+    
+    if (error) {
+      toast({
+        variant: "destructive",
+        title: "Erro",
+        description: "Não foi possível salvar o diagnóstico.",
+      });
+      return;
+    }
+
+    // Optimistically update UI
+    setDiagnosticResults(prev => [result, ...prev]);
+    
+    toast({
+      title: "📊 Diagnóstico Salvo!",
+      description: "Seu resultado foi registrado com sucesso. +100 XP!",
+    });
+
+    // Refresh to get updated XP
+    await loadGamificationData();
   };
 
-  const resetStreak = () => {
-    setStats(prev => ({ ...prev, streak: 0 }));
+  const refreshData = async () => {
+    await loadGamificationData();
   };
 
   return (
@@ -153,13 +288,13 @@ export const GamificationProvider: React.FC<{ children: ReactNode }> = ({ childr
       levelProgress,
       xpToNextLevel,
       wellbeingState,
+      isLoading,
       addXp,
       completeMission,
       addBadge,
       recordCheckIn,
       saveDiagnosticResult,
-      incrementStreak,
-      resetStreak,
+      refreshData,
     }}>
       {children}
     </GamificationContext.Provider>
