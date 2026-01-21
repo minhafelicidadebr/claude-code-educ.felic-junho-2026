@@ -2,13 +2,13 @@ import React, { useState, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useGamification } from '@/contexts/GamificationContext';
 import { CheckInEntry } from '@/lib/types';
-import { format, subDays, parseISO, isToday } from 'date-fns';
+import { format, subDays, parseISO, isToday, parse } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import {
   Smile, Meh, Frown, Battery, BatteryLow, BatteryMedium, BatteryFull,
   TrendingUp, TrendingDown, Minus, Calendar, Sparkles, Heart,
   ChevronLeft, ChevronRight, Check, Zap, Sun, Moon, Cloud,
-  Flame, Star, Activity, ArrowRight
+  Flame, Star, Activity, ArrowRight, Loader2
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
@@ -16,6 +16,22 @@ import { Card } from '@/components/ui/card';
 import {
   LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Area, AreaChart
 } from 'recharts';
+
+// Helper to parse date - handles both ISO strings and date-only strings
+const parseCheckInDate = (dateStr: string): Date => {
+  // If it's a date-only string (YYYY-MM-DD), parse it directly
+  if (dateStr.length === 10 && dateStr.includes('-')) {
+    return parse(dateStr, 'yyyy-MM-dd', new Date());
+  }
+  // Otherwise, try ISO parse
+  return parseISO(dateStr);
+};
+
+// Check if a date string represents today
+const isCheckInToday = (dateStr: string): boolean => {
+  const date = parseCheckInDate(dateStr);
+  return isToday(date);
+};
 
 // Mood configuration
 const MOODS = [
@@ -36,27 +52,40 @@ const ENERGY_LEVELS = [
 
 // Check-in Form Component
 const CheckInForm = ({ onComplete }: { onComplete: () => void }) => {
-  const { recordCheckIn, stats } = useGamification();
+  const { recordCheckIn, stats, isLoading: contextLoading } = useGamification();
   const [step, setStep] = useState<'mood' | 'energy' | 'note' | 'complete'>('mood');
   const [mood, setMood] = useState<number | null>(null);
   const [energy, setEnergy] = useState<number | null>(null);
   const [note, setNote] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const todayCheckIn = stats.checkInHistory.find(c => isToday(parseISO(c.date)));
+  const todayCheckIn = stats.checkInHistory.find(c => isCheckInToday(c.date));
 
-  const handleSubmit = () => {
+  const handleSubmit = async () => {
     if (mood && energy) {
+      setIsSubmitting(true);
       const entry: CheckInEntry = {
-        date: new Date().toISOString(),
+        date: new Date().toISOString().split('T')[0], // Use date-only format for consistency
         mood,
         energy,
         note: note.trim() || undefined,
       };
-      recordCheckIn(entry);
+      await recordCheckIn(entry);
+      setIsSubmitting(false);
       setStep('complete');
       setTimeout(onComplete, 2000);
     }
   };
+
+  // Show loading state while context is loading
+  if (contextLoading) {
+    return (
+      <div className="flex flex-col items-center justify-center py-12">
+        <Loader2 className="w-10 h-10 text-primary animate-spin mb-4" />
+        <p className="text-muted-foreground">Carregando seus dados...</p>
+      </div>
+    );
+  }
 
   if (todayCheckIn) {
     return (
@@ -69,7 +98,7 @@ const CheckInForm = ({ onComplete }: { onComplete: () => void }) => {
           <Check className="w-10 h-10 text-perma-m" />
         </div>
         <h3 className="text-2xl font-bold text-foreground mb-2 font-display">Check-in de Hoje Completo!</h3>
-        <p className="text-muted-foreground mb-6">Você registrou seu bem-estar às {format(parseISO(todayCheckIn.date), 'HH:mm', { locale: ptBR })}</p>
+        <p className="text-muted-foreground mb-6">Você registrou seu bem-estar hoje</p>
         <div className="flex items-center justify-center gap-8">
           <div className="text-center">
             <div className={`w-14 h-14 mx-auto mb-2 rounded-xl ${MOODS[todayCheckIn.mood - 1].bg} ${MOODS[todayCheckIn.mood - 1].border} border flex items-center justify-center`}>
@@ -243,11 +272,23 @@ const CheckInForm = ({ onComplete }: { onComplete: () => void }) => {
             <p className="text-xs text-muted-foreground text-right">{note.length}/280</p>
 
             <div className="flex gap-3">
-              <Button variant="outline" onClick={() => setStep('energy')} className="flex-1 h-12">
+              <Button variant="outline" onClick={() => setStep('energy')} className="flex-1 h-12" disabled={isSubmitting}>
                 <ChevronLeft className="w-5 h-5 mr-2" /> Voltar
               </Button>
-              <Button onClick={handleSubmit} className="flex-1 h-12 text-lg font-semibold bg-gradient-to-r from-perma-m to-perma-p hover:opacity-90">
-                <Check className="w-5 h-5 mr-2" /> Registrar
+              <Button 
+                onClick={handleSubmit} 
+                className="flex-1 h-12 text-lg font-semibold bg-gradient-to-r from-perma-m to-perma-p hover:opacity-90"
+                disabled={isSubmitting}
+              >
+                {isSubmitting ? (
+                  <>
+                    <Loader2 className="w-5 h-5 mr-2 animate-spin" /> Salvando...
+                  </>
+                ) : (
+                  <>
+                    <Check className="w-5 h-5 mr-2" /> Registrar
+                  </>
+                )}
               </Button>
             </div>
           </motion.div>
@@ -269,7 +310,7 @@ const TrendAnalysis = () => {
     for (let i = timeRange - 1; i >= 0; i--) {
       const date = subDays(today, i);
       const dateStr = format(date, 'yyyy-MM-dd');
-      const checkIn = stats.checkInHistory.find(c => format(parseISO(c.date), 'yyyy-MM-dd') === dateStr);
+      const checkIn = stats.checkInHistory.find(c => format(parseCheckInDate(c.date), 'yyyy-MM-dd') === dateStr);
 
       data.push({
         date: format(date, 'dd/MM', { locale: ptBR }),
@@ -499,8 +540,8 @@ const TrendAnalysis = () => {
                 className="flex items-center gap-4 p-3 rounded-xl bg-secondary/50 hover:bg-secondary transition-colors"
               >
                 <div className="text-center min-w-[60px]">
-                  <p className="text-xs text-muted-foreground">{format(parseISO(checkIn.date), 'EEEE', { locale: ptBR })}</p>
-                  <p className="font-bold text-foreground">{format(parseISO(checkIn.date), 'dd/MM', { locale: ptBR })}</p>
+                  <p className="text-xs text-muted-foreground">{format(parseCheckInDate(checkIn.date), 'EEEE', { locale: ptBR })}</p>
+                  <p className="font-bold text-foreground">{format(parseCheckInDate(checkIn.date), 'dd/MM', { locale: ptBR })}</p>
                 </div>
 
                 <div className="flex items-center gap-4 flex-1">
@@ -533,7 +574,7 @@ const CheckIn = () => {
   const { stats } = useGamification();
   const [view, setView] = useState<'checkin' | 'trends'>('checkin');
 
-  const todayCheckIn = stats.checkInHistory.find(c => isToday(parseISO(c.date)));
+  const todayCheckIn = stats.checkInHistory.find(c => isCheckInToday(c.date));
 
   return (
     <div className="space-y-6 animate-fade-in pb-20 md:pb-0">
