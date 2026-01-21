@@ -98,18 +98,25 @@ const AppRoutes = () => {
   );
 };
 
+// Inner component that has access to auth context
+const AppWithGamification = () => {
+  return (
+    <GamificationProvider>
+      <TooltipProvider>
+        <Toaster />
+        <Sonner />
+        <BrowserRouter>
+          <AppRoutes />
+        </BrowserRouter>
+      </TooltipProvider>
+    </GamificationProvider>
+  );
+};
+
 const App = () => (
   <QueryClientProvider client={queryClient}>
     <SupabaseAuthProvider>
-      <GamificationProvider>
-        <TooltipProvider>
-          <Toaster />
-          <Sonner />
-          <BrowserRouter>
-            <AppRoutes />
-          </BrowserRouter>
-        </TooltipProvider>
-      </GamificationProvider>
+      <AppWithGamification />
     </SupabaseAuthProvider>
   </QueryClientProvider>
 );
