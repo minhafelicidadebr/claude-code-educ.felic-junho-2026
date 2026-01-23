@@ -1,12 +1,12 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useGamification } from '@/contexts/GamificationContext';
+import { useAcademyProgress } from '@/hooks/useAcademyProgress';
 import { 
   ALL_COURSES, 
   PILLAR_CONFIG, 
   getCourseById, 
   getModuleById,
-  getContentById,
   Course, 
   Module, 
   ContentItem,
@@ -14,15 +14,14 @@ import {
 } from '@/lib/academy-data';
 import { 
   BookOpen, Play, FileText, HelpCircle, PenTool, Lightbulb,
-  Clock, Zap, ChevronRight, ChevronLeft, ArrowLeft, CheckCircle,
-  Lock, Trophy, Star, GraduationCap, Target, Award,
-  Sun, Heart, Compass, Activity, Brain
+  Clock, Zap, ChevronRight, ArrowLeft, CheckCircle,
+  Lock, Trophy, Star, GraduationCap, Target,
+  Sun, Heart, Compass, Activity, Brain, Loader2
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Separator } from '@/components/ui/separator';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
@@ -56,6 +55,7 @@ const PILLAR_ICONS: Record<string, React.ElementType> = {
 // ============================================
 const CourseCatalog: React.FC = () => {
   const navigate = useNavigate();
+  const { getCourseProgress, isLoading } = useAcademyProgress();
   const [selectedPillar, setSelectedPillar] = useState<PillarType | 'ALL'>('ALL');
 
   const filteredCourses = selectedPillar === 'ALL' 
@@ -63,6 +63,11 @@ const CourseCatalog: React.FC = () => {
     : ALL_COURSES.filter(c => c.pillar === selectedPillar);
 
   const pillars: (PillarType | 'ALL')[] = ['ALL', 'FOUNDATION', 'P', 'E', 'R', 'M', 'A', 'V'];
+
+  // Calculate total contents for each course
+  const getTotalContents = (course: Course): number => {
+    return course.modules.reduce((acc, m) => acc + m.contents.length, 0);
+  };
 
   return (
     <div className="space-y-8 animate-fade-in">
@@ -132,9 +137,20 @@ const CourseCatalog: React.FC = () => {
 
       {/* Course Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {filteredCourses.map((course) => (
-          <CourseCard key={course.id} course={course} onClick={() => navigate(`/academia/${course.id}`)} />
-        ))}
+        {filteredCourses.map((course) => {
+          const totalContents = getTotalContents(course);
+          const progress = getCourseProgress(course.id, totalContents, course.modules.length);
+          
+          return (
+            <CourseCard 
+              key={course.id} 
+              course={course} 
+              progress={progress.progressPercent}
+              isLoading={isLoading}
+              onClick={() => navigate(`/academia/${course.id}`)} 
+            />
+          );
+        })}
       </div>
     </div>
   );
@@ -143,12 +159,16 @@ const CourseCatalog: React.FC = () => {
 // ============================================
 // COURSE CARD
 // ============================================
-const CourseCard: React.FC<{ course: Course; onClick: () => void }> = ({ course, onClick }) => {
+interface CourseCardProps {
+  course: Course;
+  progress: number;
+  isLoading: boolean;
+  onClick: () => void;
+}
+
+const CourseCard: React.FC<CourseCardProps> = ({ course, progress, isLoading, onClick }) => {
   const config = PILLAR_CONFIG[course.pillar];
   const IconComponent = PILLAR_ICONS[course.icon] || BookOpen;
-  
-  // Simulated progress (would come from user data)
-  const progress = Math.floor(Math.random() * 40);
   
   return (
     <Card 
@@ -205,7 +225,11 @@ const CourseCard: React.FC<{ course: Course; onClick: () => void }> = ({ course,
         <div className="space-y-1">
           <div className="flex justify-between text-xs">
             <span className="text-muted-foreground">{course.modules.length} módulos</span>
-            <span className="font-bold text-foreground">{progress}%</span>
+            {isLoading ? (
+              <Loader2 className="h-3 w-3 animate-spin" />
+            ) : (
+              <span className="font-bold text-foreground">{progress}%</span>
+            )}
           </div>
           <Progress value={progress} className="h-1.5" />
         </div>
@@ -223,6 +247,7 @@ const CourseCard: React.FC<{ course: Course; onClick: () => void }> = ({ course,
 // ============================================
 const CourseDetail: React.FC<{ courseId: string }> = ({ courseId }) => {
   const navigate = useNavigate();
+  const { getModuleProgress, getCourseProgress, isLoading } = useAcademyProgress();
   const course = getCourseById(courseId);
   
   if (!course) {
@@ -236,6 +261,10 @@ const CourseDetail: React.FC<{ courseId: string }> = ({ courseId }) => {
   
   const config = PILLAR_CONFIG[course.pillar];
   const IconComponent = PILLAR_ICONS[course.icon] || BookOpen;
+  
+  // Calculate total contents and progress
+  const totalContents = course.modules.reduce((acc, m) => acc + m.contents.length, 0);
+  const courseProgress = getCourseProgress(course.id, totalContents, course.modules.length);
   
   return (
     <div className="space-y-8 animate-fade-in">
@@ -290,6 +319,12 @@ const CourseDetail: React.FC<{ courseId: string }> = ({ courseId }) => {
               <Zap className="h-5 w-5 text-white" />
               <span className="font-bold text-white">{course.totalXp} XP</span>
             </div>
+            <div className="flex items-center gap-2 px-4 py-2 bg-white/20 backdrop-blur-sm rounded-full">
+              <CheckCircle className="h-5 w-5 text-white" />
+              <span className="font-bold text-white">
+                {isLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : `${courseProgress.progressPercent}%`}
+              </span>
+            </div>
           </div>
         </div>
       </div>
@@ -302,15 +337,22 @@ const CourseDetail: React.FC<{ courseId: string }> = ({ courseId }) => {
         </h2>
         
         <div className="space-y-4">
-          {course.modules.map((module, idx) => (
-            <ModuleCard 
-              key={module.id} 
-              module={module} 
-              index={idx + 1}
-              isLocked={idx > 1} // First 2 modules unlocked
-              onClick={() => navigate(`/academia/${courseId}/${module.id}`)}
-            />
-          ))}
+          {course.modules.map((module, idx) => {
+            const moduleProgress = getModuleProgress(module.id, module.contents.length);
+            const isLocked = idx > 0 && getModuleProgress(course.modules[idx - 1].id, course.modules[idx - 1].contents.length).progressPercent < 50;
+            
+            return (
+              <ModuleCard 
+                key={module.id} 
+                module={module} 
+                index={idx + 1}
+                isLocked={isLocked}
+                progress={moduleProgress.progressPercent}
+                isLoading={isLoading}
+                onClick={() => navigate(`/academia/${courseId}/${module.id}`)}
+              />
+            );
+          })}
         </div>
       </div>
     </div>
@@ -320,14 +362,24 @@ const CourseDetail: React.FC<{ courseId: string }> = ({ courseId }) => {
 // ============================================
 // MODULE CARD
 // ============================================
-const ModuleCard: React.FC<{ 
-  module: Module; 
-  index: number; 
+interface ModuleCardProps {
+  module: Module;
+  index: number;
   isLocked: boolean;
+  progress: number;
+  isLoading: boolean;
   onClick: () => void;
-}> = ({ module, index, isLocked, onClick }) => {
+}
+
+const ModuleCard: React.FC<ModuleCardProps> = ({ 
+  module, 
+  index, 
+  isLocked, 
+  progress, 
+  isLoading, 
+  onClick 
+}) => {
   const config = PILLAR_CONFIG[module.pillar];
-  const progress = Math.floor(Math.random() * 100);
   
   return (
     <Card 
@@ -382,7 +434,11 @@ const ModuleCard: React.FC<{
               <div className="mt-3 space-y-1">
                 <div className="flex justify-between text-xs">
                   <span className="text-muted-foreground">Progresso</span>
-                  <span className="font-bold text-foreground">{progress}%</span>
+                  {isLoading ? (
+                    <Loader2 className="h-3 w-3 animate-spin" />
+                  ) : (
+                    <span className="font-bold text-foreground">{progress}%</span>
+                  )}
                 </div>
                 <Progress value={progress} className="h-1.5" />
               </div>
@@ -407,11 +463,21 @@ const ModuleCard: React.FC<{
 const ModuleDetail: React.FC<{ courseId: string; moduleId: string }> = ({ courseId, moduleId }) => {
   const navigate = useNavigate();
   const { addXp } = useGamification();
+  const { 
+    isContentCompleted, 
+    getCompletedContentIds, 
+    completeContent,
+    isLoading: isProgressLoading
+  } = useAcademyProgress();
+  
   const [activeContentIndex, setActiveContentIndex] = useState(0);
-  const [completedContents, setCompletedContents] = useState<Set<string>>(new Set());
+  const [isSubmitting, setIsSubmitting] = useState(false);
   
   const course = getCourseById(courseId);
   const module = getModuleById(moduleId);
+  
+  // Get completed contents from database
+  const completedContents = getCompletedContentIds();
   
   if (!course || !module) {
     return (
@@ -425,22 +491,52 @@ const ModuleDetail: React.FC<{ courseId: string; moduleId: string }> = ({ course
   const activeContent = module.contents[activeContentIndex];
   const config = PILLAR_CONFIG[module.pillar];
   
-  const handleComplete = () => {
-    if (!completedContents.has(activeContent.id)) {
-      setCompletedContents(prev => new Set(prev).add(activeContent.id));
-      addXp(activeContent.xpReward, 'academia');
-      toast.success(`+${activeContent.xpReward} XP! Conteúdo concluído!`, {
-        icon: <Zap className="h-5 w-5 text-xp" />
-      });
+  const handleComplete = async (quizScore?: number) => {
+    if (completedContents.has(activeContent.id) || isSubmitting) {
+      // Already completed, just move to next
+      if (activeContentIndex < module.contents.length - 1) {
+        setActiveContentIndex(activeContentIndex + 1);
+      }
+      return;
     }
     
-    // Move to next content
-    if (activeContentIndex < module.contents.length - 1) {
-      setActiveContentIndex(activeContentIndex + 1);
-    } else {
-      toast.success('🎉 Módulo concluído! Parabéns!');
+    setIsSubmitting(true);
+    
+    try {
+      // Save progress to database
+      const result = await completeContent(
+        activeContent.id,
+        moduleId,
+        courseId,
+        quizScore
+      );
+      
+      if (result.success) {
+        // Add XP via gamification context
+        await addXp(activeContent.xpReward, 'academia');
+        
+        toast.success(`+${activeContent.xpReward} XP! Conteúdo concluído!`, {
+          icon: <Zap className="h-5 w-5 text-xp" />
+        });
+        
+        // Move to next content
+        if (activeContentIndex < module.contents.length - 1) {
+          setActiveContentIndex(activeContentIndex + 1);
+        } else {
+          toast.success('🎉 Módulo concluído! Parabéns!');
+        }
+      } else {
+        toast.error('Erro ao salvar progresso. Tente novamente.');
+      }
+    } catch (error) {
+      console.error('Error completing content:', error);
+      toast.error('Erro ao salvar progresso.');
+    } finally {
+      setIsSubmitting(false);
     }
   };
+  
+  const completedCount = module.contents.filter(c => completedContents.has(c.id)).length;
   
   return (
     <div className="space-y-6 animate-fade-in pb-20 md:pb-0">
@@ -479,7 +575,14 @@ const ModuleDetail: React.FC<{ courseId: string; moduleId: string }> = ({ course
             <CardHeader className="pb-2">
               <CardTitle className="text-sm font-bold">Conteúdos</CardTitle>
               <CardDescription className="text-xs">
-                {completedContents.size}/{module.contents.length} concluídos
+                {isProgressLoading ? (
+                  <span className="flex items-center gap-1">
+                    <Loader2 className="h-3 w-3 animate-spin" />
+                    Carregando...
+                  </span>
+                ) : (
+                  `${completedCount}/${module.contents.length} concluídos`
+                )}
               </CardDescription>
             </CardHeader>
             <CardContent className="p-2">
@@ -540,6 +643,7 @@ const ModuleDetail: React.FC<{ courseId: string; moduleId: string }> = ({ course
             content={activeContent} 
             onComplete={handleComplete}
             isCompleted={completedContents.has(activeContent.id)}
+            isSubmitting={isSubmitting}
           />
         </div>
       </div>
@@ -550,14 +654,29 @@ const ModuleDetail: React.FC<{ courseId: string; moduleId: string }> = ({ course
 // ============================================
 // CONTENT VIEWER
 // ============================================
-const ContentViewer: React.FC<{ 
-  content: ContentItem; 
-  onComplete: () => void;
+interface ContentViewerProps {
+  content: ContentItem;
+  onComplete: (quizScore?: number) => void;
   isCompleted: boolean;
-}> = ({ content, onComplete, isCompleted }) => {
+  isSubmitting: boolean;
+}
+
+const ContentViewer: React.FC<ContentViewerProps> = ({ 
+  content, 
+  onComplete, 
+  isCompleted,
+  isSubmitting 
+}) => {
   const [quizAnswers, setQuizAnswers] = useState<Record<string, number>>({});
   const [quizSubmitted, setQuizSubmitted] = useState(false);
   const [reflectionText, setReflectionText] = useState('');
+  
+  // Reset state when content changes
+  useEffect(() => {
+    setQuizAnswers({});
+    setQuizSubmitted(false);
+    setReflectionText('');
+  }, [content.id]);
   
   const renderContent = () => {
     switch (content.type) {
@@ -653,6 +772,12 @@ const ContentViewer: React.FC<{
         );
         
       case 'QUIZ':
+        const calculateQuizScore = (): number => {
+          if (!content.quizQuestions) return 0;
+          const correct = content.quizQuestions.filter(q => quizAnswers[q.id] === q.correctIndex).length;
+          return Math.round((correct / content.quizQuestions.length) * 100);
+        };
+        
         return (
           <div className="space-y-6">
             <p className="text-muted-foreground">{content.description}</p>
@@ -718,7 +843,13 @@ const ContentViewer: React.FC<{
             
             {!quizSubmitted && (
               <Button 
-                onClick={() => setQuizSubmitted(true)}
+                onClick={() => {
+                  setQuizSubmitted(true);
+                  // Auto-complete with score after quiz submission
+                  setTimeout(() => {
+                    onComplete(calculateQuizScore());
+                  }, 1500);
+                }}
                 disabled={Object.keys(quizAnswers).length !== content.quizQuestions?.length}
                 className="w-full"
               >
@@ -847,11 +978,16 @@ const ContentViewer: React.FC<{
           </div>
           
           <Button 
-            onClick={onComplete}
-            disabled={isCompleted}
+            onClick={() => onComplete()}
+            disabled={isCompleted || isSubmitting || (content.type === 'QUIZ' && !quizSubmitted)}
             className="gap-2"
           >
-            {isCompleted ? (
+            {isSubmitting ? (
+              <>
+                <Loader2 className="h-4 w-4 animate-spin" />
+                Salvando...
+              </>
+            ) : isCompleted ? (
               <>
                 <CheckCircle className="h-4 w-4" />
                 Concluído
