@@ -21,6 +21,7 @@ import Academia from "@/pages/Academia";
 import IAMentora from "@/pages/IAMentora";
 import Loja from "@/pages/Loja";
 import CheckIn from "@/pages/CheckIn";
+import Onboarding from "@/pages/Onboarding";
 import NotFound from "@/pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -35,7 +36,7 @@ const LoadingScreen = () => (
   </div>
 );
 
-// Protected Route Wrapper
+// Protected Route Wrapper - redirects to onboarding if not completed
 const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
   const { user, isLoading } = useSupabaseAuth();
   const location = useLocation();
@@ -48,7 +49,32 @@ const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
     return <Navigate to="/auth" state={{ from: location }} replace />;
   }
 
+  // Redirect to onboarding if not completed
+  if (!user.hasCompletedOnboarding && location.pathname !== '/onboarding') {
+    return <Navigate to="/onboarding" replace />;
+  }
+
   return <AppShell>{children}</AppShell>;
+};
+
+// Onboarding Route - only accessible if not completed
+const OnboardingRoute = ({ children }: { children: React.ReactNode }) => {
+  const { user, isLoading } = useSupabaseAuth();
+  
+  if (isLoading) {
+    return <LoadingScreen />;
+  }
+  
+  if (!user) {
+    return <Navigate to="/auth" replace />;
+  }
+
+  // If already completed onboarding, go to dashboard
+  if (user.hasCompletedOnboarding) {
+    return <Navigate to="/dashboard" replace />;
+  }
+
+  return <>{children}</>;
 };
 
 // Public Route (redirect if logged in)
@@ -60,6 +86,10 @@ const PublicRoute = ({ children }: { children: React.ReactNode }) => {
   }
   
   if (user) {
+    // Check onboarding status
+    if (!user.hasCompletedOnboarding) {
+      return <Navigate to="/onboarding" replace />;
+    }
     return <Navigate to="/dashboard" replace />;
   }
 
@@ -72,6 +102,9 @@ const AppRoutes = () => {
       {/* Public Routes */}
       <Route path="/auth" element={<PublicRoute><Auth /></PublicRoute>} />
       <Route path="/login" element={<Navigate to="/auth" replace />} />
+      
+      {/* Onboarding Route */}
+      <Route path="/onboarding" element={<OnboardingRoute><Onboarding /></OnboardingRoute>} />
       
       {/* Protected Routes */}
       <Route path="/" element={<Navigate to="/dashboard" replace />} />
