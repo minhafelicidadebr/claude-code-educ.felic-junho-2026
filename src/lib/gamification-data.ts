@@ -37,8 +37,10 @@ export const calculateLevel = (currentXp: number) => {
 // BADGES (CONQUISTAS)
 // ============================================
 export const BADGES: Badge[] = [
+  { id: 'first_checkin', name: 'Primeiro Check-in', description: 'Realizou seu primeiro check-in diário.', icon: 'Sparkles', rarity: 'COMMON', condition: 'checkins >= 1' },
   { id: 'b1', name: 'Primeiros Passos', description: 'Completou a primeira missão.', icon: 'Flag', rarity: 'COMMON', condition: 'missions >= 1' },
   { id: 'b2', name: 'Investigador', description: 'Finalizou o diagnóstico PERMA.', icon: 'Search', rarity: 'COMMON', condition: 'surveys >= 1' },
+  { id: 'first_course', name: 'Estudante Dedicado', description: 'Completou seu primeiro conteúdo na Academia.', icon: 'GraduationCap', rarity: 'COMMON', condition: 'courses >= 1' },
   { id: 'b3', name: 'Social Connector', description: 'Realizou 3 missões de conexão social.', icon: 'Users', rarity: 'RARE', condition: 'social_missions >= 3' },
   { id: 'b4', name: 'Mente Blindada', description: 'Manteve uma sequência de 7 dias.', icon: 'Shield', rarity: 'EPIC', condition: 'streak >= 7' },
   { id: 'b5', name: 'Lenda da Escola', description: 'Top 1 contribuidor da turma no mês.', icon: 'Crown', rarity: 'LEGENDARY', condition: 'top_contributor' },
