@@ -1,9 +1,10 @@
 import React, { createContext, useContext, useState, ReactNode, useEffect, useCallback } from 'react';
 import { GamificationStats, CheckInEntry, DiagnosticResult } from '../lib/types';
-import { calculateLevel, LEVELS } from '../lib/gamification-data';
+import { calculateLevel, LEVELS, BADGES } from '../lib/gamification-data';
 import { useToast } from '@/hooks/use-toast';
 import { useSupabaseAuth } from '@/hooks/useAuth';
 import { useGamificationDb, FullGamificationData } from '@/hooks/useGamificationDb';
+import { useRealtimeGamification } from '@/hooks/useRealtimeGamification';
 import type { Database } from '@/integrations/supabase/types';
 
 type WellbeingState = 'THRIVING' | 'STABLE' | 'AT_RISK_ANXIETY' | 'AT_RISK_BURNOUT';
@@ -100,6 +101,69 @@ export const GamificationProvider: React.FC<{ children: ReactNode }> = ({ childr
   useEffect(() => {
     loadGamificationData();
   }, [loadGamificationData]);
+
+  // Realtime handlers
+  const handleRealtimeStatsChange = useCallback((newStats: Database['public']['Tables']['gamification_stats']['Row']) => {
+    const oldLevel = calculateLevel(stats.xp).current.level;
+    const newLevel = calculateLevel(newStats.xp).current.level;
+    
+    setStats(prev => ({
+      ...prev,
+      xp: newStats.xp,
+      streak: newStats.streak,
+      coins: newStats.coins,
+    }));
+
+    // Level up notification
+    if (newLevel > oldLevel) {
+      toast({
+        title: "🎉 Level Up!",
+        description: `Você alcançou o nível ${newLevel}: ${LEVELS[newLevel - 1]?.title}`,
+      });
+    }
+  }, [stats.xp, toast]);
+
+  const handleRealtimeBadgeEarned = useCallback((badge: Database['public']['Tables']['badges_earned']['Row']) => {
+    if (!stats.badges.includes(badge.badge_id)) {
+      setStats(prev => ({
+        ...prev,
+        badges: [...prev.badges, badge.badge_id],
+      }));
+
+      const badgeInfo = BADGES.find(b => b.id === badge.badge_id);
+      toast({
+        title: "🏆 Nova Conquista!",
+        description: badgeInfo?.name || "Você desbloqueou um novo badge!",
+      });
+    }
+  }, [stats.badges, toast]);
+
+  const handleRealtimeXpChange = useCallback((xpEntry: Database['public']['Tables']['xp_history']['Row']) => {
+    // XP already updated via stats change, but we can show a toast for visibility
+    if (xpEntry.amount > 0) {
+      toast({
+        title: `+${xpEntry.amount} XP`,
+        description: xpEntry.description || xpEntry.source,
+      });
+    }
+  }, [toast]);
+
+  const handleRealtimeNotification = useCallback((notification: Database['public']['Tables']['notifications']['Row']) => {
+    toast({
+      title: notification.title,
+      description: notification.message,
+      variant: notification.type === 'WARNING' ? 'destructive' : 'default',
+    });
+  }, [toast]);
+
+  // Subscribe to realtime updates
+  useRealtimeGamification({
+    userId,
+    onStatsChange: handleRealtimeStatsChange,
+    onBadgeEarned: handleRealtimeBadgeEarned,
+    onXpChange: handleRealtimeXpChange,
+    onNotification: handleRealtimeNotification,
+  });
 
   const levelInfo = calculateLevel(stats.xp);
   const currentLevel = levelInfo.current;
