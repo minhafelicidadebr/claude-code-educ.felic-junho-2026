@@ -370,6 +370,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      award_badge_if_not_exists: {
+        Args: { p_badge_id: string; p_user_id: string }
+        Returns: undefined
+      }
       get_user_role: {
         Args: { _user_id: string }
         Returns: Database["public"]["Enums"]["app_role"]
