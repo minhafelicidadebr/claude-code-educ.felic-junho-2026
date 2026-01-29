@@ -338,6 +338,30 @@ export type Database = {
         }
         Relationships: []
       }
+      weekly_xp: {
+        Row: {
+          id: string
+          updated_at: string
+          user_id: string
+          week_start: string
+          xp_earned: number
+        }
+        Insert: {
+          id?: string
+          updated_at?: string
+          user_id: string
+          week_start: string
+          xp_earned?: number
+        }
+        Update: {
+          id?: string
+          updated_at?: string
+          user_id?: string
+          week_start?: string
+          xp_earned?: number
+        }
+        Relationships: []
+      }
       xp_history: {
         Row: {
           amount: number
@@ -377,6 +401,27 @@ export type Database = {
       get_user_role: {
         Args: { _user_id: string }
         Returns: Database["public"]["Enums"]["app_role"]
+      }
+      get_user_weekly_rank: {
+        Args: { p_user_id: string }
+        Returns: {
+          class_rank: number
+          global_rank: number
+          school_rank: number
+          xp_earned: number
+        }[]
+      }
+      get_weekly_leaderboard: {
+        Args: { p_limit?: number }
+        Returns: {
+          avatar_id: string
+          class_id: string
+          name: string
+          rank: number
+          school_id: string
+          user_id: string
+          xp_earned: number
+        }[]
       }
       has_role: {
         Args: {
