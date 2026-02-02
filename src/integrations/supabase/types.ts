@@ -402,6 +402,7 @@ export type Database = {
         Args: { _user_id: string }
         Returns: Database["public"]["Enums"]["app_role"]
       }
+      get_user_school_id: { Args: { _user_id: string }; Returns: string }
       get_user_weekly_rank: {
         Args: { p_user_id: string }
         Returns: {
