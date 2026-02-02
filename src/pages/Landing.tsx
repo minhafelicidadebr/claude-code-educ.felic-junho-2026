@@ -1,0 +1,1425 @@
+import React, { useEffect, useRef, useState } from 'react';
+import { motion, useScroll, useTransform, useInView, AnimatePresence } from 'framer-motion';
+import { Link } from 'react-router-dom';
+import { 
+  Sparkles, Play, Shield, Users, BarChart3, Heart, Brain, 
+  Target, Zap, Star, ChevronRight, Trophy, Flame, BookOpen,
+  GraduationCap, Home, TrendingUp, CheckCircle, Globe, Award,
+  ArrowRight, Quote, Dna, Activity, Lightbulb, Rocket
+} from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
+
+// ============================================
+// PARTICLE SYSTEM
+// ============================================
+const ParticleField = () => {
+  const particles = Array.from({ length: 50 }, (_, i) => ({
+    id: i,
+    x: Math.random() * 100,
+    y: Math.random() * 100,
+    size: Math.random() * 4 + 1,
+    duration: Math.random() * 20 + 10,
+    delay: Math.random() * 5,
+  }));
+
+  return (
+    <div className="absolute inset-0 overflow-hidden pointer-events-none">
+      {particles.map((p) => (
+        <motion.div
+          key={p.id}
+          className="absolute rounded-full bg-primary/20"
+          style={{
+            left: `${p.x}%`,
+            top: `${p.y}%`,
+            width: p.size,
+            height: p.size,
+          }}
+          animate={{
+            y: [0, -100, 0],
+            opacity: [0, 1, 0],
+          }}
+          transition={{
+            duration: p.duration,
+            delay: p.delay,
+            repeat: Infinity,
+            ease: "linear",
+          }}
+        />
+      ))}
+    </div>
+  );
+};
+
+// ============================================
+// ANIMATED GRADIENT ORB
+// ============================================
+const GradientOrb = ({ className, color = "primary" }: { className?: string; color?: string }) => (
+  <motion.div
+    className={cn(
+      "absolute rounded-full blur-[100px] pointer-events-none",
+      color === "primary" && "bg-primary/30",
+      color === "accent" && "bg-accent/30",
+      color === "perma-p" && "bg-[hsl(var(--perma-p))]/30",
+      color === "perma-m" && "bg-[hsl(var(--perma-m))]/30",
+      className
+    )}
+    animate={{
+      scale: [1, 1.2, 1],
+      opacity: [0.3, 0.5, 0.3],
+    }}
+    transition={{
+      duration: 8,
+      repeat: Infinity,
+      ease: "easeInOut",
+    }}
+  />
+);
+
+// ============================================
+// SECTION WRAPPER WITH SCROLL ANIMATIONS
+// ============================================
+const Section = ({ 
+  children, 
+  className, 
+  id 
+}: { 
+  children: React.ReactNode; 
+  className?: string; 
+  id?: string;
+}) => {
+  const ref = useRef(null);
+  const isInView = useInView(ref, { once: true, margin: "-100px" });
+
+  return (
+    <motion.section
+      ref={ref}
+      id={id}
+      className={cn("relative py-24 md:py-32", className)}
+      initial={{ opacity: 0, y: 50 }}
+      animate={isInView ? { opacity: 1, y: 0 } : {}}
+      transition={{ duration: 0.8, ease: "easeOut" }}
+    >
+      {children}
+    </motion.section>
+  );
+};
+
+// ============================================
+// GLOWING CARD COMPONENT
+// ============================================
+const GlowCard = ({ 
+  children, 
+  className, 
+  glowColor = "primary",
+  delay = 0 
+}: { 
+  children: React.ReactNode; 
+  className?: string; 
+  glowColor?: string;
+  delay?: number;
+}) => {
+  const ref = useRef(null);
+  const isInView = useInView(ref, { once: true });
+
+  return (
+    <motion.div
+      ref={ref}
+      className={cn(
+        "relative group",
+        className
+      )}
+      initial={{ opacity: 0, y: 30 }}
+      animate={isInView ? { opacity: 1, y: 0 } : {}}
+      transition={{ duration: 0.6, delay }}
+    >
+      {/* Glow effect */}
+      <div className={cn(
+        "absolute -inset-0.5 rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-500 blur-xl",
+        glowColor === "primary" && "bg-primary/30",
+        glowColor === "accent" && "bg-accent/30",
+        glowColor === "perma-p" && "bg-[hsl(var(--perma-p))]/30",
+        glowColor === "perma-e" && "bg-[hsl(var(--perma-e))]/30",
+        glowColor === "perma-r" && "bg-[hsl(var(--perma-r))]/30",
+        glowColor === "perma-m" && "bg-[hsl(var(--perma-m))]/30",
+      )} />
+      <div className="relative bg-card/80 backdrop-blur-xl border border-border/50 rounded-2xl p-6 h-full transition-all duration-300 group-hover:border-primary/30 group-hover:-translate-y-1">
+        {children}
+      </div>
+    </motion.div>
+  );
+};
+
+// ============================================
+// ANIMATED COUNTER
+// ============================================
+const AnimatedCounter = ({ value, suffix = "", duration = 2 }: { value: number; suffix?: string; duration?: number }) => {
+  const ref = useRef(null);
+  const isInView = useInView(ref, { once: true });
+  const [count, setCount] = useState(0);
+
+  useEffect(() => {
+    if (isInView) {
+      let start = 0;
+      const increment = value / (duration * 60);
+      const timer = setInterval(() => {
+        start += increment;
+        if (start >= value) {
+          setCount(value);
+          clearInterval(timer);
+        } else {
+          setCount(Math.floor(start));
+        }
+      }, 1000 / 60);
+      return () => clearInterval(timer);
+    }
+  }, [isInView, value, duration]);
+
+  return (
+    <span ref={ref}>
+      {count.toLocaleString()}{suffix}
+    </span>
+  );
+};
+
+// ============================================
+// NAVIGATION
+// ============================================
+const Navigation = () => {
+  const [scrolled, setScrolled] = useState(false);
+
+  useEffect(() => {
+    const handleScroll = () => setScrolled(window.scrollY > 50);
+    window.addEventListener('scroll', handleScroll);
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
+
+  const navItems = [
+    { label: "Início", href: "#hero" },
+    { label: "O Sistema", href: "#sistema" },
+    { label: "Jornada", href: "#jornada" },
+    { label: "Perfis", href: "#perfis" },
+    { label: "Ligas", href: "#ligas" },
+    { label: "Ciência", href: "#ciencia" },
+  ];
+
+  return (
+    <motion.nav
+      className={cn(
+        "fixed top-0 left-0 right-0 z-50 transition-all duration-300",
+        scrolled ? "bg-background/80 backdrop-blur-xl border-b border-border/50" : "bg-transparent"
+      )}
+      initial={{ y: -100 }}
+      animate={{ y: 0 }}
+      transition={{ duration: 0.6 }}
+    >
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="flex items-center justify-between h-16 md:h-20">
+          {/* Logo */}
+          <motion.div 
+            className="flex items-center gap-2"
+            whileHover={{ scale: 1.05 }}
+          >
+            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary to-accent flex items-center justify-center">
+              <Sparkles className="w-5 h-5 text-white" />
+            </div>
+            <span className="font-display font-bold text-xl hidden sm:block">Rede do Bem-Estar</span>
+          </motion.div>
+
+          {/* Nav Items - Desktop */}
+          <div className="hidden lg:flex items-center gap-1">
+            {navItems.map((item) => (
+              <a
+                key={item.label}
+                href={item.href}
+                className="px-4 py-2 text-sm text-muted-foreground hover:text-foreground transition-colors rounded-lg hover:bg-secondary/50"
+              >
+                {item.label}
+              </a>
+            ))}
+          </div>
+
+          {/* CTA */}
+          <div className="flex items-center gap-3">
+            <Link to="/auth">
+              <Button variant="ghost" size="sm">Entrar</Button>
+            </Link>
+            <Link to="/auth">
+              <Button size="sm" className="bg-gradient-to-r from-primary to-accent hover:opacity-90 glow-primary">
+                Cadastrar Escola
+              </Button>
+            </Link>
+          </div>
+        </div>
+      </div>
+    </motion.nav>
+  );
+};
+
+// ============================================
+// HERO SECTION
+// ============================================
+const HeroSection = () => {
+  const ref = useRef(null);
+  const { scrollYProgress } = useScroll({
+    target: ref,
+    offset: ["start start", "end start"]
+  });
+  const y = useTransform(scrollYProgress, [0, 1], [0, 200]);
+  const opacity = useTransform(scrollYProgress, [0, 0.5], [1, 0]);
+
+  return (
+    <section 
+      ref={ref}
+      id="hero"
+      className="relative min-h-screen flex items-center justify-center overflow-hidden pt-20"
+    >
+      {/* Background Effects */}
+      <ParticleField />
+      <GradientOrb className="w-[600px] h-[600px] -top-40 -left-40" color="primary" />
+      <GradientOrb className="w-[500px] h-[500px] top-1/2 -right-40" color="accent" />
+      <div className="absolute inset-0 bg-grid-pattern opacity-5" />
+
+      <motion.div 
+        className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20"
+        style={{ y, opacity }}
+      >
+        <div className="grid lg:grid-cols-2 gap-12 lg:gap-20 items-center">
+          {/* Left Content */}
+          <div className="space-y-8">
+            {/* Badge */}
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.2 }}
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/10 border border-primary/30"
+            >
+              <span className="w-2 h-2 rounded-full bg-primary animate-pulse" />
+              <span className="text-sm font-medium text-primary">INOVAÇÃO EDUCACIONAL 2026</span>
+            </motion.div>
+
+            {/* Headline */}
+            <motion.h1
+              initial={{ opacity: 0, y: 30 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.3 }}
+              className="text-4xl md:text-5xl lg:text-6xl xl:text-7xl font-display font-bold leading-tight"
+            >
+              Sua escola como{' '}
+              <span className="block">um jogo.</span>
+              <span className="block gradient-text-primary">E o prêmio é bem-estar real.</span>
+            </motion.h1>
+
+            {/* Description */}
+            <motion.p
+              initial={{ opacity: 0, y: 30 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.4 }}
+              className="text-lg md:text-xl text-muted-foreground max-w-xl"
+            >
+              A ciência da felicidade mostra que <strong className="text-foreground">40% do bem-estar é treinável</strong>. 
+              Uma temporada de 10 semanas com missões coletivas, evidências auditáveis e impacto ODS.
+            </motion.p>
+
+            {/* CTAs */}
+            <motion.div
+              initial={{ opacity: 0, y: 30 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.5 }}
+              className="flex flex-wrap gap-4"
+            >
+              <Link to="/auth">
+                <Button size="lg" className="bg-gradient-to-r from-primary to-accent hover:opacity-90 glow-primary text-lg px-8 h-14">
+                  Cadastrar Escola
+                  <ArrowRight className="ml-2 w-5 h-5" />
+                </Button>
+              </Link>
+              <Button size="lg" variant="outline" className="text-lg px-8 h-14 group">
+                <Play className="mr-2 w-5 h-5 group-hover:scale-110 transition-transform" />
+                Ver apresentação
+              </Button>
+            </motion.div>
+
+            {/* Trust Badges */}
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ delay: 0.6 }}
+              className="flex flex-wrap items-center gap-6 pt-4"
+            >
+              {[
+                { icon: Shield, label: "Privacidade por Design" },
+                { icon: Users, label: "Sem Placar Individual" },
+                { icon: BarChart3, label: "Evidências Auditáveis" },
+              ].map((badge, i) => (
+                <div key={i} className="flex items-center gap-2 text-sm text-muted-foreground">
+                  <badge.icon className="w-4 h-4 text-primary" />
+                  <span>{badge.label}</span>
+                </div>
+              ))}
+            </motion.div>
+          </div>
+
+          {/* Right - Formula Card */}
+          <motion.div
+            initial={{ opacity: 0, x: 50, rotateY: 15 }}
+            animate={{ opacity: 1, x: 0, rotateY: 0 }}
+            transition={{ delay: 0.4, duration: 0.8 }}
+            className="relative"
+          >
+            <div className="relative bg-card/60 backdrop-blur-2xl border border-border/50 rounded-3xl p-8 shadow-2xl">
+              {/* Card Header */}
+              <div className="flex items-center justify-between mb-8">
+                <div>
+                  <h3 className="text-xl font-bold font-display">Fórmula da Felicidade</h3>
+                  <p className="text-sm text-muted-foreground">SONJA LYUBOMIRSKY (UC RIVERSIDE)</p>
+                </div>
+                <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-primary/20 to-accent/20 flex items-center justify-center">
+                  <Sparkles className="w-6 h-6 text-primary" />
+                </div>
+              </div>
+
+              {/* Formula Breakdown */}
+              <div className="space-y-4">
+                {/* Genetic */}
+                <div className="relative">
+                  <div className="flex items-center justify-between mb-2">
+                    <div className="flex items-center gap-2">
+                      <Dna className="w-4 h-4 text-muted-foreground" />
+                      <span className="text-sm font-medium text-muted-foreground">GENÉTICA</span>
+                    </div>
+                    <span className="text-sm font-bold text-muted-foreground">50%</span>
+                  </div>
+                  <div className="h-12 rounded-xl bg-secondary/50 flex items-center px-4">
+                    <span className="text-sm text-muted-foreground">Ponto de ajuste biológico (Fixo)</span>
+                  </div>
+                </div>
+
+                {/* Circumstances */}
+                <div className="relative">
+                  <div className="flex items-center justify-between mb-2">
+                    <div className="flex items-center gap-2">
+                      <Target className="w-4 h-4 text-[hsl(var(--perma-e))]" />
+                      <span className="text-sm font-medium text-[hsl(var(--perma-e))]">CIRCUNSTÂNCIAS</span>
+                    </div>
+                    <span className="text-sm font-bold text-[hsl(var(--perma-e))]">10%</span>
+                  </div>
+                  <div className="h-12 rounded-xl bg-[hsl(var(--perma-e))]/10 border border-[hsl(var(--perma-e))]/30 flex items-center px-4">
+                    <span className="text-sm text-foreground">Status, dinheiro, casa.</span>
+                  </div>
+                </div>
+
+                {/* Intentional Actions */}
+                <div className="relative">
+                  <div className="flex items-center justify-between mb-2">
+                    <div className="flex items-center gap-2">
+                      <Zap className="w-4 h-4 text-[hsl(var(--perma-m))]" />
+                      <span className="text-sm font-medium text-[hsl(var(--perma-m))]">AÇÕES INTENCIONAIS</span>
+                    </div>
+                    <span className="px-3 py-1 rounded-full text-xs font-bold bg-[hsl(var(--perma-m))]/20 text-[hsl(var(--perma-m))] border border-[hsl(var(--perma-m))]/30">
+                      SEU PODER: 40%
+                    </span>
+                  </div>
+                  <div className="rounded-xl bg-[hsl(var(--perma-m))]/10 border border-[hsl(var(--perma-m))]/30 p-4">
+                    <p className="text-sm text-foreground">
+                      É aqui que o game atua: construção de hábitos cientificamente comprovados que elevam a felicidade aplicados com consciência.
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Decorative glow */}
+              <div className="absolute -inset-4 bg-gradient-to-r from-primary/10 via-accent/5 to-primary/10 rounded-3xl blur-2xl -z-10" />
+            </div>
+          </motion.div>
+        </div>
+      </motion.div>
+
+      {/* Scroll Indicator */}
+      <motion.div
+        className="absolute bottom-8 left-1/2 -translate-x-1/2"
+        animate={{ y: [0, 10, 0] }}
+        transition={{ duration: 2, repeat: Infinity }}
+      >
+        <div className="w-6 h-10 rounded-full border-2 border-muted-foreground/30 flex items-start justify-center p-2">
+          <motion.div
+            className="w-1.5 h-3 rounded-full bg-primary"
+            animate={{ y: [0, 12, 0] }}
+            transition={{ duration: 2, repeat: Infinity }}
+          />
+        </div>
+      </motion.div>
+    </section>
+  );
+};
+
+// ============================================
+// HOW IT WORKS SECTION
+// ============================================
+const HowItWorksSection = () => {
+  const steps = [
+    {
+      number: "01",
+      icon: Brain,
+      title: "Crise Sistêmica",
+      color: "primary",
+      description: "O que derruba o bem-estar hoje é sistêmico: isolamento, pressão, hiperestímulo e insegurança. Nesse contexto, o cérebro entra em modo alerta e corta o \"supérfluo\": curiosidade, sociabilidade e concentração. Não é drama — é neurobiologia. Por isso o jogo não começa com metas grandes; começa com microconexões guiadas (pequenas ações de vínculo) que regulam o sistema, devolvem energia e preparam o terreno para mudança real."
+    },
+    {
+      number: "02",
+      icon: Activity,
+      title: "O \"40%\" Vira Treino",
+      color: "perma-p",
+      description: "A Fórmula científica da felicidade é clara: seus hábitos pesam mais do que parece. Transformamos o que funciona em missões pequenas, repetíveis e possíveis. Você aprende fazendo: uma prática por dia, com leveza. As ferramentas científicas saem do papel e viram rotina divertida."
+    },
+    {
+      number: "03",
+      icon: Users,
+      title: "Prova no Coletivo",
+      color: "perma-m",
+      description: "A cada missão, uma evidência. A cada evidência, um avanço. O XP entra no \"cofre\" da turma e a escola sobe como time. Nada de exposição individual: o jogo premia consistência e cooperação, porque é isso que sustenta a mudança no mundo real."
+    }
+  ];
+
+  return (
+    <Section id="sistema" className="bg-gradient-to-b from-background to-secondary/20">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        {/* Header */}
+        <div className="text-center mb-16">
+          <motion.h2 
+            className="text-3xl md:text-4xl lg:text-5xl font-display font-bold mb-4"
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+          >
+            Como funciona
+          </motion.h2>
+          <motion.div 
+            className="w-24 h-1 bg-gradient-to-r from-primary to-accent mx-auto rounded-full"
+            initial={{ scaleX: 0 }}
+            whileInView={{ scaleX: 1 }}
+            viewport={{ once: true }}
+            transition={{ delay: 0.3 }}
+          />
+        </div>
+
+        {/* Steps Grid */}
+        <div className="grid md:grid-cols-3 gap-8">
+          {steps.map((step, index) => (
+            <GlowCard key={step.number} delay={index * 0.15} glowColor={step.color}>
+              {/* Number Badge */}
+              <div className={cn(
+                "inline-flex items-center justify-center w-12 h-12 rounded-full text-sm font-bold mb-6",
+                step.color === "primary" && "bg-primary/20 text-primary",
+                step.color === "perma-p" && "bg-[hsl(var(--perma-p))]/20 text-[hsl(var(--perma-p))]",
+                step.color === "perma-m" && "bg-[hsl(var(--perma-m))]/20 text-[hsl(var(--perma-m))]",
+              )}>
+                {step.number}
+              </div>
+
+              {/* Icon */}
+              <div className={cn(
+                "w-14 h-14 rounded-2xl flex items-center justify-center mb-6",
+                step.color === "primary" && "bg-primary/10 text-primary",
+                step.color === "perma-p" && "bg-[hsl(var(--perma-p))]/10 text-[hsl(var(--perma-p))]",
+                step.color === "perma-m" && "bg-[hsl(var(--perma-m))]/10 text-[hsl(var(--perma-m))]",
+              )}>
+                <step.icon className="w-7 h-7" />
+              </div>
+
+              {/* Content */}
+              <h3 className="text-xl font-bold font-display mb-4">{step.title}</h3>
+              <p className="text-muted-foreground leading-relaxed">{step.description}</p>
+            </GlowCard>
+          ))}
+        </div>
+      </div>
+    </Section>
+  );
+};
+
+// ============================================
+// PROFILES SECTION
+// ============================================
+const ProfilesSection = () => {
+  const profiles = [
+    {
+      icon: GraduationCap,
+      title: "Estudantes",
+      role: "EMBAIXADORES",
+      color: "perma-p",
+      description: "Protagonismo na própria jornada, da apatia à ação."
+    },
+    {
+      icon: BookOpen,
+      title: "Docentes",
+      role: "GUARDIÕES",
+      color: "accent",
+      description: "Mentoria emocional que valida o esforço e protege o clima."
+    },
+    {
+      icon: BarChart3,
+      title: "Gestão",
+      role: "ARQUITETOS",
+      color: "perma-r",
+      description: "Decisões baseadas em dados que transformam a cultura."
+    },
+    {
+      icon: Heart,
+      title: "Famílias",
+      role: "SUPORTE",
+      color: "perma-m",
+      description: "Vínculo fortalecido e extensão do cuidado além da escola."
+    }
+  ];
+
+  return (
+    <Section id="perfis">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        {/* Header */}
+        <div className="text-center mb-16">
+          <motion.h2 
+            className="text-3xl md:text-4xl lg:text-5xl font-display font-bold mb-4"
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+          >
+            Quatro perfis. Um sistema.
+          </motion.h2>
+          <motion.p
+            className="text-lg text-muted-foreground max-w-2xl mx-auto"
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ delay: 0.1 }}
+          >
+            Papéis claros para transformar hábito em cultura — com segurança e governança.
+          </motion.p>
+        </div>
+
+        {/* Profiles Grid */}
+        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          {profiles.map((profile, index) => (
+            <GlowCard key={profile.title} delay={index * 0.1} glowColor={profile.color}>
+              <div className="text-center">
+                {/* Icon */}
+                <div className={cn(
+                  "w-16 h-16 rounded-2xl flex items-center justify-center mx-auto mb-4",
+                  profile.color === "perma-p" && "bg-[hsl(var(--perma-p))]/10 text-[hsl(var(--perma-p))]",
+                  profile.color === "accent" && "bg-accent/10 text-accent",
+                  profile.color === "perma-r" && "bg-[hsl(var(--perma-r))]/10 text-[hsl(var(--perma-r))]",
+                  profile.color === "perma-m" && "bg-[hsl(var(--perma-m))]/10 text-[hsl(var(--perma-m))]",
+                )}>
+                  <profile.icon className="w-8 h-8" />
+                </div>
+
+                {/* Title */}
+                <h3 className="text-lg font-bold font-display mb-1">{profile.title}</h3>
+                
+                {/* Role Badge */}
+                <span className={cn(
+                  "inline-block px-3 py-1 rounded-full text-xs font-bold mb-4",
+                  profile.color === "perma-p" && "bg-[hsl(var(--perma-p))]/20 text-[hsl(var(--perma-p))]",
+                  profile.color === "accent" && "bg-accent/20 text-accent",
+                  profile.color === "perma-r" && "bg-[hsl(var(--perma-r))]/20 text-[hsl(var(--perma-r))]",
+                  profile.color === "perma-m" && "bg-[hsl(var(--perma-m))]/20 text-[hsl(var(--perma-m))]",
+                )}>
+                  {profile.role}
+                </span>
+
+                {/* Description */}
+                <p className="text-sm text-muted-foreground mb-6">{profile.description}</p>
+
+                {/* CTA */}
+                <Button variant="secondary" className="w-full group">
+                  VER AÇÕES
+                  <ArrowRight className="ml-2 w-4 h-4 group-hover:translate-x-1 transition-transform" />
+                </Button>
+              </div>
+            </GlowCard>
+          ))}
+        </div>
+
+        {/* Quote */}
+        <motion.div
+          className="mt-12 text-center"
+          initial={{ opacity: 0 }}
+          whileInView={{ opacity: 1 }}
+          viewport={{ once: true }}
+          transition={{ delay: 0.4 }}
+        >
+          <p className="text-lg italic text-muted-foreground">
+            "O jogo gera valor (premia) no individual e no coletivo. A escola evolui em rede."
+          </p>
+        </motion.div>
+      </div>
+    </Section>
+  );
+};
+
+// ============================================
+// CYCLE SECTION
+// ============================================
+const CycleSection = () => {
+  const steps = [
+    {
+      icon: Activity,
+      title: "Mensurar",
+      color: "primary",
+      description: "Diagnósticos científicos para mapear a vitalidade do nó (sempre em visão agregada)."
+    },
+    {
+      icon: Target,
+      title: "Treinar",
+      color: "perma-e",
+      description: "Práticas diárias e módulos curtos: hábitos que viram cultura."
+    },
+    {
+      icon: Rocket,
+      title: "Transformar",
+      color: "perma-m",
+      description: "Projetos ODS com evidências e governança: impacto real no território."
+    }
+  ];
+
+  const badges = [
+    "SEM RANKING INDIVIDUAL",
+    "PONTUAÇÃO COLETIVA",
+    "AUDITÁVEL PARA GESTÃO"
+  ];
+
+  return (
+    <Section id="jornada" className="bg-gradient-to-b from-secondary/20 to-background">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        {/* Header */}
+        <div className="text-center mb-16">
+          <motion.h2 
+            className="text-3xl md:text-4xl lg:text-5xl font-display font-bold mb-2"
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+          >
+            Três passos. Um ciclo.
+          </motion.h2>
+          <motion.h3
+            className="text-2xl md:text-3xl lg:text-4xl font-display font-bold gradient-text-accent"
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ delay: 0.1 }}
+          >
+            Uma rede inteira muda.
+          </motion.h3>
+        </div>
+
+        {/* Cycle Steps */}
+        <div className="relative flex flex-col md:flex-row items-center justify-center gap-8 md:gap-4 mb-16">
+          {/* Connection Line */}
+          <div className="hidden md:block absolute top-1/2 left-1/4 right-1/4 h-0.5 bg-gradient-to-r from-primary via-[hsl(var(--perma-e))] to-[hsl(var(--perma-m))] -translate-y-1/2" />
+
+          {steps.map((step, index) => (
+            <motion.div
+              key={step.title}
+              className="relative z-10 flex flex-col items-center text-center"
+              initial={{ opacity: 0, y: 30 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ delay: index * 0.2 }}
+            >
+              {/* Icon Circle */}
+              <div className={cn(
+                "w-24 h-24 rounded-full flex items-center justify-center mb-4 border-4",
+                step.color === "primary" && "bg-primary/10 border-primary text-primary",
+                step.color === "perma-e" && "bg-[hsl(var(--perma-e))]/10 border-[hsl(var(--perma-e))] text-[hsl(var(--perma-e))]",
+                step.color === "perma-m" && "bg-[hsl(var(--perma-m))]/10 border-[hsl(var(--perma-m))] text-[hsl(var(--perma-m))]",
+              )}>
+                <step.icon className="w-10 h-10" />
+              </div>
+
+              <h4 className="text-xl font-bold font-display mb-2">{step.title}</h4>
+              <p className="text-sm text-muted-foreground max-w-xs">{step.description}</p>
+            </motion.div>
+          ))}
+        </div>
+
+        {/* Badges */}
+        <motion.div
+          className="flex flex-wrap justify-center gap-8"
+          initial={{ opacity: 0 }}
+          whileInView={{ opacity: 1 }}
+          viewport={{ once: true }}
+          transition={{ delay: 0.6 }}
+        >
+          {badges.map((badge) => (
+            <span key={badge} className="text-sm font-bold text-muted-foreground tracking-widest">
+              {badge}
+            </span>
+          ))}
+        </motion.div>
+      </div>
+    </Section>
+  );
+};
+
+// ============================================
+// DEMO SECTION
+// ============================================
+const DemoSection = () => {
+  const screens = [
+    {
+      step: 1,
+      color: "primary",
+      title: "Missão do Dia",
+      description: "A turma escolhe uma missão PERMA (ex: Gratidão, Flow)."
+    },
+    {
+      step: 2,
+      color: "perma-r",
+      title: "Evidência",
+      description: "Aluno posta foto/texto. Professor valida. XP vai para o cofre da turma."
+    },
+    {
+      step: 3,
+      color: "perma-m",
+      title: "Evolução",
+      description: "A escola sobe no mapa da rede. Sem placar individual."
+    }
+  ];
+
+  return (
+    <Section className="overflow-hidden">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        {/* Header */}
+        <div className="flex flex-col md:flex-row md:items-end md:justify-between mb-12">
+          <div>
+            <motion.h2
+              className="text-3xl md:text-4xl font-display font-bold mb-2"
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+            >
+              Veja funcionando.
+            </motion.h2>
+            <motion.p
+              className="text-muted-foreground"
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ delay: 0.1 }}
+            >
+              A jornada do aluno em 3 telas simples.
+            </motion.p>
+          </div>
+          <motion.div
+            initial={{ opacity: 0, x: 20 }}
+            whileInView={{ opacity: 1, x: 0 }}
+            viewport={{ once: true }}
+            transition={{ delay: 0.2 }}
+          >
+            <Link to="/auth">
+              <Button className="bg-[hsl(var(--perma-m))] hover:bg-[hsl(var(--perma-m))]/90 mt-4 md:mt-0">
+                <Play className="mr-2 w-4 h-4" />
+                Jogar Agora
+              </Button>
+            </Link>
+          </motion.div>
+        </div>
+
+        {/* Screen Cards */}
+        <div className="grid md:grid-cols-3 gap-6">
+          {screens.map((screen, index) => (
+            <motion.div
+              key={screen.step}
+              className="relative"
+              initial={{ opacity: 0, y: 30 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ delay: index * 0.15 }}
+            >
+              {/* Phone Frame */}
+              <div className="bg-card border border-border rounded-2xl overflow-hidden">
+                {/* Browser Dots */}
+                <div className="flex items-center gap-1.5 p-3 bg-secondary/50 border-b border-border">
+                  <div className="w-3 h-3 rounded-full bg-destructive/70" />
+                  <div className="w-3 h-3 rounded-full bg-[hsl(var(--perma-p))]/70" />
+                  <div className="w-3 h-3 rounded-full bg-[hsl(var(--perma-m))]/70" />
+                </div>
+
+                {/* Screen Content */}
+                <div className="aspect-[3/4] flex flex-col items-center justify-center p-8">
+                  {/* Step Badge */}
+                  <div className={cn(
+                    "w-16 h-16 rounded-2xl flex items-center justify-center mb-6 text-2xl font-bold text-white",
+                    screen.color === "primary" && "bg-gradient-to-br from-primary to-primary/60",
+                    screen.color === "perma-r" && "bg-gradient-to-br from-[hsl(var(--perma-r))] to-[hsl(var(--perma-r))]/60",
+                    screen.color === "perma-m" && "bg-gradient-to-br from-[hsl(var(--perma-m))] to-[hsl(var(--perma-m))]/60",
+                  )}>
+                    {screen.step}
+                  </div>
+
+                  <h3 className="text-lg font-bold font-display mb-2">{screen.title}</h3>
+                  <p className="text-sm text-muted-foreground text-center">{screen.description}</p>
+                </div>
+              </div>
+            </motion.div>
+          ))}
+        </div>
+      </div>
+    </Section>
+  );
+};
+
+// ============================================
+// METHODOLOGY SECTION
+// ============================================
+const MethodologySection = () => {
+  const pillars = [
+    {
+      icon: BarChart3,
+      title: "Mensurar",
+      subtitle: "A VERDADE CIENTÍFICA",
+      color: "perma-r",
+      description: "Integração das 4 ferramentas com IA para um retrato preciso dos riscos e potências."
+    },
+    {
+      icon: Lightbulb,
+      title: "Educar",
+      subtitle: "CONSCIÊNCIA & DADOS",
+      color: "perma-m",
+      description: "Trilhas de aprendizagem e letramento emocional para que os dados se transformem em consciência."
+    },
+    {
+      icon: Rocket,
+      title: "Transformar",
+      subtitle: "AÇÃO & IMPACTO",
+      color: "primary",
+      description: "Intervenções baseadas em evidências (Oxford Playbook) e projetos de impacto ESG/ODS."
+    },
+    {
+      icon: TrendingUp,
+      title: "Evoluir",
+      subtitle: "GOVERNANÇA VIVA",
+      color: "perma-p",
+      description: "Governança contínua. Bem-estar deixa de ser projeto e vira pilar estratégico auditável."
+    }
+  ];
+
+  return (
+    <Section className="bg-gradient-to-b from-background to-secondary/20 relative overflow-hidden">
+      <GradientOrb className="w-[800px] h-[800px] top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2" color="primary" />
+      
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+        {/* Header */}
+        <div className="text-center mb-16">
+          <motion.h2 
+            className="text-3xl md:text-4xl lg:text-5xl font-display font-bold mb-4"
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+          >
+            Programa de Desenvolvimento
+            <span className="block">Educacional Gamificado</span>
+          </motion.h2>
+          <motion.p
+            className="text-lg text-muted-foreground max-w-3xl mx-auto"
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ delay: 0.1 }}
+          >
+            Dados, ciência e tecnologia para gerar transformação humana, organizacional e territorial com inovação e resultados mensuráveis.
+          </motion.p>
+        </div>
+
+        {/* Flower Grid */}
+        <div className="grid md:grid-cols-2 gap-6 max-w-4xl mx-auto">
+          {pillars.map((pillar, index) => (
+            <GlowCard key={pillar.title} delay={index * 0.1} glowColor={pillar.color}>
+              <div className={cn(
+                "w-12 h-12 rounded-xl flex items-center justify-center mb-4",
+                pillar.color === "perma-r" && "bg-[hsl(var(--perma-r))]/10 text-[hsl(var(--perma-r))]",
+                pillar.color === "perma-m" && "bg-[hsl(var(--perma-m))]/10 text-[hsl(var(--perma-m))]",
+                pillar.color === "primary" && "bg-primary/10 text-primary",
+                pillar.color === "perma-p" && "bg-[hsl(var(--perma-p))]/10 text-[hsl(var(--perma-p))]",
+              )}>
+                <pillar.icon className="w-6 h-6" />
+              </div>
+
+              <h3 className="text-lg font-bold font-display mb-1">{pillar.title}</h3>
+              <span className={cn(
+                "text-xs font-bold tracking-widest",
+                pillar.color === "perma-r" && "text-[hsl(var(--perma-r))]",
+                pillar.color === "perma-m" && "text-[hsl(var(--perma-m))]",
+                pillar.color === "primary" && "text-primary",
+                pillar.color === "perma-p" && "text-[hsl(var(--perma-p))]",
+              )}>
+                {pillar.subtitle}
+              </span>
+              <p className="text-sm text-muted-foreground mt-3">{pillar.description}</p>
+            </GlowCard>
+          ))}
+        </div>
+      </div>
+    </Section>
+  );
+};
+
+// ============================================
+// LEAGUES SECTION
+// ============================================
+const LeaguesSection = () => {
+  return (
+    <Section id="ligas">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        {/* Header */}
+        <div className="text-center mb-16">
+          <motion.h2 
+            className="text-3xl md:text-4xl lg:text-5xl font-display font-bold mb-2"
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+          >
+            70% Cooperação.
+          </motion.h2>
+          <motion.h3
+            className="text-2xl md:text-3xl lg:text-4xl font-display font-bold gradient-text-accent"
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ delay: 0.1 }}
+          >
+            30% Competição Saudável.
+          </motion.h3>
+          <motion.p
+            className="text-lg text-muted-foreground max-w-2xl mx-auto mt-4"
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ delay: 0.2 }}
+          >
+            Rankings por liga e por escola/turma — nunca por indivíduo. Ninguém perde sozinho, todos ganham juntos.
+          </motion.p>
+        </div>
+
+        {/* Leagues Grid */}
+        <div className="grid md:grid-cols-2 gap-8 max-w-4xl mx-auto">
+          {/* Liga das Turmas */}
+          <GlowCard glowColor="perma-p">
+            <div className="w-12 h-12 rounded-xl bg-[hsl(var(--perma-p))]/10 text-[hsl(var(--perma-p))] flex items-center justify-center mb-4">
+              <Users className="w-6 h-6" />
+            </div>
+            
+            <h3 className="text-xl font-bold font-display mb-1">Liga das Turmas</h3>
+            <p className="text-sm text-[hsl(var(--perma-p))] font-bold mb-4">ESTUDANTES & FAMÍLIAS</p>
+            
+            <ul className="space-y-2 mb-6">
+              {["Missões PERMA+V diárias", "Sequências (streaks) por turma", "Embaixadores e comunidade"].map((item) => (
+                <li key={item} className="flex items-center gap-2 text-sm text-muted-foreground">
+                  <CheckCircle className="w-4 h-4 text-[hsl(var(--perma-p))]" />
+                  {item}
+                </li>
+              ))}
+            </ul>
+
+            <div className="text-xs text-muted-foreground uppercase tracking-widest mb-2">Fórmula de Pontuação</div>
+            <div className="h-3 rounded-full bg-secondary overflow-hidden">
+              <div className="h-full w-[70%] bg-gradient-to-r from-[hsl(var(--perma-p))] via-[hsl(var(--perma-e))] to-[hsl(var(--perma-a))]" />
+            </div>
+          </GlowCard>
+
+          {/* Liga das Gestões */}
+          <GlowCard glowColor="accent">
+            <div className="w-12 h-12 rounded-xl bg-accent/10 text-accent flex items-center justify-center mb-4">
+              <BarChart3 className="w-6 h-6" />
+            </div>
+            
+            <h3 className="text-xl font-bold font-display mb-1">Liga das Gestões</h3>
+            <p className="text-sm text-accent font-bold mb-4">DIREÇÃO, DOCENTES & STAFF</p>
+            
+            <ul className="space-y-2 mb-6">
+              {["Missões de clima psicossocial", "Planos de intervenção baseados em dados", "Protocolos de cuidado docente"].map((item) => (
+                <li key={item} className="flex items-center gap-2 text-sm text-muted-foreground">
+                  <CheckCircle className="w-4 h-4 text-accent" />
+                  {item}
+                </li>
+              ))}
+            </ul>
+
+            <p className="text-xs text-muted-foreground italic">
+              "Comparação saudável baseada em práticas, não em pessoas."
+            </p>
+          </GlowCard>
+        </div>
+      </div>
+    </Section>
+  );
+};
+
+// ============================================
+// PERMA SCIENCE SECTION
+// ============================================
+const PermaSection = () => {
+  const factors = [
+    { letter: "P", name: "Emoções Positivas", description: "Práticas curtas para elevar energia e esperança.", color: "perma-p" },
+    { letter: "E", name: "Engajamento", description: "Flow: foco e desafio na medida certa.", color: "perma-e" },
+    { letter: "R", name: "Relacionamentos", description: "Conexões que sustentam a aprendizagem.", color: "perma-r" },
+    { letter: "M", name: "Significado", description: "Propósito conectado à comunidade e ao ODS.", color: "perma-m" },
+    { letter: "A", name: "Realização", description: "Progresso visível, metas e celebração.", color: "perma-a" },
+  ];
+
+  return (
+    <Section id="ciencia" className="bg-gradient-to-b from-secondary/20 to-background">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="grid lg:grid-cols-2 gap-12 items-center">
+          {/* Left Content */}
+          <div>
+            <motion.h2 
+              className="text-3xl md:text-4xl font-display font-bold mb-4"
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+            >
+              Ciência do florescimento,
+              <span className="block gradient-text-accent">traduzida em jogo.</span>
+            </motion.h2>
+            <motion.p
+              className="text-muted-foreground mb-6"
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ delay: 0.1 }}
+            >
+              Não inventamos a roda. Utilizamos o modelo PERMA do Dr. Martin Seligman (UPenn) e o adaptamos para a linguagem da Geração Z.
+            </motion.p>
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ delay: 0.2 }}
+            >
+              <Button variant="outline" className="group">
+                Conhecer nossa metodologia
+                <ArrowRight className="ml-2 w-4 h-4 group-hover:translate-x-1 transition-transform" />
+              </Button>
+            </motion.div>
+          </div>
+
+          {/* Right - PERMA Cards */}
+          <div className="space-y-4">
+            {factors.map((factor, index) => (
+              <motion.div
+                key={factor.letter}
+                className="flex items-start gap-4 p-4 rounded-xl bg-card/50 border border-border/50 hover:bg-card transition-colors"
+                initial={{ opacity: 0, x: 30 }}
+                whileInView={{ opacity: 1, x: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: index * 0.1 }}
+              >
+                <div className={cn(
+                  "w-10 h-10 rounded-lg flex items-center justify-center text-lg font-bold text-white flex-shrink-0",
+                  factor.color === "perma-p" && "bg-[hsl(var(--perma-p))]",
+                  factor.color === "perma-e" && "bg-[hsl(var(--perma-e))]",
+                  factor.color === "perma-r" && "bg-[hsl(var(--perma-r))]",
+                  factor.color === "perma-m" && "bg-[hsl(var(--perma-m))]",
+                  factor.color === "perma-a" && "bg-[hsl(var(--perma-a))]",
+                )}>
+                  {factor.letter}
+                </div>
+                <div>
+                  <h4 className={cn(
+                    "font-bold mb-1",
+                    factor.color === "perma-p" && "text-[hsl(var(--perma-p))]",
+                    factor.color === "perma-e" && "text-[hsl(var(--perma-e))]",
+                    factor.color === "perma-r" && "text-[hsl(var(--perma-r))]",
+                    factor.color === "perma-m" && "text-[hsl(var(--perma-m))]",
+                    factor.color === "perma-a" && "text-[hsl(var(--perma-a))]",
+                  )}>
+                    {factor.name}
+                  </h4>
+                  <p className="text-sm text-muted-foreground">{factor.description}</p>
+                </div>
+              </motion.div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </Section>
+  );
+};
+
+// ============================================
+// INSTITUTE SECTION
+// ============================================
+const InstituteSection = () => {
+  const testimonials = [
+    {
+      quote: "Uma ferramenta construída cientificamente. Temos um material muito rico para definir desafios.",
+      author: "Joaquim Trindade",
+      role: "Ouvidoria"
+    },
+    {
+      quote: "Está sendo um trabalho lindo, que impressiona muito. Pretendemos utilizar os dados da FIB em outras iniciativas.",
+      author: "Dra. Fátima Bezerra",
+      role: "Secretária de Educação"
+    },
+    {
+      quote: "As políticas públicas impactam a felicidade? A pesquisa foi muito bem-sucedida em responder isso.",
+      author: "Henrique Ziller",
+      role: "Controlador-Geral"
+    }
+  ];
+
+  const stats = [
+    { value: 110, suffix: "k+", label: "PARTICIPANTES (FIB)" },
+    { value: 219, suffix: "", label: "MUNICÍPIOS" },
+    { value: 700, suffix: "+", label: "ORGANIZAÇÕES" },
+    { value: 13, suffix: "k+", label: "PROJETOS ODS" },
+  ];
+
+  return (
+    <Section className="overflow-hidden">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        {/* Badge */}
+        <motion.div
+          className="flex items-center gap-2 mb-8"
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+        >
+          <Trophy className="w-5 h-5 text-[hsl(var(--perma-p))]" />
+          <span className="text-sm font-bold text-[hsl(var(--perma-p))] uppercase tracking-widest">Com Recorde Mundial</span>
+        </motion.div>
+
+        <div className="grid lg:grid-cols-2 gap-12">
+          {/* Left - Institute Info */}
+          <div>
+            <motion.div
+              className="flex items-center gap-3 mb-6"
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+            >
+              <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-primary to-accent flex items-center justify-center">
+                <Sparkles className="w-8 h-8 text-white" />
+              </div>
+              <div>
+                <div className="text-xs text-primary font-bold uppercase tracking-widest">INSTITUTO</div>
+                <div className="text-2xl font-display font-bold">FELICIDADE</div>
+                <div className="text-2xl font-display font-bold text-primary">PARA TODOS</div>
+              </div>
+            </motion.div>
+
+            <motion.h2
+              className="text-2xl md:text-3xl font-display font-bold mb-4"
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ delay: 0.1 }}
+            >
+              Transformando dados em
+              <span className="block gradient-text-accent">florescimento humano.</span>
+            </motion.h2>
+
+            <motion.p
+              className="text-muted-foreground mb-6"
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ delay: 0.2 }}
+            >
+              O Instituto Felicidade Para Todos é uma organização de impacto social com a missão de ativar e animar ecossistemas sustentáveis de felicidade humana, socioambiental e organizacional. Unimos ciência, dados e tecnologia através de quatro pilares: Mensuração, Educação, Transformação e Evolução.
+            </motion.p>
+
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ delay: 0.3 }}
+            >
+              <Button variant="outline" className="group">
+                Saber Mais sobre o Instituto
+                <ArrowRight className="ml-2 w-4 h-4 group-hover:translate-x-1 transition-transform" />
+              </Button>
+            </motion.div>
+          </div>
+
+          {/* Right - Testimonials */}
+          <div className="space-y-4">
+            {testimonials.map((t, index) => (
+              <motion.div
+                key={t.author}
+                className="p-4 rounded-xl bg-card/50 border border-border/50"
+                initial={{ opacity: 0, x: 30 }}
+                whileInView={{ opacity: 1, x: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: index * 0.15 }}
+              >
+                <p className="text-sm italic text-foreground mb-3">"{t.quote}"</p>
+                <div className="flex items-center gap-2">
+                  <div className="w-8 h-8 rounded-full bg-primary/20 flex items-center justify-center text-primary text-xs font-bold">
+                    {t.author.charAt(0)}
+                  </div>
+                  <div>
+                    <p className="text-sm font-bold">{t.author}</p>
+                    <p className="text-xs text-muted-foreground">{t.role}</p>
+                  </div>
+                </div>
+              </motion.div>
+            ))}
+          </div>
+        </div>
+
+        {/* Stats */}
+        <motion.div
+          className="mt-16"
+          initial={{ opacity: 0, y: 30 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+        >
+          <div className="text-center mb-8">
+            <span className="text-xs font-bold text-muted-foreground uppercase tracking-widest">
+              IMPACTO SISTÊMICO COMPROVADO
+            </span>
+          </div>
+
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+            {stats.map((stat, index) => (
+              <motion.div
+                key={stat.label}
+                className="p-6 rounded-2xl bg-card border border-border text-center"
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: index * 0.1 }}
+              >
+                <p className="text-3xl md:text-4xl font-display font-bold gradient-text-primary">
+                  <AnimatedCounter value={stat.value} suffix={stat.suffix} />
+                </p>
+                <p className="text-xs text-muted-foreground uppercase tracking-widest mt-2">{stat.label}</p>
+              </motion.div>
+            ))}
+          </div>
+        </motion.div>
+      </div>
+    </Section>
+  );
+};
+
+// ============================================
+// CTA SECTION
+// ============================================
+const CTASection = () => {
+  return (
+    <Section className="relative overflow-hidden">
+      <GradientOrb className="w-[600px] h-[600px] top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2" color="primary" />
+      
+      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10">
+        <motion.span
+          className="text-sm font-bold text-muted-foreground uppercase tracking-widest"
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+        >
+          ONE MORE THING...
+        </motion.span>
+
+        <motion.h2 
+          className="text-3xl md:text-4xl lg:text-5xl font-display font-bold mt-6 mb-4"
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ delay: 0.1 }}
+        >
+          A Rede do Bem-Estar não é só um jogo.
+        </motion.h2>
+
+        <motion.p
+          className="text-lg text-muted-foreground mb-8 max-w-2xl mx-auto"
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ delay: 0.2 }}
+        >
+          É um painel de gestão com relatórios auditáveis para escola, rede e parceiros. Pronto para escalar.
+        </motion.p>
+
+        <motion.div
+          className="flex flex-wrap justify-center gap-4"
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ delay: 0.3 }}
+        >
+          <Link to="/auth">
+            <Button size="lg" className="bg-white text-background hover:bg-white/90 text-lg px-8 h-14">
+              Cadastrar Escola
+            </Button>
+          </Link>
+          <Button size="lg" variant="outline" className="text-lg px-8 h-14">
+            Falar com o Instituto
+          </Button>
+        </motion.div>
+      </div>
+    </Section>
+  );
+};
+
+// ============================================
+// FOOTER
+// ============================================
+const Footer = () => {
+  return (
+    <footer className="border-t border-border bg-card/50">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <div className="flex flex-col md:flex-row items-center justify-between gap-6">
+          <div>
+            <div className="flex items-center gap-2 mb-2">
+              <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-primary to-accent flex items-center justify-center">
+                <Sparkles className="w-4 h-4 text-white" />
+              </div>
+              <span className="font-display font-bold">Instituto Felicidade para Todos</span>
+            </div>
+            <p className="text-sm text-muted-foreground">Brasília/DF • Impact Hub</p>
+            <p className="text-xs text-muted-foreground mt-1">© 2026 Todos os direitos reservados.</p>
+          </div>
+
+          <div className="flex items-center gap-6">
+            <a href="#" className="text-sm text-muted-foreground hover:text-foreground transition-colors">
+              Sobre o Instituto
+            </a>
+            <a href="#" className="text-sm text-muted-foreground hover:text-foreground transition-colors">
+              Privacidade
+            </a>
+            <a href="#" className="text-sm text-muted-foreground hover:text-foreground transition-colors">
+              Termos
+            </a>
+          </div>
+        </div>
+      </div>
+    </footer>
+  );
+};
+
+// ============================================
+// MAIN LANDING PAGE
+// ============================================
+const Landing = () => {
+  return (
+    <div className="min-h-screen bg-background text-foreground overflow-x-hidden">
+      <Navigation />
+      <HeroSection />
+      <HowItWorksSection />
+      <ProfilesSection />
+      <CycleSection />
+      <DemoSection />
+      <MethodologySection />
+      <LeaguesSection />
+      <PermaSection />
+      <InstituteSection />
+      <CTASection />
+      <Footer />
+    </div>
+  );
+};
+
+export default Landing;
