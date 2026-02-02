@@ -10,6 +10,7 @@ import { AppShell } from "@/components/layout/AppShell";
 import { Loader2 } from "lucide-react";
 
 // Pages
+import Landing from "@/pages/Landing";
 import Auth from "@/pages/Auth";
 import Dashboard from "@/pages/Dashboard";
 import Missions from "@/pages/Missions";
@@ -99,6 +100,9 @@ const PublicRoute = ({ children }: { children: React.ReactNode }) => {
 const AppRoutes = () => {
   return (
     <Routes>
+      {/* Public Landing Page */}
+      <Route path="/" element={<Landing />} />
+      
       {/* Public Routes */}
       <Route path="/auth" element={<PublicRoute><Auth /></PublicRoute>} />
       <Route path="/login" element={<Navigate to="/auth" replace />} />
@@ -107,7 +111,6 @@ const AppRoutes = () => {
       <Route path="/onboarding" element={<OnboardingRoute><Onboarding /></OnboardingRoute>} />
       
       {/* Protected Routes */}
-      <Route path="/" element={<Navigate to="/dashboard" replace />} />
       <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
       <Route path="/missoes" element={<ProtectedRoute><Missions /></ProtectedRoute>} />
       <Route path="/scoreboard" element={<ProtectedRoute><Scoreboard /></ProtectedRoute>} />
