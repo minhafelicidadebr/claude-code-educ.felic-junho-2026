@@ -1128,107 +1128,488 @@ const CycleSection = () => {
 };
 
 // ============================================
+// ANIMATED PHONE MOCKUP - Simulated App Demo
+// ============================================
+const AnimatedPhoneMockup = () => {
+  const [currentScreen, setCurrentScreen] = useState(0);
+  
+  const appScreens = [
+    {
+      id: 'dashboard',
+      title: 'Dashboard',
+      content: (
+        <div className="h-full flex flex-col bg-background p-4 space-y-4">
+          {/* Header */}
+          <div className="flex items-center justify-between">
+            <div>
+              <motion.p 
+                className="text-xs text-muted-foreground"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ delay: 0.2 }}
+              >
+                Bom dia! 👋
+              </motion.p>
+              <motion.h3 
+                className="font-bold text-foreground"
+                initial={{ opacity: 0, y: 5 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.3 }}
+              >
+                Maria Silva
+              </motion.h3>
+            </div>
+            <motion.div 
+              className="w-10 h-10 rounded-full bg-gradient-to-br from-primary to-accent flex items-center justify-center text-white text-sm font-bold"
+              initial={{ scale: 0 }}
+              animate={{ scale: 1 }}
+              transition={{ delay: 0.4, type: "spring" }}
+            >
+              MS
+            </motion.div>
+          </div>
+          
+          {/* XP Card */}
+          <motion.div 
+            className="bg-gradient-to-r from-primary to-accent rounded-2xl p-4 text-white"
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.5 }}
+          >
+            <div className="flex items-center justify-between mb-2">
+              <span className="text-xs opacity-80">XP da Semana</span>
+              <Flame className="w-4 h-4" />
+            </div>
+            <div className="flex items-baseline gap-1">
+              <motion.span 
+                className="text-2xl font-bold"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ delay: 0.7 }}
+              >
+                1,250
+              </motion.span>
+              <span className="text-xs opacity-80">pts</span>
+            </div>
+            <div className="mt-2 h-1 bg-white/30 rounded-full overflow-hidden">
+              <motion.div 
+                className="h-full bg-white rounded-full"
+                initial={{ width: 0 }}
+                animate={{ width: "72%" }}
+                transition={{ delay: 0.8, duration: 1 }}
+              />
+            </div>
+          </motion.div>
+          
+          {/* Mission Card */}
+          <motion.div 
+            className="bg-card border border-border rounded-xl p-4"
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.9 }}
+          >
+            <div className="flex items-center gap-2 mb-2">
+              <Star className="w-4 h-4 text-[hsl(var(--perma-p))]" />
+              <span className="text-xs font-medium text-[hsl(var(--perma-p))]">MISSÃO DO DIA</span>
+            </div>
+            <h4 className="font-bold text-sm mb-1">Prática de Gratidão</h4>
+            <p className="text-xs text-muted-foreground mb-3">Agradeça a 3 pessoas hoje</p>
+            <motion.div 
+              className="flex items-center gap-2"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ delay: 1.1 }}
+            >
+              <div className="flex -space-x-2">
+                {[1,2,3].map(i => (
+                  <div key={i} className="w-6 h-6 rounded-full bg-secondary border-2 border-background" />
+                ))}
+              </div>
+              <span className="text-xs text-muted-foreground">+12 participando</span>
+            </motion.div>
+          </motion.div>
+        </div>
+      )
+    },
+    {
+      id: 'mission',
+      title: 'Missão',
+      content: (
+        <div className="h-full flex flex-col bg-background">
+          {/* Mission Header */}
+          <motion.div 
+            className="bg-gradient-to-br from-[hsl(var(--perma-p))] to-[hsl(var(--perma-p))]/60 p-6 text-white"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+          >
+            <motion.div 
+              className="flex items-center gap-2 mb-2"
+              initial={{ opacity: 0, y: -10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.2 }}
+            >
+              <Smile className="w-5 h-5" />
+              <span className="text-sm font-medium">Emoções Positivas</span>
+            </motion.div>
+            <motion.h3 
+              className="text-xl font-bold mb-1"
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.3 }}
+            >
+              Prática de Gratidão
+            </motion.h3>
+            <motion.p 
+              className="text-sm opacity-90"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ delay: 0.4 }}
+            >
+              Agradeça a 3 pessoas hoje
+            </motion.p>
+          </motion.div>
+          
+          {/* Content */}
+          <div className="flex-1 p-4 space-y-4">
+            <motion.div 
+              className="bg-secondary/50 rounded-xl p-4"
+              initial={{ opacity: 0, scale: 0.95 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ delay: 0.5 }}
+            >
+              <h4 className="font-medium text-sm mb-2">Como fazer:</h4>
+              <ul className="space-y-2">
+                {['Pense em 3 pessoas importantes', 'Escreva ou fale sua gratidão', 'Poste sua evidência'].map((item, i) => (
+                  <motion.li 
+                    key={i}
+                    className="flex items-center gap-2 text-xs text-muted-foreground"
+                    initial={{ opacity: 0, x: -10 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ delay: 0.6 + i * 0.1 }}
+                  >
+                    <CheckCircle className="w-3 h-3 text-[hsl(var(--perma-m))]" />
+                    {item}
+                  </motion.li>
+                ))}
+              </ul>
+            </motion.div>
+            
+            <motion.button 
+              className="w-full bg-gradient-to-r from-primary to-accent text-white rounded-xl py-3 font-medium text-sm flex items-center justify-center gap-2"
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.9 }}
+              whileHover={{ scale: 1.02 }}
+            >
+              <Camera className="w-4 h-4" />
+              Enviar Evidência
+            </motion.button>
+          </div>
+        </div>
+      )
+    },
+    {
+      id: 'ranking',
+      title: 'Ranking',
+      content: (
+        <div className="h-full flex flex-col bg-background p-4 space-y-4">
+          {/* Header */}
+          <motion.div 
+            className="text-center"
+            initial={{ opacity: 0, y: -10 }}
+            animate={{ opacity: 1, y: 0 }}
+          >
+            <h3 className="font-bold">Ranking Semanal</h3>
+            <p className="text-xs text-muted-foreground">Sua turma no TOP 5!</p>
+          </motion.div>
+          
+          {/* Podium */}
+          <motion.div 
+            className="flex items-end justify-center gap-2 h-24"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ delay: 0.3 }}
+          >
+            {/* 2nd Place */}
+            <motion.div 
+              className="flex flex-col items-center"
+              initial={{ y: 50, opacity: 0 }}
+              animate={{ y: 0, opacity: 1 }}
+              transition={{ delay: 0.5, type: "spring" }}
+            >
+              <div className="w-10 h-10 rounded-full bg-secondary border-2 border-[hsl(var(--perma-r))]" />
+              <div className="w-12 h-12 bg-gradient-to-t from-[hsl(var(--perma-r))]/30 to-[hsl(var(--perma-r))]/10 rounded-t-lg mt-1 flex items-end justify-center pb-1">
+                <span className="text-xs font-bold">2º</span>
+              </div>
+            </motion.div>
+            
+            {/* 1st Place */}
+            <motion.div 
+              className="flex flex-col items-center"
+              initial={{ y: 50, opacity: 0 }}
+              animate={{ y: 0, opacity: 1 }}
+              transition={{ delay: 0.4, type: "spring" }}
+            >
+              <Trophy className="w-4 h-4 text-[hsl(var(--perma-p))] mb-1" />
+              <div className="w-12 h-12 rounded-full bg-gradient-to-br from-primary to-accent border-2 border-[hsl(var(--perma-p))]" />
+              <div className="w-14 h-16 bg-gradient-to-t from-primary/30 to-primary/10 rounded-t-lg mt-1 flex items-end justify-center pb-1">
+                <span className="text-sm font-bold">1º</span>
+              </div>
+            </motion.div>
+            
+            {/* 3rd Place */}
+            <motion.div 
+              className="flex flex-col items-center"
+              initial={{ y: 50, opacity: 0 }}
+              animate={{ y: 0, opacity: 1 }}
+              transition={{ delay: 0.6, type: "spring" }}
+            >
+              <div className="w-10 h-10 rounded-full bg-secondary border-2 border-[hsl(var(--perma-m))]" />
+              <div className="w-12 h-8 bg-gradient-to-t from-[hsl(var(--perma-m))]/30 to-[hsl(var(--perma-m))]/10 rounded-t-lg mt-1 flex items-end justify-center pb-1">
+                <span className="text-xs font-bold">3º</span>
+              </div>
+            </motion.div>
+          </motion.div>
+          
+          {/* Turma Highlight */}
+          <motion.div 
+            className="bg-gradient-to-r from-[hsl(var(--perma-m))]/10 to-transparent border-l-4 border-[hsl(var(--perma-m))] rounded-r-lg p-3"
+            initial={{ opacity: 0, x: -20 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ delay: 0.8 }}
+          >
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-xs text-muted-foreground">Sua turma</p>
+                <p className="font-bold text-sm">9º Ano A</p>
+              </div>
+              <div className="text-right">
+                <p className="text-[hsl(var(--perma-m))] font-bold">5º lugar</p>
+                <p className="text-xs text-muted-foreground">2,450 XP</p>
+              </div>
+            </div>
+          </motion.div>
+          
+          {/* Stats */}
+          <motion.div 
+            className="flex gap-2"
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 1 }}
+          >
+            <div className="flex-1 bg-card border border-border rounded-lg p-3 text-center">
+              <Flame className="w-4 h-4 text-destructive mx-auto mb-1" />
+              <p className="text-lg font-bold">7</p>
+              <p className="text-[10px] text-muted-foreground">dias streak</p>
+            </div>
+            <div className="flex-1 bg-card border border-border rounded-lg p-3 text-center">
+              <Award className="w-4 h-4 text-[hsl(var(--perma-p))] mx-auto mb-1" />
+              <p className="text-lg font-bold">12</p>
+              <p className="text-[10px] text-muted-foreground">badges</p>
+            </div>
+          </motion.div>
+        </div>
+      )
+    }
+  ];
+  
+  // Auto-advance screens
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setCurrentScreen((prev) => (prev + 1) % appScreens.length);
+    }, 4000);
+    return () => clearInterval(interval);
+  }, []);
+
+  return (
+    <div className="relative">
+      {/* Glow Effect */}
+      <motion.div 
+        className="absolute -inset-4 bg-gradient-to-r from-primary/20 via-accent/20 to-[hsl(var(--perma-m))]/20 rounded-[3rem] blur-2xl"
+        animate={{
+          opacity: [0.3, 0.6, 0.3],
+        }}
+        transition={{
+          duration: 3,
+          repeat: Infinity,
+          ease: "easeInOut"
+        }}
+      />
+      
+      {/* Phone Frame */}
+      <motion.div 
+        className="relative bg-gradient-to-b from-zinc-800 to-zinc-900 rounded-[2.5rem] p-2 shadow-2xl"
+        initial={{ opacity: 0, y: 50 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true }}
+        transition={{ duration: 0.8, type: "spring" }}
+      >
+        {/* Screen Bezel */}
+        <div className="relative bg-background rounded-[2rem] overflow-hidden">
+          {/* Notch */}
+          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-24 h-6 bg-zinc-900 rounded-b-xl z-20" />
+          
+          {/* Status Bar */}
+          <div className="relative z-10 flex items-center justify-between px-8 pt-2 pb-1 text-[10px] text-muted-foreground">
+            <span>9:41</span>
+            <div className="flex items-center gap-1">
+              <div className="w-4 h-2 border border-muted-foreground rounded-sm">
+                <div className="w-3/4 h-full bg-muted-foreground rounded-sm" />
+              </div>
+            </div>
+          </div>
+          
+          {/* Screen Content */}
+          <div className="relative h-[420px] w-[200px] overflow-hidden">
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={currentScreen}
+                className="absolute inset-0"
+                initial={{ opacity: 0, x: 50 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: -50 }}
+                transition={{ duration: 0.4 }}
+              >
+                {appScreens[currentScreen].content}
+              </motion.div>
+            </AnimatePresence>
+          </div>
+          
+          {/* Bottom Bar */}
+          <div className="h-6 bg-background flex items-center justify-center">
+            <div className="w-24 h-1 bg-foreground/20 rounded-full" />
+          </div>
+        </div>
+      </motion.div>
+      
+      {/* Screen Indicators */}
+      <div className="flex justify-center gap-2 mt-6">
+        {appScreens.map((screen, index) => (
+          <motion.button
+            key={screen.id}
+            className={cn(
+              "h-2 rounded-full transition-all duration-300",
+              currentScreen === index 
+                ? "w-8 bg-primary" 
+                : "w-2 bg-muted-foreground/30 hover:bg-muted-foreground/50"
+            )}
+            onClick={() => setCurrentScreen(index)}
+            whileHover={{ scale: 1.1 }}
+            whileTap={{ scale: 0.95 }}
+          />
+        ))}
+      </div>
+      
+      {/* Screen Labels */}
+      <motion.p 
+        className="text-center mt-3 text-sm text-muted-foreground"
+        key={currentScreen}
+        initial={{ opacity: 0, y: 5 }}
+        animate={{ opacity: 1, y: 0 }}
+      >
+        {appScreens[currentScreen].title}
+      </motion.p>
+    </div>
+  );
+};
+
+// ============================================
 // DEMO SECTION
 // ============================================
 const DemoSection = () => {
-  const screens = [
+  const features = [
     {
-      step: 1,
-      color: "primary",
-      title: "Missão do Dia",
-      description: "A turma escolhe uma missão PERMA (ex: Gratidão, Flow)."
+      icon: Gamepad2,
+      title: "Missões Diárias",
+      description: "Práticas PERMA+V que viram hábito"
     },
     {
-      step: 2,
-      color: "perma-r",
-      title: "Evidência",
-      description: "Aluno posta foto/texto. Professor valida. XP vai para o cofre da turma."
+      icon: Camera,
+      title: "Sistema de Evidências",
+      description: "Poste, valide, ganhe XP coletivo"
     },
     {
-      step: 3,
-      color: "perma-m",
-      title: "Evolução",
-      description: "A escola sobe no mapa da rede. Sem placar individual."
+      icon: Trophy,
+      title: "Ranking por Turma",
+      description: "Competição saudável, sem exposição"
     }
   ];
 
   return (
-    <Section className="overflow-hidden">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Header */}
-        <div className="flex flex-col md:flex-row md:items-end md:justify-between mb-12">
-          <div>
-            <motion.h2
-              className="text-3xl md:text-4xl font-display font-bold mb-2"
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-            >
-              Veja funcionando.
-            </motion.h2>
-            <motion.p
-              className="text-muted-foreground"
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ delay: 0.1 }}
-            >
-              A jornada do aluno em 3 telas simples.
-            </motion.p>
-          </div>
-          <motion.div
-            initial={{ opacity: 0, x: 20 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            transition={{ delay: 0.2 }}
-          >
-            <Link to="/auth">
-              <Button className="bg-[hsl(var(--perma-m))] hover:bg-[hsl(var(--perma-m))]/90 mt-4 md:mt-0">
-                <Play className="mr-2 w-4 h-4" />
-                Jogar Agora
-              </Button>
-            </Link>
-          </motion.div>
-        </div>
-
-        {/* Screen Cards */}
-        <div className="grid md:grid-cols-3 gap-6">
-          {screens.map((screen, index) => (
+    <Section className="overflow-hidden relative">
+      {/* Background Effects */}
+      <GradientOrb className="w-[600px] h-[600px] -top-40 -left-40" color="primary" />
+      <GradientOrb className="w-[400px] h-[400px] bottom-0 right-0" color="perma-m" />
+      
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+        <div className="grid lg:grid-cols-2 gap-12 items-center">
+          {/* Left: Content */}
+          <div className="order-2 lg:order-1">
+            {/* Header */}
             <motion.div
-              key={screen.step}
-              className="relative"
-              initial={{ opacity: 0, y: 30 }}
+              className="mb-8"
+              initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
-              transition={{ delay: index * 0.15 }}
             >
-              {/* Phone Frame */}
-              <div className="bg-card border border-border rounded-2xl overflow-hidden">
-                {/* Browser Dots */}
-                <div className="flex items-center gap-1.5 p-3 bg-secondary/50 border-b border-border">
-                  <div className="w-3 h-3 rounded-full bg-destructive/70" />
-                  <div className="w-3 h-3 rounded-full bg-[hsl(var(--perma-p))]/70" />
-                  <div className="w-3 h-3 rounded-full bg-[hsl(var(--perma-m))]/70" />
-                </div>
-
-                {/* Screen Content */}
-                <div className="aspect-[3/4] flex flex-col items-center justify-center p-8">
-                  {/* Step Badge */}
-                  <div className={cn(
-                    "w-16 h-16 rounded-2xl flex items-center justify-center mb-6 text-2xl font-bold text-white",
-                    screen.color === "primary" && "bg-gradient-to-br from-primary to-primary/60",
-                    screen.color === "perma-r" && "bg-gradient-to-br from-[hsl(var(--perma-r))] to-[hsl(var(--perma-r))]/60",
-                    screen.color === "perma-m" && "bg-gradient-to-br from-[hsl(var(--perma-m))] to-[hsl(var(--perma-m))]/60",
-                  )}>
-                    {screen.step}
-                  </div>
-
-                  <h3 className="text-lg font-bold font-display mb-2">{screen.title}</h3>
-                  <p className="text-sm text-muted-foreground text-center">{screen.description}</p>
-                </div>
-              </div>
+              <span className="inline-flex items-center gap-2 px-3 py-1 bg-primary/10 text-primary text-sm font-medium rounded-full mb-4">
+                <Play className="w-4 h-4" />
+                DEMONSTRAÇÃO AO VIVO
+              </span>
+              <h2 className="text-3xl md:text-4xl lg:text-5xl font-display font-bold mb-4">
+                Veja o app
+                <span className="block gradient-text-accent">em ação.</span>
+              </h2>
+              <p className="text-muted-foreground text-lg">
+                Uma jornada gamificada que transforma hábitos em cultura de bem-estar.
+              </p>
             </motion.div>
-          ))}
+            
+            {/* Feature Cards */}
+            <div className="space-y-4">
+              {features.map((feature, index) => (
+                <motion.div
+                  key={feature.title}
+                  className="flex items-start gap-4 p-4 rounded-xl bg-card/50 border border-border/50 backdrop-blur-sm hover:bg-card/80 transition-colors"
+                  initial={{ opacity: 0, x: -30 }}
+                  whileInView={{ opacity: 1, x: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ delay: index * 0.1 }}
+                  whileHover={{ scale: 1.02 }}
+                >
+                  <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center flex-shrink-0">
+                    <feature.icon className="w-6 h-6 text-primary" />
+                  </div>
+                  <div>
+                    <h4 className="font-bold font-display mb-1">{feature.title}</h4>
+                    <p className="text-sm text-muted-foreground">{feature.description}</p>
+                  </div>
+                </motion.div>
+              ))}
+            </div>
+            
+            {/* CTA */}
+            <motion.div
+              className="mt-8"
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ delay: 0.4 }}
+            >
+              <Link to="/auth">
+                <Button size="lg" className="bg-gradient-to-r from-primary to-accent hover:opacity-90 group">
+                  <Gamepad2 className="mr-2 w-5 h-5" />
+                  Experimentar Agora
+                  <ArrowRight className="ml-2 w-4 h-4 group-hover:translate-x-1 transition-transform" />
+                </Button>
+              </Link>
+            </motion.div>
+          </div>
+          
+          {/* Right: Phone Mockup */}
+          <div className="order-1 lg:order-2 flex justify-center">
+            <AnimatedPhoneMockup />
+          </div>
         </div>
       </div>
     </Section>
