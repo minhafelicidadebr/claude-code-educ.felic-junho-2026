@@ -5,10 +5,352 @@ import {
   Sparkles, Play, Shield, Users, BarChart3, Heart, Brain, 
   Target, Zap, Star, ChevronRight, Trophy, Flame, BookOpen,
   GraduationCap, Home, TrendingUp, CheckCircle, Globe, Award,
-  ArrowRight, Quote, Dna, Activity, Lightbulb, Rocket
+  ArrowRight, Quote, Dna, Activity, Lightbulb, Rocket, X,
+  Gamepad2, MessageCircle, Camera, Megaphone, HandHeart, Eye,
+  ClipboardCheck, AlertTriangle, LayoutDashboard, FileBarChart,
+  Settings, Users2, HomeIcon, Smile, Calendar, Bell, LucideIcon
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { cn } from '@/lib/utils';
+
+// ============================================
+// PROFILE ACTIONS DATA - Conteúdo narrativo dos perfis
+// ============================================
+const profileActionsData = {
+  estudantes: {
+    title: "Estudantes",
+    role: "EMBAIXADORES",
+    subtitle: "Protagonismo na própria jornada",
+    color: "perma-p",
+    icon: GraduationCap,
+    heroText: "Do modo sobrevivência ao florescimento. Você não é espectador — é o motor da mudança.",
+    sections: [
+      {
+        title: "🎮 Missões Diárias PERMA+V",
+        description: "Pequenas ações que ativam bem-estar real",
+        items: [
+          { icon: Smile, text: "Práticas de gratidão e emoções positivas" },
+          { icon: Target, text: "Desafios de flow e engajamento" },
+          { icon: Heart, text: "Conexões significativas com colegas" },
+          { icon: Star, text: "Reflexões de propósito e realização" },
+        ]
+      },
+      {
+        title: "📸 Sistema de Evidências",
+        description: "Seu esforço vira pontos para a turma",
+        items: [
+          { icon: Camera, text: "Poste foto ou texto da missão cumprida" },
+          { icon: CheckCircle, text: "Professor valida sua evidência" },
+          { icon: Trophy, text: "XP vai direto pro cofre coletivo" },
+          { icon: TrendingUp, text: "A turma sobe junta no ranking" },
+        ]
+      },
+      {
+        title: "🏆 Liderança Estudantil",
+        description: "Torne-se um Embaixador do Bem-Estar",
+        items: [
+          { icon: Megaphone, text: "Anime colegas a participar das missões" },
+          { icon: Users, text: "Lidere projetos de impacto na escola" },
+          { icon: Award, text: "Ganhe badges exclusivos de liderança" },
+          { icon: Globe, text: "Conecte ações locais aos ODS da ONU" },
+        ]
+      }
+    ],
+    callToAction: "Sua jornada começa com uma missão. A transformação começa com você.",
+  },
+  docentes: {
+    title: "Docentes",
+    role: "GUARDIÕES",
+    subtitle: "Mentoria que transforma clima em cultura",
+    color: "accent",
+    icon: BookOpen,
+    heroText: "Você é a ponte entre a ciência e a prática. O guardião do clima emocional que permite a aprendizagem florescer.",
+    sections: [
+      {
+        title: "✅ Validação de Evidências",
+        description: "Reconheça o esforço, não apenas o resultado",
+        items: [
+          { icon: Eye, text: "Revise evidências enviadas pelos alunos" },
+          { icon: CheckCircle, text: "Valide com um clique — simples e rápido" },
+          { icon: MessageCircle, text: "Deixe feedbacks motivacionais" },
+          { icon: Star, text: "Celebre conquistas da turma" },
+        ]
+      },
+      {
+        title: "📊 Painel de Clima",
+        description: "Dados agregados para intervenção inteligente",
+        items: [
+          { icon: Activity, text: "Monitore humor e energia da turma" },
+          { icon: AlertTriangle, text: "Receba alertas de queda coletiva" },
+          { icon: Brain, text: "Acesse protocolos baseados em evidências" },
+          { icon: HandHeart, text: "Intervenha antes da crise" },
+        ]
+      },
+      {
+        title: "🛡️ Autocuidado Docente",
+        description: "Quem cuida também precisa ser cuidado",
+        items: [
+          { icon: Heart, text: "Práticas exclusivas para educadores" },
+          { icon: Shield, text: "Protocolos de regulação emocional" },
+          { icon: Users, text: "Rede de apoio entre pares" },
+          { icon: Trophy, text: "Reconhecimento pelo impacto gerado" },
+        ]
+      }
+    ],
+    callToAction: "Você transforma dados em abraços. Métricas em cuidado. Evidências em esperança.",
+  },
+  gestao: {
+    title: "Gestão",
+    role: "ARQUITETOS",
+    subtitle: "Decisões que moldam a cultura",
+    color: "perma-r",
+    icon: BarChart3,
+    heroText: "O bem-estar deixa de ser projeto e vira pilar estratégico. Você tem os dados para provar o impacto.",
+    sections: [
+      {
+        title: "📈 Dashboard Executivo",
+        description: "Visão 360° do ecossistema de bem-estar",
+        items: [
+          { icon: LayoutDashboard, text: "Painel em tempo real por turma/série" },
+          { icon: TrendingUp, text: "Evolução semanal com comparativos" },
+          { icon: Activity, text: "Indicadores PERMA+V agregados" },
+          { icon: Globe, text: "Mapeamento de impacto ODS" },
+        ]
+      },
+      {
+        title: "📋 Relatórios Auditáveis",
+        description: "Evidências para stakeholders e políticas públicas",
+        items: [
+          { icon: FileBarChart, text: "Exportação PDF/Excel automatizada" },
+          { icon: ClipboardCheck, text: "Métricas ESG prontas para reporte" },
+          { icon: Shield, text: "Compliance com LGPD e privacidade" },
+          { icon: Award, text: "Certificações e selos de bem-estar" },
+        ]
+      },
+      {
+        title: "⚙️ Governança Contínua",
+        description: "Bem-estar como estratégia, não como evento",
+        items: [
+          { icon: Settings, text: "Configure temporadas e metas" },
+          { icon: Users2, text: "Gerencie permissões e papéis" },
+          { icon: Target, text: "Defina intervenções baseadas em dados" },
+          { icon: Rocket, text: "Escale práticas que funcionam" },
+        ]
+      }
+    ],
+    callToAction: "Você arquiteta o futuro. Cada decisão baseada em dados é um tijolo na cultura de bem-estar.",
+  },
+  familias: {
+    title: "Famílias",
+    role: "SUPORTE",
+    subtitle: "O cuidado que atravessa os muros da escola",
+    color: "perma-m",
+    icon: Heart,
+    heroText: "A transformação não para no portão. A família é a extensão do ecossistema de bem-estar.",
+    sections: [
+      {
+        title: "🏠 Portal da Família",
+        description: "Acompanhe a jornada sem invadir a privacidade",
+        items: [
+          { icon: HomeIcon, text: "Visão do progresso coletivo da turma" },
+          { icon: Trophy, text: "Celebre conquistas junto com a escola" },
+          { icon: Calendar, text: "Calendário de missões e eventos" },
+          { icon: Bell, text: "Notificações de marcos importantes" },
+        ]
+      },
+      {
+        title: "💬 Comunicação Segura",
+        description: "Diálogo escola-família com propósito",
+        items: [
+          { icon: MessageCircle, text: "Mensagens dos professores mentores" },
+          { icon: BookOpen, text: "Dicas de práticas para fazer em casa" },
+          { icon: Heart, text: "Conteúdos de parentalidade positiva" },
+          { icon: Shield, text: "Privacidade por design" },
+        ]
+      },
+      {
+        title: "🌱 Extensão do Cuidado",
+        description: "A família como agente de transformação",
+        items: [
+          { icon: Smile, text: "Missões familiares opcionais" },
+          { icon: Users, text: "Fortalecimento de vínculos afetivos" },
+          { icon: Lightbulb, text: "Letramento em ciência da felicidade" },
+          { icon: Globe, text: "Conexão com a comunidade" },
+        ]
+      }
+    ],
+    callToAction: "Vocês são a rede de segurança. O amor que sustenta a mudança além da escola.",
+  }
+};
+
+// ============================================
+// PROFILE MODAL COMPONENT - Premium Dialog
+// ============================================
+interface ProfileModalProps {
+  isOpen: boolean;
+  onClose: () => void;
+  profileKey: keyof typeof profileActionsData | null;
+}
+
+const ProfileModal = ({ isOpen, onClose, profileKey }: ProfileModalProps) => {
+  if (!profileKey) return null;
+  
+  const profile = profileActionsData[profileKey];
+  const IconComponent = profile.icon;
+  
+  const getColorClasses = (color: string) => ({
+    bg: color === "perma-p" ? "bg-[hsl(var(--perma-p))]" 
+      : color === "accent" ? "bg-accent"
+      : color === "perma-r" ? "bg-[hsl(var(--perma-r))]"
+      : "bg-[hsl(var(--perma-m))]",
+    bgLight: color === "perma-p" ? "bg-[hsl(var(--perma-p))]/10" 
+      : color === "accent" ? "bg-accent/10"
+      : color === "perma-r" ? "bg-[hsl(var(--perma-r))]/10"
+      : "bg-[hsl(var(--perma-m))]/10",
+    text: color === "perma-p" ? "text-[hsl(var(--perma-p))]" 
+      : color === "accent" ? "text-accent"
+      : color === "perma-r" ? "text-[hsl(var(--perma-r))]"
+      : "text-[hsl(var(--perma-m))]",
+    border: color === "perma-p" ? "border-[hsl(var(--perma-p))]/30" 
+      : color === "accent" ? "border-accent/30"
+      : color === "perma-r" ? "border-[hsl(var(--perma-r))]/30"
+      : "border-[hsl(var(--perma-m))]/30",
+    glow: color === "perma-p" ? "shadow-[0_0_60px_hsl(var(--perma-p)/0.3)]" 
+      : color === "accent" ? "shadow-[0_0_60px_hsl(var(--accent)/0.3)]"
+      : color === "perma-r" ? "shadow-[0_0_60px_hsl(var(--perma-r)/0.3)]"
+      : "shadow-[0_0_60px_hsl(var(--perma-m)/0.3)]",
+  });
+  
+  const colors = getColorClasses(profile.color);
+  
+  return (
+    <Dialog open={isOpen} onOpenChange={onClose}>
+      <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto bg-card/95 backdrop-blur-2xl border-border/50 p-0">
+        {/* Hero Header */}
+        <div className={cn("relative p-8 pb-6 overflow-hidden", colors.bgLight)}>
+          {/* Background Glow */}
+          <div className={cn("absolute inset-0 opacity-20", colors.bg)} />
+          <div className={cn("absolute -top-20 -right-20 w-60 h-60 rounded-full blur-3xl opacity-30", colors.bg)} />
+          
+          <div className="relative z-10">
+            <div className="flex items-start gap-4 mb-4">
+              <motion.div 
+                className={cn("w-16 h-16 rounded-2xl flex items-center justify-center", colors.bgLight, colors.text)}
+                initial={{ scale: 0, rotate: -180 }}
+                animate={{ scale: 1, rotate: 0 }}
+                transition={{ type: "spring", duration: 0.6 }}
+              >
+                <IconComponent className="w-8 h-8" />
+              </motion.div>
+              <div className="flex-1">
+                <motion.span 
+                  className={cn("inline-block px-3 py-1 rounded-full text-xs font-bold mb-2", colors.bgLight, colors.text)}
+                  initial={{ opacity: 0, x: -20 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ delay: 0.1 }}
+                >
+                  {profile.role}
+                </motion.span>
+                <motion.h2 
+                  className="text-3xl font-display font-bold"
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.15 }}
+                >
+                  {profile.title}
+                </motion.h2>
+                <motion.p 
+                  className="text-muted-foreground"
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.2 }}
+                >
+                  {profile.subtitle}
+                </motion.p>
+              </div>
+            </div>
+            
+            {/* Hero Quote */}
+            <motion.div 
+              className={cn("p-4 rounded-xl border", colors.bgLight, colors.border)}
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.25 }}
+            >
+              <p className="text-sm md:text-base italic text-foreground/90 leading-relaxed">
+                "{profile.heroText}"
+              </p>
+            </motion.div>
+          </div>
+        </div>
+        
+        {/* Content Sections */}
+        <div className="p-8 pt-6 space-y-6">
+          {profile.sections.map((section, sectionIndex) => (
+            <motion.div 
+              key={section.title}
+              className="space-y-4"
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.3 + sectionIndex * 0.1 }}
+            >
+              <div className="space-y-1">
+                <h3 className="text-lg font-display font-bold">{section.title}</h3>
+                <p className="text-sm text-muted-foreground">{section.description}</p>
+              </div>
+              
+              <div className="grid sm:grid-cols-2 gap-3">
+                {section.items.map((item, itemIndex) => {
+                  const ItemIcon = item.icon;
+                  return (
+                    <motion.div
+                      key={itemIndex}
+                      className={cn(
+                        "flex items-center gap-3 p-3 rounded-xl border transition-all duration-300",
+                        "bg-secondary/30 border-border/50 hover:border-primary/30 hover:bg-secondary/50",
+                        "group cursor-default"
+                      )}
+                      initial={{ opacity: 0, x: -10 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      transition={{ delay: 0.4 + sectionIndex * 0.1 + itemIndex * 0.05 }}
+                      whileHover={{ scale: 1.02 }}
+                    >
+                      <div className={cn("w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0", colors.bgLight, colors.text)}>
+                        <ItemIcon className="w-4 h-4" />
+                      </div>
+                      <span className="text-sm text-foreground/90">{item.text}</span>
+                    </motion.div>
+                  );
+                })}
+              </div>
+            </motion.div>
+          ))}
+          
+          {/* Call to Action */}
+          <motion.div 
+            className={cn("p-6 rounded-2xl text-center border", colors.bgLight, colors.border, colors.glow)}
+            initial={{ opacity: 0, scale: 0.95 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ delay: 0.7 }}
+          >
+            <p className={cn("text-lg font-medium", colors.text)}>
+              {profile.callToAction}
+            </p>
+            <div className="mt-4">
+              <Link to="/auth">
+                <Button className={cn("bg-gradient-to-r from-primary to-accent hover:opacity-90")}>
+                  Começar Jornada
+                  <ArrowRight className="ml-2 w-4 h-4" />
+                </Button>
+              </Link>
+            </div>
+          </motion.div>
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+};
 
 // ============================================
 // PARTICLE SYSTEM
@@ -542,8 +884,18 @@ const HowItWorksSection = () => {
 // PROFILES SECTION
 // ============================================
 const ProfilesSection = () => {
-  const profiles = [
+  const [selectedProfile, setSelectedProfile] = useState<keyof typeof profileActionsData | null>(null);
+  
+  const profiles: {
+    key: keyof typeof profileActionsData;
+    icon: LucideIcon;
+    title: string;
+    role: string;
+    color: string;
+    description: string;
+  }[] = [
     {
+      key: "estudantes",
       icon: GraduationCap,
       title: "Estudantes",
       role: "EMBAIXADORES",
@@ -551,6 +903,7 @@ const ProfilesSection = () => {
       description: "Protagonismo na própria jornada, da apatia à ação."
     },
     {
+      key: "docentes",
       icon: BookOpen,
       title: "Docentes",
       role: "GUARDIÕES",
@@ -558,6 +911,7 @@ const ProfilesSection = () => {
       description: "Mentoria emocional que valida o esforço e protege o clima."
     },
     {
+      key: "gestao",
       icon: BarChart3,
       title: "Gestão",
       role: "ARQUITETOS",
@@ -565,6 +919,7 @@ const ProfilesSection = () => {
       description: "Decisões baseadas em dados que transformam a cultura."
     },
     {
+      key: "familias",
       icon: Heart,
       title: "Famílias",
       role: "SUPORTE",
@@ -631,7 +986,11 @@ const ProfilesSection = () => {
                 <p className="text-sm text-muted-foreground mb-6">{profile.description}</p>
 
                 {/* CTA */}
-                <Button variant="secondary" className="w-full group">
+                <Button 
+                  variant="secondary" 
+                  className="w-full group"
+                  onClick={() => setSelectedProfile(profile.key)}
+                >
                   VER AÇÕES
                   <ArrowRight className="ml-2 w-4 h-4 group-hover:translate-x-1 transition-transform" />
                 </Button>
@@ -653,6 +1012,13 @@ const ProfilesSection = () => {
           </p>
         </motion.div>
       </div>
+      
+      {/* Profile Modal */}
+      <ProfileModal 
+        isOpen={selectedProfile !== null} 
+        onClose={() => setSelectedProfile(null)} 
+        profileKey={selectedProfile}
+      />
     </Section>
   );
 };
