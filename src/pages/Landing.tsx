@@ -599,10 +599,81 @@ const Navigation = () => {
 };
 
 // ============================================
+// VIDEO MODAL COMPONENT
+// ============================================
+const VideoModal = ({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) => {
+  // ID do vídeo do YouTube - pode ser alterado conforme necessário
+  const videoId = "dQw4w9WgXcQ"; // Placeholder - substituir pelo vídeo real do projeto
+  
+  return (
+    <Dialog open={isOpen} onOpenChange={onClose}>
+      <DialogContent className="max-w-4xl w-[95vw] p-0 bg-black/95 border-primary/20 overflow-hidden">
+        <DialogHeader className="sr-only">
+          <DialogTitle>Apresentação da Rede do Bem-Estar</DialogTitle>
+          <DialogDescription>Vídeo de apresentação do projeto</DialogDescription>
+        </DialogHeader>
+        
+        {/* Close Button */}
+        <motion.button
+          onClick={onClose}
+          className="absolute top-4 right-4 z-50 w-10 h-10 rounded-full bg-white/10 backdrop-blur-sm flex items-center justify-center text-white hover:bg-white/20 transition-colors"
+          whileHover={{ scale: 1.1 }}
+          whileTap={{ scale: 0.95 }}
+        >
+          <X className="w-5 h-5" />
+        </motion.button>
+
+        {/* Video Container */}
+        <motion.div 
+          className="relative w-full aspect-video"
+          initial={{ opacity: 0, scale: 0.9 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ duration: 0.3 }}
+        >
+          {/* Glow Effects */}
+          <div className="absolute -inset-4 bg-gradient-to-r from-primary/20 via-accent/20 to-primary/20 blur-3xl opacity-50" />
+          
+          {/* YouTube Embed */}
+          <iframe
+            src={`https://www.youtube.com/embed/${videoId}?autoplay=1&rel=0&modestbranding=1`}
+            title="Apresentação Rede do Bem-Estar"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+            allowFullScreen
+            className="relative w-full h-full rounded-lg"
+          />
+        </motion.div>
+
+        {/* Video Info */}
+        <motion.div 
+          className="p-6 bg-gradient-to-t from-black to-transparent"
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.2 }}
+        >
+          <div className="flex items-center gap-3 mb-2">
+            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary to-accent flex items-center justify-center">
+              <Sparkles className="w-5 h-5 text-white" />
+            </div>
+            <div>
+              <h3 className="text-white font-display font-bold">Rede do Bem-Estar</h3>
+              <p className="text-white/60 text-sm">Inovação Educacional 2026</p>
+            </div>
+          </div>
+          <p className="text-white/80 text-sm mt-3">
+            Descubra como a ciência da felicidade pode transformar sua escola em um ecossistema de florescimento humano.
+          </p>
+        </motion.div>
+      </DialogContent>
+    </Dialog>
+  );
+};
+
+// ============================================
 // HERO SECTION
 // ============================================
 const HeroSection = () => {
   const ref = useRef(null);
+  const [videoModalOpen, setVideoModalOpen] = useState(false);
   const { scrollYProgress } = useScroll({
     target: ref,
     offset: ["start start", "end start"]
@@ -676,11 +747,19 @@ const HeroSection = () => {
                   <ArrowRight className="ml-2 w-5 h-5" />
                 </Button>
               </Link>
-              <Button size="lg" variant="outline" className="text-lg px-8 h-14 group">
+              <Button 
+                size="lg" 
+                variant="outline" 
+                className="text-lg px-8 h-14 group"
+                onClick={() => setVideoModalOpen(true)}
+              >
                 <Play className="mr-2 w-5 h-5 group-hover:scale-110 transition-transform" />
                 Ver apresentação
               </Button>
             </motion.div>
+
+            {/* Video Modal */}
+            <VideoModal isOpen={videoModalOpen} onClose={() => setVideoModalOpen(false)} />
 
             {/* Trust Badges */}
             <motion.div
