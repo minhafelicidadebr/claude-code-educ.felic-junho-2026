@@ -83,6 +83,12 @@ export const SIDEBAR_ITEMS: NavItem[] = [
     icon: "MessageCircle", 
     roles: [Role.ESTUDANTE, Role.LIDER_ESTUDANTIL, Role.PROFESSOR_MENTOR, Role.FAMILIA] 
   },
+  {
+    label: "Gestão Psicossocial",
+    to: "/gestao-psicossocial",
+    icon: "BarChart3",
+    roles: [Role.GESTOR_ESCOLAR, Role.ADMIN_REDE, Role.PROFESSOR_MENTOR]
+  },
 ];
 
 export const ROLE_LABELS: Record<Role, string> = {

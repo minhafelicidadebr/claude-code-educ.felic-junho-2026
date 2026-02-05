@@ -1,0 +1,980 @@
+ import React, { useState, useMemo } from 'react';
+ import { motion } from 'framer-motion';
+ import { useQuery } from '@tanstack/react-query';
+ import { supabase } from '@/integrations/supabase/client';
+ import { useSupabaseAuth } from '@/hooks/useAuth';
+ import { Role } from '@/lib/types';
+ import {
+   COPSOQ_FACTORS,
+   CopsoqFactor,
+   getCopsoqRiskLevel,
+   COPSOQ_RISK_LEVELS,
+ } from '@/lib/copsoq-data';
+ import {
+   Card,
+   CardContent,
+   CardDescription,
+   CardHeader,
+   CardTitle,
+ } from '@/components/ui/card';
+ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+ import { Progress } from '@/components/ui/progress';
+ import { Badge } from '@/components/ui/badge';
+ import { Skeleton } from '@/components/ui/skeleton';
+ import {
+   RadarChart,
+   PolarGrid,
+   PolarAngleAxis,
+   PolarRadiusAxis,
+   Radar,
+   ResponsiveContainer,
+   BarChart,
+   Bar,
+   XAxis,
+   YAxis,
+   CartesianGrid,
+   Tooltip,
+   Legend,
+   Cell,
+   PieChart,
+   Pie,
+ } from 'recharts';
+ import {
+   AlertTriangle,
+   Users,
+   Building2,
+   TrendingUp,
+   TrendingDown,
+   Shield,
+   Activity,
+   BarChart3,
+   PieChart as PieChartIcon,
+   Filter,
+   Download,
+   RefreshCw,
+   AlertCircle,
+   CheckCircle,
+   Clock,
+   Target,
+ } from 'lucide-react';
+ import { Button } from '@/components/ui/button';
+ import {
+   Select,
+   SelectContent,
+   SelectItem,
+   SelectTrigger,
+   SelectValue,
+ } from '@/components/ui/select';
+ import { format } from 'date-fns';
+ import { ptBR } from 'date-fns/locale';
+ 
+ // ============================================
+ // TYPES
+ // ============================================
+ interface AggregatedResult {
+   school_id: string | null;
+   class_id: string | null;
+   total_responses: number;
+   avg_scores: Record<CopsoqFactor, number>;
+   risk_distribution: Record<string, number>;
+   latest_date: string;
+ }
+ 
+ interface RiskMetric {
+   factor: CopsoqFactor;
+   avgScore: number;
+   riskLevel: ReturnType<typeof getCopsoqRiskLevel>;
+   trend: 'up' | 'down' | 'stable';
+   respondents: number;
+ }
+ 
+ // ============================================
+ // CUSTOM HOOK FOR AGGREGATED DATA
+ // ============================================
+ const useAggregatedCopsoqData = (schoolFilter?: string, classFilter?: string) => {
+   return useQuery({
+     queryKey: ['copsoq-aggregated', schoolFilter, classFilter],
+     queryFn: async () => {
+       // Fetch all COPSOQ results with user profiles
+       let query = supabase
+         .from('diagnostic_results')
+         .select(`
+           id,
+           user_id,
+           survey_id,
+           scores,
+           overall_score,
+           completed_at
+         `)
+         .eq('survey_id', 'copsoq-iii')
+         .order('completed_at', { ascending: false });
+ 
+       const { data: results, error } = await query;
+ 
+       if (error) throw error;
+       if (!results || results.length === 0) {
+         return {
+           totalResponses: 0,
+           aggregatedBySchool: [],
+           aggregatedByClass: [],
+           overallRiskMetrics: [],
+          riskDistribution: { low: 0, moderate: 0, high: 0, critical: 0 },
+           recentTrend: [],
+           criticalAreas: [],
+          schools: [],
+          classes: [],
+          lastUpdated: new Date().toISOString(),
+         };
+       }
+ 
+       // Fetch profiles for school/class info
+       const userIds = [...new Set(results.map(r => r.user_id))];
+       const { data: profiles } = await supabase
+         .from('profiles')
+         .select('user_id, school_id, class_id, name')
+         .in('user_id', userIds);
+ 
+       const profileMap = new Map(profiles?.map(p => [p.user_id, p]) || []);
+ 
+       // Process results with profile data
+       const enrichedResults = results.map(r => ({
+         ...r,
+         school_id: profileMap.get(r.user_id)?.school_id || 'unknown',
+         class_id: profileMap.get(r.user_id)?.class_id || 'unknown',
+       }));
+ 
+       // Filter if needed
+       let filteredResults = enrichedResults;
+       if (schoolFilter && schoolFilter !== 'all') {
+         filteredResults = filteredResults.filter(r => r.school_id === schoolFilter);
+       }
+       if (classFilter && classFilter !== 'all') {
+         filteredResults = filteredResults.filter(r => r.class_id === classFilter);
+       }
+ 
+       // Calculate overall risk metrics
+       const factorSums: Record<CopsoqFactor, number[]> = {
+         satisfaction: [],
+         health: [],
+         demands: [],
+         influence: [],
+         community: [],
+         leadership: [],
+         insecurity: [],
+       };
+ 
+       const negativeFactors: CopsoqFactor[] = ['health', 'demands', 'insecurity'];
+ 
+       filteredResults.forEach(r => {
+         const scores = r.scores as Record<string, number>;
+         (Object.keys(factorSums) as CopsoqFactor[]).forEach(factor => {
+           if (scores[factor] !== undefined) {
+             // Convert to risk score
+             const riskScore = negativeFactors.includes(factor)
+               ? scores[factor]
+               : 6 - scores[factor];
+             factorSums[factor].push(riskScore);
+           }
+         });
+       });
+ 
+       const overallRiskMetrics: RiskMetric[] = (Object.keys(factorSums) as CopsoqFactor[])
+         .filter(f => factorSums[f].length > 0)
+         .map(factor => {
+           const avgScore = factorSums[factor].reduce((a, b) => a + b, 0) / factorSums[factor].length;
+           return {
+             factor,
+             avgScore,
+             riskLevel: getCopsoqRiskLevel(avgScore),
+             trend: 'stable' as const,
+             respondents: factorSums[factor].length,
+           };
+         })
+         .sort((a, b) => b.avgScore - a.avgScore);
+ 
+       // Risk distribution
+       const riskDistribution = {
+         low: 0,
+         moderate: 0,
+         high: 0,
+         critical: 0,
+       };
+ 
+       filteredResults.forEach(r => {
+         const overallScore = r.overall_score as number;
+         const riskScore = 6 - overallScore;
+         const level = getCopsoqRiskLevel(riskScore).level;
+         riskDistribution[level]++;
+       });
+ 
+       // Aggregate by school
+       const schoolGroups = new Map<string, typeof filteredResults>();
+       filteredResults.forEach(r => {
+         const key = r.school_id || 'unknown';
+         if (!schoolGroups.has(key)) schoolGroups.set(key, []);
+         schoolGroups.get(key)!.push(r);
+       });
+ 
+       const aggregatedBySchool = Array.from(schoolGroups.entries()).map(([school, results]) => ({
+         id: school,
+         name: school === 'unknown' ? 'Não identificado' : `Escola ${school}`,
+         responses: results.length,
+         avgRisk: results.reduce((sum, r) => sum + (6 - (r.overall_score as number)), 0) / results.length,
+       }));
+ 
+       // Aggregate by class
+       const classGroups = new Map<string, typeof filteredResults>();
+       filteredResults.forEach(r => {
+         const key = r.class_id || 'unknown';
+         if (!classGroups.has(key)) classGroups.set(key, []);
+         classGroups.get(key)!.push(r);
+       });
+ 
+       const aggregatedByClass = Array.from(classGroups.entries()).map(([classId, results]) => ({
+         id: classId,
+         name: classId === 'unknown' ? 'Não identificado' : classId,
+         responses: results.length,
+         avgRisk: results.reduce((sum, r) => sum + (6 - (r.overall_score as number)), 0) / results.length,
+       }));
+ 
+       // Critical areas (factors with high/critical risk)
+       const criticalAreas = overallRiskMetrics
+         .filter(m => m.riskLevel.level === 'high' || m.riskLevel.level === 'critical')
+         .map(m => ({
+           factor: COPSOQ_FACTORS[m.factor].name,
+           shortName: COPSOQ_FACTORS[m.factor].shortName,
+           score: m.avgScore,
+           level: m.riskLevel,
+           affected: m.respondents,
+         }));
+ 
+       // Get unique schools and classes for filters
+       const schools = [...new Set(enrichedResults.map(r => r.school_id).filter(Boolean))];
+       const classes = [...new Set(enrichedResults.map(r => r.class_id).filter(Boolean))];
+ 
+       return {
+         totalResponses: filteredResults.length,
+         aggregatedBySchool,
+         aggregatedByClass,
+         overallRiskMetrics,
+         riskDistribution,
+         criticalAreas,
+         schools,
+         classes,
+         lastUpdated: filteredResults[0]?.completed_at || new Date().toISOString(),
+       };
+     },
+     staleTime: 5 * 60 * 1000, // 5 minutes
+   });
+ };
+ 
+ // ============================================
+ // COMPONENTS
+ // ============================================
+ 
+ // Risk Level Badge
+ const RiskBadge = ({ level }: { level: ReturnType<typeof getCopsoqRiskLevel> }) => (
+   <Badge className={`${level.bgColor} ${level.color} border-0`}>
+     {level.label}
+   </Badge>
+ );
+ 
+ // Key Metrics Cards
+ const KeyMetricsGrid = ({
+   totalResponses,
+   criticalCount,
+   highRiskFactors,
+   lastUpdated,
+ }: {
+   totalResponses: number;
+   criticalCount: number;
+   highRiskFactors: number;
+   lastUpdated: string;
+ }) => {
+   const metrics = [
+     {
+       label: 'Avaliações Realizadas',
+       value: totalResponses,
+       icon: Users,
+       color: 'text-primary',
+       bgColor: 'bg-primary/10',
+     },
+     {
+       label: 'Em Risco Crítico',
+       value: criticalCount,
+       icon: AlertTriangle,
+       color: 'text-red-500',
+       bgColor: 'bg-red-500/10',
+     },
+     {
+       label: 'Fatores em Alerta',
+       value: highRiskFactors,
+       icon: AlertCircle,
+       color: 'text-orange-500',
+       bgColor: 'bg-orange-500/10',
+     },
+     {
+       label: 'Última Atualização',
+       value: format(new Date(lastUpdated), "dd/MM", { locale: ptBR }),
+       icon: Clock,
+       color: 'text-muted-foreground',
+       bgColor: 'bg-muted',
+     },
+   ];
+ 
+   return (
+     <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+       {metrics.map((metric, i) => (
+         <motion.div
+           key={metric.label}
+           initial={{ opacity: 0, y: 20 }}
+           animate={{ opacity: 1, y: 0 }}
+           transition={{ delay: i * 0.1 }}
+         >
+           <Card className="border-border">
+             <CardContent className="p-4">
+               <div className="flex items-center gap-3">
+                 <div className={`p-2 rounded-lg ${metric.bgColor}`}>
+                   <metric.icon className={`h-5 w-5 ${metric.color}`} />
+                 </div>
+                 <div>
+                   <p className="text-2xl font-bold text-foreground">{metric.value}</p>
+                   <p className="text-xs text-muted-foreground">{metric.label}</p>
+                 </div>
+               </div>
+             </CardContent>
+           </Card>
+         </motion.div>
+       ))}
+     </div>
+   );
+ };
+ 
+ // Risk Radar Chart
+ const RiskRadarChart = ({ metrics }: { metrics: RiskMetric[] }) => {
+   const radarData = metrics.map(m => ({
+     factor: COPSOQ_FACTORS[m.factor].shortName,
+     risco: m.avgScore,
+     fullMark: 5,
+   }));
+ 
+   return (
+     <Card className="border-border">
+       <CardHeader>
+         <CardTitle className="flex items-center gap-2">
+           <Activity className="h-5 w-5 text-primary" />
+           Perfil de Risco Psicossocial
+         </CardTitle>
+         <CardDescription>
+           Média de risco por fator COPSOQ III
+         </CardDescription>
+       </CardHeader>
+       <CardContent>
+         <div className="h-80">
+           <ResponsiveContainer width="100%" height="100%">
+             <RadarChart data={radarData}>
+               <PolarGrid stroke="hsl(var(--border))" />
+               <PolarAngleAxis
+                 dataKey="factor"
+                 tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 11 }}
+               />
+               <PolarRadiusAxis
+                 angle={30}
+                 domain={[0, 5]}
+                 tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 10 }}
+               />
+               <Radar
+                 name="Nível de Risco"
+                 dataKey="risco"
+                 stroke="hsl(var(--destructive))"
+                 fill="hsl(var(--destructive))"
+                 fillOpacity={0.4}
+                 strokeWidth={2}
+               />
+             </RadarChart>
+           </ResponsiveContainer>
+         </div>
+       </CardContent>
+     </Card>
+   );
+ };
+ 
+ // Risk Distribution Pie Chart
+ const RiskDistributionChart = ({ distribution }: { distribution: Record<string, number> }) => {
+   const data = [
+     { name: 'Baixo', value: distribution.low, color: 'hsl(142, 76%, 36%)' },
+     { name: 'Moderado', value: distribution.moderate, color: 'hsl(48, 96%, 53%)' },
+     { name: 'Elevado', value: distribution.high, color: 'hsl(25, 95%, 53%)' },
+     { name: 'Crítico', value: distribution.critical, color: 'hsl(0, 84%, 60%)' },
+   ].filter(d => d.value > 0);
+ 
+   const total = Object.values(distribution).reduce((a, b) => a + b, 0);
+ 
+   return (
+     <Card className="border-border">
+       <CardHeader>
+         <CardTitle className="flex items-center gap-2">
+           <PieChartIcon className="h-5 w-5 text-primary" />
+           Distribuição de Risco
+         </CardTitle>
+         <CardDescription>
+           Classificação dos colaboradores por nível de risco
+         </CardDescription>
+       </CardHeader>
+       <CardContent>
+         <div className="h-64">
+           <ResponsiveContainer width="100%" height="100%">
+             <PieChart>
+               <Pie
+                 data={data}
+                 cx="50%"
+                 cy="50%"
+                 innerRadius={60}
+                 outerRadius={80}
+                 paddingAngle={5}
+                 dataKey="value"
+                 label={({ name, percent }) => `${name} ${(percent * 100).toFixed(0)}%`}
+                 labelLine={false}
+               >
+                 {data.map((entry, index) => (
+                   <Cell key={`cell-${index}`} fill={entry.color} />
+                 ))}
+               </Pie>
+               <Tooltip
+                 contentStyle={{
+                   backgroundColor: 'hsl(var(--card))',
+                   borderColor: 'hsl(var(--border))',
+                   borderRadius: '8px',
+                 }}
+               />
+             </PieChart>
+           </ResponsiveContainer>
+         </div>
+         <div className="grid grid-cols-2 gap-2 mt-4">
+           {data.map(d => (
+             <div key={d.name} className="flex items-center gap-2">
+               <div className="w-3 h-3 rounded-full" style={{ backgroundColor: d.color }} />
+               <span className="text-xs text-muted-foreground">{d.name}: {d.value}</span>
+             </div>
+           ))}
+         </div>
+       </CardContent>
+     </Card>
+   );
+ };
+ 
+ // Factor Risk Bars
+ const FactorRiskBars = ({ metrics }: { metrics: RiskMetric[] }) => {
+   const barData = metrics.map(m => ({
+     name: COPSOQ_FACTORS[m.factor].shortName,
+     fullName: COPSOQ_FACTORS[m.factor].name,
+     risco: Number(m.avgScore.toFixed(2)),
+     color: m.riskLevel.color.replace('text-', ''),
+   }));
+ 
+   const getBarColor = (risk: number) => {
+     if (risk <= 2) return 'hsl(142, 76%, 36%)';
+     if (risk <= 3) return 'hsl(48, 96%, 53%)';
+     if (risk <= 4) return 'hsl(25, 95%, 53%)';
+     return 'hsl(0, 84%, 60%)';
+   };
+ 
+   return (
+     <Card className="border-border">
+       <CardHeader>
+         <CardTitle className="flex items-center gap-2">
+           <BarChart3 className="h-5 w-5 text-primary" />
+           Ranking de Fatores de Risco
+         </CardTitle>
+         <CardDescription>
+           Fatores ordenados por nível de risco (maior para menor)
+         </CardDescription>
+       </CardHeader>
+       <CardContent>
+         <div className="h-80">
+           <ResponsiveContainer width="100%" height="100%">
+             <BarChart data={barData} layout="vertical" margin={{ left: 80 }}>
+               <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
+               <XAxis type="number" domain={[0, 5]} tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 11 }} />
+               <YAxis
+                 dataKey="name"
+                 type="category"
+                 tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 11 }}
+                 width={80}
+               />
+               <Tooltip
+                 contentStyle={{
+                   backgroundColor: 'hsl(var(--card))',
+                   borderColor: 'hsl(var(--border))',
+                   borderRadius: '8px',
+                 }}
+                 formatter={(value: number) => [value.toFixed(2), 'Nível de Risco']}
+               />
+               <Bar dataKey="risco" radius={[0, 4, 4, 0]}>
+                 {barData.map((entry, index) => (
+                   <Cell key={`cell-${index}`} fill={getBarColor(entry.risco)} />
+                 ))}
+               </Bar>
+             </BarChart>
+           </ResponsiveContainer>
+         </div>
+       </CardContent>
+     </Card>
+   );
+ };
+ 
+ // Critical Areas Alert
+ const CriticalAreasAlert = ({ areas }: { areas: Array<{ factor: string; shortName: string; score: number; level: ReturnType<typeof getCopsoqRiskLevel>; affected: number }> }) => {
+   if (areas.length === 0) {
+     return (
+       <Card className="border-emerald-500/30 bg-gradient-to-br from-card to-emerald-500/5">
+         <CardContent className="p-6">
+           <div className="flex items-center gap-4">
+             <div className="p-3 rounded-full bg-emerald-500/20">
+               <CheckCircle className="h-6 w-6 text-emerald-500" />
+             </div>
+             <div>
+               <h3 className="font-bold text-foreground">Nenhum Fator em Alerta Crítico</h3>
+               <p className="text-sm text-muted-foreground">
+                 Todos os fatores estão em níveis aceitáveis. Continue monitorando.
+               </p>
+             </div>
+           </div>
+         </CardContent>
+       </Card>
+     );
+   }
+ 
+   return (
+     <Card className="border-red-500/30 bg-gradient-to-br from-card to-red-500/5">
+       <CardHeader>
+         <CardTitle className="flex items-center gap-2 text-red-500">
+           <AlertTriangle className="h-5 w-5" />
+           Áreas Críticas que Requerem Atenção
+         </CardTitle>
+         <CardDescription>
+           Fatores com níveis de risco elevado ou crítico
+         </CardDescription>
+       </CardHeader>
+       <CardContent>
+         <div className="space-y-3">
+           {areas.map((area, i) => (
+             <motion.div
+               key={area.shortName}
+               initial={{ opacity: 0, x: -20 }}
+               animate={{ opacity: 1, x: 0 }}
+               transition={{ delay: i * 0.1 }}
+               className="flex items-center justify-between p-3 rounded-lg bg-card border border-border"
+             >
+               <div className="flex items-center gap-3">
+                 <div className={`w-1 h-10 rounded-full ${area.level.bgColor.replace('/20', '')}`} />
+                 <div>
+                   <p className="font-medium text-foreground">{area.factor}</p>
+                   <p className="text-xs text-muted-foreground">
+                     {area.affected} avaliações | Score: {area.score.toFixed(2)}
+                   </p>
+                 </div>
+               </div>
+               <RiskBadge level={area.level} />
+             </motion.div>
+           ))}
+         </div>
+       </CardContent>
+     </Card>
+   );
+ };
+ 
+ // Group Comparison Table
+ const GroupComparisonTable = ({
+   title,
+   icon,
+   data,
+ }: {
+   title: string;
+   icon: React.ReactNode;
+   data: Array<{ id: string; name: string; responses: number; avgRisk: number }>;
+ }) => {
+   const sortedData = [...data].sort((a, b) => b.avgRisk - a.avgRisk);
+ 
+   return (
+     <Card className="border-border">
+       <CardHeader>
+         <CardTitle className="flex items-center gap-2">
+           {icon}
+           {title}
+         </CardTitle>
+         <CardDescription>
+           Comparativo de risco médio entre grupos
+         </CardDescription>
+       </CardHeader>
+       <CardContent>
+         {sortedData.length === 0 ? (
+           <p className="text-sm text-muted-foreground text-center py-8">
+             Nenhum dado disponível para este agrupamento.
+           </p>
+         ) : (
+           <div className="space-y-3">
+             {sortedData.map((item, i) => {
+               const riskLevel = getCopsoqRiskLevel(item.avgRisk);
+               return (
+                 <div
+                   key={item.id}
+                   className="flex items-center justify-between p-3 rounded-lg bg-secondary/50 hover:bg-secondary transition-colors"
+                 >
+                   <div className="flex items-center gap-3">
+                     <div className={`w-8 h-8 rounded-lg flex items-center justify-center text-sm font-bold ${
+                       i === 0 ? 'bg-red-500/20 text-red-500' :
+                       i === 1 ? 'bg-orange-500/20 text-orange-500' :
+                       'bg-muted text-muted-foreground'
+                     }`}>
+                       {i + 1}
+                     </div>
+                     <div>
+                       <p className="font-medium text-foreground">{item.name}</p>
+                       <p className="text-xs text-muted-foreground">{item.responses} respostas</p>
+                     </div>
+                   </div>
+                   <div className="flex items-center gap-3">
+                     <div className="text-right">
+                       <p className={`font-bold ${riskLevel.color}`}>{item.avgRisk.toFixed(2)}</p>
+                       <p className="text-xs text-muted-foreground">risco médio</p>
+                     </div>
+                     <Progress
+                       value={(item.avgRisk / 5) * 100}
+                       className="w-20 h-2"
+                     />
+                   </div>
+                 </div>
+               );
+             })}
+           </div>
+         )}
+       </CardContent>
+     </Card>
+   );
+ };
+ 
+ // Recommendations Panel
+ const RecommendationsPanel = ({ criticalAreas }: { criticalAreas: Array<{ factor: string; shortName: string; score: number }> }) => {
+   const recommendations = [
+     {
+       condition: criticalAreas.some(a => a.shortName === 'Saúde'),
+       title: 'Programa de Saúde Mental',
+       description: 'Implementar ações de prevenção ao burnout e estresse, incluindo pausas regulares e atividades de relaxamento.',
+       priority: 'Alta',
+       color: 'text-red-500',
+     },
+     {
+       condition: criticalAreas.some(a => a.shortName === 'Demandas'),
+       title: 'Gestão de Carga de Trabalho',
+       description: 'Revisar distribuição de tarefas e promover melhor equilíbrio entre vida pessoal e profissional.',
+       priority: 'Alta',
+       color: 'text-orange-500',
+     },
+     {
+       condition: criticalAreas.some(a => a.shortName === 'Liderança'),
+       title: 'Capacitação de Lideranças',
+       description: 'Desenvolver programa de formação em liderança positiva e feedback construtivo.',
+       priority: 'Média',
+       color: 'text-yellow-500',
+     },
+     {
+       condition: criticalAreas.some(a => a.shortName === 'Comunidade'),
+       title: 'Fortalecimento de Vínculos',
+       description: 'Promover atividades de integração e desenvolvimento do senso de pertencimento.',
+       priority: 'Média',
+       color: 'text-blue-500',
+     },
+     {
+       condition: criticalAreas.some(a => a.shortName === 'Insegurança'),
+       title: 'Comunicação Transparente',
+       description: 'Estabelecer canais claros de comunicação sobre estabilidade e perspectivas organizacionais.',
+       priority: 'Média',
+       color: 'text-purple-500',
+     },
+   ].filter(r => r.condition);
+ 
+   if (recommendations.length === 0) {
+     recommendations.push({
+       condition: true,
+       title: 'Manutenção Preventiva',
+       description: 'Continue monitorando os indicadores e mantenha as práticas positivas atuais.',
+       priority: 'Baixa',
+       color: 'text-emerald-500',
+     });
+   }
+ 
+   return (
+     <Card className="border-border">
+       <CardHeader>
+         <CardTitle className="flex items-center gap-2">
+           <Target className="h-5 w-5 text-primary" />
+           Recomendações de Intervenção
+         </CardTitle>
+         <CardDescription>
+           Ações prioritárias baseadas na análise dos dados
+         </CardDescription>
+       </CardHeader>
+       <CardContent>
+         <div className="space-y-4">
+           {recommendations.map((rec, i) => (
+             <motion.div
+               key={rec.title}
+               initial={{ opacity: 0, y: 10 }}
+               animate={{ opacity: 1, y: 0 }}
+               transition={{ delay: i * 0.1 }}
+               className="p-4 rounded-lg bg-secondary/50 border border-border"
+             >
+               <div className="flex items-start justify-between mb-2">
+                 <h4 className="font-medium text-foreground">{rec.title}</h4>
+                 <Badge variant="outline" className={rec.color}>
+                   {rec.priority}
+                 </Badge>
+               </div>
+               <p className="text-sm text-muted-foreground">{rec.description}</p>
+             </motion.div>
+           ))}
+         </div>
+       </CardContent>
+     </Card>
+   );
+ };
+ 
+ // ============================================
+ // MAIN COMPONENT
+ // ============================================
+ export const PsychosocialDashboard = () => {
+   const { user } = useSupabaseAuth();
+   const [schoolFilter, setSchoolFilter] = useState<string>('all');
+   const [classFilter, setClassFilter] = useState<string>('all');
+ 
+   const { data, isLoading, error, refetch } = useAggregatedCopsoqData(
+     schoolFilter === 'all' ? undefined : schoolFilter,
+     classFilter === 'all' ? undefined : classFilter
+   );
+ 
+   // Check permissions
+   const isAuthorized = user && (
+     user.role === Role.ADMIN_REDE ||
+     user.role === Role.GESTOR_ESCOLAR ||
+     user.role === Role.PROFESSOR_MENTOR
+   );
+ 
+   if (!isAuthorized) {
+     return (
+       <div className="flex flex-col items-center justify-center min-h-[60vh] text-center">
+         <Shield className="h-16 w-16 text-muted-foreground mb-4" />
+         <h2 className="text-xl font-bold text-foreground mb-2">Acesso Restrito</h2>
+         <p className="text-muted-foreground max-w-md">
+           Este dashboard é exclusivo para gestores e administradores.
+           Entre em contato com seu coordenador para obter acesso.
+         </p>
+       </div>
+     );
+   }
+ 
+   if (isLoading) {
+     return (
+       <div className="space-y-6 animate-fade-in">
+         <Skeleton className="h-10 w-64" />
+         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+           {[1, 2, 3, 4].map(i => (
+             <Skeleton key={i} className="h-24" />
+           ))}
+         </div>
+         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+           <Skeleton className="h-96" />
+           <Skeleton className="h-96" />
+         </div>
+       </div>
+     );
+   }
+ 
+   if (error) {
+     return (
+       <div className="flex flex-col items-center justify-center min-h-[60vh] text-center">
+         <AlertCircle className="h-16 w-16 text-destructive mb-4" />
+         <h2 className="text-xl font-bold text-foreground mb-2">Erro ao Carregar Dados</h2>
+         <p className="text-muted-foreground mb-4">
+           Não foi possível carregar os dados do dashboard.
+         </p>
+         <Button onClick={() => refetch()} variant="outline">
+           <RefreshCw className="h-4 w-4 mr-2" />
+           Tentar Novamente
+         </Button>
+       </div>
+     );
+   }
+ 
+   if (!data || data.totalResponses === 0) {
+     return (
+       <div className="space-y-6 animate-fade-in">
+         <div>
+           <h1 className="text-2xl font-bold text-foreground font-display">
+             Dashboard de Gestão Psicossocial
+           </h1>
+           <p className="text-muted-foreground">
+             Visão agregada dos riscos psicossociais COPSOQ III
+           </p>
+         </div>
+         <Card className="border-border">
+           <CardContent className="flex flex-col items-center justify-center py-16">
+             <BarChart3 className="h-16 w-16 text-muted-foreground mb-4" />
+             <h3 className="text-lg font-bold text-foreground mb-2">Nenhum Dado Disponível</h3>
+             <p className="text-muted-foreground text-center max-w-md">
+               Ainda não há avaliações COPSOQ III realizadas.
+               Os dados aparecerão aqui conforme os colaboradores completarem o questionário.
+             </p>
+           </CardContent>
+         </Card>
+       </div>
+     );
+   }
+ 
+   return (
+     <div className="space-y-6 animate-fade-in pb-20 md:pb-0">
+       {/* Header */}
+       <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+         <div>
+           <h1 className="text-2xl font-bold text-foreground font-display">
+             Dashboard de Gestão Psicossocial
+           </h1>
+           <p className="text-muted-foreground">
+             Visão agregada dos riscos psicossociais COPSOQ III
+           </p>
+         </div>
+         <div className="flex items-center gap-2">
+           <Select value={schoolFilter} onValueChange={setSchoolFilter}>
+             <SelectTrigger className="w-40">
+               <Building2 className="h-4 w-4 mr-2" />
+               <SelectValue placeholder="Escola" />
+             </SelectTrigger>
+             <SelectContent>
+               <SelectItem value="all">Todas Escolas</SelectItem>
+               {data.schools?.map((school: string) => (
+                 <SelectItem key={school} value={school}>
+                   {school}
+                 </SelectItem>
+               ))}
+             </SelectContent>
+           </Select>
+           <Select value={classFilter} onValueChange={setClassFilter}>
+             <SelectTrigger className="w-40">
+               <Users className="h-4 w-4 mr-2" />
+               <SelectValue placeholder="Turma" />
+             </SelectTrigger>
+             <SelectContent>
+               <SelectItem value="all">Todas Turmas</SelectItem>
+               {data.classes?.map((cls: string) => (
+                 <SelectItem key={cls} value={cls}>
+                   {cls}
+                 </SelectItem>
+               ))}
+             </SelectContent>
+           </Select>
+           <Button variant="outline" size="icon" onClick={() => refetch()}>
+             <RefreshCw className="h-4 w-4" />
+           </Button>
+         </div>
+       </div>
+ 
+       {/* Key Metrics */}
+       <KeyMetricsGrid
+         totalResponses={data.totalResponses}
+         criticalCount={data.riskDistribution.critical || 0}
+         highRiskFactors={data.criticalAreas.length}
+         lastUpdated={data.lastUpdated}
+       />
+ 
+       {/* Critical Areas Alert */}
+       <CriticalAreasAlert areas={data.criticalAreas} />
+ 
+       {/* Tabs for different views */}
+       <Tabs defaultValue="overview" className="space-y-6">
+         <TabsList className="bg-muted">
+           <TabsTrigger value="overview">Visão Geral</TabsTrigger>
+           <TabsTrigger value="factors">Por Fator</TabsTrigger>
+           <TabsTrigger value="groups">Por Grupo</TabsTrigger>
+           <TabsTrigger value="actions">Recomendações</TabsTrigger>
+         </TabsList>
+ 
+         <TabsContent value="overview" className="space-y-6">
+           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+             <RiskRadarChart metrics={data.overallRiskMetrics} />
+             <RiskDistributionChart distribution={data.riskDistribution} />
+           </div>
+         </TabsContent>
+ 
+         <TabsContent value="factors" className="space-y-6">
+           <FactorRiskBars metrics={data.overallRiskMetrics} />
+           <Card className="border-border">
+             <CardHeader>
+               <CardTitle>Detalhamento por Fator</CardTitle>
+             </CardHeader>
+             <CardContent>
+               <div className="space-y-4">
+                 {data.overallRiskMetrics.map((metric: RiskMetric) => {
+                   const factor = COPSOQ_FACTORS[metric.factor];
+                   return (
+                     <div key={metric.factor} className="p-4 rounded-lg bg-secondary/50">
+                       <div className="flex items-center justify-between mb-2">
+                         <div className="flex items-center gap-2">
+                           <div className={`p-2 rounded-lg ${factor.bgColor}`}>
+                             <Activity className={`h-4 w-4 ${factor.color}`} />
+                           </div>
+                           <div>
+                             <p className="font-medium text-foreground">{factor.name}</p>
+                             <p className="text-xs text-muted-foreground">
+                               α = {factor.alphaChronbach.toFixed(3)} | {metric.respondents} respostas
+                             </p>
+                           </div>
+                         </div>
+                         <RiskBadge level={metric.riskLevel} />
+                       </div>
+                       <Progress value={(metric.avgScore / 5) * 100} className="h-2" />
+                       <p className="text-xs text-muted-foreground mt-2">
+                         {factor.interpretation[metric.riskLevel.level === 'low' ? 'low' : metric.riskLevel.level === 'moderate' ? 'moderate' : 'high']}
+                       </p>
+                     </div>
+                   );
+                 })}
+               </div>
+             </CardContent>
+           </Card>
+         </TabsContent>
+ 
+         <TabsContent value="groups" className="space-y-6">
+           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+             <GroupComparisonTable
+               title="Por Escola"
+               icon={<Building2 className="h-5 w-5 text-primary" />}
+               data={data.aggregatedBySchool}
+             />
+             <GroupComparisonTable
+               title="Por Turma"
+               icon={<Users className="h-5 w-5 text-primary" />}
+               data={data.aggregatedByClass}
+             />
+           </div>
+         </TabsContent>
+ 
+         <TabsContent value="actions">
+           <RecommendationsPanel criticalAreas={data.criticalAreas} />
+         </TabsContent>
+       </Tabs>
+ 
+       {/* Scientific Footer */}
+       <Card className="border-border bg-muted/50">
+         <CardContent className="p-4">
+           <p className="text-xs text-muted-foreground text-center">
+             <strong>Base Científica:</strong> COPSOQ III validado para empresas brasileiras (Bounassar, 2024).
+             Estrutura de 7 fatores com Alpha de Cronbach de .725 a .941.
+             Reconhecido pela OMS, OIT e EU-OSHA como exemplo de boas práticas.
+           </p>
+         </CardContent>
+       </Card>
+     </div>
+   );
+ };
+ 
+ export default PsychosocialDashboard;
