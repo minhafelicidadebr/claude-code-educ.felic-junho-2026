@@ -1,72 +1,76 @@
- import React, { useState, useMemo } from 'react';
- import { motion } from 'framer-motion';
- import { useQuery } from '@tanstack/react-query';
- import { supabase } from '@/integrations/supabase/client';
- import { useSupabaseAuth } from '@/hooks/useAuth';
- import { Role } from '@/lib/types';
- import {
-   COPSOQ_FACTORS,
-   CopsoqFactor,
-   getCopsoqRiskLevel,
-   COPSOQ_RISK_LEVELS,
- } from '@/lib/copsoq-data';
- import {
-   Card,
-   CardContent,
-   CardDescription,
-   CardHeader,
-   CardTitle,
- } from '@/components/ui/card';
- import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
- import { Progress } from '@/components/ui/progress';
- import { Badge } from '@/components/ui/badge';
- import { Skeleton } from '@/components/ui/skeleton';
- import {
-   RadarChart,
-   PolarGrid,
-   PolarAngleAxis,
-   PolarRadiusAxis,
-   Radar,
-   ResponsiveContainer,
-   BarChart,
-   Bar,
-   XAxis,
-   YAxis,
-   CartesianGrid,
-   Tooltip,
-   Legend,
-   Cell,
-   PieChart,
-   Pie,
- } from 'recharts';
- import {
-   AlertTriangle,
-   Users,
-   Building2,
-   TrendingUp,
-   TrendingDown,
-   Shield,
-   Activity,
-   BarChart3,
-   PieChart as PieChartIcon,
-   Filter,
-   Download,
-   RefreshCw,
-   AlertCircle,
-   CheckCircle,
-   Clock,
-   Target,
- } from 'lucide-react';
- import { Button } from '@/components/ui/button';
- import {
-   Select,
-   SelectContent,
-   SelectItem,
-   SelectTrigger,
-   SelectValue,
- } from '@/components/ui/select';
- import { format } from 'date-fns';
- import { ptBR } from 'date-fns/locale';
+import React, { useState, useMemo } from 'react';
+import { motion } from 'framer-motion';
+import { useQuery } from '@tanstack/react-query';
+import { supabase } from '@/integrations/supabase/client';
+import { useSupabaseAuth } from '@/hooks/useAuth';
+import { Role } from '@/lib/types';
+import {
+  COPSOQ_FACTORS,
+  CopsoqFactor,
+  getCopsoqRiskLevel,
+  COPSOQ_RISK_LEVELS,
+} from '@/lib/copsoq-data';
+import { downloadPsychosocialReport } from '@/lib/pdf-report-generator';
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Progress } from '@/components/ui/progress';
+import { Badge } from '@/components/ui/badge';
+import { Skeleton } from '@/components/ui/skeleton';
+import {
+  RadarChart,
+  PolarGrid,
+  PolarAngleAxis,
+  PolarRadiusAxis,
+  Radar,
+  ResponsiveContainer,
+  BarChart,
+  Bar,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  Legend,
+  Cell,
+  PieChart,
+  Pie,
+} from 'recharts';
+import {
+  AlertTriangle,
+  Users,
+  Building2,
+  TrendingUp,
+  TrendingDown,
+  Shield,
+  Activity,
+  BarChart3,
+  PieChart as PieChartIcon,
+  Filter,
+  Download,
+  RefreshCw,
+  AlertCircle,
+  CheckCircle,
+  Clock,
+  Target,
+  FileDown,
+  Loader2,
+} from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import { toast } from 'sonner';
+import { format } from 'date-fns';
+import { ptBR } from 'date-fns/locale';
  
  // ============================================
  // TYPES
@@ -743,15 +747,46 @@
  // ============================================
  // MAIN COMPONENT
  // ============================================
- export const PsychosocialDashboard = () => {
-   const { user } = useSupabaseAuth();
-   const [schoolFilter, setSchoolFilter] = useState<string>('all');
-   const [classFilter, setClassFilter] = useState<string>('all');
- 
-   const { data, isLoading, error, refetch } = useAggregatedCopsoqData(
-     schoolFilter === 'all' ? undefined : schoolFilter,
-     classFilter === 'all' ? undefined : classFilter
-   );
+export const PsychosocialDashboard = () => {
+  const { user } = useSupabaseAuth();
+  const [schoolFilter, setSchoolFilter] = useState<string>('all');
+  const [classFilter, setClassFilter] = useState<string>('all');
+  const [isExporting, setIsExporting] = useState(false);
+
+  const { data, isLoading, error, refetch } = useAggregatedCopsoqData(
+    schoolFilter === 'all' ? undefined : schoolFilter,
+    classFilter === 'all' ? undefined : classFilter
+  );
+
+  // Handle PDF export
+  const handleExportPDF = async () => {
+    if (!data) return;
+    
+    setIsExporting(true);
+    try {
+      await downloadPsychosocialReport({
+        totalResponses: data.totalResponses,
+        overallRiskMetrics: data.overallRiskMetrics,
+        riskDistribution: data.riskDistribution,
+        criticalAreas: data.criticalAreas,
+        aggregatedBySchool: data.aggregatedBySchool,
+        aggregatedByClass: data.aggregatedByClass,
+        lastUpdated: data.lastUpdated,
+        schoolFilter: schoolFilter !== 'all' ? schoolFilter : undefined,
+        classFilter: classFilter !== 'all' ? classFilter : undefined,
+      });
+      toast.success('Relatório PDF gerado com sucesso!', {
+        description: 'O download iniciou automaticamente.',
+      });
+    } catch (error) {
+      console.error('Error generating PDF:', error);
+      toast.error('Erro ao gerar relatório', {
+        description: 'Tente novamente em alguns instantes.',
+      });
+    } finally {
+      setIsExporting(false);
+    }
+  };
  
    // Check permissions
    const isAuthorized = user && (
@@ -872,11 +907,28 @@
                ))}
              </SelectContent>
            </Select>
-           <Button variant="outline" size="icon" onClick={() => refetch()}>
-             <RefreshCw className="h-4 w-4" />
-           </Button>
-         </div>
-       </div>
+            <Button variant="outline" size="icon" onClick={() => refetch()}>
+              <RefreshCw className="h-4 w-4" />
+            </Button>
+            <Button 
+              onClick={handleExportPDF} 
+              disabled={isExporting}
+              className="bg-gradient-to-r from-primary to-accent hover:opacity-90"
+            >
+              {isExporting ? (
+                <>
+                  <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                  Gerando...
+                </>
+              ) : (
+                <>
+                  <FileDown className="h-4 w-4 mr-2" />
+                  Exportar PDF
+                </>
+              )}
+            </Button>
+          </div>
+        </div>
  
        {/* Key Metrics */}
        <KeyMetricsGrid
