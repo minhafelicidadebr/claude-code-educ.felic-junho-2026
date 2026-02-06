@@ -3,6 +3,7 @@ import { Link, useLocation } from 'react-router-dom';
 import * as LucideIcons from 'lucide-react';
 import { useSupabaseAuth } from '@/hooks/useAuth';
 import { SIDEBAR_ITEMS, hasRole } from '@/lib/rbac';
+import institutoFlowerLogo from '@/assets/instituto-felicidade-flower.png';
 
 const Icon = ({ name, className }: { name: string; className?: string }) => {
   // @ts-ignore
@@ -18,11 +19,13 @@ export const Sidebar: React.FC = () => {
 
   return (
     <aside className="w-64 h-screen bg-background/95 backdrop-blur-xl border-r border-border flex flex-col fixed left-0 top-0 z-40 hidden md:flex shadow-2xl">
-      {/* Brand */}
+      {/* Brand with Instituto Logo */}
       <div className="p-6 border-b border-border flex items-center gap-3">
-        <div className="h-10 w-10 rounded-xl bg-gradient-neon text-white grid place-items-center font-bold shadow-lg shadow-primary/20">
-          RB
-        </div>
+        <img 
+          src={institutoFlowerLogo} 
+          alt="Instituto Felicidade" 
+          className="h-10 w-10 object-contain"
+        />
         <div className="flex flex-col">
           <span className="text-sm font-bold text-foreground leading-tight tracking-wide font-display">REDE DO</span>
           <span className="text-xs font-bold text-primary tracking-wider font-display">BEM-ESTAR</span>
