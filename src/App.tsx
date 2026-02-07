@@ -25,6 +25,7 @@ import CheckIn from "@/pages/CheckIn";
 import Onboarding from "@/pages/Onboarding";
 import NotFound from "@/pages/NotFound";
 import PsychosocialDashboard from "@/pages/PsychosocialDashboard";
+import BemEstarTV from "@/pages/BemEstarTV";
 
 const queryClient = new QueryClient();
 
@@ -129,6 +130,7 @@ const AppRoutes = () => {
       <Route path="/ia-mentora" element={<ProtectedRoute><IAMentora /></ProtectedRoute>} />
       <Route path="/perfil" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
       <Route path="/gestao-psicossocial" element={<ProtectedRoute><PsychosocialDashboard /></ProtectedRoute>} />
+      <Route path="/bemestartv" element={<ProtectedRoute><BemEstarTV /></ProtectedRoute>} />
       
       {/* Catch All */}
       <Route path="*" element={<NotFound />} />

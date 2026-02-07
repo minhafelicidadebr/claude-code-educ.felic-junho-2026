@@ -47,10 +47,16 @@ export const SIDEBAR_ITEMS: NavItem[] = [
     icon: "CalendarCheck", 
     roles: [Role.ESTUDANTE, Role.LIDER_ESTUDANTIL, Role.PROFESSOR_MENTOR, Role.FAMILIA] 
   },
-  {
+{
     label: "Academia da Felicidade",
     to: "/educar",
     icon: "GraduationCap",
+    roles: [Role.ESTUDANTE, Role.LIDER_ESTUDANTIL, Role.PROFESSOR_MENTOR, Role.GESTOR_ESCOLAR, Role.ADMIN_REDE]
+  },
+  {
+    label: "Bem-Estar TV",
+    to: "/bemestartv",
+    icon: "Tv",
     roles: [Role.ESTUDANTE, Role.LIDER_ESTUDANTIL, Role.PROFESSOR_MENTOR, Role.GESTOR_ESCOLAR, Role.ADMIN_REDE]
   },
   {
