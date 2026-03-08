@@ -96,6 +96,12 @@ export const SIDEBAR_ITEMS: NavItem[] = [
     roles: [Role.ESTUDANTE, Role.LIDER_ESTUDANTIL, Role.PROFESSOR_MENTOR, Role.FAMILIA] 
   },
   {
+    label: "Painel de Impacto",
+    to: "/painel-impacto",
+    icon: "TrendingUp",
+    roles: [Role.ESTUDANTE, Role.LIDER_ESTUDANTIL, Role.PROFESSOR_MENTOR, Role.GESTOR_ESCOLAR, Role.ADMIN_REDE]
+  },
+  {
     label: "Gestão Psicossocial",
     to: "/gestao-psicossocial",
     icon: "BarChart3",
