@@ -60,6 +60,12 @@ export const SIDEBAR_ITEMS: NavItem[] = [
     roles: [Role.ESTUDANTE, Role.LIDER_ESTUDANTIL, Role.PROFESSOR_MENTOR, Role.GESTOR_ESCOLAR, Role.ADMIN_REDE]
   },
   {
+    label: "Catálogo de Práticas",
+    to: "/praticas",
+    icon: "Brain",
+    roles: [Role.ESTUDANTE, Role.LIDER_ESTUDANTIL, Role.PROFESSOR_MENTOR, Role.GESTOR_ESCOLAR, Role.ADMIN_REDE]
+  },
+  {
     label: "Ferramentas PERMA",
     to: "/ferramentas",
     icon: "LayoutTemplate",
