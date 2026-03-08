@@ -654,6 +654,51 @@ export type Database = {
         Args: { p_badge_id: string; p_user_id: string }
         Returns: undefined
       }
+      get_class_dashboard_stats: {
+        Args: { p_class_id: string }
+        Returns: {
+          avg_energy: number
+          avg_mood: number
+          avg_xp: number
+          total_checkins: number
+          total_members: number
+          total_missions: number
+          total_practices: number
+        }[]
+      }
+      get_network_dashboard_stats: {
+        Args: never
+        Returns: {
+          avg_mood: number
+          total_missions: number
+          total_practices: number
+          total_schools: number
+          total_teams: number
+          total_users: number
+          total_xp: number
+        }[]
+      }
+      get_school_dashboard_stats: {
+        Args: { p_school_id: string }
+        Returns: {
+          avg_energy: number
+          avg_mood: number
+          certification_level: string
+          total_members: number
+          total_missions: number
+          total_practices: number
+          total_teams: number
+          total_xp: number
+        }[]
+      }
+      get_school_perma_averages: {
+        Args: { p_school_id: string }
+        Returns: {
+          avg_score: number
+          factor: string
+          respondents: number
+        }[]
+      }
       get_user_role: {
         Args: { _user_id: string }
         Returns: Database["public"]["Enums"]["app_role"]
