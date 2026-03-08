@@ -110,6 +110,142 @@ export type Database = {
         }
         Relationships: []
       }
+      class_team_members: {
+        Row: {
+          id: string
+          joined_at: string
+          role: string
+          team_id: string
+          user_id: string
+        }
+        Insert: {
+          id?: string
+          joined_at?: string
+          role?: string
+          team_id: string
+          user_id: string
+        }
+        Update: {
+          id?: string
+          joined_at?: string
+          role?: string
+          team_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "class_team_members_team_id_fkey"
+            columns: ["team_id"]
+            isOneToOne: false
+            referencedRelation: "class_teams"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      class_teams: {
+        Row: {
+          ambassador_module: string | null
+          badge_ids: string[] | null
+          class_id: string
+          collective_xp: number
+          created_at: string
+          id: string
+          level: number
+          name: string
+          school_id: string
+          season_id: string | null
+          updated_at: string
+        }
+        Insert: {
+          ambassador_module?: string | null
+          badge_ids?: string[] | null
+          class_id: string
+          collective_xp?: number
+          created_at?: string
+          id?: string
+          level?: number
+          name: string
+          school_id: string
+          season_id?: string | null
+          updated_at?: string
+        }
+        Update: {
+          ambassador_module?: string | null
+          badge_ids?: string[] | null
+          class_id?: string
+          collective_xp?: number
+          created_at?: string
+          id?: string
+          level?: number
+          name?: string
+          school_id?: string
+          season_id?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "class_teams_season_id_fkey"
+            columns: ["season_id"]
+            isOneToOne: false
+            referencedRelation: "seasons"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      collective_missions: {
+        Row: {
+          completed_at: string | null
+          created_at: string
+          evidence_notes: string | null
+          evidence_url: string | null
+          id: string
+          mission_id: string
+          season_id: string | null
+          status: string
+          team_id: string
+          xp_earned: number
+        }
+        Insert: {
+          completed_at?: string | null
+          created_at?: string
+          evidence_notes?: string | null
+          evidence_url?: string | null
+          id?: string
+          mission_id: string
+          season_id?: string | null
+          status?: string
+          team_id: string
+          xp_earned?: number
+        }
+        Update: {
+          completed_at?: string | null
+          created_at?: string
+          evidence_notes?: string | null
+          evidence_url?: string | null
+          id?: string
+          mission_id?: string
+          season_id?: string | null
+          status?: string
+          team_id?: string
+          xp_earned?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "collective_missions_season_id_fkey"
+            columns: ["season_id"]
+            isOneToOne: false
+            referencedRelation: "seasons"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "collective_missions_team_id_fkey"
+            columns: ["team_id"]
+            isOneToOne: false
+            referencedRelation: "class_teams"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       diagnostic_results: {
         Row: {
           answers: Json
@@ -287,6 +423,84 @@ export type Database = {
         }
         Relationships: []
       }
+      school_nodes: {
+        Row: {
+          certification_level: string | null
+          created_at: string
+          id: string
+          node_motto: string | null
+          node_name: string
+          school_id: string
+          total_xp: number
+          updated_at: string
+        }
+        Insert: {
+          certification_level?: string | null
+          created_at?: string
+          id?: string
+          node_motto?: string | null
+          node_name: string
+          school_id: string
+          total_xp?: number
+          updated_at?: string
+        }
+        Update: {
+          certification_level?: string | null
+          created_at?: string
+          id?: string
+          node_motto?: string | null
+          node_name?: string
+          school_id?: string
+          total_xp?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      seasons: {
+        Row: {
+          antagonist: string | null
+          chapter_number: number
+          chapter_title: string | null
+          created_at: string
+          description: string | null
+          end_date: string
+          id: string
+          is_active: boolean
+          name: string
+          phase: Database["public"]["Enums"]["season_phase"]
+          start_date: string
+          updated_at: string
+        }
+        Insert: {
+          antagonist?: string | null
+          chapter_number?: number
+          chapter_title?: string | null
+          created_at?: string
+          description?: string | null
+          end_date: string
+          id?: string
+          is_active?: boolean
+          name: string
+          phase?: Database["public"]["Enums"]["season_phase"]
+          start_date: string
+          updated_at?: string
+        }
+        Update: {
+          antagonist?: string | null
+          chapter_number?: number
+          chapter_title?: string | null
+          created_at?: string
+          description?: string | null
+          end_date?: string
+          id?: string
+          is_active?: boolean
+          name?: string
+          phase?: Database["public"]["Enums"]["season_phase"]
+          start_date?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       store_purchases: {
         Row: {
           coins_spent: number
@@ -450,6 +664,7 @@ export type Database = {
       mission_category: "DAILY" | "WEEKLY" | "SPECIAL"
       notification_type: "SUCCESS" | "INFO" | "WARNING" | "MENTOR"
       perma_factor: "P" | "E" | "R" | "M" | "A" | "V"
+      season_phase: "mensurar" | "educar" | "transformar" | "evoluir"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -594,6 +809,7 @@ export const Constants = {
       mission_category: ["DAILY", "WEEKLY", "SPECIAL"],
       notification_type: ["SUCCESS", "INFO", "WARNING", "MENTOR"],
       perma_factor: ["P", "E", "R", "M", "A", "V"],
+      season_phase: ["mensurar", "educar", "transformar", "evoluir"],
     },
   },
 } as const

@@ -26,6 +26,7 @@ import Onboarding from "@/pages/Onboarding";
 import NotFound from "@/pages/NotFound";
 import PsychosocialDashboard from "@/pages/PsychosocialDashboard";
 import BemEstarTV from "@/pages/BemEstarTV";
+import MinhaTurma from "@/pages/MinhaTurma";
 
 const queryClient = new QueryClient();
 
@@ -126,7 +127,7 @@ const AppRoutes = () => {
       <Route path="/academia" element={<ProtectedRoute><Academia /></ProtectedRoute>} />
       <Route path="/academia/:courseId" element={<ProtectedRoute><Academia /></ProtectedRoute>} />
       <Route path="/academia/:courseId/:moduleId" element={<ProtectedRoute><Academia /></ProtectedRoute>} />
-      <Route path="/turma" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
+      <Route path="/turma" element={<ProtectedRoute><MinhaTurma /></ProtectedRoute>} />
       <Route path="/ia-mentora" element={<ProtectedRoute><IAMentora /></ProtectedRoute>} />
       <Route path="/perfil" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
       <Route path="/gestao-psicossocial" element={<ProtectedRoute><PsychosocialDashboard /></ProtectedRoute>} />
