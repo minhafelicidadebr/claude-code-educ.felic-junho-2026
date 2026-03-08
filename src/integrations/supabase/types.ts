@@ -378,6 +378,48 @@ export type Database = {
         }
         Relationships: []
       }
+      practice_progress: {
+        Row: {
+          completed_at: string | null
+          created_at: string
+          evidence_notes: string | null
+          evidence_url: string | null
+          id: string
+          module_id: string
+          practice_id: string
+          started_at: string
+          status: string
+          user_id: string
+          xp_earned: number
+        }
+        Insert: {
+          completed_at?: string | null
+          created_at?: string
+          evidence_notes?: string | null
+          evidence_url?: string | null
+          id?: string
+          module_id: string
+          practice_id: string
+          started_at?: string
+          status?: string
+          user_id: string
+          xp_earned?: number
+        }
+        Update: {
+          completed_at?: string | null
+          created_at?: string
+          evidence_notes?: string | null
+          evidence_url?: string | null
+          id?: string
+          module_id?: string
+          practice_id?: string
+          started_at?: string
+          status?: string
+          user_id?: string
+          xp_earned?: number
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           avatar_id: string | null
