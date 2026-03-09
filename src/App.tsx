@@ -37,6 +37,12 @@ import Notificacoes from "@/pages/Notificacoes";
 import ProjetosODS from "@/pages/ProjetosODS";
 import VitrinePraticas from "@/pages/VitrinePraticas";
 import EventosComunidade from "@/pages/EventosComunidade";
+import EscolaDePais from "@/pages/EscolaDePais";
+import MapaTerritorial from "@/pages/MapaTerritorial";
+import LoopSemanal from "@/pages/LoopSemanal";
+import AdminSeasons from "@/pages/AdminSeasons";
+import Certificacao from "@/pages/Certificacao";
+import Relatorios from "@/pages/Relatorios";
 
 const queryClient = new QueryClient();
 
@@ -152,6 +158,12 @@ const AppRoutes = () => {
       <Route path="/projetos-ods" element={<ProtectedRoute><ProjetosODS /></ProtectedRoute>} />
       <Route path="/vitrine" element={<ProtectedRoute><VitrinePraticas /></ProtectedRoute>} />
       <Route path="/eventos" element={<ProtectedRoute><EventosComunidade /></ProtectedRoute>} />
+      <Route path="/familia" element={<ProtectedRoute><EscolaDePais /></ProtectedRoute>} />
+      <Route path="/mapa-territorial" element={<ProtectedRoute><MapaTerritorial /></ProtectedRoute>} />
+      <Route path="/loop-semanal" element={<ProtectedRoute><LoopSemanal /></ProtectedRoute>} />
+      <Route path="/admin/temporadas" element={<ProtectedRoute><AdminSeasons /></ProtectedRoute>} />
+      <Route path="/certificacao" element={<ProtectedRoute><Certificacao /></ProtectedRoute>} />
+      <Route path="/relatorios" element={<ProtectedRoute><Relatorios /></ProtectedRoute>} />
       
       {/* Catch All */}
       <Route path="*" element={<NotFound />} />
