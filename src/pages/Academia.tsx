@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
+import { LearningPathSummary } from '@/components/academy/LearningPathSummary';
 import { useGamification } from '@/contexts/GamificationContext';
 import { useAcademyProgress } from '@/hooks/useAcademyProgress';
 import { 
@@ -71,6 +72,9 @@ const CourseCatalog: React.FC = () => {
 
   return (
     <div className="space-y-8 animate-fade-in">
+      {/* Learning Path Progress */}
+      <LearningPathSummary />
+
       {/* Hero Banner */}
       <div className="relative bg-gradient-to-br from-accent/20 via-card to-primary/10 rounded-3xl p-8 md:p-12 border border-border overflow-hidden">
         <div className="absolute top-0 right-0 w-96 h-96 bg-accent/10 rounded-full blur-[100px] pointer-events-none" />
