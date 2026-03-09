@@ -80,6 +80,110 @@ export type Database = {
         }
         Relationships: []
       }
+      best_practices: {
+        Row: {
+          accessibility_adaptations: string | null
+          cost_level: string | null
+          created_at: string
+          created_by: string
+          id: string
+          impact_indicator: string | null
+          impact_result: string | null
+          likes_count: number | null
+          ods_ids: number[] | null
+          offline_version: string | null
+          perma_factors: string[] | null
+          problem_solved: string
+          published_at: string | null
+          replications_count: number | null
+          resources_needed: string | null
+          reviewed_at: string | null
+          reviewed_by: string | null
+          scalability: string | null
+          school_id: string
+          solution_description: string
+          status: string
+          step_by_step: Json | null
+          tags: string[] | null
+          target_audience: string[] | null
+          team_id: string | null
+          time_required: string | null
+          title: string
+          updated_at: string
+          views_count: number | null
+        }
+        Insert: {
+          accessibility_adaptations?: string | null
+          cost_level?: string | null
+          created_at?: string
+          created_by: string
+          id?: string
+          impact_indicator?: string | null
+          impact_result?: string | null
+          likes_count?: number | null
+          ods_ids?: number[] | null
+          offline_version?: string | null
+          perma_factors?: string[] | null
+          problem_solved: string
+          published_at?: string | null
+          replications_count?: number | null
+          resources_needed?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          scalability?: string | null
+          school_id: string
+          solution_description: string
+          status?: string
+          step_by_step?: Json | null
+          tags?: string[] | null
+          target_audience?: string[] | null
+          team_id?: string | null
+          time_required?: string | null
+          title: string
+          updated_at?: string
+          views_count?: number | null
+        }
+        Update: {
+          accessibility_adaptations?: string | null
+          cost_level?: string | null
+          created_at?: string
+          created_by?: string
+          id?: string
+          impact_indicator?: string | null
+          impact_result?: string | null
+          likes_count?: number | null
+          ods_ids?: number[] | null
+          offline_version?: string | null
+          perma_factors?: string[] | null
+          problem_solved?: string
+          published_at?: string | null
+          replications_count?: number | null
+          resources_needed?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          scalability?: string | null
+          school_id?: string
+          solution_description?: string
+          status?: string
+          step_by_step?: Json | null
+          tags?: string[] | null
+          target_audience?: string[] | null
+          team_id?: string | null
+          time_required?: string | null
+          title?: string
+          updated_at?: string
+          views_count?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "best_practices_team_id_fkey"
+            columns: ["team_id"]
+            isOneToOne: false
+            referencedRelation: "class_teams"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       check_ins: {
         Row: {
           check_in_date: string
@@ -393,6 +497,256 @@ export type Database = {
           },
         ]
       }
+      event_participations: {
+        Row: {
+          event_id: string | null
+          evidence_notes: string | null
+          evidence_type: string | null
+          evidence_url: string | null
+          id: string
+          participated_at: string
+          team_id: string | null
+          user_id: string
+          validated: boolean | null
+          validated_at: string | null
+          validated_by: string | null
+          xp_earned: number | null
+        }
+        Insert: {
+          event_id?: string | null
+          evidence_notes?: string | null
+          evidence_type?: string | null
+          evidence_url?: string | null
+          id?: string
+          participated_at?: string
+          team_id?: string | null
+          user_id: string
+          validated?: boolean | null
+          validated_at?: string | null
+          validated_by?: string | null
+          xp_earned?: number | null
+        }
+        Update: {
+          event_id?: string | null
+          evidence_notes?: string | null
+          evidence_type?: string | null
+          evidence_url?: string | null
+          id?: string
+          participated_at?: string
+          team_id?: string | null
+          user_id?: string
+          validated?: boolean | null
+          validated_at?: string | null
+          validated_by?: string | null
+          xp_earned?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "event_participations_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "flash_events"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "event_participations_team_id_fkey"
+            columns: ["team_id"]
+            isOneToOne: false
+            referencedRelation: "class_teams"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      family_mission_participations: {
+        Row: {
+          completed_at: string | null
+          completed_days: number | null
+          created_at: string
+          evidence_notes: string | null
+          evidence_type: string | null
+          family_member_name: string | null
+          id: string
+          mission_id: string | null
+          status: string | null
+          student_user_id: string
+        }
+        Insert: {
+          completed_at?: string | null
+          completed_days?: number | null
+          created_at?: string
+          evidence_notes?: string | null
+          evidence_type?: string | null
+          family_member_name?: string | null
+          id?: string
+          mission_id?: string | null
+          status?: string | null
+          student_user_id: string
+        }
+        Update: {
+          completed_at?: string | null
+          completed_days?: number | null
+          created_at?: string
+          evidence_notes?: string | null
+          evidence_type?: string | null
+          family_member_name?: string | null
+          id?: string
+          mission_id?: string | null
+          status?: string | null
+          student_user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "family_mission_participations_mission_id_fkey"
+            columns: ["mission_id"]
+            isOneToOne: false
+            referencedRelation: "family_missions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      family_missions: {
+        Row: {
+          challenge_steps: Json | null
+          created_at: string
+          created_by: string
+          description: string | null
+          duration_days: number | null
+          end_date: string | null
+          evidence_instructions: string | null
+          id: string
+          school_id: string
+          season_id: string | null
+          start_date: string | null
+          status: string
+          team_id: string | null
+          title: string
+          updated_at: string
+          xp_reward: number | null
+        }
+        Insert: {
+          challenge_steps?: Json | null
+          created_at?: string
+          created_by: string
+          description?: string | null
+          duration_days?: number | null
+          end_date?: string | null
+          evidence_instructions?: string | null
+          id?: string
+          school_id: string
+          season_id?: string | null
+          start_date?: string | null
+          status?: string
+          team_id?: string | null
+          title: string
+          updated_at?: string
+          xp_reward?: number | null
+        }
+        Update: {
+          challenge_steps?: Json | null
+          created_at?: string
+          created_by?: string
+          description?: string | null
+          duration_days?: number | null
+          end_date?: string | null
+          evidence_instructions?: string | null
+          id?: string
+          school_id?: string
+          season_id?: string | null
+          start_date?: string | null
+          status?: string
+          team_id?: string | null
+          title?: string
+          updated_at?: string
+          xp_reward?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "family_missions_season_id_fkey"
+            columns: ["season_id"]
+            isOneToOne: false
+            referencedRelation: "seasons"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "family_missions_team_id_fkey"
+            columns: ["team_id"]
+            isOneToOne: false
+            referencedRelation: "class_teams"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      flash_events: {
+        Row: {
+          announced_at: string | null
+          challenge_description: string | null
+          created_at: string
+          created_by: string
+          description: string | null
+          end_at: string
+          event_type: string
+          evidence_required: string | null
+          id: string
+          participation_count: number | null
+          school_id: string | null
+          season_id: string | null
+          start_at: string
+          status: string
+          target_audience: string[] | null
+          title: string
+          updated_at: string
+          xp_reward: number | null
+        }
+        Insert: {
+          announced_at?: string | null
+          challenge_description?: string | null
+          created_at?: string
+          created_by: string
+          description?: string | null
+          end_at: string
+          event_type: string
+          evidence_required?: string | null
+          id?: string
+          participation_count?: number | null
+          school_id?: string | null
+          season_id?: string | null
+          start_at: string
+          status?: string
+          target_audience?: string[] | null
+          title: string
+          updated_at?: string
+          xp_reward?: number | null
+        }
+        Update: {
+          announced_at?: string | null
+          challenge_description?: string | null
+          created_at?: string
+          created_by?: string
+          description?: string | null
+          end_at?: string
+          event_type?: string
+          evidence_required?: string | null
+          id?: string
+          participation_count?: number | null
+          school_id?: string | null
+          season_id?: string | null
+          start_at?: string
+          status?: string
+          target_audience?: string[] | null
+          title?: string
+          updated_at?: string
+          xp_reward?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "flash_events_season_id_fkey"
+            columns: ["season_id"]
+            isOneToOne: false
+            referencedRelation: "seasons"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       gamification_stats: {
         Row: {
           coins: number
@@ -488,6 +842,132 @@ export type Database = {
           user_id?: string
         }
         Relationships: []
+      }
+      ods_projects: {
+        Row: {
+          actions: Json | null
+          affected_audience: string | null
+          approved_at: string | null
+          approved_by: string | null
+          baseline_value: string | null
+          completed_at: string | null
+          created_at: string
+          created_by: string
+          duration_weeks: number | null
+          end_date: string | null
+          estimated_budget: number | null
+          evidence_files: string[] | null
+          evidence_notes: string | null
+          evidence_types: Json | null
+          final_value: string | null
+          id: string
+          objective_smart: string | null
+          ods_primary: number
+          ods_secondary: number[] | null
+          partnerships_needed: string | null
+          priority_reason: string | null
+          problem_description: string | null
+          resources_needed: Json | null
+          risks: Json | null
+          school_id: string
+          season_id: string | null
+          start_date: string | null
+          status: string
+          success_metric: string | null
+          target_value: string | null
+          team_id: string | null
+          title: string
+          updated_at: string
+          xp_awarded: number | null
+        }
+        Insert: {
+          actions?: Json | null
+          affected_audience?: string | null
+          approved_at?: string | null
+          approved_by?: string | null
+          baseline_value?: string | null
+          completed_at?: string | null
+          created_at?: string
+          created_by: string
+          duration_weeks?: number | null
+          end_date?: string | null
+          estimated_budget?: number | null
+          evidence_files?: string[] | null
+          evidence_notes?: string | null
+          evidence_types?: Json | null
+          final_value?: string | null
+          id?: string
+          objective_smart?: string | null
+          ods_primary: number
+          ods_secondary?: number[] | null
+          partnerships_needed?: string | null
+          priority_reason?: string | null
+          problem_description?: string | null
+          resources_needed?: Json | null
+          risks?: Json | null
+          school_id: string
+          season_id?: string | null
+          start_date?: string | null
+          status?: string
+          success_metric?: string | null
+          target_value?: string | null
+          team_id?: string | null
+          title: string
+          updated_at?: string
+          xp_awarded?: number | null
+        }
+        Update: {
+          actions?: Json | null
+          affected_audience?: string | null
+          approved_at?: string | null
+          approved_by?: string | null
+          baseline_value?: string | null
+          completed_at?: string | null
+          created_at?: string
+          created_by?: string
+          duration_weeks?: number | null
+          end_date?: string | null
+          estimated_budget?: number | null
+          evidence_files?: string[] | null
+          evidence_notes?: string | null
+          evidence_types?: Json | null
+          final_value?: string | null
+          id?: string
+          objective_smart?: string | null
+          ods_primary?: number
+          ods_secondary?: number[] | null
+          partnerships_needed?: string | null
+          priority_reason?: string | null
+          problem_description?: string | null
+          resources_needed?: Json | null
+          risks?: Json | null
+          school_id?: string
+          season_id?: string | null
+          start_date?: string | null
+          status?: string
+          success_metric?: string | null
+          target_value?: string | null
+          team_id?: string | null
+          title?: string
+          updated_at?: string
+          xp_awarded?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ods_projects_season_id_fkey"
+            columns: ["season_id"]
+            isOneToOne: false
+            referencedRelation: "seasons"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ods_projects_team_id_fkey"
+            columns: ["team_id"]
+            isOneToOne: false
+            referencedRelation: "class_teams"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       practice_progress: {
         Row: {
@@ -678,6 +1158,66 @@ export type Database = {
           item_type?: string
           purchased_at?: string
           user_id?: string
+        }
+        Relationships: []
+      }
+      territory_partners: {
+        Row: {
+          address: string | null
+          collaboration_types: string[] | null
+          contact_email: string | null
+          contact_name: string | null
+          contact_phone: string | null
+          created_at: string
+          created_by: string
+          description: string | null
+          events_participated: number | null
+          expertise_areas: string[] | null
+          id: string
+          name: string
+          partner_type: string | null
+          partnership_date: string | null
+          school_id: string
+          status: string | null
+          updated_at: string
+        }
+        Insert: {
+          address?: string | null
+          collaboration_types?: string[] | null
+          contact_email?: string | null
+          contact_name?: string | null
+          contact_phone?: string | null
+          created_at?: string
+          created_by: string
+          description?: string | null
+          events_participated?: number | null
+          expertise_areas?: string[] | null
+          id?: string
+          name: string
+          partner_type?: string | null
+          partnership_date?: string | null
+          school_id: string
+          status?: string | null
+          updated_at?: string
+        }
+        Update: {
+          address?: string | null
+          collaboration_types?: string[] | null
+          contact_email?: string | null
+          contact_name?: string | null
+          contact_phone?: string | null
+          created_at?: string
+          created_by?: string
+          description?: string | null
+          events_participated?: number | null
+          expertise_areas?: string[] | null
+          id?: string
+          name?: string
+          partner_type?: string | null
+          partnership_date?: string | null
+          school_id?: string
+          status?: string | null
+          updated_at?: string
         }
         Relationships: []
       }
