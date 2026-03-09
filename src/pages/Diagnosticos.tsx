@@ -1295,16 +1295,40 @@ export const Diagnosticos = () => {
         </Card>
       </div>
 
-      {/* Surveys Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {ALL_SURVEYS.map((survey) => (
-          <SurveyCard
-            key={survey.id}
-            survey={survey as any}
-            isCompleted={diagnosticResults.some(r => r.surveyId === survey.id)}
-            lastResult={getLastResult(survey.id)}
-          />
-        ))}
+      {/* 🤖 AI Chatbot Diagnostics — Premium Section */}
+      <div className="space-y-4">
+        <div className="flex items-center gap-3">
+          <div className="p-2 bg-primary/20 rounded-lg">
+            <Brain className="h-5 w-5 text-primary" />
+          </div>
+          <div>
+            <h2 className="text-xl font-bold text-foreground font-display">
+              Diagnósticos com <span className="gradient-text-primary">IA Conversacional</span>
+            </h2>
+            <p className="text-sm text-muted-foreground">
+              Converse com nossos avatares especializados — uma experiência guiada e empática
+            </p>
+          </div>
+        </div>
+        <DiagnosticAvatarCards onSelectSurvey={(surveyId) => setChatbotSurveyId(surveyId)} />
+      </div>
+
+      {/* Traditional Surveys Grid */}
+      <div className="space-y-4">
+        <h2 className="text-lg font-bold text-foreground font-display flex items-center gap-2">
+          <ClipboardList className="h-5 w-5 text-muted-foreground" />
+          Formulários Tradicionais
+        </h2>
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {ALL_SURVEYS.map((survey) => (
+            <SurveyCard
+              key={survey.id}
+              survey={survey as any}
+              isCompleted={diagnosticResults.some(r => r.surveyId === survey.id)}
+              lastResult={getLastResult(survey.id)}
+            />
+          ))}
+        </div>
       </div>
 
       {/* Info Box */}
@@ -1316,8 +1340,8 @@ export const Diagnosticos = () => {
           <div>
             <h3 className="font-bold text-foreground mb-1">Baseado em Ciência</h3>
             <p className="text-sm text-muted-foreground">
-              Todos os diagnósticos são validados cientificamente, baseados no modelo PERMA de Martin Seligman 
-              e utilizados por instituições de referência mundial em psicologia positiva e bem-estar.
+              Todos os diagnósticos são validados cientificamente. Os chatbots utilizam IA generativa (Gemini 3.1 Pro) 
+              com prompts estruturados via Tree of Thoughts para conduzir avaliações empáticas e precisas.
             </p>
           </div>
         </div>
