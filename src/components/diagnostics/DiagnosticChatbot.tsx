@@ -13,6 +13,7 @@ import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
+import DiagnosticResultsDashboard from './DiagnosticResultsDashboard';
 import {
   PERMA_PROFILER_QUESTIONS,
   FIB_QUESTIONS,
@@ -132,6 +133,8 @@ const DiagnosticChatbot: React.FC<DiagnosticChatbotProps> = ({ avatar, onBack })
   const [aiReport, setAiReport] = useState('');
   const [isLoadingReport, setIsLoadingReport] = useState(false);
   const [selectedAnswer, setSelectedAnswer] = useState<number | null>(null);
+  const [computedScores, setComputedScores] = useState<Record<string, number>>({});
+  const [computedOverall, setComputedOverall] = useState(0);
 
   const scrollRef = useRef<HTMLDivElement>(null);
 
@@ -181,6 +184,10 @@ const DiagnosticChatbot: React.FC<DiagnosticChatbotProps> = ({ avatar, onBack })
       scores = result.scores;
       overallScore = result.overallScore;
     }
+
+    // Store computed scores for dashboard
+    setComputedScores(scores);
+    setComputedOverall(overallScore);
 
     // Save to database
     if (user?.id) {
@@ -372,60 +379,20 @@ const DiagnosticChatbot: React.FC<DiagnosticChatbotProps> = ({ avatar, onBack })
   }
 
   // ============================================
-  // REPORT SCREEN
+  // REPORT SCREEN — Premium Dashboard
   // ============================================
   if (phase === 'report') {
     return (
-      <div className="flex flex-col h-[calc(100vh-8rem)] md:h-[calc(100vh-6rem)] animate-fade-in">
-        {/* Header */}
-        <div className="flex-shrink-0 pb-3">
-          <div className={`relative bg-gradient-to-r ${avatar.bgGradient} rounded-2xl p-4 border border-border`}>
-            <div className="flex items-center gap-3">
-              <Button variant="ghost" size="icon" onClick={onBack}>
-                <ArrowLeft className="h-4 w-4" />
-              </Button>
-              <div className="w-10 h-10 rounded-full overflow-hidden border-2 border-primary/30">
-                <img src={avatar.image} alt={avatar.name} className="w-full h-full object-cover" />
-              </div>
-              <div className="flex-1">
-                <h2 className={`font-bold ${avatar.color} font-display`}>Relatório — {avatar.name}</h2>
-                <p className="text-xs text-muted-foreground">Análise personalizada com IA</p>
-              </div>
-              <Button variant="ghost" size="sm" onClick={handleRestart} className="gap-1 text-xs">
-                <RefreshCw className="h-3 w-3" /> Refazer
-              </Button>
-            </div>
-          </div>
-        </div>
-
-        <ScrollArea className="flex-1">
-          <div className="py-4">
-            {/* AI Report */}
-            <div className="bg-card border border-border rounded-2xl p-6">
-              <div className="prose prose-sm prose-invert max-w-none [&_p]:mb-3 [&_h2]:text-foreground [&_h3]:text-foreground [&_strong]:text-foreground [&_li]:text-muted-foreground">
-                {aiReport ? (
-                  <ReactMarkdown>{aiReport}</ReactMarkdown>
-                ) : (
-                  <div className="flex items-center gap-2 text-muted-foreground">
-                    <Loader2 className="h-4 w-4 animate-spin" />
-                    Gerando relatório...
-                  </div>
-                )}
-              </div>
-            </div>
-
-            {/* Actions */}
-            <div className="flex gap-3 mt-6">
-              <Button variant="outline" onClick={onBack} className="flex-1">
-                <ArrowLeft className="h-4 w-4 mr-2" /> Voltar
-              </Button>
-              <Button onClick={handleRestart} className="flex-1 bg-gradient-to-r from-primary to-accent">
-                <RefreshCw className="h-4 w-4 mr-2" /> Refazer
-              </Button>
-            </div>
-          </div>
-        </ScrollArea>
-      </div>
+      <DiagnosticResultsDashboard
+        avatar={avatar}
+        scores={computedScores}
+        overallScore={computedOverall}
+        answers={answers}
+        aiReport={aiReport}
+        xpReward={xpReward}
+        onBack={onBack}
+        onRestart={handleRestart}
+      />
     );
   }
 
