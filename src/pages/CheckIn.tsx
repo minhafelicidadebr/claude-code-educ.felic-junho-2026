@@ -657,7 +657,6 @@ const CheckIn = () => {
       {/* Streak Calendar */}
       <StreakCalendar checkInHistory={stats.checkInHistory} streak={stats.streak} />
     </div>
-    </div>
   );
 };
 
