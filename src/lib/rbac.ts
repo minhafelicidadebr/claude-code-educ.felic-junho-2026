@@ -16,104 +16,61 @@ export function hasRole(userRole: Role, allowed: Role[] | 'ALL_AUTHED'): boolean
   return allowed.includes(userRole);
 }
 
-export const SIDEBAR_ITEMS: NavItem[] = [
-  { 
-    label: "Visão Geral", 
-    to: "/dashboard", 
-    icon: "LayoutGrid", 
-    roles: 'ALL_AUTHED' 
+// Navigation sections for grouped sidebar
+export interface NavSection {
+  title: string;
+  items: NavItem[];
+}
+
+export const SIDEBAR_SECTIONS: NavSection[] = [
+  {
+    title: 'Principal',
+    items: [
+      { label: "Visão Geral", to: "/dashboard", icon: "LayoutGrid", roles: 'ALL_AUTHED' },
+      { label: "Check-in Diário", to: "/checkin", icon: "Heart", roles: 'ALL_AUTHED' },
+      { label: "Missões da Semana", to: "/missoes", icon: "CalendarCheck", roles: [Role.ESTUDANTE, Role.LIDER_ESTUDANTIL, Role.PROFESSOR_MENTOR, Role.FAMILIA] },
+      { label: "Notificações", to: "/notificacoes", icon: "Bell", roles: 'ALL_AUTHED' },
+    ],
   },
   {
-    label: "Check-in Diário",
-    to: "/checkin",
-    icon: "Heart",
-    roles: 'ALL_AUTHED'
-  },
-  { 
-    label: "Diagnósticos", 
-    to: "/diagnosticos", 
-    icon: "ClipboardList", 
-    roles: [Role.ESTUDANTE, Role.LIDER_ESTUDANTIL, Role.PROFESSOR_MENTOR, Role.GESTOR_ESCOLAR, Role.ADMIN_REDE] 
+    title: 'Aprendizagem',
+    items: [
+      { label: "Diagnósticos", to: "/diagnosticos", icon: "ClipboardList", roles: [Role.ESTUDANTE, Role.LIDER_ESTUDANTIL, Role.PROFESSOR_MENTOR, Role.GESTOR_ESCOLAR, Role.ADMIN_REDE] },
+      { label: "Academia da Felicidade", to: "/educar", icon: "GraduationCap", roles: [Role.ESTUDANTE, Role.LIDER_ESTUDANTIL, Role.PROFESSOR_MENTOR, Role.GESTOR_ESCOLAR, Role.ADMIN_REDE] },
+      { label: "Bem-Estar TV", to: "/bemestartv", icon: "Tv", roles: [Role.ESTUDANTE, Role.LIDER_ESTUDANTIL, Role.PROFESSOR_MENTOR, Role.GESTOR_ESCOLAR, Role.ADMIN_REDE] },
+      { label: "Catálogo de Práticas", to: "/praticas", icon: "Brain", roles: [Role.ESTUDANTE, Role.LIDER_ESTUDANTIL, Role.PROFESSOR_MENTOR, Role.GESTOR_ESCOLAR, Role.ADMIN_REDE] },
+      { label: "Ferramentas PERMA", to: "/ferramentas", icon: "LayoutTemplate", roles: [Role.ESTUDANTE, Role.LIDER_ESTUDANTIL, Role.PROFESSOR_MENTOR, Role.GESTOR_ESCOLAR] },
+    ],
   },
   {
-    label: "Minha Turma",
-    to: "/turma",
-    icon: "Users",
-    roles: [Role.PROFESSOR_MENTOR, Role.GESTOR_ESCOLAR, Role.ADMIN_REDE, Role.ESTUDANTE, Role.LIDER_ESTUDANTIL]
-  },
-  { 
-    label: "Missões da Semana", 
-    to: "/missoes", 
-    icon: "CalendarCheck", 
-    roles: [Role.ESTUDANTE, Role.LIDER_ESTUDANTIL, Role.PROFESSOR_MENTOR, Role.FAMILIA] 
-  },
-{
-    label: "Academia da Felicidade",
-    to: "/educar",
-    icon: "GraduationCap",
-    roles: [Role.ESTUDANTE, Role.LIDER_ESTUDANTIL, Role.PROFESSOR_MENTOR, Role.GESTOR_ESCOLAR, Role.ADMIN_REDE]
+    title: 'Comunidade',
+    items: [
+      { label: "Minha Turma", to: "/turma", icon: "Users", roles: [Role.PROFESSOR_MENTOR, Role.GESTOR_ESCOLAR, Role.ADMIN_REDE, Role.ESTUDANTE, Role.LIDER_ESTUDANTIL] },
+      { label: "Missões Coletivas", to: "/missoes-coletivas", icon: "Target", roles: [Role.ESTUDANTE, Role.LIDER_ESTUDANTIL, Role.PROFESSOR_MENTOR, Role.GESTOR_ESCOLAR, Role.ADMIN_REDE] },
+      { label: "Embaixadoria", to: "/embaixadoria", icon: "Award", roles: [Role.ESTUDANTE, Role.LIDER_ESTUDANTIL, Role.PROFESSOR_MENTOR, Role.GESTOR_ESCOLAR, Role.ADMIN_REDE] },
+      { label: "Scoreboard", to: "/scoreboard", icon: "Trophy", roles: 'ALL_AUTHED' },
+    ],
   },
   {
-    label: "Bem-Estar TV",
-    to: "/bemestartv",
-    icon: "Tv",
-    roles: [Role.ESTUDANTE, Role.LIDER_ESTUDANTIL, Role.PROFESSOR_MENTOR, Role.GESTOR_ESCOLAR, Role.ADMIN_REDE]
+    title: 'Ferramentas',
+    items: [
+      { label: "IA Mentora", to: "/ia-mentora", icon: "MessageCircle", roles: [Role.ESTUDANTE, Role.LIDER_ESTUDANTIL, Role.PROFESSOR_MENTOR, Role.FAMILIA] },
+      { label: "Loja de Recompensas", to: "/loja", icon: "ShoppingBag", roles: 'ALL_AUTHED' },
+      { label: "Escola de Pais", to: "/familia", icon: "HeartHandshake", roles: [Role.FAMILIA] },
+    ],
   },
   {
-    label: "Catálogo de Práticas",
-    to: "/praticas",
-    icon: "Brain",
-    roles: [Role.ESTUDANTE, Role.LIDER_ESTUDANTIL, Role.PROFESSOR_MENTOR, Role.GESTOR_ESCOLAR, Role.ADMIN_REDE]
-  },
-  {
-    label: "Ferramentas PERMA",
-    to: "/ferramentas",
-    icon: "LayoutTemplate",
-    roles: [Role.ESTUDANTE, Role.LIDER_ESTUDANTIL, Role.PROFESSOR_MENTOR, Role.GESTOR_ESCOLAR]
-  },
-  {
-    label: "Escola de Pais",
-    to: "/familia",
-    icon: "HeartHandshake",
-    roles: [Role.FAMILIA]
-  },
-  {
-    label: "Notificações",
-    to: "/notificacoes",
-    icon: "Bell",
-    roles: 'ALL_AUTHED'
-  },
-  { 
-    label: "Loja de Recompensas", 
-    to: "/loja", 
-    icon: "ShoppingBag", 
-    roles: 'ALL_AUTHED' 
-  },
-  { 
-    label: "Scoreboard", 
-    to: "/scoreboard", 
-    icon: "Trophy", 
-    roles: 'ALL_AUTHED' 
-  },
-  { 
-    label: "IA Mentora", 
-    to: "/ia-mentora", 
-    icon: "MessageCircle", 
-    roles: [Role.ESTUDANTE, Role.LIDER_ESTUDANTIL, Role.PROFESSOR_MENTOR, Role.FAMILIA] 
-  },
-  {
-    label: "Painel de Impacto",
-    to: "/painel-impacto",
-    icon: "TrendingUp",
-    roles: [Role.ESTUDANTE, Role.LIDER_ESTUDANTIL, Role.PROFESSOR_MENTOR, Role.GESTOR_ESCOLAR, Role.ADMIN_REDE]
-  },
-  {
-    label: "Gestão Psicossocial",
-    to: "/gestao-psicossocial",
-    icon: "BarChart3",
-    roles: [Role.GESTOR_ESCOLAR, Role.ADMIN_REDE, Role.PROFESSOR_MENTOR]
+    title: 'Gestão',
+    items: [
+      { label: "Painel de Impacto", to: "/painel-impacto", icon: "TrendingUp", roles: [Role.ESTUDANTE, Role.LIDER_ESTUDANTIL, Role.PROFESSOR_MENTOR, Role.GESTOR_ESCOLAR, Role.ADMIN_REDE] },
+      { label: "Gestão Psicossocial", to: "/gestao-psicossocial", icon: "BarChart3", roles: [Role.GESTOR_ESCOLAR, Role.ADMIN_REDE, Role.PROFESSOR_MENTOR] },
+      { label: "Saúde do Sistema", to: "/admin/saude", icon: "Activity", roles: [Role.ADMIN_REDE] },
+    ],
   },
 ];
+
+// Flat list for backwards compatibility
+export const SIDEBAR_ITEMS: NavItem[] = SIDEBAR_SECTIONS.flatMap(s => s.items);
 
 export const ROLE_LABELS: Record<Role, string> = {
   [Role.ADMIN_REDE]: 'Administrador da Rede',

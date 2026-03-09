@@ -2,7 +2,11 @@ import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import * as LucideIcons from 'lucide-react';
 import { useSupabaseAuth } from '@/hooks/useAuth';
-import { SIDEBAR_ITEMS, hasRole } from '@/lib/rbac';
+import { SIDEBAR_SECTIONS, hasRole } from '@/lib/rbac';
+import { useNotifications } from '@/hooks/useNotifications';
+import { ScrollArea } from '@/components/ui/scroll-area';
+import { Badge } from '@/components/ui/badge';
+import { cn } from '@/lib/utils';
 import institutoFlowerLogo from '@/assets/instituto-felicidade-flower.png';
 
 const Icon = ({ name, className }: { name: string; className?: string }) => {
@@ -14,16 +18,17 @@ const Icon = ({ name, className }: { name: string; className?: string }) => {
 export const Sidebar: React.FC = () => {
   const { user } = useSupabaseAuth();
   const location = useLocation();
+  const { unreadCount } = useNotifications();
 
   if (!user) return null;
 
   return (
-    <aside className="w-64 h-screen bg-background/95 backdrop-blur-xl border-r border-border flex flex-col fixed left-0 top-0 z-40 hidden md:flex shadow-2xl">
-      {/* Brand with Instituto Logo */}
-      <div className="p-6 border-b border-border flex items-center gap-3">
-        <img 
-          src={institutoFlowerLogo} 
-          alt="Instituto Felicidade" 
+    <aside className="w-64 h-screen bg-background/95 backdrop-blur-xl border-r border-border flex flex-col fixed left-0 top-0 z-40 hidden md:flex">
+      {/* Brand */}
+      <div className="p-5 border-b border-border flex items-center gap-3">
+        <img
+          src={institutoFlowerLogo}
+          alt="Instituto Felicidade"
           className="h-10 w-10 object-contain"
         />
         <div className="flex flex-col">
@@ -32,37 +37,89 @@ export const Sidebar: React.FC = () => {
         </div>
       </div>
 
-      {/* Navigation */}
-      <nav className="flex-1 overflow-y-auto py-6 px-3 custom-scrollbar">
-        <ul className="space-y-1">
-          {SIDEBAR_ITEMS.filter(item => hasRole(user.role, item.roles)).map((item) => {
-            const isActive = location.pathname === item.to || location.pathname.startsWith(`${item.to}/`);
+      {/* Navigation with sections */}
+      <ScrollArea className="flex-1 py-3">
+        <nav className="px-3 space-y-4">
+          {SIDEBAR_SECTIONS.map((section) => {
+            const visibleItems = section.items.filter(item => hasRole(user.role, item.roles));
+            if (visibleItems.length === 0) return null;
+
             return (
-              <li key={item.to}>
-                <Link
-                  to={item.to}
-                  className={`flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all duration-300
-                  ${isActive 
-                    ? 'bg-secondary text-foreground shadow-inner border border-border' 
-                    : 'text-muted-foreground hover:bg-secondary/50 hover:text-foreground hover:translate-x-1'
-                  }`}
-                >
-                  <Icon name={item.icon} className={`h-5 w-5 transition-colors ${isActive ? 'text-primary' : 'text-muted-foreground'}`} />
-                  {item.label}
-                </Link>
-              </li>
+              <div key={section.title}>
+                <p className="text-[10px] font-bold text-muted-foreground/60 uppercase tracking-widest px-3 mb-1.5">
+                  {section.title}
+                </p>
+                <ul className="space-y-0.5">
+                  {visibleItems.map((item) => {
+                    const isActive = location.pathname === item.to || location.pathname.startsWith(`${item.to}/`);
+                    const showBadge = item.to === '/notificacoes' && unreadCount > 0;
+
+                    return (
+                      <li key={item.to}>
+                        <Link
+                          to={item.to}
+                          className={cn(
+                            "flex items-center gap-3 px-3 py-2 rounded-xl text-sm font-medium transition-all duration-200 group relative",
+                            isActive
+                              ? "bg-primary/10 text-foreground border border-primary/20"
+                              : "text-muted-foreground hover:bg-secondary/80 hover:text-foreground"
+                          )}
+                        >
+                          {/* Active indicator */}
+                          {isActive && (
+                            <div className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-5 bg-primary rounded-r-full" />
+                          )}
+
+                          <Icon
+                            name={item.icon}
+                            className={cn(
+                              "h-[18px] w-[18px] transition-colors shrink-0",
+                              isActive ? "text-primary" : "text-muted-foreground group-hover:text-foreground"
+                            )}
+                          />
+                          <span className="truncate">{item.label}</span>
+
+                          {showBadge && (
+                            <Badge className="ml-auto bg-destructive text-destructive-foreground text-[10px] h-5 min-w-5 px-1.5 flex items-center justify-center">
+                              {unreadCount > 9 ? '9+' : unreadCount}
+                            </Badge>
+                          )}
+                        </Link>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
             );
           })}
-        </ul>
-      </nav>
+        </nav>
+      </ScrollArea>
 
-      {/* Footer */}
-      <div className="p-4 border-t border-border bg-card/30">
-        <div className="text-[10px] text-muted-foreground font-medium uppercase tracking-widest">
-          Neuroscience Powered
-        </div>
-        <div className="text-[10px] text-muted-foreground/60 mt-1">
-          v3.0 MVP &bull; 2026
+      {/* User card + footer */}
+      <div className="p-3 border-t border-border">
+        <Link
+          to="/perfil"
+          className={cn(
+            "flex items-center gap-3 p-2.5 rounded-xl transition-all hover:bg-secondary/80 group",
+            location.pathname === '/perfil' && "bg-primary/10 border border-primary/20"
+          )}
+        >
+          <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-primary to-accent flex items-center justify-center text-white text-sm font-bold shadow-md shadow-primary/20">
+            {user.name?.charAt(0).toUpperCase() || 'U'}
+          </div>
+          <div className="flex-1 min-w-0">
+            <p className="text-sm font-bold text-foreground truncate">{user.name}</p>
+            <p className="text-[10px] text-muted-foreground truncate">{user.email}</p>
+          </div>
+        </Link>
+
+        <div className="mt-2 px-2 flex items-center justify-between">
+          <span className="text-[10px] text-muted-foreground/50 font-medium uppercase tracking-widest">
+            v3.0 • 2026
+          </span>
+          <span className="text-[10px] text-muted-foreground/50">
+            Neuroscience Powered
+          </span>
         </div>
       </div>
     </aside>
