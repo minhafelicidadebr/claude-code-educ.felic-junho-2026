@@ -4,12 +4,13 @@ import { useGamification } from '@/contexts/GamificationContext';
 import { useSupabaseAuth } from '@/hooks/useAuth';
 import { BADGES, calculateLevel, LEVELS, PERMA_CONFIG } from '@/lib/gamification-data';
 import { ROLE_LABELS } from '@/lib/rbac';
+import { Role } from '@/lib/types';
 import { Progress } from '@/components/ui/progress';
 import { Button } from '@/components/ui/button';
 import {
   User, Mail, Shield, LogOut, Activity, Zap, Star, Award, Trophy,
   Target, Flame, ChevronRight, Lock, TrendingUp, Calendar, BarChart3,
-  Heart, Sparkles, BookOpen, Crown, Clock, ArrowUpRight
+  Heart, Sparkles, BookOpen, Crown, Clock, ArrowUpRight, Users, Building2
 } from 'lucide-react';
 import * as LucideIcons from 'lucide-react';
 import { format, parseISO } from 'date-fns';
@@ -377,131 +378,143 @@ const AllBadges = ({ earnedBadges }: { earnedBadges: string[] }) => {
   );
 };
 
-// ─── Level Journey ───
-const LevelJourney = ({ currentXp }: { currentXp: number }) => {
-  const { current } = calculateLevel(currentXp);
-
-  return (
-    <div className="bg-card rounded-2xl border border-border p-5">
-      <h3 className="font-bold text-foreground flex items-center gap-2 mb-4">
-        <Crown className="h-4 w-4 text-xp" />
-        Jornada de Níveis
-      </h3>
-      <div className="space-y-2">
-        {LEVELS.map((level) => {
-          const isReached = currentXp >= level.minXp;
-          const isCurrent = current.level === level.level;
-          return (
-            <div
-              key={level.level}
-              className={`flex items-center gap-3 p-2.5 rounded-lg transition-all ${
-                isCurrent ? 'bg-primary/10 border border-primary/30' :
-                isReached ? 'bg-secondary/50' : 'opacity-40'
-              }`}
-            >
-              <div className={`h-8 w-8 rounded-full flex items-center justify-center text-xs font-bold ${
-                isCurrent ? 'bg-primary text-primary-foreground' :
-                isReached ? 'bg-perma-m/20 text-perma-m' : 'bg-muted text-muted-foreground'
-              }`}>
-                {level.level}
-              </div>
-              <div className="flex-1 min-w-0">
-                <p className={`text-sm font-bold truncate ${isCurrent ? 'text-primary' : isReached ? 'text-foreground' : 'text-muted-foreground'}`}>
-                  {level.title}
-                </p>
-                <p className="text-[10px] text-muted-foreground">{level.minXp.toLocaleString()} XP</p>
-              </div>
-              {isReached && !isCurrent && <CheckCircle className="h-4 w-4 text-perma-m" />}
-              {isCurrent && <Sparkles className="h-4 w-4 text-primary" />}
-            </div>
-          );
-        })}
-      </div>
-    </div>
-  );
-};
-
-const CheckCircle = ({ className }: { className?: string }) => (
-  <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" /><polyline points="22 4 12 14.01 9 11.01" />
-  </svg>
-);
-
-// ─── Main Profile Page ───
+// ─── Main Component ───
 export const Profile = () => {
-  const { user, signOut } = useSupabaseAuth();
-  const { stats, diagnosticResults } = useGamification();
+  const { user, profile, stats: authStats, signOut } = useSupabaseAuth();
+  const { currentLevel, stats: gameStats } = useGamification();
 
-  if (!user) return null;
+  // Fallbacks if data is not ready
+  if (!user || !authStats || !profile) return null;
+
+  // Use the gamification context stats as they are more complete (includes history, badges arrays)
+  const displayStats = gameStats || {
+    xp: authStats.xp,
+    streak: authStats.streak,
+    coins: authStats.coins,
+    badges: [],
+    completedMissions: [],
+    checkInHistory: []
+  };
+
+  const diagnostics = []; // This would typically come from an API
 
   return (
-    <div className="space-y-6 animate-fade-in pb-20">
-      <h1 className="text-2xl font-bold text-foreground font-display">Meu Perfil</h1>
+    <div className="space-y-6 md:space-y-8 max-w-5xl mx-auto pb-12">
+      {/* Head */}
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-bold text-foreground font-display flex items-center gap-2">
+            <User className="h-6 w-6 text-primary" />
+            Meu Perfil
+          </h1>
+          <p className="text-muted-foreground text-sm mt-1">
+            Sua identidade e progresso na Rede do Bem-Estar
+          </p>
+        </div>
+      </div>
 
-      {/* Level Hero */}
-      <LevelProgressHero currentXp={stats.xp} />
-
-      {/* Profile Card + Stats */}
-      <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
-        <div className="bg-card rounded-2xl border border-border p-6 flex flex-col items-center text-center">
-          <div className="h-20 w-20 rounded-full bg-gradient-neon flex items-center justify-center mb-3 shadow-neon">
-            <span className="text-3xl">{user.avatarId || user.name.charAt(0)}</span>
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        
+        {/* LEFT COL: Profile & Level */}
+        <div className="lg:col-span-2 space-y-6">
+          <LevelProgressHero currentXp={displayStats.xp} />
+          <StatsOverview stats={{
+            xp: displayStats.xp,
+            streak: displayStats.streak,
+            missions: displayStats.completedMissions?.length || 0,
+            badges: displayStats.badges?.length || 0,
+            coins: displayStats.coins,
+            checkIns: authStats.total_check_ins
+          }} />
+          
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <XpBreakdownChart 
+              checkIns={authStats.total_check_ins} 
+              missions={displayStats.completedMissions?.length || 0}
+              diagnostics={0}
+              practices={0}
+            />
+            <PermaProfile diagnosticResults={diagnostics} />
           </div>
-          <h2 className="text-lg font-bold text-foreground">{user.name}</h2>
-          <span className="mt-1 px-3 py-1 bg-primary/10 text-primary rounded-full text-xs font-bold uppercase tracking-wider">
-            {ROLE_LABELS[user.role]}
-          </span>
-          <Button variant="outline" className="w-full mt-4" size="sm" onClick={signOut}>
-            <LogOut className="h-4 w-4 mr-2" /> Sair
-          </Button>
+
+          <AllBadges earnedBadges={displayStats.badges || []} />
+          
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <XpJourney checkInHistory={displayStats.checkInHistory || []} />
+            <DiagnosticEvolution diagnosticResults={diagnostics} />
+          </div>
         </div>
 
-        <div className="lg:col-span-3">
-          <StatsOverview
-            stats={{
-              xp: stats.xp,
-              streak: stats.streak,
-              missions: stats.completedMissions.length,
-              badges: stats.badges.length,
-              coins: stats.coins,
-              checkIns: stats.checkInHistory.length,
-            }}
+        {/* RIGHT COL: ID Card & Settings */}
+        <div className="space-y-6">
+          <ShareProfileCard 
+            userName={profile.name}
+            role={user.role}
+            xp={displayStats.xp}
+            streak={displayStats.streak}
+            badges={displayStats.badges?.length || 0}
+            missions={displayStats.completedMissions?.length || 0}
           />
+
+          <div className="bg-card rounded-2xl border border-border p-5 space-y-4">
+            <h3 className="font-bold text-foreground flex items-center gap-2">
+              <Shield className="h-4 w-4 text-primary" />
+              Conta e Privacidade
+            </h3>
+            
+            <div className="space-y-3">
+              <div className="flex items-center gap-3 p-3 rounded-xl bg-secondary/50">
+                <Mail className="h-4 w-4 text-muted-foreground" />
+                <div className="flex-1 min-w-0">
+                  <p className="text-sm font-medium text-foreground">Email</p>
+                  <p className="text-xs text-muted-foreground truncate">{profile.email}</p>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-3 p-3 rounded-xl bg-secondary/50">
+                <Shield className="h-4 w-4 text-muted-foreground" />
+                <div className="flex-1 min-w-0">
+                  <p className="text-sm font-medium text-foreground">Acesso</p>
+                  <p className="text-xs text-muted-foreground">{ROLE_LABELS[user.role]}</p>
+                </div>
+              </div>
+              
+              {profile.school_id && (
+                <div className="flex items-center gap-3 p-3 rounded-xl bg-secondary/50">
+                  <Building2 className="h-4 w-4 text-muted-foreground" />
+                  <div className="flex-1 min-w-0">
+                    <p className="text-sm font-medium text-foreground">Escola</p>
+                    <p className="text-xs text-muted-foreground">{profile.school_id}</p>
+                  </div>
+                </div>
+              )}
+            </div>
+
+            <div className="space-y-2 pt-4 border-t border-border">
+              {/* Admin Panel Link for Admins and Gestores */}
+              {(user.role === Role.ADMIN_REDE || user.role === Role.GESTOR_ESCOLAR) && (
+                <Button
+                  variant="outline"
+                  className="w-full justify-start text-primary border-primary/20 hover:bg-primary/10"
+                  onClick={() => window.location.href = '/admin/usuarios'}
+                >
+                  <Users className="h-4 w-4 mr-2" />
+                  Painel de Gestão de Usuários
+                </Button>
+              )}
+
+              <Button
+                variant="outline"
+                className="w-full justify-start text-destructive hover:text-destructive hover:bg-destructive/10"
+                onClick={signOut}
+              >
+                <LogOut className="h-4 w-4 mr-2" />
+                Sair da Conta
+              </Button>
+            </div>
+          </div>
         </div>
       </div>
-
-      {/* PERMA + Evolution */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <PermaProfile diagnosticResults={diagnosticResults} />
-        <DiagnosticEvolution diagnosticResults={diagnosticResults} />
-      </div>
-
-      {/* XP Breakdown + Share */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <XpBreakdownChart
-          checkIns={stats.checkInHistory.length}
-          missions={stats.completedMissions.length}
-          diagnostics={diagnosticResults.length}
-          practices={0}
-        />
-        <ShareProfileCard
-          userName={user.name}
-          role={user.role}
-          xp={stats.xp}
-          streak={stats.streak}
-          badges={stats.badges.length}
-          missions={stats.completedMissions.length}
-        />
-      </div>
-
-      {/* Check-in History + Level Journey */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <XpJourney checkInHistory={stats.checkInHistory} />
-        <LevelJourney currentXp={stats.xp} />
-      </div>
-
-      {/* All Badges */}
-      <AllBadges earnedBadges={stats.badges} />
     </div>
   );
 };

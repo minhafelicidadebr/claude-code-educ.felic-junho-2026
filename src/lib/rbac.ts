@@ -64,6 +64,7 @@ export const SIDEBAR_SECTIONS: NavSection[] = [
     items: [
       { label: "Painel de Impacto", to: "/painel-impacto", icon: "TrendingUp", roles: [Role.ESTUDANTE, Role.LIDER_ESTUDANTIL, Role.PROFESSOR_MENTOR, Role.GESTOR_ESCOLAR, Role.ADMIN_REDE] },
       { label: "Gestão Psicossocial", to: "/gestao-psicossocial", icon: "BarChart3", roles: [Role.GESTOR_ESCOLAR, Role.ADMIN_REDE, Role.PROFESSOR_MENTOR] },
+      { label: "Usuários e Papéis", to: "/admin/usuarios", icon: "Users", roles: [Role.ADMIN_REDE, Role.GESTOR_ESCOLAR] },
       { label: "Saúde do Sistema", to: "/admin/saude", icon: "Activity", roles: [Role.ADMIN_REDE] },
     ],
   },
