@@ -19,6 +19,9 @@ import {
   ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip,
   AreaChart, Area, CartesianGrid
 } from 'recharts';
+import { ShareProfileCard } from '@/components/profile/ShareProfileCard';
+import { XpBreakdownChart } from '@/components/profile/XpBreakdownChart';
+import { AnimatedCounter } from '@/components/dashboard/AnimatedCounter';
 
 const Icon = ({ name, className }: { name: string; className?: string }) => {
   // @ts-ignore
@@ -265,12 +268,12 @@ const XpJourney = ({ checkInHistory }: { checkInHistory: any[] }) => {
 // ─── Stats Overview ───
 const StatsOverview = ({ stats }: { stats: { xp: number; streak: number; missions: number; badges: number; coins: number; checkIns: number } }) => {
   const items = [
-    { label: 'XP Total', value: stats.xp.toLocaleString(), icon: <Zap className="h-4 w-4 text-xp" />, color: 'bg-xp/10 border-xp/20' },
-    { label: 'Sequência', value: `${stats.streak} dias`, icon: <Flame className="h-4 w-4 text-streak" />, color: 'bg-streak/10 border-streak/20' },
-    { label: 'Missões', value: stats.missions, icon: <Target className="h-4 w-4 text-primary" />, color: 'bg-primary/10 border-primary/20' },
-    { label: 'Badges', value: stats.badges, icon: <Trophy className="h-4 w-4 text-badge" />, color: 'bg-badge/10 border-badge/20' },
-    { label: 'Moedas', value: stats.coins, icon: <Star className="h-4 w-4 text-xp" />, color: 'bg-xp/10 border-xp/20' },
-    { label: 'Check-ins', value: stats.checkIns, icon: <Heart className="h-4 w-4 text-perma-r" />, color: 'bg-perma-r/10 border-perma-r/20' },
+    { label: 'XP Total', value: <AnimatedCounter value={stats.xp} duration={1} />, icon: <Zap className="h-4 w-4 text-xp" />, color: 'bg-xp/10 border-xp/20' },
+    { label: 'Sequência', value: <><AnimatedCounter value={stats.streak} duration={0.8} /> dias</>, icon: <Flame className="h-4 w-4 text-streak" />, color: 'bg-streak/10 border-streak/20' },
+    { label: 'Missões', value: <AnimatedCounter value={stats.missions} duration={0.8} />, icon: <Target className="h-4 w-4 text-primary" />, color: 'bg-primary/10 border-primary/20' },
+    { label: 'Badges', value: <AnimatedCounter value={stats.badges} duration={0.8} />, icon: <Trophy className="h-4 w-4 text-badge" />, color: 'bg-badge/10 border-badge/20' },
+    { label: 'Moedas', value: <AnimatedCounter value={stats.coins} duration={0.8} />, icon: <Star className="h-4 w-4 text-xp" />, color: 'bg-xp/10 border-xp/20' },
+    { label: 'Check-ins', value: <AnimatedCounter value={stats.checkIns} duration={0.8} />, icon: <Heart className="h-4 w-4 text-perma-r" />, color: 'bg-perma-r/10 border-perma-r/20' },
   ];
 
   return (
@@ -471,6 +474,24 @@ export const Profile = () => {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <PermaProfile diagnosticResults={diagnosticResults} />
         <DiagnosticEvolution diagnosticResults={diagnosticResults} />
+      </div>
+
+      {/* XP Breakdown + Share */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <XpBreakdownChart
+          checkIns={stats.checkInHistory.length}
+          missions={stats.completedMissions.length}
+          diagnostics={diagnosticResults.length}
+          practices={0}
+        />
+        <ShareProfileCard
+          userName={user.name}
+          role={user.role}
+          xp={stats.xp}
+          streak={stats.streak}
+          badges={stats.badges.length}
+          missions={stats.completedMissions.length}
+        />
       </div>
 
       {/* Check-in History + Level Journey */}
