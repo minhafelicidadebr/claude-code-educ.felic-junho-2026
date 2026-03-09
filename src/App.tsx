@@ -29,6 +29,7 @@ import BemEstarTV from "@/pages/BemEstarTV";
 import MinhaTurma from "@/pages/MinhaTurma";
 import Praticas from "@/pages/Praticas";
 import DashboardMultiNivel from "@/pages/DashboardMultiNivel";
+import AdminHealth from "@/pages/AdminHealth";
 
 const queryClient = new QueryClient();
 
@@ -136,6 +137,7 @@ const AppRoutes = () => {
       <Route path="/perfil" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
       <Route path="/gestao-psicossocial" element={<ProtectedRoute><PsychosocialDashboard /></ProtectedRoute>} />
       <Route path="/bemestartv" element={<ProtectedRoute><BemEstarTV /></ProtectedRoute>} />
+      <Route path="/admin/saude" element={<ProtectedRoute><AdminHealth /></ProtectedRoute>} />
       
       {/* Catch All */}
       <Route path="*" element={<NotFound />} />
