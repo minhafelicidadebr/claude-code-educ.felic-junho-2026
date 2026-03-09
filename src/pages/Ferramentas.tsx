@@ -761,9 +761,10 @@ const ToolCompletion: React.FC<ToolCompletionProps> = ({ tool, responses, onBack
   const IconComponent = TOOL_ICONS[tool.icon] || Heart;
   
   return (
-    <div className="max-w-2xl mx-auto space-y-8 animate-fade-in py-8">
+    <div className="max-w-2xl mx-auto space-y-8 animate-fade-in py-8 relative">
+      <CelebrationParticles />
       {/* Celebration Header */}
-      <div className="text-center space-y-4">
+      <div className="text-center space-y-4 relative z-10">
         <div className="relative inline-block">
           <div className={cn(
             "w-24 h-24 rounded-3xl bg-gradient-to-br flex items-center justify-center mx-auto",
