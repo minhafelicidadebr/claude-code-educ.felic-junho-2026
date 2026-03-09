@@ -6,6 +6,9 @@ import { useActiveSeason } from '@/hooks/useActiveSeason';
 import { calculateLevel } from '@/lib/gamification-data';
 import { Role } from '@/lib/types';
 import { motion, AnimatePresence } from 'framer-motion';
+import { StreakCalendar } from '@/components/dashboard/StreakCalendar';
+import { DailyInsightCard } from '@/components/dashboard/DailyInsightCard';
+import { AnimatedCounter } from '@/components/dashboard/AnimatedCounter';
 import {
   Flame, Trophy, BookOpen, Heart, TrendingUp,
   PlayCircle, CheckCircle2, ClipboardList, ChevronRight,
@@ -234,10 +237,10 @@ const SmartActionCard: React.FC<SmartAction> = ({ title, description, cta, icon,
 // ─── Stats Row ───
 const StatsRow = ({ stats, lastDiagnostic }: { stats: any; lastDiagnostic: any }) => {
   const items = [
-    { label: 'Sequência', value: <span className="flex items-center gap-1">{stats.streak} <Flame className="h-4 w-4 text-streak" /></span>, color: 'bg-streak' },
-    { label: 'Missões', value: stats.completedMissions.length, color: 'bg-primary' },
+    { label: 'Sequência', value: <span className="flex items-center gap-1"><AnimatedCounter value={stats.streak} duration={0.8} /> <Flame className="h-4 w-4 text-streak" /></span>, color: 'bg-streak' },
+    { label: 'Missões', value: <AnimatedCounter value={stats.completedMissions.length} duration={0.8} />, color: 'bg-primary' },
     { label: 'PERMA', value: lastDiagnostic ? `${lastDiagnostic.overallScore.toFixed(1)}` : '--', color: 'bg-perma-m' },
-    { label: 'Badges', value: stats.badges.length, color: 'bg-badge' },
+    { label: 'Badges', value: <AnimatedCounter value={stats.badges.length} duration={0.8} />, color: 'bg-badge' },
   ];
 
   return (
@@ -554,13 +557,17 @@ export const Dashboard = () => {
         </div>
       </section>
 
+      {/* Daily Insight */}
+      <DailyInsightCard wellbeingState={wellbeingState} streak={stats.streak} />
+
       {/* Insights Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="lg:col-span-2">
           <WellbeingPulse />
         </div>
-        <div>
+        <div className="space-y-6">
           <MiniLeaderboard />
+          <StreakCalendar checkInHistory={stats.checkInHistory} streak={stats.streak} />
         </div>
       </div>
     </div>
