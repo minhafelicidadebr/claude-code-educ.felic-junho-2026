@@ -34,6 +34,9 @@ import AdminUsers from "@/pages/AdminUsers";
 import MissoesColetivas from "@/pages/MissoesColetivas";
 import Embaixadoria from "@/pages/Embaixadoria";
 import Notificacoes from "@/pages/Notificacoes";
+import ProjetosODS from "@/pages/ProjetosODS";
+import VitrinePraticas from "@/pages/VitrinePraticas";
+import EventosComunidade from "@/pages/EventosComunidade";
 
 const queryClient = new QueryClient();
 
