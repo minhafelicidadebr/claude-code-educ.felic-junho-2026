@@ -194,40 +194,70 @@ export type Database = {
       }
       collective_missions: {
         Row: {
+          chapter_number: number | null
           completed_at: string | null
           created_at: string
+          description: string | null
           evidence_notes: string | null
           evidence_url: string | null
           id: string
           mission_id: string
+          required_participants: number | null
           season_id: string | null
           status: string
+          submitted_at: string | null
+          submitted_by: string | null
           team_id: string
+          title: string | null
+          validated_at: string | null
+          validated_by: string | null
+          validation_notes: string | null
           xp_earned: number
+          xp_reward: number | null
         }
         Insert: {
+          chapter_number?: number | null
           completed_at?: string | null
           created_at?: string
+          description?: string | null
           evidence_notes?: string | null
           evidence_url?: string | null
           id?: string
           mission_id: string
+          required_participants?: number | null
           season_id?: string | null
           status?: string
+          submitted_at?: string | null
+          submitted_by?: string | null
           team_id: string
+          title?: string | null
+          validated_at?: string | null
+          validated_by?: string | null
+          validation_notes?: string | null
           xp_earned?: number
+          xp_reward?: number | null
         }
         Update: {
+          chapter_number?: number | null
           completed_at?: string | null
           created_at?: string
+          description?: string | null
           evidence_notes?: string | null
           evidence_url?: string | null
           id?: string
           mission_id?: string
+          required_participants?: number | null
           season_id?: string | null
           status?: string
+          submitted_at?: string | null
+          submitted_by?: string | null
           team_id?: string
+          title?: string | null
+          validated_at?: string | null
+          validated_by?: string | null
+          validation_notes?: string | null
           xp_earned?: number
+          xp_reward?: number | null
         }
         Relationships: [
           {
