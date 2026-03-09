@@ -1,10 +1,10 @@
 import React from 'react';
 import { useSupabaseAuth } from '@/hooks/useAuth';
 import { useGamification } from '@/contexts/GamificationContext';
-import { Role } from '@/lib/types';
 import { ROLE_LABELS } from '@/lib/rbac';
-import { Bell, LogOut, Zap, Star, Menu } from 'lucide-react';
+import { LogOut, Zap, Star, Menu } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { NotificationBell } from '@/components/notifications/NotificationBell';
 
 export const Topbar: React.FC = () => {
   const { user, signOut } = useSupabaseAuth();
@@ -36,11 +36,8 @@ export const Topbar: React.FC = () => {
           </div>
         </div>
 
-        {/* Notification Bell */}
-        <button className="p-2 rounded-full text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors relative">
-          <Bell className="h-5 w-5" />
-          <span className="absolute top-1.5 right-1.5 h-2 w-2 bg-destructive rounded-full border border-background"></span>
-        </button>
+        {/* Notification Bell — Realtime */}
+        <NotificationBell />
         
         {/* User Profile */}
         <Link to="/perfil" className="flex items-center gap-3 pl-2 group">
