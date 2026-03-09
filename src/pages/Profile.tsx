@@ -448,14 +448,12 @@ export const Profile = () => {
         {/* RIGHT COL: ID Card & Settings */}
         <div className="space-y-6">
           <ShareProfileCard 
-            name={profile.name}
-            role={ROLE_LABELS[user.role]}
-            avatarId={profile.avatar_id || 'avatar-star'}
-            level={currentLevel.level}
+            userName={profile.name}
+            role={user.role}
             xp={displayStats.xp}
-            badgesCount={displayStats.badges?.length || 0}
             streak={displayStats.streak}
-            school={profile.school_id}
+            badges={displayStats.badges?.length || 0}
+            missions={displayStats.completedMissions?.length || 0}
           />
 
           <div className="bg-card rounded-2xl border border-border p-5 space-y-4">
