@@ -389,6 +389,80 @@ const NetworkTab: React.FC = () => {
 };
 
 // ============================================
+// CERTIFICATION PROGRESS COMPONENT
+// ============================================
+const CertificationProgress: React.FC<{ level: string; xp: number }> = ({ level, xp }) => {
+  const certLevels = [
+    { key: 'none', label: 'Sem Selo', minXp: 0, color: 'text-muted-foreground', bgColor: 'bg-muted', icon: Shield },
+    { key: 'bronze', label: 'Selo Bronze', minXp: 5000, color: 'text-amber-600', bgColor: 'bg-amber-600/10', icon: Award },
+    { key: 'prata', label: 'Selo Prata', minXp: 15000, color: 'text-slate-300', bgColor: 'bg-slate-300/10', icon: Star },
+    { key: 'ouro', label: 'Selo Ouro', minXp: 30000, color: 'text-yellow-400', bgColor: 'bg-yellow-400/10', icon: Crown },
+  ];
+
+  const currentIdx = certLevels.findIndex(c => c.key === level);
+  const current = certLevels[Math.max(0, currentIdx)];
+  const next = certLevels[Math.min(currentIdx + 1, certLevels.length - 1)];
+  const isMax = currentIdx >= certLevels.length - 1;
+  const progressToNext = isMax ? 100 : Math.min(100, ((xp - current.minXp) / (next.minXp - current.minXp)) * 100);
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ delay: 0.2 }}
+    >
+      <Card className="border-border overflow-hidden">
+        <CardContent className="p-5">
+          <div className="flex items-center gap-2 mb-4">
+            <Shield className="h-4 w-4 text-primary" />
+            <h3 className="font-bold text-foreground text-sm">Certificação da Escola</h3>
+          </div>
+
+          {/* Level stages */}
+          <div className="flex items-center justify-between mb-3">
+            {certLevels.map((cert, idx) => {
+              const isActive = idx <= currentIdx;
+              const isCurrent = idx === currentIdx;
+              const CertIcon = cert.icon;
+              return (
+                <div key={cert.key} className="flex flex-col items-center gap-1">
+                  <motion.div
+                    initial={{ scale: 0.8 }}
+                    animate={{ scale: isCurrent ? 1.1 : 1 }}
+                    className={cn(
+                      "w-10 h-10 rounded-xl flex items-center justify-center border transition-all",
+                      isCurrent ? `${cert.bgColor} ${cert.color} border-current/30 shadow-lg` :
+                      isActive ? `${cert.bgColor} ${cert.color} border-current/20` :
+                      "bg-secondary text-muted-foreground border-border opacity-40"
+                    )}
+                  >
+                    <CertIcon className="h-5 w-5" />
+                  </motion.div>
+                  <span className={cn(
+                    "text-[9px] font-bold uppercase tracking-wider",
+                    isCurrent ? cert.color : "text-muted-foreground"
+                  )}>
+                    {cert.label.split(' ')[1] || cert.label}
+                  </span>
+                </div>
+              );
+            })}
+          </div>
+
+          {/* Progress bar */}
+          <Progress value={progressToNext} className="h-2 mb-2" />
+          <p className="text-[10px] text-muted-foreground text-center">
+            {isMax
+              ? '🏆 Nível máximo de certificação alcançado!'
+              : `${xp.toLocaleString()} / ${next.minXp.toLocaleString()} XP para ${next.label}`}
+          </p>
+        </CardContent>
+      </Card>
+    </motion.div>
+  );
+};
+
+// ============================================
 // MAIN PAGE
 // ============================================
 const DashboardMultiNivel: React.FC = () => {
@@ -400,18 +474,41 @@ const DashboardMultiNivel: React.FC = () => {
     <div className="space-y-6 animate-fade-in pb-20 md:pb-0">
       {/* Hero */}
       <motion.div
-        initial={{ opacity: 0, y: 20 }}
+        initial={{ opacity: 0, y: -20 }}
         animate={{ opacity: 1, y: 0 }}
-        className="relative bg-gradient-to-br from-card via-secondary/50 to-card rounded-3xl p-6 md:p-8 border border-border overflow-hidden"
+        className="relative bg-gradient-to-br from-card via-secondary/50 to-primary/5 rounded-3xl p-6 md:p-10 border border-border overflow-hidden"
       >
-        <div className="absolute top-0 right-0 w-72 h-72 bg-primary/10 rounded-full blur-[100px] pointer-events-none" />
+        <div className="absolute top-0 right-0 w-80 h-80 bg-primary/10 rounded-full blur-[100px] pointer-events-none" />
+        <div className="absolute bottom-0 left-0 w-48 h-48 bg-accent/8 rounded-full blur-[80px] pointer-events-none" />
+
+        {/* Floating icons */}
+        <div className="absolute inset-0 overflow-hidden pointer-events-none">
+          {[TrendingUp, Users, Building2, Network, Trophy].map((Icon, i) => (
+            <motion.div
+              key={i}
+              className="absolute opacity-[0.07]"
+              style={{ left: `${10 + i * 18}%`, top: `${15 + (i % 3) * 25}%` }}
+              animate={{ y: [0, -10, 0], rotate: [0, 6, -6, 0] }}
+              transition={{ duration: 4 + i, repeat: Infinity, delay: i * 0.5 }}
+            >
+              <Icon className="h-8 w-8 text-primary" />
+            </motion.div>
+          ))}
+        </div>
+
         <div className="relative z-10">
-          <div className="flex items-center gap-3">
-            <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-primary/30 to-accent/20 flex items-center justify-center border border-primary/20">
-              <TrendingUp className="h-6 w-6 text-primary" />
+          <div className="flex items-center gap-2 mb-3">
+            <Badge variant="outline" className="gap-1.5 text-xs font-bold uppercase tracking-wider text-primary border-primary/30">
+              <Activity className="h-3 w-3" />
+              Gestão Estratégica
+            </Badge>
+          </div>
+          <div className="flex items-center gap-4">
+            <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-primary/30 to-accent/20 flex items-center justify-center border border-primary/20">
+              <TrendingUp className="h-7 w-7 text-primary" />
             </div>
             <div>
-              <h1 className="text-2xl md:text-3xl font-bold text-foreground font-display">
+              <h1 className="text-3xl md:text-4xl font-bold text-foreground font-display">
                 Painel de Impacto
               </h1>
               <p className="text-muted-foreground text-sm">
@@ -424,14 +521,14 @@ const DashboardMultiNivel: React.FC = () => {
 
       {/* Tabs */}
       <Tabs defaultValue="turma" className="space-y-6">
-        <TabsList className="grid w-full max-w-md grid-cols-3">
-          <TabsTrigger value="turma" className="gap-1.5">
+        <TabsList className="grid w-full max-w-md grid-cols-3 bg-card/50 border border-border">
+          <TabsTrigger value="turma" className="gap-1.5 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
             <Users className="h-3.5 w-3.5" /> Turma
           </TabsTrigger>
-          <TabsTrigger value="escola" className="gap-1.5" disabled={!isGestor && !user?.schoolId}>
+          <TabsTrigger value="escola" className="gap-1.5 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground" disabled={!isGestor && !user?.schoolId}>
             <Building2 className="h-3.5 w-3.5" /> Escola
           </TabsTrigger>
-          <TabsTrigger value="rede" className="gap-1.5" disabled={!isAdmin}>
+          <TabsTrigger value="rede" className="gap-1.5 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground" disabled={!isAdmin}>
             <Network className="h-3.5 w-3.5" /> Rede
           </TabsTrigger>
         </TabsList>
@@ -442,6 +539,12 @@ const DashboardMultiNivel: React.FC = () => {
 
         <TabsContent value="escola">
           <SchoolTab schoolId={user?.schoolId} />
+          {/* Certification Progress - only on School tab */}
+          {user?.schoolId && (
+            <div className="mt-6">
+              <CertificationProgress level="none" xp={0} />
+            </div>
+          )}
         </TabsContent>
 
         <TabsContent value="rede">
