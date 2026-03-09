@@ -9,6 +9,8 @@ import {
   calculateScores,
   PermaFactor,
 } from '@/lib/diagnostics-data';
+import DiagnosticChatbot, { DIAGNOSTIC_AVATARS } from '@/components/diagnostics/DiagnosticChatbot';
+import DiagnosticAvatarCards from '@/components/diagnostics/DiagnosticAvatarCards';
 import {
   COPSOQ_SURVEY,
   COPSOQ_FACTORS,
