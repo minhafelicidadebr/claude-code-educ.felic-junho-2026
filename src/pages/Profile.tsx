@@ -10,7 +10,7 @@ import { Button } from '@/components/ui/button';
 import {
   User, Mail, Shield, LogOut, Activity, Zap, Star, Award, Trophy,
   Target, Flame, ChevronRight, Lock, TrendingUp, Calendar, BarChart3,
-  Heart, Sparkles, BookOpen, Crown, Clock, ArrowUpRight, Users
+  Heart, Sparkles, BookOpen, Crown, Clock, ArrowUpRight, Users, Building2
 } from 'lucide-react';
 import * as LucideIcons from 'lucide-react';
 import { format, parseISO } from 'date-fns';
@@ -381,7 +381,7 @@ const AllBadges = ({ earnedBadges }: { earnedBadges: string[] }) => {
 // ─── Main Component ───
 export const Profile = () => {
   const { user, profile, stats: authStats, signOut } = useSupabaseAuth();
-  const { currentLevel, nextLevel, stats: gameStats } = useGamification();
+  const { currentLevel, stats: gameStats } = useGamification();
 
   // Fallbacks if data is not ready
   if (!user || !authStats || !profile) return null;
@@ -428,7 +428,12 @@ export const Profile = () => {
           }} />
           
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <XpBreakdownChart />
+            <XpBreakdownChart 
+              checkIns={authStats.total_check_ins} 
+              missions={displayStats.completedMissions?.length || 0}
+              diagnostics={0}
+              practices={0}
+            />
             <PermaProfile diagnosticResults={diagnostics} />
           </div>
 
@@ -443,16 +448,14 @@ export const Profile = () => {
         {/* RIGHT COL: ID Card & Settings */}
         <div className="space-y-6">
           <ShareProfileCard 
-            user={{
-              name: profile.name,
-              role: ROLE_LABELS[user.role],
-              avatarId: profile.avatar_id || 'avatar-star',
-              level: currentLevel.level,
-              xp: displayStats.xp,
-              badgesCount: displayStats.badges?.length || 0,
-              streak: displayStats.streak,
-              school: profile.school_id
-            }} 
+            name={profile.name}
+            role={ROLE_LABELS[user.role]}
+            avatarId={profile.avatar_id || 'avatar-star'}
+            level={currentLevel.level}
+            xp={displayStats.xp}
+            badgesCount={displayStats.badges?.length || 0}
+            streak={displayStats.streak}
+            school={profile.school_id}
           />
 
           <div className="bg-card rounded-2xl border border-border p-5 space-y-4">
