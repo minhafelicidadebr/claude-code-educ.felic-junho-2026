@@ -87,7 +87,7 @@ const MissionHeroBanner: React.FC<{ team: any; activeSeason: any; missionStats: 
               </div>
               <div>
                 <p className="text-xs text-muted-foreground">Nível da Turma</p>
-                <p className="font-bold text-foreground text-sm">{levelInfo?.title || `Nível ${teamLevel.level}`}</p>
+                <p className="font-bold text-foreground text-sm">{levelInfo?.title || `Nível ${levelInfo.level}`}</p>
               </div>
             </div>
             <div className="text-right">
@@ -100,7 +100,7 @@ const MissionHeroBanner: React.FC<{ team: any; activeSeason: any; missionStats: 
           </div>
           <Progress value={progressPercent} className="h-2" />
           <p className="text-[10px] text-muted-foreground mt-1 text-right">
-            {teamLevel.maxXp > 0 ? `${(teamLevel.maxXp - team.collective_xp).toLocaleString()} XP para o próximo nível` : 'Nível máximo!'}
+            {teamLevel.toNext > 0 ? `${teamLevel.toNext.toLocaleString()} XP para o próximo nível` : 'Nível máximo!'}
           </p>
         </div>
 
