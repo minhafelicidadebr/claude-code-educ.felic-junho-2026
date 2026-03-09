@@ -308,6 +308,9 @@ export const Dashboard = () => {
 
   return (
     <div className="space-y-8 animate-fade-in pb-20 md:pb-0">
+      {/* Season Narrative Banner */}
+      <SeasonBanner variant="compact" />
+
       {/* Welcome Banner */}
       <WelcomeBanner userName={user.name} xp={stats.xp} />
 
