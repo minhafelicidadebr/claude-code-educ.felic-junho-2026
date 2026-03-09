@@ -3,14 +3,12 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { supabase } from '@/integrations/supabase/client';
 import { useSupabaseAuth } from '@/hooks/useAuth';
 import { Role } from '@/lib/types';
-import { ROLE_LABELS } from '@/lib/rbac';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Badge } from '@/components/ui/badge';
 import {
   Users, Search, Shield, GraduationCap, BookOpen, Building2,
   HeartHandshake, Briefcase, Globe, Star, ChevronDown, Check,
-  Loader2, RefreshCw, UserCog, School, Filter, X
+  Loader2, RefreshCw, UserCog, School, X
 } from 'lucide-react';
 import type { Database } from '@/integrations/supabase/types';
 
@@ -85,7 +83,7 @@ const RoleDropdown = ({
         className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-secondary hover:bg-secondary/80 transition-all text-sm font-medium border border-border"
       >
         {saving ? <Loader2 className="h-3 w-3 animate-spin" /> : <UserCog className="h-3 w-3" />}
-        <span className="hidden sm:block">Alterar Papel</span>
+        <span className="hidden sm:block">Papel</span>
         <ChevronDown className="h-3 w-3" />
       </button>
 
@@ -97,7 +95,7 @@ const RoleDropdown = ({
               initial={{ opacity: 0, y: -8, scale: 0.95 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: -8, scale: 0.95 }}
-              className="absolute right-0 top-full mt-1 z-20 bg-card border border-border rounded-xl shadow-xl p-2 min-w-[200px]"
+              className="absolute right-0 top-full mt-1 z-20 bg-card border border-border rounded-xl shadow-xl p-2 min-w-[210px]"
             >
               {ROLE_OPTIONS.map(opt => (
                 <button
@@ -121,25 +119,13 @@ const RoleDropdown = ({
 };
 
 const AdminUsers: React.FC = () => {
+  // All hooks at the top level — before any conditional returns
   const { user } = useSupabaseAuth();
   const [users, setUsers] = useState<UserRecord[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [filterRole, setFilterRole] = useState<AppRole | 'all'>('all');
   const [filterOnboarding, setFilterOnboarding] = useState<'all' | 'complete' | 'pending'>('all');
-
-
-  if (user?.role !== Role.ADMIN_REDE && user?.role !== Role.GESTOR_ESCOLAR) {
-    return (
-      <div className="flex items-center justify-center min-h-[60vh]">
-        <div className="text-center space-y-3">
-          <Shield className="h-12 w-12 text-muted-foreground mx-auto" />
-          <h2 className="text-xl font-bold text-foreground">Acesso Restrito</h2>
-          <p className="text-muted-foreground">Somente Administradores e Gestores podem acessar este painel.</p>
-        </div>
-      </div>
-    );
-  }
 
   const fetchUsers = async () => {
     setLoading(true);
@@ -175,6 +161,19 @@ const AdminUsers: React.FC = () => {
     setUsers(prev => prev.map(u => u.user_id === userId ? { ...u, role: newRole } : u));
   };
 
+  // Access guard — after hooks
+  if (user?.role !== Role.ADMIN_REDE && user?.role !== Role.GESTOR_ESCOLAR) {
+    return (
+      <div className="flex items-center justify-center min-h-[60vh]">
+        <div className="text-center space-y-3">
+          <Shield className="h-12 w-12 text-muted-foreground mx-auto" />
+          <h2 className="text-xl font-bold text-foreground">Acesso Restrito</h2>
+          <p className="text-muted-foreground">Somente Administradores e Gestores podem acessar este painel.</p>
+        </div>
+      </div>
+    );
+  }
+
   const filtered = users.filter(u => {
     const matchSearch = !search ||
       u.name.toLowerCase().includes(search.toLowerCase()) ||
@@ -183,20 +182,19 @@ const AdminUsers: React.FC = () => {
     const matchRole = filterRole === 'all' || u.role === filterRole;
     const matchOnboarding =
       filterOnboarding === 'all' ||
-      (filterOnboarding === 'complete' && u.has_completed_onboarding) ||
+      (filterOnboarding === 'complete' && !!u.has_completed_onboarding) ||
       (filterOnboarding === 'pending' && !u.has_completed_onboarding);
     return matchSearch && matchRole && matchOnboarding;
   });
 
-  // Stats
-  const stats = {
-    total: users.length,
-    withOnboarding: users.filter(u => u.has_completed_onboarding).length,
-    byRole: ROLE_OPTIONS.map(opt => ({
-      ...opt,
-      count: users.filter(u => u.role === opt.value).length,
-    })).filter(r => r.count > 0),
-  };
+  const roleStats = ROLE_OPTIONS.map(opt => ({
+    ...opt,
+    count: users.filter(u => u.role === opt.value).length,
+  })).filter(r => r.count > 0);
+
+  const onboardingRate = users.length > 0
+    ? Math.round((users.filter(u => u.has_completed_onboarding).length / users.length) * 100)
+    : 0;
 
   return (
     <div className="space-y-6">
@@ -208,7 +206,7 @@ const AdminUsers: React.FC = () => {
             Gestão de Usuários
           </h1>
           <p className="text-muted-foreground text-sm mt-1">
-            {users.length} usuários registrados • {stats.withOnboarding} com onboarding completo
+            {users.length} usuários registrados • {onboardingRate}% com onboarding completo
           </p>
         </div>
         <Button variant="outline" onClick={fetchUsers} disabled={loading} size="sm">
@@ -217,9 +215,9 @@ const AdminUsers: React.FC = () => {
         </Button>
       </div>
 
-      {/* Role Distribution */}
+      {/* Role Distribution Cards */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-        {stats.byRole.slice(0, 4).map(role => (
+        {roleStats.slice(0, 4).map(role => (
           <motion.button
             key={role.value}
             onClick={() => setFilterRole(filterRole === role.value ? 'all' : role.value)}
@@ -230,20 +228,20 @@ const AdminUsers: React.FC = () => {
             }`}
           >
             <div className="flex items-center justify-between mb-2">
-              <span className={`p-1.5 rounded-lg ${role.color}`}>{role.icon}</span>
+              <span className={`p-1.5 rounded-lg border ${role.color}`}>{role.icon}</span>
               <span className="text-2xl font-bold text-foreground">{role.count}</span>
             </div>
-            <p className="text-xs font-semibold text-muted-foreground">{role.label}</p>
+            <p className="text-xs font-semibold text-muted-foreground truncate">{role.label}</p>
           </motion.button>
         ))}
       </div>
 
-      {/* Filters */}
+      {/* Filters Row */}
       <div className="flex flex-col sm:flex-row gap-3">
         <div className="relative flex-1">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
           <Input
-            placeholder="Buscar por nome, email, escola..."
+            placeholder="Buscar por nome, email ou escola..."
             value={search}
             onChange={e => setSearch(e.target.value)}
             className="pl-9 bg-card"
@@ -254,37 +252,32 @@ const AdminUsers: React.FC = () => {
             </button>
           )}
         </div>
-
-        <div className="flex gap-2">
-          <select
-            value={filterRole}
-            onChange={e => setFilterRole(e.target.value as AppRole | 'all')}
-            className="px-3 py-2 rounded-lg border border-border bg-card text-sm text-foreground"
-          >
-            <option value="all">Todos os Papéis</option>
-            {ROLE_OPTIONS.map(r => (
-              <option key={r.value} value={r.value}>{r.label}</option>
-            ))}
-          </select>
-
-          <select
-            value={filterOnboarding}
-            onChange={e => setFilterOnboarding(e.target.value as 'all' | 'complete' | 'pending')}
-            className="px-3 py-2 rounded-lg border border-border bg-card text-sm text-foreground"
-          >
-            <option value="all">Todos</option>
-            <option value="complete">Onboarding ✓</option>
-            <option value="pending">Pendente</option>
-          </select>
-        </div>
+        <select
+          value={filterRole}
+          onChange={e => setFilterRole(e.target.value as AppRole | 'all')}
+          className="px-3 py-2 rounded-lg border border-border bg-card text-sm text-foreground"
+        >
+          <option value="all">Todos os Papéis</option>
+          {ROLE_OPTIONS.map(r => (
+            <option key={r.value} value={r.value}>{r.label}</option>
+          ))}
+        </select>
+        <select
+          value={filterOnboarding}
+          onChange={e => setFilterOnboarding(e.target.value as 'all' | 'complete' | 'pending')}
+          className="px-3 py-2 rounded-lg border border-border bg-card text-sm text-foreground"
+        >
+          <option value="all">Todos</option>
+          <option value="complete">Onboarding ✓</option>
+          <option value="pending">Pendente</option>
+        </select>
       </div>
 
-      {/* Results count */}
       <p className="text-sm text-muted-foreground">
         Exibindo <strong className="text-foreground">{filtered.length}</strong> de {users.length} usuários
       </p>
 
-      {/* User Table */}
+      {/* User List */}
       <div className="bg-card rounded-2xl border border-border overflow-hidden">
         {loading ? (
           <div className="flex items-center justify-center p-12">
@@ -300,38 +293,37 @@ const AdminUsers: React.FC = () => {
             {filtered.map((u, i) => (
               <motion.div
                 key={u.user_id}
-                initial={{ opacity: 0, y: 10 }}
+                initial={{ opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: i * 0.02 }}
+                transition={{ delay: Math.min(i * 0.02, 0.3) }}
                 className="flex items-center gap-4 p-4 hover:bg-secondary/30 transition-colors"
               >
                 {/* Avatar */}
-                <div className="h-10 w-10 rounded-xl bg-gradient-to-br from-primary to-accent flex items-center justify-center text-white font-bold text-sm shrink-0">
+                <div className="h-10 w-10 rounded-xl bg-gradient-to-br from-primary to-accent flex items-center justify-center text-white font-bold text-sm shrink-0 shadow-sm">
                   {u.name?.charAt(0).toUpperCase() || 'U'}
                 </div>
 
                 {/* Info */}
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <p className="font-bold text-foreground text-sm truncate">{u.name}</p>
+                    <p className="font-bold text-foreground text-sm">{u.name}</p>
                     <RoleBadge role={u.role} />
                     {!u.has_completed_onboarding && (
-                      <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-warning/10 text-warning border border-warning/30">
+                      <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-yellow-500/10 text-yellow-600 border border-yellow-500/30">
                         Onboarding Pendente
                       </span>
                     )}
                   </div>
                   <p className="text-xs text-muted-foreground truncate">{u.email}</p>
-                  {u.school_id && (
+                  {(u.school_id || u.class_id) && (
                     <p className="text-xs text-muted-foreground flex items-center gap-1 mt-0.5">
                       <School className="h-3 w-3" />
-                      {u.school_id}
-                      {u.class_id && ` • ${u.class_id}`}
+                      {u.school_id}{u.class_id && ` • ${u.class_id}`}
                     </p>
                   )}
                 </div>
 
-                {/* Actions */}
+                {/* Role action */}
                 <div className="shrink-0">
                   <RoleDropdown
                     userId={u.user_id}
