@@ -27,10 +27,8 @@ const MissionHeroBanner: React.FC<{ team: any; activeSeason: any; missionStats: 
   const chapterNum = activeSeason?.chapter_number || 1;
   const chapter = SEASON_CHAPTERS.find(c => c.number === chapterNum) || SEASON_CHAPTERS[0];
   const teamLevel = calculateTeamLevel(team.collective_xp);
-  const levelInfo = TEAM_LEVELS[teamLevel.level - 1] || TEAM_LEVELS[0];
-  const progressPercent = teamLevel.maxXp > 0
-    ? Math.min(((team.collective_xp - teamLevel.currentXp) / (teamLevel.maxXp - teamLevel.currentXp)) * 100, 100)
-    : 0;
+  const levelInfo = teamLevel.current;
+  const progressPercent = teamLevel.progress;
 
   return (
     <motion.div
