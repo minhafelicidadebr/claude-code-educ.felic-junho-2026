@@ -13,6 +13,7 @@ import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
+import DiagnosticResultsDashboard from './DiagnosticResultsDashboard';
 import {
   PERMA_PROFILER_QUESTIONS,
   FIB_QUESTIONS,
