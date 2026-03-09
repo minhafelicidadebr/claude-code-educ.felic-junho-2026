@@ -1,5 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { DailyPracticeRecommendation } from '@/components/practices/DailyPracticeRecommendation';
+import { CelebrationParticles } from '@/components/checkin/CelebrationParticles';
 import {
   PRACTICE_MODULES, getAllPractices, DIFFICULTY_CONFIG, PERMA_FACTOR_CONFIG,
   type Practice, type PracticeModule, type PermaFactor, type PracticeDifficulty,
@@ -329,12 +331,13 @@ const PracticeModal: React.FC<{
           )}
 
           {step === 'done' && (
-            <motion.div
-              key="done"
-              initial={{ opacity: 0, scale: 0.9 }}
-              animate={{ opacity: 1, scale: 1 }}
-              className="text-center py-8"
-            >
+              <motion.div
+                key="done"
+                initial={{ opacity: 0, scale: 0.9 }}
+                animate={{ opacity: 1, scale: 1 }}
+                className="text-center py-8 relative"
+              >
+                <CelebrationParticles />
               <motion.div
                 initial={{ scale: 0 }}
                 animate={{ scale: 1 }}
@@ -448,6 +451,20 @@ const Praticas: React.FC = () => {
   return (
     <div className="space-y-6 animate-fade-in pb-20 md:pb-0">
       <HeroStats totalPractices={totalPractices} completed={totalCompleted} />
+
+      {/* Daily Recommendation */}
+      <DailyPracticeRecommendation
+        completedIds={new Set(allPractices.filter(p => isPracticeCompleted(p.id)).map(p => p.id))}
+        onSelect={(practice) => {
+          const mod = PRACTICE_MODULES.find(m => m.practices.some(p => p.id === practice.id));
+          if (mod) {
+            setSelectedModule(mod);
+            setView('detail');
+            setSelectedPractice(practice);
+            setModalOpen(true);
+          }
+        }}
+      />
 
       <FilterBar
         activeFilter={permaFilter}
