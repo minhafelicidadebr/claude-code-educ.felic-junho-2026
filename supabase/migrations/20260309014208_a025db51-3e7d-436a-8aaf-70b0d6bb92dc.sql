@@ -1,0 +1,95 @@
+-- ============================================
+-- CREATE TRIGGERS (with DROP IF EXISTS first)
+-- ============================================
+
+-- Auth trigger (may already exist from previous migration)
+DROP TRIGGER IF EXISTS on_auth_user_created ON auth.users;
+CREATE TRIGGER on_auth_user_created
+  AFTER INSERT ON auth.users
+  FOR EACH ROW
+  EXECUTE FUNCTION public.handle_new_user();
+
+-- Check-in triggers
+DROP TRIGGER IF EXISTS on_check_in_created ON public.check_ins;
+CREATE TRIGGER on_check_in_created
+  AFTER INSERT ON public.check_ins
+  FOR EACH ROW
+  EXECUTE FUNCTION public.handle_check_in();
+
+DROP TRIGGER IF EXISTS on_check_in_badge_check ON public.check_ins;
+CREATE TRIGGER on_check_in_badge_check
+  AFTER INSERT ON public.check_ins
+  FOR EACH ROW
+  EXECUTE FUNCTION public.check_checkin_badges();
+
+-- Mission triggers
+DROP TRIGGER IF EXISTS on_mission_badge_check ON public.missions_completed;
+CREATE TRIGGER on_mission_badge_check
+  AFTER INSERT ON public.missions_completed
+  FOR EACH ROW
+  EXECUTE FUNCTION public.check_mission_badges();
+
+-- Diagnostic triggers
+DROP TRIGGER IF EXISTS on_diagnostic_badge_check ON public.diagnostic_results;
+CREATE TRIGGER on_diagnostic_badge_check
+  AFTER INSERT ON public.diagnostic_results
+  FOR EACH ROW
+  EXECUTE FUNCTION public.check_diagnostic_badges();
+
+-- Academy triggers
+DROP TRIGGER IF EXISTS on_academy_badge_check ON public.academy_progress;
+CREATE TRIGGER on_academy_badge_check
+  AFTER INSERT OR UPDATE ON public.academy_progress
+  FOR EACH ROW
+  EXECUTE FUNCTION public.check_academy_badges();
+
+-- XP history triggers
+DROP TRIGGER IF EXISTS on_xp_track_weekly ON public.xp_history;
+CREATE TRIGGER on_xp_track_weekly
+  AFTER INSERT ON public.xp_history
+  FOR EACH ROW
+  EXECUTE FUNCTION public.track_weekly_xp();
+
+DROP TRIGGER IF EXISTS on_xp_propagate_to_team ON public.xp_history;
+CREATE TRIGGER on_xp_propagate_to_team
+  AFTER INSERT ON public.xp_history
+  FOR EACH ROW
+  EXECUTE FUNCTION public.propagate_xp_to_team();
+
+-- Gamification stats triggers
+DROP TRIGGER IF EXISTS on_xp_calculate_coins ON public.gamification_stats;
+CREATE TRIGGER on_xp_calculate_coins
+  AFTER UPDATE OF xp ON public.gamification_stats
+  FOR EACH ROW
+  EXECUTE FUNCTION public.handle_xp_change();
+
+DROP TRIGGER IF EXISTS on_stats_updated ON public.gamification_stats;
+CREATE TRIGGER on_stats_updated
+  BEFORE UPDATE ON public.gamification_stats
+  FOR EACH ROW
+  EXECUTE FUNCTION public.update_updated_at_column();
+
+-- Timestamp triggers
+DROP TRIGGER IF EXISTS on_profile_updated ON public.profiles;
+CREATE TRIGGER on_profile_updated
+  BEFORE UPDATE ON public.profiles
+  FOR EACH ROW
+  EXECUTE FUNCTION public.update_updated_at_column();
+
+DROP TRIGGER IF EXISTS on_team_updated ON public.class_teams;
+CREATE TRIGGER on_team_updated
+  BEFORE UPDATE ON public.class_teams
+  FOR EACH ROW
+  EXECUTE FUNCTION public.update_updated_at_column();
+
+DROP TRIGGER IF EXISTS on_school_node_updated ON public.school_nodes;
+CREATE TRIGGER on_school_node_updated
+  BEFORE UPDATE ON public.school_nodes
+  FOR EACH ROW
+  EXECUTE FUNCTION public.update_updated_at_column();
+
+DROP TRIGGER IF EXISTS on_season_updated ON public.seasons;
+CREATE TRIGGER on_season_updated
+  BEFORE UPDATE ON public.seasons
+  FOR EACH ROW
+  EXECUTE FUNCTION public.update_updated_at_column();
