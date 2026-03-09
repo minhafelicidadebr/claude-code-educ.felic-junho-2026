@@ -128,6 +128,7 @@ const AdminUsers: React.FC = () => {
   const [filterRole, setFilterRole] = useState<AppRole | 'all'>('all');
   const [filterOnboarding, setFilterOnboarding] = useState<'all' | 'complete' | 'pending'>('all');
 
+
   if (user?.role !== Role.ADMIN_REDE && user?.role !== Role.GESTOR_ESCOLAR) {
     return (
       <div className="flex items-center justify-center min-h-[60vh]">
