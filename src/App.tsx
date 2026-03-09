@@ -30,6 +30,7 @@ import MinhaTurma from "@/pages/MinhaTurma";
 import Praticas from "@/pages/Praticas";
 import DashboardMultiNivel from "@/pages/DashboardMultiNivel";
 import AdminHealth from "@/pages/AdminHealth";
+import AdminUsers from "@/pages/AdminUsers";
 import MissoesColetivas from "@/pages/MissoesColetivas";
 import Embaixadoria from "@/pages/Embaixadoria";
 import Notificacoes from "@/pages/Notificacoes";
@@ -143,6 +144,7 @@ const AppRoutes = () => {
       <Route path="/gestao-psicossocial" element={<ProtectedRoute><PsychosocialDashboard /></ProtectedRoute>} />
       <Route path="/bemestartv" element={<ProtectedRoute><BemEstarTV /></ProtectedRoute>} />
       <Route path="/admin/saude" element={<ProtectedRoute><AdminHealth /></ProtectedRoute>} />
+      <Route path="/admin/usuarios" element={<ProtectedRoute><AdminUsers /></ProtectedRoute>} />
       <Route path="/notificacoes" element={<ProtectedRoute><Notificacoes /></ProtectedRoute>} />
       
       {/* Catch All */}
