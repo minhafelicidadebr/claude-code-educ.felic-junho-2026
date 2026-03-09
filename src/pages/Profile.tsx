@@ -377,6 +377,29 @@ const AllBadges = ({ earnedBadges }: { earnedBadges: string[] }) => {
   );
 };
 
+// ─── Main Component ───
+export const Profile = () => {
+  const { user, profile, stats, signOut } = useSupabaseAuth();
+  const { currentLevel, nextLevel } = useGamification();
+
+  // Em caso de erro ao carregar
+  if (!user || !stats || !profile) return null;
+
+  return (
+    <div className="space-y-6 md:space-y-8 max-w-5xl mx-auto pb-12">
+      {/* Head */}
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-bold text-foreground font-display flex items-center gap-2">
+            <User className="h-6 w-6 text-primary" />
+            Meu Perfil
+          </h1>
+          <p className="text-muted-foreground text-sm mt-1">
+            Sua identidade e progresso na Rede do Bem-Estar
+          </p>
+        </div>
+      </div>
+
 // ─── Level Journey ───
 const LevelJourney = ({ currentXp }: { currentXp: number }) => {
   const { current } = calculateLevel(currentXp);
