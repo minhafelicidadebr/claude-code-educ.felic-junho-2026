@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { Sparkles, MessageCircle, Brain, Clock, ArrowRight, Shield, Star, Zap } from 'lucide-react';
+import { Sparkles, MessageCircle, Brain, Clock, ArrowRight, Star, Zap } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { DIAGNOSTIC_AVATARS } from './DiagnosticChatbot';
 
@@ -23,13 +23,13 @@ const SURVEY_META: SurveyMeta[] = [
   {
     id: 'perma-pro',
     title: 'PERMA+V Profiler',
-    subtitle: 'Descubra seus superpoderes de bem-estar',
-    description: 'Em apenas 8 minutos, mapeie seus 6 pilares do florescimento humano e descubra exatamente onde investir sua energia para uma vida mais plena.',
+    subtitle: 'Eu quero mapear meu florescimento!',
+    description: 'Em poucos minutos, descubra seus superpoderes nos 6 pilares do bem-estar. Toque na escala e o resultado vem na hora!',
     cta: 'Quero descobrir meu perfil →',
     xp: 400,
-    duration: '~8 min',
+    duration: '~4 min',
     questions: 24,
-    tags: ['🧠 Psicologia Positiva', '📊 PERMA+V', '🌟 Seligman'],
+    tags: ['🧠 Psicologia Positiva', '📊 PERMA+V', '🌟 Seligman (2011)'],
     gradient: 'from-perma-p/30 via-perma-e/15 to-transparent',
     borderColor: 'border-perma-p/30 hover:border-perma-p/60',
     science: 'Butler & Kern (2016)',
@@ -37,13 +37,13 @@ const SURVEY_META: SurveyMeta[] = [
   {
     id: 'fib-corp',
     title: 'FIB Corporativo',
-    subtitle: 'Sua Felicidade Interna Bruta',
-    description: 'Inspirado no índice mais holístico de felicidade do mundo (Butão), descubra o equilíbrio entre todas as dimensões da sua vida escolar.',
-    cta: 'Medir minha felicidade holística →',
+    subtitle: 'Eu quero medir minha felicidade holística!',
+    description: 'Inspirado no Butão — descubra o equilíbrio entre todas as dimensões da sua vida. Rápido e com IA!',
+    cta: 'Medir minha felicidade →',
     xp: 500,
-    duration: '~12 min',
+    duration: '~6 min',
     questions: 32,
-    tags: ['🌍 Butão', '🏫 Educação', '💚 Holístico'],
+    tags: ['🌍 Butão', '🏫 Educação', '💚 GNH Index'],
     gradient: 'from-perma-e/30 via-perma-m/15 to-transparent',
     borderColor: 'border-perma-e/30 hover:border-perma-e/60',
     science: 'GNH Index adaptado',
@@ -51,13 +51,13 @@ const SURVEY_META: SurveyMeta[] = [
   {
     id: 'via-strengths',
     title: 'Forças de Caráter VIA',
-    subtitle: 'Descubra suas superpotências pessoais',
-    description: 'Identifique suas 24 Forças de Caráter e aprenda a usar seus talentos naturais para superar desafios e alcançar seus objetivos.',
+    subtitle: 'Eu quero descobrir minhas superpotências!',
+    description: 'Identifique suas 24 Forças de Caráter e descubra o que faz de você alguém único(a). Baseado em Peterson & Seligman.',
     cta: 'Descobrir minhas forças →',
     xp: 350,
-    duration: '~6 min',
-    questions: 12,
-    tags: ['💪 Forças', '✨ Peterson', '🎯 Autoconhecimento'],
+    duration: '~4 min',
+    questions: 24,
+    tags: ['💪 Forças VIA', '✨ Peterson & Seligman (2004)', '🎯 Park (2006)'],
     gradient: 'from-primary/30 via-accent/15 to-transparent',
     borderColor: 'border-primary/30 hover:border-primary/60',
     science: 'Peterson & Seligman (2004)',
@@ -65,13 +65,13 @@ const SURVEY_META: SurveyMeta[] = [
   {
     id: 'copsoq-iii',
     title: 'COPSOQ III Brasil',
-    subtitle: 'Proteja seu bem-estar no trabalho/estudo',
-    description: 'Avaliação internacional de riscos psicossociais validada para o Brasil. Identifique fatores que impactam sua saúde mental no ambiente de trabalho ou estudo.',
+    subtitle: 'Eu quero proteger meu bem-estar!',
+    description: 'Avaliação internacional de riscos psicossociais validada para o Brasil. Cuide da sua saúde mental!',
     cta: 'Avaliar meu ambiente →',
     xp: 500,
-    duration: '~10 min',
+    duration: '~5 min',
     questions: 24,
-    tags: ['🛡️ Saúde Ocupacional', '🇧🇷 Validado', '📋 OMS'],
+    tags: ['🛡️ Saúde Ocupacional', '🇧🇷 Validado', '📋 Bounassar (2024)'],
     gradient: 'from-accent/30 via-perma-a/15 to-transparent',
     borderColor: 'border-accent/30 hover:border-accent/60',
     science: 'Bounassar (2024)',
@@ -99,7 +99,6 @@ const DiagnosticAvatarCards: React.FC<DiagnosticAvatarCardsProps> = ({ onSelectS
             onClick={() => onSelectSurvey(survey.id)}
             className={`group relative bg-gradient-to-br ${survey.gradient} bg-card rounded-3xl border ${survey.borderColor} overflow-hidden cursor-pointer transition-all duration-500 shadow-card hover:shadow-glow-lg`}
           >
-            {/* Glow effect */}
             <div className="absolute inset-0 bg-gradient-to-br from-primary/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
 
             <div className="relative p-6">
@@ -127,9 +126,9 @@ const DiagnosticAvatarCards: React.FC<DiagnosticAvatarCardsProps> = ({ onSelectS
                 </div>
               </div>
 
-              {/* Subtitle */}
-              <p className="text-sm font-semibold text-foreground mb-2">
-                {survey.subtitle}
+              {/* Subtitle — neuromarketing 1st person */}
+              <p className="text-sm font-semibold text-primary mb-2 italic">
+                "{survey.subtitle}"
               </p>
 
               {/* Description */}
@@ -153,7 +152,7 @@ const DiagnosticAvatarCards: React.FC<DiagnosticAvatarCardsProps> = ({ onSelectS
                   {survey.duration}
                 </span>
                 <span className="flex items-center gap-1">
-                  <MessageCircle className="h-3 w-3" />
+                  <Zap className="h-3 w-3" />
                   {survey.questions} perguntas
                 </span>
                 <span className="flex items-center gap-1">
