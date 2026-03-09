@@ -158,6 +158,12 @@ const AppRoutes = () => {
       <Route path="/projetos-ods" element={<ProtectedRoute><ProjetosODS /></ProtectedRoute>} />
       <Route path="/vitrine" element={<ProtectedRoute><VitrinePraticas /></ProtectedRoute>} />
       <Route path="/eventos" element={<ProtectedRoute><EventosComunidade /></ProtectedRoute>} />
+      <Route path="/familia" element={<ProtectedRoute><EscolaDePais /></ProtectedRoute>} />
+      <Route path="/mapa-territorial" element={<ProtectedRoute><MapaTerritorial /></ProtectedRoute>} />
+      <Route path="/loop-semanal" element={<ProtectedRoute><LoopSemanal /></ProtectedRoute>} />
+      <Route path="/admin/temporadas" element={<ProtectedRoute><AdminSeasons /></ProtectedRoute>} />
+      <Route path="/certificacao" element={<ProtectedRoute><Certificacao /></ProtectedRoute>} />
+      <Route path="/relatorios" element={<ProtectedRoute><Relatorios /></ProtectedRoute>} />
       
       {/* Catch All */}
       <Route path="*" element={<NotFound />} />

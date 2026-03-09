@@ -59,7 +59,8 @@ export const SIDEBAR_SECTIONS: NavSection[] = [
     items: [
       { label: "IA Mentora", to: "/ia-mentora", icon: "MessageCircle", roles: [Role.ESTUDANTE, Role.LIDER_ESTUDANTIL, Role.PROFESSOR_MENTOR, Role.FAMILIA] },
       { label: "Loja de Recompensas", to: "/loja", icon: "ShoppingBag", roles: 'ALL_AUTHED' },
-      { label: "Escola de Pais", to: "/familia", icon: "HeartHandshake", roles: [Role.FAMILIA] },
+      { label: "Escola de Pais", to: "/familia", icon: "HeartHandshake", roles: [Role.FAMILIA, Role.PROFESSOR_MENTOR, Role.GESTOR_ESCOLAR, Role.ADMIN_REDE] },
+      { label: "Loop Semanal", to: "/loop-semanal", icon: "RefreshCw", roles: [Role.ESTUDANTE, Role.LIDER_ESTUDANTIL, Role.PROFESSOR_MENTOR] },
     ],
   },
   {
@@ -67,6 +68,10 @@ export const SIDEBAR_SECTIONS: NavSection[] = [
     items: [
       { label: "Painel de Impacto", to: "/painel-impacto", icon: "TrendingUp", roles: [Role.ESTUDANTE, Role.LIDER_ESTUDANTIL, Role.PROFESSOR_MENTOR, Role.GESTOR_ESCOLAR, Role.ADMIN_REDE] },
       { label: "Gestão Psicossocial", to: "/gestao-psicossocial", icon: "BarChart3", roles: [Role.GESTOR_ESCOLAR, Role.ADMIN_REDE, Role.PROFESSOR_MENTOR] },
+      { label: "Mapa Territorial", to: "/mapa-territorial", icon: "Globe", roles: [Role.GESTOR_ESCOLAR, Role.ADMIN_REDE] },
+      { label: "Certificação", to: "/certificacao", icon: "Award", roles: [Role.GESTOR_ESCOLAR, Role.ADMIN_REDE] },
+      { label: "Relatórios", to: "/relatorios", icon: "FileText", roles: [Role.GESTOR_ESCOLAR, Role.ADMIN_REDE, Role.PROFESSOR_MENTOR] },
+      { label: "Temporadas", to: "/admin/temporadas", icon: "Calendar", roles: [Role.ADMIN_REDE] },
       { label: "Usuários e Papéis", to: "/admin/usuarios", icon: "Users", roles: [Role.ADMIN_REDE, Role.GESTOR_ESCOLAR] },
       { label: "Saúde do Sistema", to: "/admin/saude", icon: "Activity", roles: [Role.ADMIN_REDE] },
     ],
