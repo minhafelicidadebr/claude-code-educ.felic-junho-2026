@@ -185,8 +185,9 @@ const DiagnosticChatbot: React.FC<DiagnosticChatbotProps> = ({ avatar, onBack })
       overallScore = result.overallScore;
     }
 
-    // Save to database
-    if (user?.id) {
+    // Store computed scores for dashboard
+    setComputedScores(scores);
+    setComputedOverall(overallScore);
       try {
         await supabase.from('diagnostic_results').insert({
           user_id: user.id,
