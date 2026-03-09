@@ -16,6 +16,8 @@ import { Card } from '@/components/ui/card';
 import {
   LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Area, AreaChart
 } from 'recharts';
+import { CelebrationParticles } from '@/components/checkin/CelebrationParticles';
+import { StreakCalendar } from '@/components/dashboard/StreakCalendar';
 
 // Helper to parse date - handles both ISO strings and date-only strings
 const parseCheckInDate = (dateStr: string): Date => {
@@ -124,22 +126,28 @@ const CheckInForm = ({ onComplete }: { onComplete: () => void }) => {
       <motion.div
         initial={{ scale: 0.8, opacity: 0 }}
         animate={{ scale: 1, opacity: 1 }}
-        className="text-center py-12"
+        className="text-center py-12 relative"
       >
+        <CelebrationParticles />
         <motion.div
           initial={{ scale: 0 }}
           animate={{ scale: 1 }}
           transition={{ type: 'spring', delay: 0.2 }}
-          className="w-24 h-24 mx-auto mb-6 rounded-full bg-gradient-to-br from-perma-m to-perma-p flex items-center justify-center shadow-glow-lg"
+          className="w-24 h-24 mx-auto mb-6 rounded-full bg-gradient-to-br from-perma-m to-perma-p flex items-center justify-center shadow-glow-lg relative z-20"
         >
           <Sparkles className="w-12 h-12 text-white" />
         </motion.div>
-        <h3 className="text-2xl font-bold text-foreground mb-2 font-display">Parabéns!</h3>
-        <p className="text-muted-foreground mb-4">+25 XP ganhos pelo check-in diário</p>
-        <div className="inline-flex items-center gap-2 px-4 py-2 bg-xp/20 rounded-full border border-xp/40">
+        <h3 className="text-2xl font-bold text-foreground mb-2 font-display relative z-20">Parabéns!</h3>
+        <p className="text-muted-foreground mb-4 relative z-20">+25 XP ganhos pelo check-in diário</p>
+        <motion.div
+          initial={{ scale: 0 }}
+          animate={{ scale: 1 }}
+          transition={{ type: 'spring', delay: 0.5 }}
+          className="inline-flex items-center gap-2 px-4 py-2 bg-xp/20 rounded-full border border-xp/40 relative z-20"
+        >
           <Zap className="w-5 h-5 text-xp fill-xp" />
           <span className="font-bold text-xp">+25 XP</span>
-        </div>
+        </motion.div>
       </motion.div>
     );
   }
@@ -645,6 +653,9 @@ const CheckIn = () => {
           <TrendAnalysis />
         )}
       </Card>
+
+      {/* Streak Calendar */}
+      <StreakCalendar checkInHistory={stats.checkInHistory} streak={stats.streak} />
     </div>
   );
 };
