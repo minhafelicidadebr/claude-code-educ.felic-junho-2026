@@ -1122,6 +1122,22 @@ export const Diagnosticos = () => {
     diagnosticResults.some(r => r.surveyId === s.id)
   ).length;
 
+  // Chatbot mode
+  const chatbotAvatar = chatbotSurveyId
+    ? DIAGNOSTIC_AVATARS.find(a => a.surveyId === chatbotSurveyId)
+    : null;
+
+  if (chatbotAvatar) {
+    return (
+      <div className="pb-20 md:pb-0">
+        <DiagnosticChatbot
+          avatar={chatbotAvatar}
+          onBack={() => setChatbotSurveyId(null)}
+        />
+      </div>
+    );
+  }
+
   // Survey detail view
   if (activeSurvey) {
     return (
