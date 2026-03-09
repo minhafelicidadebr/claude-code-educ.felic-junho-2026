@@ -30,6 +30,7 @@ import MinhaTurma from "@/pages/MinhaTurma";
 import Praticas from "@/pages/Praticas";
 import DashboardMultiNivel from "@/pages/DashboardMultiNivel";
 import AdminHealth from "@/pages/AdminHealth";
+import MissoesColetivas from "@/pages/MissoesColetivas";
 
 const queryClient = new QueryClient();
 
@@ -131,6 +132,7 @@ const AppRoutes = () => {
       <Route path="/academia/:courseId" element={<ProtectedRoute><Academia /></ProtectedRoute>} />
       <Route path="/academia/:courseId/:moduleId" element={<ProtectedRoute><Academia /></ProtectedRoute>} />
       <Route path="/turma" element={<ProtectedRoute><MinhaTurma /></ProtectedRoute>} />
+      <Route path="/missoes-coletivas" element={<ProtectedRoute><MissoesColetivas /></ProtectedRoute>} />
       <Route path="/praticas" element={<ProtectedRoute><Praticas /></ProtectedRoute>} />
       <Route path="/painel-impacto" element={<ProtectedRoute><DashboardMultiNivel /></ProtectedRoute>} />
       <Route path="/ia-mentora" element={<ProtectedRoute><IAMentora /></ProtectedRoute>} />
