@@ -12,6 +12,7 @@ import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import { format, parseISO, isToday } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
+import { SeasonBanner } from '@/components/season/SeasonBanner';
 
 // Welcome Banner Component
 const WelcomeBanner = ({ userName, xp }: { userName: string; xp: number }) => {
