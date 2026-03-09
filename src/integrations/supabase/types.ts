@@ -312,6 +312,87 @@ export type Database = {
         }
         Relationships: []
       }
+      embaixadoria_content: {
+        Row: {
+          content_body: string | null
+          content_type: string
+          created_at: string
+          created_by: string
+          description: string | null
+          id: string
+          likes_count: number | null
+          module_id: string
+          published_at: string | null
+          review_notes: string | null
+          reviewed_at: string | null
+          reviewed_by: string | null
+          season_id: string | null
+          status: string
+          team_id: string
+          title: string
+          updated_at: string
+          views_count: number | null
+          xp_awarded: number | null
+        }
+        Insert: {
+          content_body?: string | null
+          content_type?: string
+          created_at?: string
+          created_by: string
+          description?: string | null
+          id?: string
+          likes_count?: number | null
+          module_id: string
+          published_at?: string | null
+          review_notes?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          season_id?: string | null
+          status?: string
+          team_id: string
+          title: string
+          updated_at?: string
+          views_count?: number | null
+          xp_awarded?: number | null
+        }
+        Update: {
+          content_body?: string | null
+          content_type?: string
+          created_at?: string
+          created_by?: string
+          description?: string | null
+          id?: string
+          likes_count?: number | null
+          module_id?: string
+          published_at?: string | null
+          review_notes?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          season_id?: string | null
+          status?: string
+          team_id?: string
+          title?: string
+          updated_at?: string
+          views_count?: number | null
+          xp_awarded?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "embaixadoria_content_season_id_fkey"
+            columns: ["season_id"]
+            isOneToOne: false
+            referencedRelation: "seasons"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "embaixadoria_content_team_id_fkey"
+            columns: ["team_id"]
+            isOneToOne: false
+            referencedRelation: "class_teams"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       gamification_stats: {
         Row: {
           coins: number
