@@ -149,6 +149,9 @@ const AppRoutes = () => {
       <Route path="/admin/saude" element={<ProtectedRoute><AdminHealth /></ProtectedRoute>} />
       <Route path="/admin/usuarios" element={<ProtectedRoute><AdminUsers /></ProtectedRoute>} />
       <Route path="/notificacoes" element={<ProtectedRoute><Notificacoes /></ProtectedRoute>} />
+      <Route path="/projetos-ods" element={<ProtectedRoute><ProjetosODS /></ProtectedRoute>} />
+      <Route path="/vitrine" element={<ProtectedRoute><VitrinePraticas /></ProtectedRoute>} />
+      <Route path="/eventos" element={<ProtectedRoute><EventosComunidade /></ProtectedRoute>} />
       
       {/* Catch All */}
       <Route path="*" element={<NotFound />} />
