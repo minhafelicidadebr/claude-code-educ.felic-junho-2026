@@ -133,6 +133,8 @@ const DiagnosticChatbot: React.FC<DiagnosticChatbotProps> = ({ avatar, onBack })
   const [aiReport, setAiReport] = useState('');
   const [isLoadingReport, setIsLoadingReport] = useState(false);
   const [selectedAnswer, setSelectedAnswer] = useState<number | null>(null);
+  const [computedScores, setComputedScores] = useState<Record<string, number>>({});
+  const [computedOverall, setComputedOverall] = useState(0);
 
   const scrollRef = useRef<HTMLDivElement>(null);
 
