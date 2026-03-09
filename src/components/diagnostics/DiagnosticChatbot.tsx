@@ -194,7 +194,7 @@ const DiagnosticChatbot: React.FC<DiagnosticChatbotProps> = ({ avatar, onBack })
           time_spent: timeSpent,
         });
         // Award XP
-        addXp(xpReward, 'diagnostic', `Diagnóstico ${avatar.name} completo`);
+        addXp(xpReward, 'diagnostic');
         addBadge('b2');
       } catch (e) {
         console.error('Save error:', e);
