@@ -2,6 +2,7 @@ import React from 'react';
 import { CollectiveMissionsPanel } from '@/components/missions/CollectiveMissionsPanel';
 import { useClassTeam } from '@/hooks/useClassTeam';
 import { useSupabaseAuth } from '@/hooks/useAuth';
+import { Role } from '@/lib/types';
 import { Button } from '@/components/ui/button';
 import { useNavigate } from 'react-router-dom';
 import { Network, Target, Loader2 } from 'lucide-react';
@@ -11,8 +12,7 @@ const MissoesColetivas: React.FC = () => {
   const { user } = useSupabaseAuth();
   const navigate = useNavigate();
 
-  // Check if user is a mentor/gestor based on role
-  const isMentor = user?.role === 'professor_mentor' || user?.role === 'gestor_escolar' || user?.role === 'admin_rede';
+  const isMentor = user?.role === Role.PROFESSOR_MENTOR || user?.role === Role.GESTOR_ESCOLAR || user?.role === Role.ADMIN_REDE;
 
   if (isLoading) {
     return (
