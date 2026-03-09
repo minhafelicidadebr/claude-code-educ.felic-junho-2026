@@ -32,6 +32,7 @@ import DashboardMultiNivel from "@/pages/DashboardMultiNivel";
 import AdminHealth from "@/pages/AdminHealth";
 import MissoesColetivas from "@/pages/MissoesColetivas";
 import Embaixadoria from "@/pages/Embaixadoria";
+import Notificacoes from "@/pages/Notificacoes";
 
 const queryClient = new QueryClient();
 

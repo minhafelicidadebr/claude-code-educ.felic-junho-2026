@@ -77,6 +77,12 @@ export const SIDEBAR_ITEMS: NavItem[] = [
     icon: "HeartHandshake",
     roles: [Role.FAMILIA]
   },
+  {
+    label: "Notificações",
+    to: "/notificacoes",
+    icon: "Bell",
+    roles: 'ALL_AUTHED'
+  },
   { 
     label: "Loja de Recompensas", 
     to: "/loja", 
