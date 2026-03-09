@@ -1050,6 +1050,7 @@ export const Diagnosticos = () => {
   const [showReport, setShowReport] = useState<DiagnosticResult | null>(null);
   const [isTaking, setIsTaking] = useState(false);
   const [isCopsoq, setIsCopsoq] = useState(false);
+  const [chatbotSurveyId, setChatbotSurveyId] = useState<string | null>(null);
 
   // Handle URL parameter
   useEffect(() => {
