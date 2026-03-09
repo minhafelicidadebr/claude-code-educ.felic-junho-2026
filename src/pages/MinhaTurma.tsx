@@ -219,9 +219,9 @@ const TeamMembersList: React.FC<{ members: any[]; currentUserId?: string }> = ({
 const QuickActions: React.FC = () => {
   const navigate = useNavigate();
   const actions = [
-    { label: 'Missões da Semana', icon: <Target className="h-5 w-5" />, to: '/missoes', color: 'text-primary' },
+    { label: 'Missões Coletivas', icon: <Target className="h-5 w-5" />, to: '/missoes-coletivas', color: 'text-primary' },
+    { label: 'Missões da Semana', icon: <Target className="h-5 w-5" />, to: '/missoes', color: 'text-accent' },
     { label: 'Diagnóstico PERMA', icon: <Activity className="h-5 w-5" />, to: '/diagnosticos', color: 'text-perma-r' },
-    { label: 'Academia', icon: <BookOpen className="h-5 w-5" />, to: '/educar', color: 'text-accent' },
     { label: 'Check-in', icon: <Heart className="h-5 w-5" />, to: '/checkin', color: 'text-perma-p' },
   ];
 
