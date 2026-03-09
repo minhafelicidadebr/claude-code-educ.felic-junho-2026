@@ -410,8 +410,7 @@ const EventosComunidade: React.FC = () => {
       });
       if (error) throw error;
       
-      // Update participation count
-      await supabase.rpc('increment_event_participation', { p_event_id: eventId }).catch(() => {});
+      // Participation count is tracked via query count
     },
     onSuccess: () => {
       toast.success('Participação registrada! 🎉');
