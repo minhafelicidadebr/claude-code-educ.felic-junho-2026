@@ -37,6 +37,12 @@ import Notificacoes from "@/pages/Notificacoes";
 import ProjetosODS from "@/pages/ProjetosODS";
 import VitrinePraticas from "@/pages/VitrinePraticas";
 import EventosComunidade from "@/pages/EventosComunidade";
+import EscolaDePais from "@/pages/EscolaDePais";
+import MapaTerritorial from "@/pages/MapaTerritorial";
+import LoopSemanal from "@/pages/LoopSemanal";
+import AdminSeasons from "@/pages/AdminSeasons";
+import Certificacao from "@/pages/Certificacao";
+import Relatorios from "@/pages/Relatorios";
 
 const queryClient = new QueryClient();
 
