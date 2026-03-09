@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useCallback } from 'react';
 import { useEmbaixadoria, EmbaixadoriaContent } from '@/hooks/useEmbaixadoria';
 import { CONTENT_TYPES, getModuleById } from '@/lib/embaixadoria-data';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -12,10 +12,15 @@ import {
 } from '@/components/ui/dialog';
 import {
   BookOpen, Plus, Send, Edit, Eye, CheckCircle, Clock,
-  FileText, Zap, Video, Image, HelpCircle, Target, Sparkles
+  FileText, Zap, Video, Image, HelpCircle, Target, Sparkles,
+  Bot, Loader2, Wand2, RefreshCw, Lightbulb
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { cn } from '@/lib/utils';
+import { toast } from 'sonner';
+import ReactMarkdown from 'react-markdown';
+
+const AI_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/embaixadoria-ai`;
 
 const ICON_MAP: Record<string, React.ReactNode> = {
   BookOpen: <BookOpen className="h-4 w-4" />,
@@ -41,22 +46,14 @@ interface ContentCardProps {
 }
 
 const ContentCard: React.FC<ContentCardProps> = ({
-  content,
-  onEdit,
-  onSubmit,
-  isMentor,
-  onApprove,
+  content, onEdit, onSubmit, isMentor, onApprove,
 }) => {
   const statusConfig = STATUS_CONFIG[content.status] || STATUS_CONFIG.draft;
   const contentType = CONTENT_TYPES.find(t => t.id === content.content_type);
   const module = getModuleById(content.module_id);
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 10 }}
-      animate={{ opacity: 1, y: 0 }}
-      layout
-    >
+    <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} layout>
       <Card className="hover:border-primary/30 transition-colors">
         <CardContent className="p-4">
           <div className="flex items-start justify-between gap-3">
@@ -78,14 +75,10 @@ const ContentCard: React.FC<ContentCardProps> = ({
                   </Badge>
                 )}
               </div>
-
               <h3 className="font-bold text-foreground text-sm">{content.title}</h3>
               {content.description && (
-                <p className="text-xs text-muted-foreground mt-1 line-clamp-2">
-                  {content.description}
-                </p>
+                <p className="text-xs text-muted-foreground mt-1 line-clamp-2">{content.description}</p>
               )}
-
               {content.xp_awarded > 0 && (
                 <div className="flex items-center gap-1 mt-2">
                   <Zap className="h-3 w-3 text-xp" />
@@ -93,7 +86,6 @@ const ContentCard: React.FC<ContentCardProps> = ({
                 </div>
               )}
             </div>
-
             <div className="flex flex-col gap-1">
               {content.status === 'draft' && (
                 <>
@@ -123,6 +115,182 @@ const ContentCard: React.FC<ContentCardProps> = ({
   );
 };
 
+// ============================================
+// AI WRITING ASSISTANT
+// ============================================
+interface AIAssistantProps {
+  moduleName: string;
+  moduleLetter: string;
+  contentType: string;
+  title: string;
+  existingContent: string;
+  onInsert: (text: string) => void;
+}
+
+const AIWritingAssistant: React.FC<AIAssistantProps> = ({
+  moduleName, moduleLetter, contentType, title, existingContent, onInsert,
+}) => {
+  const [isGenerating, setIsGenerating] = useState(false);
+  const [aiOutput, setAiOutput] = useState('');
+  const [userPrompt, setUserPrompt] = useState('');
+
+  const callAI = useCallback(async (action: 'generate' | 'improve' | 'suggest') => {
+    setIsGenerating(true);
+    setAiOutput('');
+
+    try {
+      const response = await fetch(AI_URL, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
+        },
+        body: JSON.stringify({
+          action,
+          moduleName,
+          moduleLetter,
+          contentType,
+          title,
+          existingContent: action === 'improve' ? existingContent : undefined,
+          userPrompt: userPrompt || undefined,
+        }),
+      });
+
+      if (!response.ok) {
+        const err = await response.json().catch(() => ({}));
+        throw new Error(err.error || 'Erro na IA');
+      }
+
+      const reader = response.body!.getReader();
+      const decoder = new TextDecoder();
+      let buffer = '';
+      let accumulated = '';
+
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        buffer += decoder.decode(value, { stream: true });
+
+        let idx: number;
+        while ((idx = buffer.indexOf('\n')) !== -1) {
+          let line = buffer.slice(0, idx);
+          buffer = buffer.slice(idx + 1);
+          if (line.endsWith('\r')) line = line.slice(0, -1);
+          if (!line.startsWith('data: ')) continue;
+          const jsonStr = line.slice(6).trim();
+          if (jsonStr === '[DONE]') break;
+          try {
+            const parsed = JSON.parse(jsonStr);
+            const delta = parsed.choices?.[0]?.delta?.content;
+            if (delta) {
+              accumulated += delta;
+              setAiOutput(accumulated);
+            }
+          } catch {
+            buffer = line + '\n' + buffer;
+            break;
+          }
+        }
+      }
+    } catch (error) {
+      console.error('AI error:', error);
+      toast.error(error instanceof Error ? error.message : 'Erro ao gerar conteúdo');
+    } finally {
+      setIsGenerating(false);
+    }
+  }, [moduleName, moduleLetter, contentType, title, existingContent, userPrompt]);
+
+  return (
+    <div className="space-y-3 border border-primary/20 rounded-xl p-4 bg-gradient-to-br from-primary/5 to-accent/5">
+      <div className="flex items-center gap-2">
+        <Bot className="h-5 w-5 text-primary" />
+        <h4 className="font-bold text-foreground text-sm">Assistente IA</h4>
+        <Badge variant="outline" className="text-[10px] text-primary border-primary/30 gap-1">
+          <Sparkles className="h-3 w-3" />
+          Gemini
+        </Badge>
+      </div>
+
+      {/* Instruction input */}
+      <div className="flex gap-2">
+        <Input
+          value={userPrompt}
+          onChange={(e) => setUserPrompt(e.target.value)}
+          placeholder="Instruções extras (opcional)..."
+          className="text-xs h-9"
+          disabled={isGenerating}
+        />
+      </div>
+
+      {/* Action buttons */}
+      <div className="flex gap-2 flex-wrap">
+        <Button
+          size="sm"
+          variant="outline"
+          onClick={() => callAI('generate')}
+          disabled={isGenerating || !title.trim()}
+          className="gap-1.5 text-xs"
+        >
+          {isGenerating ? <Loader2 className="h-3 w-3 animate-spin" /> : <Wand2 className="h-3 w-3" />}
+          Gerar Conteúdo
+        </Button>
+        <Button
+          size="sm"
+          variant="outline"
+          onClick={() => callAI('improve')}
+          disabled={isGenerating || !existingContent.trim()}
+          className="gap-1.5 text-xs"
+        >
+          {isGenerating ? <Loader2 className="h-3 w-3 animate-spin" /> : <RefreshCw className="h-3 w-3" />}
+          Melhorar Texto
+        </Button>
+        <Button
+          size="sm"
+          variant="outline"
+          onClick={() => callAI('suggest')}
+          disabled={isGenerating}
+          className="gap-1.5 text-xs"
+        >
+          {isGenerating ? <Loader2 className="h-3 w-3 animate-spin" /> : <Lightbulb className="h-3 w-3" />}
+          Sugerir Ideias
+        </Button>
+      </div>
+
+      {/* AI Output */}
+      {aiOutput && (
+        <div className="space-y-2">
+          <div className="max-h-[300px] overflow-y-auto rounded-lg bg-card border border-border p-3">
+            <div className="prose prose-sm prose-invert max-w-none text-xs [&_p]:mb-2 [&_h1]:text-base [&_h2]:text-sm [&_h3]:text-xs [&_li]:text-xs">
+              <ReactMarkdown>{aiOutput}</ReactMarkdown>
+            </div>
+          </div>
+          <Button
+            size="sm"
+            onClick={() => {
+              onInsert(aiOutput);
+              toast.success('Conteúdo inserido no editor!');
+            }}
+            className="gap-1.5 text-xs w-full"
+          >
+            <FileText className="h-3 w-3" />
+            Usar este conteúdo no editor
+          </Button>
+        </div>
+      )}
+
+      {isGenerating && !aiOutput && (
+        <div className="flex items-center gap-2 text-muted-foreground p-3">
+          <Loader2 className="h-4 w-4 animate-spin" />
+          <span className="text-xs">Gerando conteúdo com IA...</span>
+        </div>
+      )}
+    </div>
+  );
+};
+
+// ============================================
+// CONTENT EDITOR (with AI)
+// ============================================
 interface ContentEditorProps {
   content?: EmbaixadoriaContent;
   moduleId: string;
@@ -132,25 +300,18 @@ interface ContentEditorProps {
 }
 
 const ContentEditor: React.FC<ContentEditorProps> = ({
-  content,
-  moduleId,
-  onSave,
-  onClose,
-  isSaving,
+  content, moduleId, onSave, onClose, isSaving,
 }) => {
   const [title, setTitle] = useState(content?.title || '');
   const [description, setDescription] = useState(content?.description || '');
   const [contentBody, setContentBody] = useState(content?.content_body || '');
+  const [showAI, setShowAI] = useState(false);
 
   const module = getModuleById(moduleId);
   const template = module?.contentTemplates[content?.content_type as keyof typeof module.contentTemplates];
 
   const handleSave = () => {
-    onSave({
-      title,
-      description,
-      content_body: contentBody,
-    });
+    onSave({ title, description, content_body: contentBody });
   };
 
   return (
@@ -167,26 +328,27 @@ const ContentEditor: React.FC<ContentEditorProps> = ({
 
       <div>
         <label className="text-xs font-bold text-foreground mb-1 block">Título</label>
-        <Input
-          value={title}
-          onChange={(e) => setTitle(e.target.value)}
-          placeholder="Título do conteúdo..."
-          className="text-sm"
-        />
+        <Input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Título do conteúdo..." className="text-sm" />
       </div>
 
       <div>
         <label className="text-xs font-bold text-foreground mb-1 block">Descrição</label>
-        <Textarea
-          value={description}
-          onChange={(e) => setDescription(e.target.value)}
-          placeholder="Uma breve descrição..."
-          className="text-sm min-h-[60px]"
-        />
+        <Textarea value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Uma breve descrição..." className="text-sm min-h-[60px]" />
       </div>
 
       <div>
-        <label className="text-xs font-bold text-foreground mb-1 block">Conteúdo (Markdown)</label>
+        <div className="flex items-center justify-between mb-1">
+          <label className="text-xs font-bold text-foreground">Conteúdo (Markdown)</label>
+          <Button
+            variant={showAI ? "default" : "outline"}
+            size="sm"
+            onClick={() => setShowAI(!showAI)}
+            className="gap-1.5 text-xs h-7"
+          >
+            <Bot className="h-3 w-3" />
+            {showAI ? 'Ocultar IA' : 'Assistente IA'}
+          </Button>
+        </div>
         <Textarea
           value={contentBody}
           onChange={(e) => setContentBody(e.target.value)}
@@ -194,6 +356,26 @@ const ContentEditor: React.FC<ContentEditorProps> = ({
           className="text-sm min-h-[200px] font-mono"
         />
       </div>
+
+      {/* AI Assistant Panel */}
+      <AnimatePresence>
+        {showAI && module && (
+          <motion.div
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: 'auto' }}
+            exit={{ opacity: 0, height: 0 }}
+          >
+            <AIWritingAssistant
+              moduleName={module.name}
+              moduleLetter={module.letter}
+              contentType={content?.content_type || 'guide'}
+              title={title}
+              existingContent={contentBody}
+              onInsert={(text) => setContentBody(text)}
+            />
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       <DialogFooter>
         <Button variant="outline" onClick={onClose}>Cancelar</Button>
@@ -205,6 +387,9 @@ const ContentEditor: React.FC<ContentEditorProps> = ({
   );
 };
 
+// ============================================
+// MAIN PANEL
+// ============================================
 interface EmbaixadoriaContentPanelProps {
   isMentor?: boolean;
 }
@@ -213,14 +398,8 @@ export const EmbaixadoriaContentPanel: React.FC<EmbaixadoriaContentPanelProps> =
   isMentor = false,
 }) => {
   const {
-    assignedModule,
-    content,
-    stats,
-    isSaving,
-    createContent,
-    updateContent,
-    submitForReview,
-    approveContent,
+    assignedModule, content, stats, isSaving,
+    createContent, updateContent, submitForReview, approveContent,
   } = useEmbaixadoria();
 
   const [editingContent, setEditingContent] = useState<EmbaixadoriaContent | null>(null);
@@ -232,9 +411,7 @@ export const EmbaixadoriaContentPanel: React.FC<EmbaixadoriaContentPanelProps> =
     return (
       <div className="text-center py-12">
         <FileText className="h-12 w-12 text-muted-foreground/30 mx-auto mb-4" />
-        <p className="text-muted-foreground">
-          Sorteie uma embaixadoria primeiro para criar conteúdo.
-        </p>
+        <p className="text-muted-foreground">Sorteie uma embaixadoria primeiro para criar conteúdo.</p>
       </div>
     );
   }
@@ -249,7 +426,7 @@ export const EmbaixadoriaContentPanel: React.FC<EmbaixadoriaContentPanelProps> =
 
   return (
     <div className="space-y-6">
-      {/* Header with create button */}
+      {/* Header */}
       <div className="flex items-center justify-between">
         <div>
           <h3 className="font-bold text-foreground flex items-center gap-2">
@@ -260,7 +437,6 @@ export const EmbaixadoriaContentPanel: React.FC<EmbaixadoriaContentPanelProps> =
             Módulo {assignedModule.letter} - {assignedModule.name}
           </p>
         </div>
-
         <Dialog open={isCreateOpen} onOpenChange={setIsCreateOpen}>
           <DialogTrigger asChild>
             <Button size="sm" className="gap-1.5">
@@ -292,14 +468,9 @@ export const EmbaixadoriaContentPanel: React.FC<EmbaixadoriaContentPanelProps> =
                   ))}
                 </div>
               </div>
-
               <div>
                 <label className="text-xs font-bold text-foreground mb-1 block">Título</label>
-                <Input
-                  value={newTitle}
-                  onChange={(e) => setNewTitle(e.target.value)}
-                  placeholder="Ex: Guia de Gratidão para Estudantes"
-                />
+                <Input value={newTitle} onChange={(e) => setNewTitle(e.target.value)} placeholder="Ex: Guia de Gratidão para Estudantes" />
               </div>
             </div>
             <DialogFooter>
@@ -311,6 +482,16 @@ export const EmbaixadoriaContentPanel: React.FC<EmbaixadoriaContentPanelProps> =
           </DialogContent>
         </Dialog>
       </div>
+
+      {/* AI Quick Tip */}
+      <Card className="bg-gradient-to-r from-primary/10 to-accent/5 border-primary/20">
+        <CardContent className="p-3 flex items-center gap-3">
+          <Bot className="h-5 w-5 text-primary shrink-0" />
+          <p className="text-xs text-muted-foreground">
+            <strong className="text-foreground">Dica:</strong> Ao editar um conteúdo, ative o <strong className="text-primary">Assistente IA</strong> para gerar rascunhos, melhorar textos ou receber sugestões criativas!
+          </p>
+        </CardContent>
+      </Card>
 
       {/* Content tabs */}
       <Tabs defaultValue="drafts" className="w-full">
@@ -332,14 +513,7 @@ export const EmbaixadoriaContentPanel: React.FC<EmbaixadoriaContentPanelProps> =
         <TabsContent value="drafts" className="mt-4 space-y-3">
           <AnimatePresence>
             {content.filter(c => c.status === 'draft').map((item) => (
-              <ContentCard
-                key={item.id}
-                content={item}
-                onEdit={setEditingContent}
-                onSubmit={submitForReview}
-                isMentor={isMentor}
-                onApprove={approveContent}
-              />
+              <ContentCard key={item.id} content={item} onEdit={setEditingContent} onSubmit={submitForReview} isMentor={isMentor} onApprove={approveContent} />
             ))}
           </AnimatePresence>
           {stats.drafts === 0 && (
@@ -353,14 +527,7 @@ export const EmbaixadoriaContentPanel: React.FC<EmbaixadoriaContentPanelProps> =
         <TabsContent value="review" className="mt-4 space-y-3">
           <AnimatePresence>
             {content.filter(c => c.status === 'submitted').map((item) => (
-              <ContentCard
-                key={item.id}
-                content={item}
-                onEdit={setEditingContent}
-                onSubmit={submitForReview}
-                isMentor={isMentor}
-                onApprove={approveContent}
-              />
+              <ContentCard key={item.id} content={item} onEdit={setEditingContent} onSubmit={submitForReview} isMentor={isMentor} onApprove={approveContent} />
             ))}
           </AnimatePresence>
           {stats.submitted === 0 && (
@@ -374,14 +541,7 @@ export const EmbaixadoriaContentPanel: React.FC<EmbaixadoriaContentPanelProps> =
         <TabsContent value="published" className="mt-4 space-y-3">
           <AnimatePresence>
             {content.filter(c => c.status === 'published').map((item) => (
-              <ContentCard
-                key={item.id}
-                content={item}
-                onEdit={setEditingContent}
-                onSubmit={submitForReview}
-                isMentor={isMentor}
-                onApprove={approveContent}
-              />
+              <ContentCard key={item.id} content={item} onEdit={setEditingContent} onSubmit={submitForReview} isMentor={isMentor} onApprove={approveContent} />
             ))}
           </AnimatePresence>
           {stats.published === 0 && (
@@ -397,7 +557,10 @@ export const EmbaixadoriaContentPanel: React.FC<EmbaixadoriaContentPanelProps> =
       <Dialog open={!!editingContent} onOpenChange={(open) => !open && setEditingContent(null)}>
         <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle>Editar Conteúdo</DialogTitle>
+            <DialogTitle className="flex items-center gap-2">
+              <Edit className="h-5 w-5" />
+              Editar Conteúdo
+            </DialogTitle>
           </DialogHeader>
           {editingContent && (
             <ContentEditor
