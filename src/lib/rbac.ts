@@ -16,7 +16,6 @@ export function hasRole(userRole: Role, allowed: Role[] | 'ALL_AUTHED'): boolean
   return allowed.includes(userRole);
 }
 
-// Navigation sections for grouped sidebar
 export interface NavSection {
   title: string;
   items: NavItem[];
@@ -52,6 +51,7 @@ export const SIDEBAR_SECTIONS: NavSection[] = [
       { label: "Eventos & Família", to: "/eventos", icon: "Zap", roles: 'ALL_AUTHED' },
       { label: "Vitrine de Práticas", to: "/vitrine", icon: "Lightbulb", roles: 'ALL_AUTHED' },
       { label: "Scoreboard", to: "/scoreboard", icon: "Trophy", roles: 'ALL_AUTHED' },
+      { label: "Círculos Restaurativos", to: "/circulos-restaurativos", icon: "Shield", roles: [Role.PROFESSOR_MENTOR, Role.GESTOR_ESCOLAR, Role.ADMIN_REDE, Role.LIDER_ESTUDANTIL] },
     ],
   },
   {
@@ -61,16 +61,19 @@ export const SIDEBAR_SECTIONS: NavSection[] = [
       { label: "Loja de Recompensas", to: "/loja", icon: "ShoppingBag", roles: 'ALL_AUTHED' },
       { label: "Escola de Pais", to: "/familia", icon: "HeartHandshake", roles: [Role.FAMILIA, Role.PROFESSOR_MENTOR, Role.GESTOR_ESCOLAR, Role.ADMIN_REDE] },
       { label: "Loop Semanal", to: "/loop-semanal", icon: "RefreshCw", roles: [Role.ESTUDANTE, Role.LIDER_ESTUDANTIL, Role.PROFESSOR_MENTOR] },
+      { label: "Semana Temática", to: "/semana-tematica", icon: "Calendar", roles: [Role.PROFESSOR_MENTOR, Role.GESTOR_ESCOLAR, Role.ADMIN_REDE, Role.LIDER_ESTUDANTIL] },
     ],
   },
   {
     title: 'Gestão',
     items: [
       { label: "Painel de Impacto", to: "/painel-impacto", icon: "TrendingUp", roles: [Role.ESTUDANTE, Role.LIDER_ESTUDANTIL, Role.PROFESSOR_MENTOR, Role.GESTOR_ESCOLAR, Role.ADMIN_REDE] },
+      { label: "Devolutivas da IA", to: "/devolutivas", icon: "Brain", roles: [Role.PROFESSOR_MENTOR, Role.GESTOR_ESCOLAR, Role.ADMIN_REDE] },
       { label: "Gestão Psicossocial", to: "/gestao-psicossocial", icon: "BarChart3", roles: [Role.GESTOR_ESCOLAR, Role.ADMIN_REDE, Role.PROFESSOR_MENTOR] },
       { label: "Mapa Territorial", to: "/mapa-territorial", icon: "Globe", roles: [Role.GESTOR_ESCOLAR, Role.ADMIN_REDE] },
       { label: "Certificação", to: "/certificacao", icon: "Award", roles: [Role.GESTOR_ESCOLAR, Role.ADMIN_REDE] },
       { label: "Relatórios", to: "/relatorios", icon: "FileText", roles: [Role.GESTOR_ESCOLAR, Role.ADMIN_REDE, Role.PROFESSOR_MENTOR] },
+      { label: "Reciclo Inter-Temporada", to: "/reciclo", icon: "RotateCcw", roles: [Role.ADMIN_REDE] },
       { label: "Temporadas", to: "/admin/temporadas", icon: "Calendar", roles: [Role.ADMIN_REDE] },
       { label: "Usuários e Papéis", to: "/admin/usuarios", icon: "Users", roles: [Role.ADMIN_REDE, Role.GESTOR_ESCOLAR] },
       { label: "Saúde do Sistema", to: "/admin/saude", icon: "Activity", roles: [Role.ADMIN_REDE] },
@@ -78,7 +81,6 @@ export const SIDEBAR_SECTIONS: NavSection[] = [
   },
 ];
 
-// Flat list for backwards compatibility
 export const SIDEBAR_ITEMS: NavItem[] = SIDEBAR_SECTIONS.flatMap(s => s.items);
 
 export const ROLE_LABELS: Record<Role, string> = {

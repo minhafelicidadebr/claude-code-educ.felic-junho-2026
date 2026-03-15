@@ -43,6 +43,10 @@ import LoopSemanal from "@/pages/LoopSemanal";
 import AdminSeasons from "@/pages/AdminSeasons";
 import Certificacao from "@/pages/Certificacao";
 import Relatorios from "@/pages/Relatorios";
+import SemanaTematica from "@/pages/SemanaTematica";
+import DevolutivasIA from "@/pages/DevolutivasIA";
+import CirculosRestaurativos from "@/pages/CirculosRestaurativos";
+import Reciclo from "@/pages/Reciclo";
 
 const queryClient = new QueryClient();
 
@@ -56,20 +60,13 @@ const LoadingScreen = () => (
   </div>
 );
 
-// Protected Route Wrapper - redirects to onboarding if not completed
+// Protected Route Wrapper
 const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
   const { user, isLoading } = useSupabaseAuth();
   const location = useLocation();
   
-  if (isLoading) {
-    return <LoadingScreen />;
-  }
-  
-  if (!user) {
-    return <Navigate to="/auth" state={{ from: location }} replace />;
-  }
-
-  // Redirect to onboarding if not completed
+  if (isLoading) return <LoadingScreen />;
+  if (!user) return <Navigate to="/auth" state={{ from: location }} replace />;
   if (!user.hasCompletedOnboarding && location.pathname !== '/onboarding') {
     return <Navigate to="/onboarding" replace />;
   }
@@ -77,56 +74,32 @@ const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
   return <AppShell>{children}</AppShell>;
 };
 
-// Onboarding Route - only accessible if not completed
+// Onboarding Route
 const OnboardingRoute = ({ children }: { children: React.ReactNode }) => {
   const { user, isLoading } = useSupabaseAuth();
-  
-  if (isLoading) {
-    return <LoadingScreen />;
-  }
-  
-  if (!user) {
-    return <Navigate to="/auth" replace />;
-  }
-
-  // If already completed onboarding, go to dashboard
-  if (user.hasCompletedOnboarding) {
-    return <Navigate to="/dashboard" replace />;
-  }
-
+  if (isLoading) return <LoadingScreen />;
+  if (!user) return <Navigate to="/auth" replace />;
+  if (user.hasCompletedOnboarding) return <Navigate to="/dashboard" replace />;
   return <>{children}</>;
 };
 
-// Public Route (redirect if logged in)
+// Public Route
 const PublicRoute = ({ children }: { children: React.ReactNode }) => {
   const { user, isLoading } = useSupabaseAuth();
-  
-  if (isLoading) {
-    return <LoadingScreen />;
-  }
-  
+  if (isLoading) return <LoadingScreen />;
   if (user) {
-    // Check onboarding status
-    if (!user.hasCompletedOnboarding) {
-      return <Navigate to="/onboarding" replace />;
-    }
+    if (!user.hasCompletedOnboarding) return <Navigate to="/onboarding" replace />;
     return <Navigate to="/dashboard" replace />;
   }
-
   return <>{children}</>;
 };
 
 const AppRoutes = () => {
   return (
     <Routes>
-      {/* Public Landing Page */}
       <Route path="/" element={<Landing />} />
-      
-      {/* Public Routes */}
       <Route path="/auth" element={<PublicRoute><Auth /></PublicRoute>} />
       <Route path="/login" element={<Navigate to="/auth" replace />} />
-      
-      {/* Onboarding Route */}
       <Route path="/onboarding" element={<OnboardingRoute><Onboarding /></OnboardingRoute>} />
       
       {/* Protected Routes */}
@@ -164,14 +137,16 @@ const AppRoutes = () => {
       <Route path="/admin/temporadas" element={<ProtectedRoute><AdminSeasons /></ProtectedRoute>} />
       <Route path="/certificacao" element={<ProtectedRoute><Certificacao /></ProtectedRoute>} />
       <Route path="/relatorios" element={<ProtectedRoute><Relatorios /></ProtectedRoute>} />
+      <Route path="/semana-tematica" element={<ProtectedRoute><SemanaTematica /></ProtectedRoute>} />
+      <Route path="/devolutivas" element={<ProtectedRoute><DevolutivasIA /></ProtectedRoute>} />
+      <Route path="/circulos-restaurativos" element={<ProtectedRoute><CirculosRestaurativos /></ProtectedRoute>} />
+      <Route path="/reciclo" element={<ProtectedRoute><Reciclo /></ProtectedRoute>} />
       
-      {/* Catch All */}
       <Route path="*" element={<NotFound />} />
     </Routes>
   );
 };
 
-// Inner component that has access to auth context
 const AppWithGamification = () => {
   return (
     <GamificationProvider>
