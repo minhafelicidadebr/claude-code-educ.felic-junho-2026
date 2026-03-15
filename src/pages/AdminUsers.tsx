@@ -1,14 +1,23 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { supabase } from '@/integrations/supabase/client';
 import { useSupabaseAuth } from '@/hooks/useAuth';
 import { Role } from '@/lib/types';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
+import { Badge } from '@/components/ui/badge';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter, DialogClose } from '@/components/ui/dialog';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { toast } from '@/hooks/use-toast';
 import {
   Users, Search, Shield, GraduationCap, BookOpen, Building2,
   HeartHandshake, Briefcase, Globe, Star, ChevronDown, Check,
-  Loader2, RefreshCw, UserCog, School, X
+  Loader2, RefreshCw, UserCog, School, X, Plus, Edit, Eye,
+  Mail, MapPin, Calendar, Award, Zap, Target, BarChart3,
+  UserPlus, Settings, Download, Upload, Filter
 } from 'lucide-react';
 import type { Database } from '@/integrations/supabase/types';
 
@@ -24,22 +33,39 @@ interface UserRecord {
   has_completed_onboarding: boolean | null;
   created_at: string;
   avatar_id: string | null;
+  bio: string | null;
+  league: string | null;
+  xp?: number;
+  streak?: number;
+  coins?: number;
 }
 
-const ROLE_OPTIONS: { value: AppRole; label: string; icon: React.ReactNode; color: string }[] = [
-  { value: 'admin_rede', label: 'Admin da Rede', icon: <Shield className="h-4 w-4" />, color: 'text-destructive bg-destructive/10 border-destructive/30' },
-  { value: 'gestor_escolar', label: 'Gestor Escolar', icon: <Building2 className="h-4 w-4" />, color: 'text-perma-a bg-perma-a/10 border-perma-a/30' },
-  { value: 'professor_mentor', label: 'Professor Mentor', icon: <BookOpen className="h-4 w-4" />, color: 'text-perma-m bg-perma-m/10 border-perma-m/30' },
-  { value: 'lider_estudantil', label: 'Líder Estudantil', icon: <Star className="h-4 w-4" />, color: 'text-badge bg-badge/10 border-badge/30' },
-  { value: 'estudante', label: 'Estudante', icon: <GraduationCap className="h-4 w-4" />, color: 'text-primary bg-primary/10 border-primary/30' },
-  { value: 'familia', label: 'Família', icon: <HeartHandshake className="h-4 w-4" />, color: 'text-perma-r bg-perma-r/10 border-perma-r/30' },
-  { value: 'parceiro', label: 'Parceiro', icon: <Globe className="h-4 w-4" />, color: 'text-perma-e bg-perma-e/10 border-perma-e/30' },
-  { value: 'funcionario', label: 'Funcionário', icon: <Briefcase className="h-4 w-4" />, color: 'text-muted-foreground bg-muted/10 border-muted/30' },
+interface SchoolNode {
+  id: string;
+  school_id: string;
+  node_name: string;
+  node_motto: string | null;
+  certification_level: string | null;
+  total_xp: number;
+}
+
+// ─── Role Config ───
+const ROLE_OPTIONS: { value: AppRole; label: string; icon: React.ReactNode; color: string; description: string; permissions: string[] }[] = [
+  { value: 'admin_rede', label: 'Admin da Rede', icon: <Shield className="h-4 w-4" />, color: 'text-destructive bg-destructive/10 border-destructive/30', description: 'Acesso total à rede, gerencia temporadas, escolas e configurações globais.', permissions: ['Gerenciar escolas', 'Gerenciar temporadas', 'Configurar sistema', 'Ver todos os dados', 'Gerenciar usuários', 'Exportar relatórios'] },
+  { value: 'gestor_escolar', label: 'Gestor Escolar', icon: <Building2 className="h-4 w-4" />, color: 'text-perma-a bg-perma-a/10 border-perma-a/30', description: 'Gerencia uma escola, turmas, professores e acompanha indicadores.', permissions: ['Gerenciar turmas', 'Ver dados da escola', 'Aprovar projetos ODS', 'Certificação', 'Relatórios escolares', 'Gerenciar parceiros'] },
+  { value: 'professor_mentor', label: 'Professor Mentor', icon: <BookOpen className="h-4 w-4" />, color: 'text-perma-m bg-perma-m/10 border-perma-m/30', description: 'Orienta turmas, valida missões e cria práticas pedagógicas.', permissions: ['Validar missões', 'Criar eventos', 'Devolutivas IA', 'Círculos restaurativos', 'Criar missões familiares', 'Mentoria'] },
+  { value: 'lider_estudantil', label: 'Líder Estudantil', icon: <Star className="h-4 w-4" />, color: 'text-badge bg-badge/10 border-badge/30', description: 'Líder de turma que mobiliza colegas e lidera missões coletivas.', permissions: ['Liderar missões', 'Embaixadoria', 'Projetos ODS', 'Círculos restaurativos', 'Semana temática'] },
+  { value: 'estudante', label: 'Estudante', icon: <GraduationCap className="h-4 w-4" />, color: 'text-primary bg-primary/10 border-primary/30', description: 'Participa de missões, check-ins e evolui seu bem-estar.', permissions: ['Check-in diário', 'Missões', 'Diagnósticos', 'Academia', 'Loja de recompensas'] },
+  { value: 'familia', label: 'Família', icon: <HeartHandshake className="h-4 w-4" />, color: 'text-perma-r bg-perma-r/10 border-perma-r/30', description: 'Acompanha o bem-estar do(s) filho(s) e participa de desafios familiares.', permissions: ['Escola de Pais', 'Missões familiares', 'Eventos', 'Acompanhar progresso'] },
+  { value: 'parceiro', label: 'Parceiro', icon: <Globe className="h-4 w-4" />, color: 'text-perma-e bg-perma-e/10 border-perma-e/30', description: 'Contribui com recursos, workshops e expertise para a rede.', permissions: ['Eventos', 'Vitrine de práticas', 'Mapa territorial'] },
+  { value: 'funcionario', label: 'Funcionário', icon: <Briefcase className="h-4 w-4" />, color: 'text-muted-foreground bg-muted/10 border-muted/30', description: 'Parte do ecossistema escolar, participa de atividades de bem-estar.', permissions: ['Check-in diário', 'Missões', 'Eventos', 'Loja'] },
 ];
 
+const getRoleConfig = (role: AppRole) => ROLE_OPTIONS.find(r => r.value === role)!;
+
+// ─── RoleBadge ───
 const RoleBadge = ({ role }: { role: AppRole }) => {
-  const config = ROLE_OPTIONS.find(r => r.value === role);
-  if (!config) return null;
+  const config = getRoleConfig(role);
   return (
     <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold border ${config.color}`}>
       {config.icon}
@@ -48,120 +74,374 @@ const RoleBadge = ({ role }: { role: AppRole }) => {
   );
 };
 
-const RoleDropdown = ({
-  userId, currentRole, onRoleChange
-}: {
-  userId: string;
-  currentRole: AppRole;
-  onRoleChange: (userId: string, newRole: AppRole) => void;
-}) => {
-  const [open, setOpen] = useState(false);
+// ─── User Detail Modal ───
+const UserDetailModal = ({ user, schools, onUpdate }: { user: UserRecord; schools: SchoolNode[]; onUpdate: () => void }) => {
+  const [editing, setEditing] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [form, setForm] = useState({
+    name: user.name,
+    bio: user.bio || '',
+    school_id: user.school_id || '',
+    class_id: user.class_id || '',
+    role: user.role,
+  });
 
-  const handleSelect = async (newRole: AppRole) => {
-    if (newRole === currentRole) { setOpen(false); return; }
+  const handleSave = async () => {
     setSaving(true);
-    setOpen(false);
     try {
-      await supabase
-        .from('user_roles')
-        .update({ role: newRole })
-        .eq('user_id', userId);
-      onRoleChange(userId, newRole);
+      // Update profile
+      await supabase.from('profiles').update({
+        name: form.name,
+        bio: form.bio || null,
+        school_id: form.school_id || null,
+        class_id: form.class_id || null,
+      }).eq('user_id', user.user_id);
+
+      // Update role if changed
+      if (form.role !== user.role) {
+        await supabase.from('user_roles').update({ role: form.role }).eq('user_id', user.user_id);
+      }
+
+      toast({ title: 'Perfil atualizado!', description: `${form.name} foi atualizado com sucesso.` });
+      setEditing(false);
+      onUpdate();
     } catch (e) {
-      console.error('Error updating role:', e);
+      toast({ title: 'Erro', description: 'Falha ao atualizar perfil.', variant: 'destructive' });
     } finally {
       setSaving(false);
     }
   };
 
+  const roleConfig = getRoleConfig(user.role);
+
   return (
-    <div className="relative">
-      <button
-        onClick={() => setOpen(!open)}
-        disabled={saving}
-        className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-secondary hover:bg-secondary/80 transition-all text-sm font-medium border border-border"
-      >
-        {saving ? <Loader2 className="h-3 w-3 animate-spin" /> : <UserCog className="h-3 w-3" />}
-        <span className="hidden sm:block">Papel</span>
-        <ChevronDown className="h-3 w-3" />
-      </button>
+    <Dialog>
+      <DialogTrigger asChild>
+        <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
+          <Eye className="h-4 w-4" />
+        </Button>
+      </DialogTrigger>
+      <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-3">
+            <div className="h-12 w-12 rounded-xl bg-gradient-to-br from-primary to-accent flex items-center justify-center text-white font-bold text-lg shadow-lg">
+              {user.name?.charAt(0).toUpperCase()}
+            </div>
+            <div>
+              <p className="text-lg font-bold">{user.name}</p>
+              <p className="text-sm text-muted-foreground font-normal">{user.email}</p>
+            </div>
+          </DialogTitle>
+        </DialogHeader>
+
+        <div className="space-y-5 mt-4">
+          {/* Role & Permissions */}
+          <div className="bg-secondary/50 rounded-xl p-4 space-y-3">
+            <div className="flex items-center justify-between">
+              <RoleBadge role={editing ? form.role : user.role} />
+              <Button variant="ghost" size="sm" onClick={() => setEditing(!editing)}>
+                <Edit className="h-4 w-4 mr-1" /> {editing ? 'Cancelar' : 'Editar'}
+              </Button>
+            </div>
+            <p className="text-xs text-muted-foreground">{roleConfig.description}</p>
+            <div className="flex flex-wrap gap-1.5">
+              {roleConfig.permissions.map(p => (
+                <span key={p} className="text-[10px] px-2 py-0.5 rounded-full bg-primary/10 text-primary font-medium border border-primary/20">
+                  {p}
+                </span>
+              ))}
+            </div>
+          </div>
+
+          {editing ? (
+            <div className="space-y-4">
+              <div className="space-y-2">
+                <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Nome</Label>
+                <Input value={form.name} onChange={e => setForm(f => ({ ...f, name: e.target.value }))} />
+              </div>
+
+              <div className="space-y-2">
+                <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Papel</Label>
+                <Select value={form.role} onValueChange={v => setForm(f => ({ ...f, role: v as AppRole }))}>
+                  <SelectTrigger><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    {ROLE_OPTIONS.map(r => (
+                      <SelectItem key={r.value} value={r.value}>
+                        <span className="flex items-center gap-2">{r.icon} {r.label}</span>
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                {form.role !== user.role && (
+                  <div className="bg-destructive/10 border border-destructive/20 rounded-lg p-3 text-xs">
+                    <p className="font-bold text-destructive">⚠️ Atenção: Mudança de papel</p>
+                    <p className="text-muted-foreground mt-1">
+                      Permissões de <strong>{getRoleConfig(user.role).label}</strong> → <strong>{getRoleConfig(form.role).label}</strong>
+                    </p>
+                    <div className="mt-2 flex flex-wrap gap-1">
+                      {getRoleConfig(form.role).permissions.map(p => (
+                        <span key={p} className="text-[9px] px-1.5 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/20">{p}</span>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              <div className="space-y-2">
+                <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Escola</Label>
+                <Select value={form.school_id || 'none'} onValueChange={v => setForm(f => ({ ...f, school_id: v === 'none' ? '' : v }))}>
+                  <SelectTrigger><SelectValue placeholder="Selecionar escola" /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="none">Sem escola vinculada</SelectItem>
+                    {schools.map(s => (
+                      <SelectItem key={s.id} value={s.school_id}>{s.node_name}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div className="space-y-2">
+                <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Turma / Classe</Label>
+                <Input value={form.class_id} onChange={e => setForm(f => ({ ...f, class_id: e.target.value }))} placeholder="Ex: 3° Ano A" />
+              </div>
+
+              <div className="space-y-2">
+                <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Bio</Label>
+                <Textarea value={form.bio} onChange={e => setForm(f => ({ ...f, bio: e.target.value }))} placeholder="Informações adicionais..." rows={3} />
+              </div>
+
+              <DialogFooter>
+                <Button onClick={handleSave} disabled={saving} className="w-full">
+                  {saving ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Check className="h-4 w-4 mr-2" />}
+                  Salvar Alterações
+                </Button>
+              </DialogFooter>
+            </div>
+          ) : (
+            <div className="space-y-3">
+              {/* Info cards */}
+              {[
+                { icon: <School className="h-4 w-4" />, label: 'Escola', value: user.school_id || 'Não vinculado' },
+                { icon: <Users className="h-4 w-4" />, label: 'Turma', value: user.class_id || 'Não vinculado' },
+                { icon: <Zap className="h-4 w-4 text-xp" />, label: 'XP', value: user.xp?.toLocaleString() ?? '0' },
+                { icon: <Target className="h-4 w-4 text-streak" />, label: 'Streak', value: `${user.streak ?? 0} dias` },
+                { icon: <Star className="h-4 w-4 text-badge" />, label: 'Moedas', value: user.coins?.toLocaleString() ?? '0' },
+                { icon: <Calendar className="h-4 w-4" />, label: 'Cadastro', value: new Date(user.created_at).toLocaleDateString('pt-BR') },
+              ].map(item => (
+                <div key={item.label} className="flex items-center justify-between py-2 border-b border-border last:border-0">
+                  <span className="flex items-center gap-2 text-sm text-muted-foreground">{item.icon} {item.label}</span>
+                  <span className="text-sm font-medium text-foreground">{item.value}</span>
+                </div>
+              ))}
+              {user.bio && (
+                <div className="bg-secondary/50 rounded-lg p-3">
+                  <p className="text-xs text-muted-foreground font-bold uppercase mb-1">Bio</p>
+                  <p className="text-sm text-foreground">{user.bio}</p>
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+};
+
+// ─── School Management Tab ───
+const SchoolManagement = ({ schools, onRefresh }: { schools: SchoolNode[]; onRefresh: () => void }) => {
+  const [creating, setCreating] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [form, setForm] = useState({ school_id: '', node_name: '', node_motto: '' });
+  const { user } = useSupabaseAuth();
+
+  const handleCreate = async () => {
+    if (!form.school_id.trim() || !form.node_name.trim()) {
+      toast({ title: 'Campos obrigatórios', description: 'Preencha o ID e o nome da escola.', variant: 'destructive' });
+      return;
+    }
+    setSaving(true);
+    try {
+      const { error } = await supabase.from('school_nodes').insert({
+        school_id: form.school_id.trim().toLowerCase().replace(/\s+/g, '-'),
+        node_name: form.node_name.trim(),
+        node_motto: form.node_motto.trim() || null,
+      });
+      if (error) throw error;
+      toast({ title: 'Escola criada!', description: `${form.node_name} foi registrada na rede.` });
+      setForm({ school_id: '', node_name: '', node_motto: '' });
+      setCreating(false);
+      onRefresh();
+    } catch (e: any) {
+      toast({ title: 'Erro', description: e.message || 'Falha ao criar escola.', variant: 'destructive' });
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const certColors: Record<string, string> = {
+    none: 'bg-muted text-muted-foreground',
+    bronze: 'bg-orange-500/10 text-orange-500 border-orange-500/30',
+    silver: 'bg-slate-400/10 text-slate-400 border-slate-400/30',
+    gold: 'bg-xp/10 text-xp border-xp/30',
+    platinum: 'bg-primary/10 text-primary border-primary/30',
+  };
+
+  return (
+    <div className="space-y-6">
+      <div className="flex items-center justify-between">
+        <div>
+          <h2 className="text-lg font-bold text-foreground flex items-center gap-2">
+            <Building2 className="h-5 w-5 text-primary" />
+            Escolas da Rede
+          </h2>
+          <p className="text-sm text-muted-foreground">{schools.length} escolas registradas</p>
+        </div>
+        <Button onClick={() => setCreating(!creating)} size="sm" variant={creating ? 'outline' : 'default'}>
+          {creating ? <X className="h-4 w-4 mr-1" /> : <Plus className="h-4 w-4 mr-1" />}
+          {creating ? 'Cancelar' : 'Nova Escola'}
+        </Button>
+      </div>
 
       <AnimatePresence>
-        {open && (
-          <>
-            <div className="fixed inset-0 z-10" onClick={() => setOpen(false)} />
-            <motion.div
-              initial={{ opacity: 0, y: -8, scale: 0.95 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: -8, scale: 0.95 }}
-              className="absolute right-0 top-full mt-1 z-20 bg-card border border-border rounded-xl shadow-xl p-2 min-w-[210px]"
-            >
-              {ROLE_OPTIONS.map(opt => (
-                <button
-                  key={opt.value}
-                  onClick={() => handleSelect(opt.value)}
-                  className={`w-full flex items-center gap-2 px-3 py-2 rounded-lg text-sm transition-all hover:bg-secondary/80 ${
-                    opt.value === currentRole ? 'bg-primary/10 text-primary font-bold' : 'text-foreground'
-                  }`}
-                >
-                  {opt.icon}
-                  {opt.label}
-                  {opt.value === currentRole && <Check className="h-3 w-3 ml-auto" />}
-                </button>
-              ))}
-            </motion.div>
-          </>
+        {creating && (
+          <motion.div
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: 'auto' }}
+            exit={{ opacity: 0, height: 0 }}
+            className="bg-card rounded-2xl border-2 border-primary/30 p-6 space-y-4"
+          >
+            <h3 className="font-bold text-foreground flex items-center gap-2">
+              <Plus className="h-4 w-4 text-primary" />
+              Registrar Nova Escola
+            </h3>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">ID da Escola *</Label>
+                <Input
+                  value={form.school_id}
+                  onChange={e => setForm(f => ({ ...f, school_id: e.target.value }))}
+                  placeholder="ex: escola-viva-taguatinga"
+                />
+                <p className="text-[10px] text-muted-foreground">Identificador único, sem espaços</p>
+              </div>
+              <div className="space-y-2">
+                <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Nome da Escola *</Label>
+                <Input
+                  value={form.node_name}
+                  onChange={e => setForm(f => ({ ...f, node_name: e.target.value }))}
+                  placeholder="ex: Escola Estadual Viva Taguatinga"
+                />
+              </div>
+            </div>
+            <div className="space-y-2">
+              <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Lema / Motto</Label>
+              <Input
+                value={form.node_motto}
+                onChange={e => setForm(f => ({ ...f, node_motto: e.target.value }))}
+                placeholder="ex: Transformando vidas pelo bem-estar"
+              />
+            </div>
+            <Button onClick={handleCreate} disabled={saving} className="w-full md:w-auto">
+              {saving ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Check className="h-4 w-4 mr-2" />}
+              Registrar Escola
+            </Button>
+          </motion.div>
         )}
       </AnimatePresence>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        {schools.map((school, i) => (
+          <motion.div
+            key={school.id}
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: i * 0.05 }}
+            className="bg-card rounded-xl border border-border p-5 hover:border-primary/30 transition-all"
+          >
+            <div className="flex items-start justify-between mb-3">
+              <div className="flex items-center gap-3">
+                <div className="h-10 w-10 rounded-xl bg-gradient-to-br from-primary to-accent flex items-center justify-center text-white font-bold shadow-sm">
+                  <Building2 className="h-5 w-5" />
+                </div>
+                <div>
+                  <h4 className="font-bold text-foreground text-sm">{school.node_name}</h4>
+                  <p className="text-[11px] text-muted-foreground font-mono">{school.school_id}</p>
+                </div>
+              </div>
+              <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${certColors[school.certification_level || 'none']}`}>
+                {(school.certification_level || 'none').toUpperCase()}
+              </span>
+            </div>
+            {school.node_motto && (
+              <p className="text-xs text-muted-foreground italic mb-3">"{school.node_motto}"</p>
+            )}
+            <div className="flex items-center justify-between pt-3 border-t border-border">
+              <span className="text-xs text-muted-foreground flex items-center gap-1">
+                <Zap className="h-3 w-3 text-xp" /> {school.total_xp.toLocaleString()} XP
+              </span>
+            </div>
+          </motion.div>
+        ))}
+
+        {schools.length === 0 && (
+          <div className="col-span-2 text-center py-12 text-muted-foreground">
+            <Building2 className="h-10 w-10 mx-auto mb-3 opacity-40" />
+            <p className="font-medium">Nenhuma escola registrada</p>
+            <p className="text-sm">Clique em "Nova Escola" para começar.</p>
+          </div>
+        )}
+      </div>
     </div>
   );
 };
 
+// ─── Main Page ───
 const AdminUsers: React.FC = () => {
-  // All hooks at the top level — before any conditional returns
   const { user } = useSupabaseAuth();
   const [users, setUsers] = useState<UserRecord[]>([]);
+  const [schools, setSchools] = useState<SchoolNode[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [filterRole, setFilterRole] = useState<AppRole | 'all'>('all');
   const [filterOnboarding, setFilterOnboarding] = useState<'all' | 'complete' | 'pending'>('all');
+  const [activeTab, setActiveTab] = useState('users');
 
-  const fetchUsers = async () => {
+  const fetchData = useCallback(async () => {
     setLoading(true);
     try {
-      const { data: profiles } = await supabase
-        .from('profiles')
-        .select('user_id, name, email, school_id, class_id, has_completed_onboarding, created_at, avatar_id')
-        .order('created_at', { ascending: false })
-        .limit(200);
+      const [profilesRes, rolesRes, statsRes, schoolsRes] = await Promise.all([
+        supabase.from('profiles').select('user_id, name, email, school_id, class_id, has_completed_onboarding, created_at, avatar_id, bio, league').order('created_at', { ascending: false }).limit(500),
+        supabase.from('user_roles').select('user_id, role'),
+        supabase.from('gamification_stats').select('user_id, xp, streak, coins'),
+        supabase.from('school_nodes').select('*').order('node_name'),
+      ]);
 
-      const { data: roles } = await supabase
-        .from('user_roles')
-        .select('user_id, role');
-
-      if (profiles && roles) {
-        const roleMap = new Map(roles.map(r => [r.user_id, r.role]));
-        const merged: UserRecord[] = profiles.map(p => ({
-          ...p,
-          role: roleMap.get(p.user_id) || 'estudante',
-        }));
+      if (profilesRes.data && rolesRes.data) {
+        const roleMap = new Map(rolesRes.data.map(r => [r.user_id, r.role]));
+        const statsMap = new Map(statsRes.data?.map(s => [s.user_id, s]) || []);
+        const merged: UserRecord[] = profilesRes.data.map(p => {
+          const stats = statsMap.get(p.user_id);
+          return {
+            ...p,
+            role: roleMap.get(p.user_id) || 'estudante',
+            xp: stats?.xp ?? 0,
+            streak: stats?.streak ?? 0,
+            coins: stats?.coins ?? 0,
+          };
+        });
         setUsers(merged);
       }
+      if (schoolsRes.data) setSchools(schoolsRes.data);
     } catch (e) {
-      console.error('Error fetching users:', e);
+      console.error('Error fetching data:', e);
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
-  useEffect(() => { fetchUsers(); }, []);
+  useEffect(() => { fetchData(); }, [fetchData]);
 
-  const handleRoleChange = (userId: string, newRole: AppRole) => {
-    setUsers(prev => prev.map(u => u.user_id === userId ? { ...u, role: newRole } : u));
-  };
-
-  // Access guard — after hooks
+  // Access guard
   if (user?.role !== Role.ADMIN_REDE && user?.role !== Role.GESTOR_ESCOLAR) {
     return (
       <div className="flex items-center justify-center min-h-[60vh]">
@@ -190,7 +470,7 @@ const AdminUsers: React.FC = () => {
   const roleStats = ROLE_OPTIONS.map(opt => ({
     ...opt,
     count: users.filter(u => u.role === opt.value).length,
-  })).filter(r => r.count > 0);
+  }));
 
   const onboardingRate = users.length > 0
     ? Math.round((users.filter(u => u.has_completed_onboarding).length / users.length) * 100)
@@ -203,139 +483,187 @@ const AdminUsers: React.FC = () => {
         <div>
           <h1 className="text-2xl font-bold text-foreground font-display flex items-center gap-2">
             <Users className="h-6 w-6 text-primary" />
-            Gestão de Usuários
+            Gestão de Perfis & Acessos
           </h1>
           <p className="text-muted-foreground text-sm mt-1">
-            {users.length} usuários registrados • {onboardingRate}% com onboarding completo
+            {users.length} usuários • {schools.length} escolas • {onboardingRate}% onboarding completo
           </p>
         </div>
-        <Button variant="outline" onClick={fetchUsers} disabled={loading} size="sm">
+        <Button variant="outline" onClick={fetchData} disabled={loading} size="sm">
           <RefreshCw className={`h-4 w-4 mr-2 ${loading ? 'animate-spin' : ''}`} />
           Atualizar
         </Button>
       </div>
 
-      {/* Role Distribution Cards */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-        {roleStats.slice(0, 4).map(role => (
-          <motion.button
-            key={role.value}
-            onClick={() => setFilterRole(filterRole === role.value ? 'all' : role.value)}
-            whileHover={{ scale: 1.02 }}
-            whileTap={{ scale: 0.98 }}
-            className={`p-4 rounded-xl border-2 transition-all text-left ${
-              filterRole === role.value ? 'border-primary bg-primary/5' : 'border-border bg-card hover:border-muted-foreground/40'
-            }`}
-          >
-            <div className="flex items-center justify-between mb-2">
-              <span className={`p-1.5 rounded-lg border ${role.color}`}>{role.icon}</span>
-              <span className="text-2xl font-bold text-foreground">{role.count}</span>
-            </div>
-            <p className="text-xs font-semibold text-muted-foreground truncate">{role.label}</p>
-          </motion.button>
-        ))}
-      </div>
+      {/* Tabs */}
+      <Tabs value={activeTab} onValueChange={setActiveTab}>
+        <TabsList className="grid w-full grid-cols-3">
+          <TabsTrigger value="users" className="flex items-center gap-2">
+            <Users className="h-4 w-4" /> Usuários
+          </TabsTrigger>
+          <TabsTrigger value="schools" className="flex items-center gap-2">
+            <Building2 className="h-4 w-4" /> Escolas
+          </TabsTrigger>
+          <TabsTrigger value="permissions" className="flex items-center gap-2">
+            <Shield className="h-4 w-4" /> Permissões
+          </TabsTrigger>
+        </TabsList>
 
-      {/* Filters Row */}
-      <div className="flex flex-col sm:flex-row gap-3">
-        <div className="relative flex-1">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-          <Input
-            placeholder="Buscar por nome, email ou escola..."
-            value={search}
-            onChange={e => setSearch(e.target.value)}
-            className="pl-9 bg-card"
-          />
-          {search && (
-            <button onClick={() => setSearch('')} className="absolute right-3 top-1/2 -translate-y-1/2">
-              <X className="h-4 w-4 text-muted-foreground hover:text-foreground" />
-            </button>
-          )}
-        </div>
-        <select
-          value={filterRole}
-          onChange={e => setFilterRole(e.target.value as AppRole | 'all')}
-          className="px-3 py-2 rounded-lg border border-border bg-card text-sm text-foreground"
-        >
-          <option value="all">Todos os Papéis</option>
-          {ROLE_OPTIONS.map(r => (
-            <option key={r.value} value={r.value}>{r.label}</option>
-          ))}
-        </select>
-        <select
-          value={filterOnboarding}
-          onChange={e => setFilterOnboarding(e.target.value as 'all' | 'complete' | 'pending')}
-          className="px-3 py-2 rounded-lg border border-border bg-card text-sm text-foreground"
-        >
-          <option value="all">Todos</option>
-          <option value="complete">Onboarding ✓</option>
-          <option value="pending">Pendente</option>
-        </select>
-      </div>
-
-      <p className="text-sm text-muted-foreground">
-        Exibindo <strong className="text-foreground">{filtered.length}</strong> de {users.length} usuários
-      </p>
-
-      {/* User List */}
-      <div className="bg-card rounded-2xl border border-border overflow-hidden">
-        {loading ? (
-          <div className="flex items-center justify-center p-12">
-            <Loader2 className="h-8 w-8 animate-spin text-primary" />
-          </div>
-        ) : filtered.length === 0 ? (
-          <div className="text-center p-12 text-muted-foreground">
-            <Users className="h-8 w-8 mx-auto mb-3 opacity-50" />
-            <p>Nenhum usuário encontrado</p>
-          </div>
-        ) : (
-          <div className="divide-y divide-border">
-            {filtered.map((u, i) => (
-              <motion.div
-                key={u.user_id}
-                initial={{ opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: Math.min(i * 0.02, 0.3) }}
-                className="flex items-center gap-4 p-4 hover:bg-secondary/30 transition-colors"
+        {/* ─── Users Tab ─── */}
+        <TabsContent value="users" className="space-y-6 mt-6">
+          {/* Role Distribution */}
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+            {roleStats.filter(r => r.count > 0).slice(0, 4).map(role => (
+              <motion.button
+                key={role.value}
+                onClick={() => setFilterRole(filterRole === role.value ? 'all' : role.value)}
+                whileHover={{ scale: 1.02 }}
+                whileTap={{ scale: 0.98 }}
+                className={`p-4 rounded-xl border-2 transition-all text-left ${
+                  filterRole === role.value ? 'border-primary bg-primary/5' : 'border-border bg-card hover:border-muted-foreground/40'
+                }`}
               >
-                {/* Avatar */}
-                <div className="h-10 w-10 rounded-xl bg-gradient-to-br from-primary to-accent flex items-center justify-center text-white font-bold text-sm shrink-0 shadow-sm">
-                  {u.name?.charAt(0).toUpperCase() || 'U'}
+                <div className="flex items-center justify-between mb-2">
+                  <span className={`p-1.5 rounded-lg border ${role.color}`}>{role.icon}</span>
+                  <span className="text-2xl font-bold text-foreground">{role.count}</span>
                 </div>
+                <p className="text-xs font-semibold text-muted-foreground truncate">{role.label}</p>
+              </motion.button>
+            ))}
+          </div>
 
-                {/* Info */}
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <p className="font-bold text-foreground text-sm">{u.name}</p>
-                    <RoleBadge role={u.role} />
-                    {!u.has_completed_onboarding && (
-                      <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-yellow-500/10 text-yellow-600 border border-yellow-500/30">
-                        Onboarding Pendente
-                      </span>
-                    )}
+          {/* Filters */}
+          <div className="flex flex-col sm:flex-row gap-3">
+            <div className="relative flex-1">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+              <Input placeholder="Buscar por nome, email ou escola..." value={search} onChange={e => setSearch(e.target.value)} className="pl-9 bg-card" />
+              {search && (
+                <button onClick={() => setSearch('')} className="absolute right-3 top-1/2 -translate-y-1/2">
+                  <X className="h-4 w-4 text-muted-foreground hover:text-foreground" />
+                </button>
+              )}
+            </div>
+            <Select value={filterRole} onValueChange={v => setFilterRole(v as AppRole | 'all')}>
+              <SelectTrigger className="w-[180px]"><SelectValue placeholder="Papel" /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">Todos os Papéis</SelectItem>
+                {ROLE_OPTIONS.map(r => (
+                  <SelectItem key={r.value} value={r.value}>{r.label}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            <Select value={filterOnboarding} onValueChange={v => setFilterOnboarding(v as 'all' | 'complete' | 'pending')}>
+              <SelectTrigger className="w-[160px]"><SelectValue /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">Todos</SelectItem>
+                <SelectItem value="complete">Onboarding ✓</SelectItem>
+                <SelectItem value="pending">Pendente</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+
+          <p className="text-sm text-muted-foreground">
+            <strong className="text-foreground">{filtered.length}</strong> de {users.length} usuários
+          </p>
+
+          {/* User List */}
+          <div className="bg-card rounded-2xl border border-border overflow-hidden">
+            {loading ? (
+              <div className="flex items-center justify-center p-12">
+                <Loader2 className="h-8 w-8 animate-spin text-primary" />
+              </div>
+            ) : filtered.length === 0 ? (
+              <div className="text-center p-12 text-muted-foreground">
+                <Users className="h-8 w-8 mx-auto mb-3 opacity-50" />
+                <p>Nenhum usuário encontrado</p>
+              </div>
+            ) : (
+              <div className="divide-y divide-border">
+                {filtered.map((u, i) => (
+                  <motion.div
+                    key={u.user_id}
+                    initial={{ opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: Math.min(i * 0.015, 0.3) }}
+                    className="flex items-center gap-4 p-4 hover:bg-secondary/30 transition-colors"
+                  >
+                    <div className="h-10 w-10 rounded-xl bg-gradient-to-br from-primary to-accent flex items-center justify-center text-white font-bold text-sm shrink-0 shadow-sm">
+                      {u.name?.charAt(0).toUpperCase() || 'U'}
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <p className="font-bold text-foreground text-sm">{u.name}</p>
+                        <RoleBadge role={u.role} />
+                        {!u.has_completed_onboarding && (
+                          <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-yellow-500/10 text-yellow-600 border border-yellow-500/30">Pendente</span>
+                        )}
+                      </div>
+                      <p className="text-xs text-muted-foreground truncate">{u.email}</p>
+                      <div className="flex items-center gap-3 mt-0.5 text-xs text-muted-foreground">
+                        {u.school_id && <span className="flex items-center gap-1"><School className="h-3 w-3" />{u.school_id}</span>}
+                        <span className="flex items-center gap-1"><Zap className="h-3 w-3 text-xp" />{u.xp?.toLocaleString()} XP</span>
+                      </div>
+                    </div>
+                    <UserDetailModal user={u} schools={schools} onUpdate={fetchData} />
+                  </motion.div>
+                ))}
+              </div>
+            )}
+          </div>
+        </TabsContent>
+
+        {/* ─── Schools Tab ─── */}
+        <TabsContent value="schools" className="mt-6">
+          <SchoolManagement schools={schools} onRefresh={fetchData} />
+        </TabsContent>
+
+        {/* ─── Permissions Tab ─── */}
+        <TabsContent value="permissions" className="mt-6 space-y-6">
+          <div>
+            <h2 className="text-lg font-bold text-foreground flex items-center gap-2 mb-2">
+              <Shield className="h-5 w-5 text-primary" />
+              Matriz de Permissões por Perfil
+            </h2>
+            <p className="text-sm text-muted-foreground mb-6">
+              Visão completa de acessos, ações e módulos disponíveis para cada papel na Rede do Bem-Estar.
+            </p>
+          </div>
+
+          <div className="space-y-4">
+            {ROLE_OPTIONS.map((role, i) => (
+              <motion.div
+                key={role.value}
+                initial={{ opacity: 0, x: -10 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ delay: i * 0.05 }}
+                className="bg-card rounded-xl border border-border p-5"
+              >
+                <div className="flex items-start gap-4">
+                  <div className={`h-12 w-12 rounded-xl flex items-center justify-center shrink-0 border ${role.color}`}>
+                    {React.cloneElement(role.icon as React.ReactElement, { className: 'h-6 w-6' })}
                   </div>
-                  <p className="text-xs text-muted-foreground truncate">{u.email}</p>
-                  {(u.school_id || u.class_id) && (
-                    <p className="text-xs text-muted-foreground flex items-center gap-1 mt-0.5">
-                      <School className="h-3 w-3" />
-                      {u.school_id}{u.class_id && ` • ${u.class_id}`}
-                    </p>
-                  )}
-                </div>
-
-                {/* Role action */}
-                <div className="shrink-0">
-                  <RoleDropdown
-                    userId={u.user_id}
-                    currentRole={u.role}
-                    onRoleChange={handleRoleChange}
-                  />
+                  <div className="flex-1">
+                    <div className="flex items-center gap-2 mb-1">
+                      <h3 className="font-bold text-foreground">{role.label}</h3>
+                      <span className="text-[10px] px-2 py-0.5 rounded-full bg-muted text-muted-foreground font-bold">
+                        {users.filter(u => u.role === role.value).length} usuários
+                      </span>
+                    </div>
+                    <p className="text-xs text-muted-foreground mb-3">{role.description}</p>
+                    <div className="flex flex-wrap gap-1.5">
+                      {role.permissions.map(p => (
+                        <span key={p} className="text-[10px] px-2 py-0.5 rounded-full bg-primary/10 text-primary font-medium border border-primary/20 flex items-center gap-1">
+                          <Check className="h-2.5 w-2.5" /> {p}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
                 </div>
               </motion.div>
             ))}
           </div>
-        )}
-      </div>
+        </TabsContent>
+      </Tabs>
     </div>
   );
 };
