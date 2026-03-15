@@ -43,7 +43,7 @@ export const SeasonNarrativeCard: React.FC = () => {
           </span>
         </div>
         <h3 className="text-lg font-bold text-foreground font-display">
-          {season.chapter_title || phase.title}
+          {season.chapterTitle || phase.title}
         </h3>
         <p className="text-sm text-muted-foreground italic mt-1">"{phase.quote}"</p>
       </div>
