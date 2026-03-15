@@ -39,11 +39,11 @@ export const SeasonNarrativeCard: React.FC = () => {
         <div className="flex items-center gap-2 mb-2">
           <div className="p-1.5 rounded-lg bg-primary/10 text-primary">{phase.icon}</div>
           <span className="text-[10px] font-bold text-primary uppercase tracking-widest">
-            Capítulo {season.chapter_number || 1} — {season.phase}
+            Capítulo {season.chapterNumber || 1} — {season.phase}
           </span>
         </div>
         <h3 className="text-lg font-bold text-foreground font-display">
-          {season.chapter_title || phase.title}
+          {season.chapterTitle || phase.title}
         </h3>
         <p className="text-sm text-muted-foreground italic mt-1">"{phase.quote}"</p>
       </div>
