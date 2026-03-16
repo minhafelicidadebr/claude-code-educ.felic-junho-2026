@@ -131,30 +131,15 @@ export const Auth = () => {
 
     setIsSubmitting(true);
 
-    const schoolNode = schools.find(s => s.school_id === selectedSchool);
-
-    const { error: authError } = await signUp(data.email, data.password, data.name);
+    const { error: authError } = await signUp(data.email, data.password, data.name, {
+      role: selectedRole,
+      school_id: needsSchool ? selectedSchool : null,
+    });
 
     if (authError) {
       setError(getAuthErrorMessage(authError));
       setIsSubmitting(false);
       return;
-    }
-
-    // Update the user metadata with role and school after signup
-    // The trigger will use raw_user_meta_data to set role/school
-    // We need to update via supabase.auth.updateUser since signUp already happened
-    try {
-      await supabase.auth.updateUser({
-        data: {
-          name: data.name,
-          role: selectedRole,
-          school_id: needsSchool ? selectedSchool : null,
-        }
-      });
-    } catch (e) {
-      // Non-critical — the trigger may have already set defaults
-      console.warn('Could not update user metadata:', e);
     }
 
     setSuccess('Conta criada com sucesso! Verifique seu email para confirmar. 🎉');
