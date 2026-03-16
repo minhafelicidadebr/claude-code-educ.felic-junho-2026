@@ -2334,6 +2334,7 @@ const Landing = () => {
       <MethodologySection />
       <LeaguesSection />
       <PermaSection />
+      <RegistrationSection />
       <InstituteSection />
       <CTASection />
       <Footer />
