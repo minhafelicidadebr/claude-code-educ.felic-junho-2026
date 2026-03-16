@@ -191,6 +191,15 @@ export const Auth = () => {
               : 'Comece sua transformação hoje'
             }
           </p>
+          {preselectedRole && mode === 'signup' && ROLE_DISPLAY[preselectedRole] && (
+            <motion.div
+              initial={{ opacity: 0, scale: 0.9 }}
+              animate={{ opacity: 1, scale: 1 }}
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/10 border border-primary/30 text-sm font-medium text-primary"
+            >
+              {ROLE_DISPLAY[preselectedRole]}
+            </motion.div>
+          )}
         </div>
 
         {/* PERMA Icons Row */}
