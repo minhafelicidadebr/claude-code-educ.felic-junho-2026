@@ -7,7 +7,7 @@ import {
   GraduationCap, Home, TrendingUp, CheckCircle, Globe, Award,
   ArrowRight, Quote, Dna, Activity, Lightbulb, Rocket, X,
   Gamepad2, MessageCircle, Camera, Megaphone, HandHeart, Eye,
-  ClipboardCheck, AlertTriangle, LayoutDashboard, FileBarChart,
+  ClipboardCheck, AlertTriangle, LayoutDashboard, FileBarChart, UserPlus,
   Settings, Users2, HomeIcon, Smile, Calendar, Bell, LucideIcon, Instagram
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
