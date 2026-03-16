@@ -1035,7 +1035,13 @@ const ProfilesSection = () => {
 
         {/* Profiles Grid */}
         <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          {profiles.map((profile, index) => (
+          {profiles.map((profile, index) => {
+            const roleParam = profile.key === 'estudantes' ? 'estudante' 
+              : profile.key === 'docentes' ? 'professor_mentor'
+              : profile.key === 'gestao' ? 'gestor_escolar'
+              : 'familia';
+            
+            return (
             <GlowCard key={profile.title} delay={index * 0.1} glowColor={profile.color}>
               <div className="text-center">
                 {/* Icon */}
@@ -1064,20 +1070,32 @@ const ProfilesSection = () => {
                 </span>
 
                 {/* Description */}
-                <p className="text-sm text-muted-foreground mb-6">{profile.description}</p>
+                <p className="text-sm text-muted-foreground mb-4">{profile.description}</p>
 
-                {/* CTA */}
-                <Button 
-                  variant="secondary" 
-                  className="w-full group"
-                  onClick={() => setSelectedProfile(profile.key)}
-                >
-                  VER AÇÕES
-                  <ArrowRight className="ml-2 w-4 h-4 group-hover:translate-x-1 transition-transform" />
-                </Button>
+                {/* Actions */}
+                <div className="space-y-2">
+                  <Button 
+                    variant="secondary" 
+                    className="w-full group"
+                    onClick={() => setSelectedProfile(profile.key)}
+                  >
+                    VER AÇÕES
+                    <ArrowRight className="ml-2 w-4 h-4 group-hover:translate-x-1 transition-transform" />
+                  </Button>
+                  <Link to={`/auth?role=${roleParam}&mode=signup`} className="block">
+                    <Button 
+                      variant="outline"
+                      className="w-full group border-primary/30 hover:bg-primary/10 hover:border-primary/50 text-primary"
+                    >
+                      <UserPlus className="mr-2 w-4 h-4" />
+                      Cadastrar
+                    </Button>
+                  </Link>
+                </div>
               </div>
             </GlowCard>
-          ))}
+            );
+          })}
         </div>
 
         {/* Quote */}
