@@ -543,7 +543,7 @@ const Navigation = () => {
     { label: "O Sistema", href: "#sistema" },
     { label: "Jornada", href: "#jornada" },
     { label: "Perfis", href: "#perfis" },
-    { label: "Ligas", href: "#ligas" },
+    { label: "Cadastro", href: "#cadastro" },
     { label: "Ciência", href: "#ciencia" },
   ];
 
