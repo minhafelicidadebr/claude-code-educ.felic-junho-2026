@@ -54,16 +54,31 @@ const PERMA_ICONS = [
 type AuthMode = 'signin' | 'signup';
 
 export const Auth = () => {
-  const [mode, setMode] = useState<AuthMode>('signin');
+  const navigate = useNavigate();
+  const location = useLocation();
+  const searchParams = new URLSearchParams(location.search);
+  const initialMode = searchParams.get('mode') === 'signup' ? 'signup' : 'signin';
+  const preselectedRole = searchParams.get('role');
+
+  const [mode, setMode] = useState<AuthMode>(initialMode);
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const navigate = useNavigate();
-  const location = useLocation();
   const { signIn, signUp, user, isLoading } = useSupabaseAuth();
+
+  const ROLE_DISPLAY: Record<string, string> = {
+    estudante: '🎓 Estudante',
+    lider_estudantil: '⭐ Líder Estudantil',
+    professor_mentor: '📖 Professor Mentor',
+    gestor_escolar: '📊 Gestor Escolar',
+    familia: '❤️ Família',
+    funcionario: '👤 Funcionário',
+    parceiro: '🌐 Parceiro',
+    admin_rede: '🛡️ Admin',
+  };
 
   // Redirect if already authenticated
   useEffect(() => {
