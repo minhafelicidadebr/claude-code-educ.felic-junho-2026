@@ -2064,6 +2064,112 @@ const InstituteSection = () => {
 };
 
 // ============================================
+// REGISTRATION SECTION - Per-profile signup
+// ============================================
+const RegistrationSection = () => {
+  const roles = [
+    { role: 'estudante', label: 'Estudante', icon: GraduationCap, color: 'perma-p', desc: 'Comece sua jornada de florescimento' },
+    { role: 'professor_mentor', label: 'Professor Mentor', icon: BookOpen, color: 'accent', desc: 'Seja o guardião do clima emocional' },
+    { role: 'gestor_escolar', label: 'Gestor Escolar', icon: BarChart3, color: 'perma-r', desc: 'Gerencie o bem-estar com dados' },
+    { role: 'familia', label: 'Família', icon: Heart, color: 'perma-m', desc: 'Acompanhe o cuidado além da escola' },
+    { role: 'lider_estudantil', label: 'Líder Estudantil', icon: Star, color: 'perma-e', desc: 'Inspire sua turma como embaixador' },
+    { role: 'funcionario', label: 'Funcionário', icon: Users, color: 'primary', desc: 'Participe do ecossistema escolar' },
+  ];
+
+  return (
+    <Section id="cadastro" className="bg-gradient-to-b from-secondary/20 to-background">
+      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="text-center mb-12">
+          <motion.span
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/10 border border-primary/30 text-sm font-medium text-primary mb-6"
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+          >
+            <UserPlus className="w-4 h-4" />
+            CADASTRE-SE GRATUITAMENTE
+          </motion.span>
+          <motion.h2
+            className="text-3xl md:text-4xl lg:text-5xl font-display font-bold mb-4"
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ delay: 0.1 }}
+          >
+            Escolha seu perfil.
+            <span className="block gradient-text-accent">Comece a transformação.</span>
+          </motion.h2>
+          <motion.p
+            className="text-lg text-muted-foreground max-w-2xl mx-auto"
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ delay: 0.2 }}
+          >
+            Selecione o perfil que melhor descreve sua atuação para uma experiência personalizada desde o primeiro acesso.
+          </motion.p>
+        </div>
+
+        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          {roles.map((r, index) => {
+            const colorClasses = {
+              bg: r.color === 'perma-p' ? 'bg-[hsl(var(--perma-p))]/10' : r.color === 'accent' ? 'bg-accent/10' : r.color === 'perma-r' ? 'bg-[hsl(var(--perma-r))]/10' : r.color === 'perma-m' ? 'bg-[hsl(var(--perma-m))]/10' : r.color === 'perma-e' ? 'bg-[hsl(var(--perma-e))]/10' : 'bg-primary/10',
+              text: r.color === 'perma-p' ? 'text-[hsl(var(--perma-p))]' : r.color === 'accent' ? 'text-accent' : r.color === 'perma-r' ? 'text-[hsl(var(--perma-r))]' : r.color === 'perma-m' ? 'text-[hsl(var(--perma-m))]' : r.color === 'perma-e' ? 'text-[hsl(var(--perma-e))]' : 'text-primary',
+              border: r.color === 'perma-p' ? 'border-[hsl(var(--perma-p))]/30' : r.color === 'accent' ? 'border-accent/30' : r.color === 'perma-r' ? 'border-[hsl(var(--perma-r))]/30' : r.color === 'perma-m' ? 'border-[hsl(var(--perma-m))]/30' : r.color === 'perma-e' ? 'border-[hsl(var(--perma-e))]/30' : 'border-primary/30',
+            };
+            
+            return (
+              <motion.div
+                key={r.role}
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: index * 0.08 }}
+              >
+                <Link to={`/auth?role=${r.role}&mode=signup`}>
+                  <div className={cn(
+                    "group relative p-5 rounded-2xl border bg-card/50 backdrop-blur-sm hover:bg-card transition-all duration-300 cursor-pointer",
+                    "hover:shadow-lg hover:-translate-y-1",
+                    colorClasses.border
+                  )}>
+                    <div className="flex items-center gap-4">
+                      <div className={cn("w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0", colorClasses.bg, colorClasses.text)}>
+                        <r.icon className="w-6 h-6" />
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <h3 className="font-bold font-display text-foreground">{r.label}</h3>
+                        <p className="text-xs text-muted-foreground truncate">{r.desc}</p>
+                      </div>
+                      <ArrowRight className={cn("w-5 h-5 opacity-0 group-hover:opacity-100 group-hover:translate-x-1 transition-all", colorClasses.text)} />
+                    </div>
+                  </div>
+                </Link>
+              </motion.div>
+            );
+          })}
+        </div>
+
+        <motion.div
+          className="mt-8 text-center"
+          initial={{ opacity: 0 }}
+          whileInView={{ opacity: 1 }}
+          viewport={{ once: true }}
+          transition={{ delay: 0.5 }}
+        >
+          <p className="text-sm text-muted-foreground mb-3">Já tem uma conta?</p>
+          <Link to="/auth">
+            <Button variant="outline" size="lg" className="group">
+              Fazer Login
+              <ArrowRight className="ml-2 w-4 h-4 group-hover:translate-x-1 transition-transform" />
+            </Button>
+          </Link>
+        </motion.div>
+      </div>
+    </Section>
+  );
+};
+
+// ============================================
 // CTA SECTION
 // ============================================
 const CTASection = () => {
@@ -2108,14 +2214,16 @@ const CTASection = () => {
           viewport={{ once: true }}
           transition={{ delay: 0.3 }}
         >
-          <Link to="/auth">
+          <Link to="/auth?mode=signup">
             <Button size="lg" className="bg-white text-background hover:bg-white/90 text-lg px-8 h-14">
               Cadastrar Escola
             </Button>
           </Link>
-          <Button size="lg" variant="outline" className="text-lg px-8 h-14">
-            Falar com o Instituto
-          </Button>
+          <a href="#cadastro">
+            <Button size="lg" variant="outline" className="text-lg px-8 h-14">
+              Ver Perfis Disponíveis
+            </Button>
+          </a>
         </motion.div>
       </div>
     </Section>
