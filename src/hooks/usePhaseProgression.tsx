@@ -56,7 +56,7 @@ export function usePhaseProgression(schoolId?: string) {
   const advancePhase = useMutation({
     mutationFn: async () => {
       if (!schoolId || !season?.id) throw new Error('Missing data');
-      const { error } = await supabase
+      const { error } = await (supabase as any)
         .from('season_phase_progress' as any)
         .update({
           current_phase: 'educar',
