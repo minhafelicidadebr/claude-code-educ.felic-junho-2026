@@ -98,7 +98,7 @@ const ROLE_CONFIG: Record<Role, {
     welcome: 'Bem-vindo(a), Parceiro(a)!',
     description: 'Como parceiro, você contribui com recursos, workshops e conteúdos para a rede.',
     extras: ['Organização', 'Área de atuação'],
-    steps: ['welcome', 'context', 'avatar', 'complete'],
+    steps: ['welcome', 'consent', 'context', 'avatar', 'complete'],
   },
   [Role.FUNCIONARIO]: {
     icon: <Briefcase className="h-8 w-8" />,
