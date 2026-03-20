@@ -43,11 +43,11 @@ export function useOfflineStatus() {
     for (const action of actions) {
       try {
         if (action.type === 'checkin') {
-          await supabase.from('check_ins').insert(action.data);
+          await supabase.from('check_ins').insert(action.data as any);
         } else if (action.type === 'mission') {
-          await supabase.from('missions_completed').insert(action.data);
+          await supabase.from('missions_completed').insert(action.data as any);
         } else if (action.type === 'diagnostic') {
-          await supabase.from('diagnostic_results').insert(action.data);
+          await supabase.from('diagnostic_results').insert(action.data as any);
         }
       } catch {
         failed.push(action);
