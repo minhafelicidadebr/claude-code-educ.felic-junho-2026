@@ -80,7 +80,7 @@ const ROLE_CONFIG: Record<Role, {
     welcome: 'Acesso de Administrador da Rede!',
     description: 'Você gerencia toda a rede de escolas, configura temporadas e monitora impacto sistêmico.',
     extras: ['Perfil institucional', 'Escopo de atuação'],
-    steps: ['welcome', 'context', 'avatar', 'complete'],
+    steps: ['welcome', 'consent', 'context', 'avatar', 'complete'],
   },
   [Role.FAMILIA]: {
     icon: <HeartHandshake className="h-8 w-8" />,
