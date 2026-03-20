@@ -281,7 +281,7 @@ export const Auth = () => {
                       <label className="text-xs font-bold text-muted-foreground uppercase tracking-wider block">
                         Seu Perfil *
                       </label>
-                      <div className="grid grid-cols-2 gap-2">
+                      <div className="grid grid-cols-2 gap-2 sm:gap-2.5">
                         {ROLE_OPTIONS.map((role) => {
                           const Icon = role.icon;
                           const isSelected = selectedRole === role.value;
