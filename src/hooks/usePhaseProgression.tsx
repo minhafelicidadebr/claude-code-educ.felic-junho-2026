@@ -40,7 +40,7 @@ export function usePhaseProgression(schoolId?: string) {
   const recalculate = useMutation({
     mutationFn: async () => {
       if (!schoolId || !season?.id) throw new Error('Missing school or season');
-      const { error } = await supabase.rpc('calculate_completion_rates', {
+      const { error } = await (supabase.rpc as any)('calculate_completion_rates', {
         p_school_id: schoolId,
         p_season_id: season.id,
       });
