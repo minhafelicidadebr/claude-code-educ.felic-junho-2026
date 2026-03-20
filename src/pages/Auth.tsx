@@ -321,7 +321,7 @@ export const Auth = () => {
 
                     {/* ===== SCHOOL SELECTOR (conditional) ===== */}
                     <AnimatePresence>
-                      {needsSchool && (
+                      {(needsSchool || canCreateSchool) && (
                         <motion.div
                           initial={{ opacity: 0, height: 0 }}
                           animate={{ opacity: 1, height: 'auto' }}
@@ -330,29 +330,72 @@ export const Auth = () => {
                         >
                           <label className="text-xs font-bold text-muted-foreground uppercase tracking-wider block">
                             <School className="inline h-3 w-3 mr-1" />
-                            Escola *
+                            Escola {needsSchool ? '*' : '(opcional)'}
                           </label>
-                          {loadingSchools ? (
-                            <div className="flex items-center gap-2 p-3 text-sm text-muted-foreground">
-                              <Loader2 className="h-4 w-4 animate-spin" /> Carregando escolas...
-                            </div>
-                          ) : schools.length === 0 ? (
-                            <div className="p-3 rounded-lg bg-muted/50 border border-border text-sm text-muted-foreground">
-                              Nenhuma escola cadastrada ainda. Contate o administrador.
-                            </div>
+
+                          {!isCreatingSchool ? (
+                            <>
+                              {loadingSchools ? (
+                                <div className="flex items-center gap-2 p-3 text-sm text-muted-foreground">
+                                  <Loader2 className="h-4 w-4 animate-spin" /> Carregando escolas...
+                                </div>
+                              ) : schools.length === 0 && !canCreateSchool ? (
+                                <div className="p-3 rounded-lg bg-muted/50 border border-border text-sm text-muted-foreground">
+                                  Nenhuma escola cadastrada ainda. Contate o administrador.
+                                </div>
+                              ) : (
+                                <>
+                                  {schools.length > 0 && (
+                                    <Select value={selectedSchool} onValueChange={(v) => { setSelectedSchool(v); setError(null); }}>
+                                      <SelectTrigger className="h-11 sm:h-12 bg-secondary border-border">
+                                        <SelectValue placeholder="Selecione sua escola" />
+                                      </SelectTrigger>
+                                      <SelectContent>
+                                        {schools.map((school) => (
+                                          <SelectItem key={school.school_id} value={school.school_id}>
+                                            {school.node_name}
+                                          </SelectItem>
+                                        ))}
+                                      </SelectContent>
+                                    </Select>
+                                  )}
+                                  {canCreateSchool && (
+                                    <button
+                                      type="button"
+                                      onClick={() => { setIsCreatingSchool(true); setSelectedSchool(''); setError(null); }}
+                                      className="w-full flex items-center justify-center gap-2 p-2.5 rounded-lg border-2 border-dashed border-primary/30 text-primary text-sm font-medium hover:bg-primary/5 hover:border-primary/50 transition-all"
+                                    >
+                                      <School className="h-4 w-4" />
+                                      Cadastrar Nova Escola
+                                    </button>
+                                  )}
+                                </>
+                              )}
+                            </>
                           ) : (
-                            <Select value={selectedSchool} onValueChange={(v) => { setSelectedSchool(v); setError(null); }}>
-                              <SelectTrigger className="h-11 sm:h-12 bg-secondary border-border">
-                                <SelectValue placeholder="Selecione sua escola" />
-                              </SelectTrigger>
-                              <SelectContent>
-                                {schools.map((school) => (
-                                  <SelectItem key={school.school_id} value={school.school_id}>
-                                    {school.node_name}
-                                  </SelectItem>
-                                ))}
-                              </SelectContent>
-                            </Select>
+                            <motion.div
+                              initial={{ opacity: 0, y: -8 }}
+                              animate={{ opacity: 1, y: 0 }}
+                              className="space-y-2"
+                            >
+                              <div className="relative">
+                                <School className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                                <Input
+                                  value={newSchoolName}
+                                  onChange={(e) => setNewSchoolName(e.target.value)}
+                                  placeholder="Nome da nova escola"
+                                  className="h-11 sm:h-12 pl-10 bg-secondary border-border"
+                                  disabled={isSubmitting}
+                                />
+                              </div>
+                              <button
+                                type="button"
+                                onClick={() => { setIsCreatingSchool(false); setNewSchoolName(''); setError(null); }}
+                                className="text-xs text-muted-foreground hover:text-foreground transition-colors"
+                              >
+                                ← Selecionar escola existente
+                              </button>
+                            </motion.div>
                           )}
                         </motion.div>
                       )}
