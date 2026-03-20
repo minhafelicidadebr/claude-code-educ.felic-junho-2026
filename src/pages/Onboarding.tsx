@@ -53,7 +53,7 @@ const ROLE_CONFIG: Record<Role, {
     welcome: 'Você é um catalisador de bem-estar!',
     description: 'Como Líder Estudantil, você inspira sua turma e lidera missões coletivas.',
     extras: ['Escola e turma', 'Área de liderança'],
-    steps: ['welcome', 'context', 'avatar', 'goals', 'complete'],
+    steps: ['welcome', 'consent', 'context', 'avatar', 'goals', 'complete'],
   },
   [Role.PROFESSOR_MENTOR]: {
     icon: <BookOpen className="h-8 w-8" />,
