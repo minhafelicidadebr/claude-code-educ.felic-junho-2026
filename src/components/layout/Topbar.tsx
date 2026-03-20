@@ -5,6 +5,7 @@ import { ROLE_LABELS } from '@/lib/rbac';
 import { LogOut, Zap, Star, Menu } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { NotificationBell } from '@/components/notifications/NotificationBell';
+import { ThemeToggle } from '@/components/layout/ThemeToggle';
 
 export const Topbar: React.FC = () => {
   const { user, signOut } = useSupabaseAuth();
@@ -35,6 +36,9 @@ export const Topbar: React.FC = () => {
             <span className="text-xs font-bold text-level">Lvl {currentLevel.level}</span>
           </div>
         </div>
+
+        {/* Theme Toggle */}
+        <ThemeToggle />
 
         {/* Notification Bell — Realtime */}
         <NotificationBell />

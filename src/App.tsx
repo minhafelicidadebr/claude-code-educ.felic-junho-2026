@@ -7,6 +7,7 @@ import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-route
 
 import { AuthProvider as SupabaseAuthProvider, useSupabaseAuth } from "@/hooks/useAuth";
 import { GamificationProvider } from "@/contexts/GamificationContext";
+import { ThemeProvider } from "@/contexts/ThemeContext";
 import { AppShell } from "@/components/layout/AppShell";
 import { EducationalLoader } from "@/components/layout/EducationalLoader";
 import { OfflineBanner } from "@/components/layout/OfflineBanner";
@@ -147,9 +148,11 @@ const AppWithGamification = () => {
 
 const App = () => (
   <QueryClientProvider client={queryClient}>
-    <SupabaseAuthProvider>
-      <AppWithGamification />
-    </SupabaseAuthProvider>
+    <ThemeProvider>
+      <SupabaseAuthProvider>
+        <AppWithGamification />
+      </SupabaseAuthProvider>
+    </ThemeProvider>
   </QueryClientProvider>
 );
 
