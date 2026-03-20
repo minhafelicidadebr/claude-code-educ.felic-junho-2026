@@ -10,6 +10,7 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Role } from '@/lib/types';
 import { ROLE_LABELS } from '@/lib/rbac';
+import { ConsentStep, ConsentState, isConsentValid } from '@/components/onboarding/ConsentStep';
 import { 
   Sparkles, ChevronRight, ChevronLeft, Check, Loader2,
   Heart, Zap, Target, Users, Brain, Activity, GraduationCap,
@@ -43,7 +44,7 @@ const ROLE_CONFIG: Record<Role, {
     welcome: 'Sua jornada de florescimento começa agora!',
     description: 'Complete missões, check-ins diários e ganhe XP enquanto desenvolve seu bem-estar.',
     extras: ['Escola e turma', 'Metas de bem-estar'],
-    steps: ['welcome', 'context', 'avatar', 'goals', 'complete'],
+    steps: ['welcome', 'consent', 'context', 'avatar', 'goals', 'complete'],
   },
   [Role.LIDER_ESTUDANTIL]: {
     icon: <Star className="h-8 w-8" />,
@@ -52,7 +53,7 @@ const ROLE_CONFIG: Record<Role, {
     welcome: 'Você é um catalisador de bem-estar!',
     description: 'Como Líder Estudantil, você inspira sua turma e lidera missões coletivas.',
     extras: ['Escola e turma', 'Área de liderança'],
-    steps: ['welcome', 'context', 'avatar', 'goals', 'complete'],
+    steps: ['welcome', 'consent', 'context', 'avatar', 'goals', 'complete'],
   },
   [Role.PROFESSOR_MENTOR]: {
     icon: <BookOpen className="h-8 w-8" />,
@@ -61,7 +62,7 @@ const ROLE_CONFIG: Record<Role, {
     welcome: 'Bem-vindo(a), Mentor(a) de Bem-Estar!',
     description: 'Você orienta turmas, valida missões e acompanha o desenvolvimento dos estudantes.',
     extras: ['Escola e disciplinas', 'Turmas que orienta'],
-    steps: ['welcome', 'context', 'avatar', 'pedagogy', 'complete'],
+    steps: ['welcome', 'consent', 'context', 'avatar', 'pedagogy', 'complete'],
   },
   [Role.GESTOR_ESCOLAR]: {
     icon: <Building2 className="h-8 w-8" />,
@@ -70,7 +71,7 @@ const ROLE_CONFIG: Record<Role, {
     welcome: 'Bem-vindo(a), Gestor(a)!',
     description: 'Você monitora o bem-estar da escola inteira, aprova estratégias e acompanha certificações.',
     extras: ['Escola', 'Metas institucionais'],
-    steps: ['welcome', 'context', 'avatar', 'management', 'complete'],
+    steps: ['welcome', 'consent', 'context', 'avatar', 'management', 'complete'],
   },
   [Role.ADMIN_REDE]: {
     icon: <Shield className="h-8 w-8" />,
@@ -79,7 +80,7 @@ const ROLE_CONFIG: Record<Role, {
     welcome: 'Acesso de Administrador da Rede!',
     description: 'Você gerencia toda a rede de escolas, configura temporadas e monitora impacto sistêmico.',
     extras: ['Perfil institucional', 'Escopo de atuação'],
-    steps: ['welcome', 'context', 'avatar', 'complete'],
+    steps: ['welcome', 'consent', 'context', 'avatar', 'complete'],
   },
   [Role.FAMILIA]: {
     icon: <HeartHandshake className="h-8 w-8" />,
@@ -88,7 +89,7 @@ const ROLE_CONFIG: Record<Role, {
     welcome: 'Bem-vindo(a), Família!',
     description: 'Acompanhe o bem-estar do(s) seu(s) filho(s) e participe da comunidade escolar.',
     extras: ['Nome e série do(s) filho(s)', 'Forma de acompanhamento'],
-    steps: ['welcome', 'context', 'avatar', 'family', 'complete'],
+    steps: ['welcome', 'consent', 'context', 'avatar', 'family', 'complete'],
   },
   [Role.PARCEIRO]: {
     icon: <Globe className="h-8 w-8" />,
@@ -97,7 +98,7 @@ const ROLE_CONFIG: Record<Role, {
     welcome: 'Bem-vindo(a), Parceiro(a)!',
     description: 'Como parceiro, você contribui com recursos, workshops e conteúdos para a rede.',
     extras: ['Organização', 'Área de atuação'],
-    steps: ['welcome', 'context', 'avatar', 'complete'],
+    steps: ['welcome', 'consent', 'context', 'avatar', 'complete'],
   },
   [Role.FUNCIONARIO]: {
     icon: <Briefcase className="h-8 w-8" />,
@@ -106,7 +107,7 @@ const ROLE_CONFIG: Record<Role, {
     welcome: 'Bem-vindo(a) à equipe!',
     description: 'Como funcionário, você faz parte do ecossistema de bem-estar da escola.',
     extras: ['Escola e função', 'Área de atuação'],
-    steps: ['welcome', 'context', 'avatar', 'complete'],
+    steps: ['welcome', 'consent', 'context', 'avatar', 'complete'],
   },
 };
 
@@ -170,6 +171,13 @@ export const Onboarding = () => {
     organization: '',
     function: '',
   });
+  const [consents, setConsents] = useState<ConsentState>({
+    perma_data: false,
+    school_aggregated: false,
+    ai_mentor: false,
+    research: false,
+    copsoq: false,
+  });
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const currentStep = steps[currentStepIndex];
@@ -199,12 +207,19 @@ export const Onboarding = () => {
       if (contextData.function) bioLines.push(`Função: ${contextData.function}`);
       if (contextData.bio) bioLines.push(contextData.bio);
 
+      const consentPayload = {
+        ...consents,
+        consented_at: new Date().toISOString(),
+        version: '1.0',
+      };
+
       await updateProfile({
         avatar_id: selectedAvatar || 'avatar-star',
         has_completed_onboarding: true,
         school_id: contextData.school || null,
         class_id: contextData.classRoom || null,
         bio: bioLines.join(' | ') || null,
+        consents: consentPayload,
       });
       navigate('/dashboard', { replace: true });
     } catch (error) {
@@ -224,6 +239,7 @@ export const Onboarding = () => {
     switch (currentStep) {
       case 'avatar': return !!selectedAvatar;
       case 'goals': return selectedGoals.length >= 1;
+      case 'consent': return isConsentValid(consents, role);
       default: return true;
     }
   };
@@ -325,6 +341,11 @@ export const Onboarding = () => {
                   <p className="text-xp font-bold">🎁 Complete o onboarding e ganhe +100 XP de Boas-Vindas!</p>
                 </motion.div>
               </motion.div>
+            )}
+
+            {/* ── STEP: CONSENT (LGPD) ── */}
+            {currentStep === 'consent' && (
+              <ConsentStep role={role} consents={consents} onChange={setConsents} />
             )}
 
             {/* ── STEP: CONTEXT (escola, turma, bio…) ── */}
