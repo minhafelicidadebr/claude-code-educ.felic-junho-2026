@@ -443,6 +443,65 @@ export type Database = {
         }
         Relationships: []
       }
+      embaixadoria_assignments: {
+        Row: {
+          approved_at: string | null
+          approved_by: string | null
+          assigned_at: string | null
+          created_at: string | null
+          id: string
+          modulo_id: number
+          school_id: string
+          season_id: string | null
+          status: string
+          token_trade_requested_at: string | null
+          token_traded_with: string | null
+          token_used: boolean | null
+          turma_id: string
+          updated_at: string | null
+        }
+        Insert: {
+          approved_at?: string | null
+          approved_by?: string | null
+          assigned_at?: string | null
+          created_at?: string | null
+          id?: string
+          modulo_id: number
+          school_id: string
+          season_id?: string | null
+          status?: string
+          token_trade_requested_at?: string | null
+          token_traded_with?: string | null
+          token_used?: boolean | null
+          turma_id: string
+          updated_at?: string | null
+        }
+        Update: {
+          approved_at?: string | null
+          approved_by?: string | null
+          assigned_at?: string | null
+          created_at?: string | null
+          id?: string
+          modulo_id?: number
+          school_id?: string
+          season_id?: string | null
+          status?: string
+          token_trade_requested_at?: string | null
+          token_traded_with?: string | null
+          token_used?: boolean | null
+          turma_id?: string
+          updated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "embaixadoria_assignments_season_id_fkey"
+            columns: ["season_id"]
+            isOneToOne: false
+            referencedRelation: "seasons"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       embaixadoria_content: {
         Row: {
           content_body: string | null
@@ -520,6 +579,74 @@ export type Database = {
             columns: ["team_id"]
             isOneToOne: false
             referencedRelation: "class_teams"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      embaixadoria_submissions: {
+        Row: {
+          arquivo_url: string | null
+          assignment_id: string
+          created_at: string | null
+          created_by: string
+          desafio_duracao: number | null
+          desafio_titulo: string | null
+          descricao: string | null
+          evidencias_urls: Json | null
+          guia_url: string | null
+          id: string
+          reviewed_at: string | null
+          reviewed_by: string | null
+          status: string
+          tipo_conteudo: string
+          titulo: string
+          updated_at: string | null
+          xp_earned: number | null
+        }
+        Insert: {
+          arquivo_url?: string | null
+          assignment_id: string
+          created_at?: string | null
+          created_by: string
+          desafio_duracao?: number | null
+          desafio_titulo?: string | null
+          descricao?: string | null
+          evidencias_urls?: Json | null
+          guia_url?: string | null
+          id?: string
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: string
+          tipo_conteudo: string
+          titulo: string
+          updated_at?: string | null
+          xp_earned?: number | null
+        }
+        Update: {
+          arquivo_url?: string | null
+          assignment_id?: string
+          created_at?: string | null
+          created_by?: string
+          desafio_duracao?: number | null
+          desafio_titulo?: string | null
+          descricao?: string | null
+          evidencias_urls?: Json | null
+          guia_url?: string | null
+          id?: string
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: string
+          tipo_conteudo?: string
+          titulo?: string
+          updated_at?: string | null
+          xp_earned?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "embaixadoria_submissions_assignment_id_fkey"
+            columns: ["assignment_id"]
+            isOneToOne: false
+            referencedRelation: "embaixadoria_assignments"
             referencedColumns: ["id"]
           },
         ]
@@ -1086,6 +1213,50 @@ export type Database = {
         }
         Relationships: []
       }
+      prova_rede_progress: {
+        Row: {
+          assignment_id: string | null
+          consumed_at: string | null
+          evidencia_notes: string | null
+          evidencia_url: string | null
+          id: string
+          pratica_executada: boolean | null
+          turma_id: string
+          user_id: string
+          xp_earned: number | null
+        }
+        Insert: {
+          assignment_id?: string | null
+          consumed_at?: string | null
+          evidencia_notes?: string | null
+          evidencia_url?: string | null
+          id?: string
+          pratica_executada?: boolean | null
+          turma_id: string
+          user_id: string
+          xp_earned?: number | null
+        }
+        Update: {
+          assignment_id?: string | null
+          consumed_at?: string | null
+          evidencia_notes?: string | null
+          evidencia_url?: string | null
+          id?: string
+          pratica_executada?: boolean | null
+          turma_id?: string
+          user_id?: string
+          xp_earned?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "prova_rede_progress_assignment_id_fkey"
+            columns: ["assignment_id"]
+            isOneToOne: false
+            referencedRelation: "embaixadoria_assignments"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       school_nodes: {
         Row: {
           certification_level: string | null
@@ -1118,6 +1289,56 @@ export type Database = {
           updated_at?: string
         }
         Relationships: []
+      }
+      season_phase_progress: {
+        Row: {
+          advanced_at: string | null
+          advanced_by: string | null
+          can_advance_to_educar: boolean | null
+          created_at: string | null
+          current_phase: string
+          id: string
+          school_id: string
+          season_id: string | null
+          student_completion_rate: number | null
+          teacher_completion_rate: number | null
+          updated_at: string | null
+        }
+        Insert: {
+          advanced_at?: string | null
+          advanced_by?: string | null
+          can_advance_to_educar?: boolean | null
+          created_at?: string | null
+          current_phase?: string
+          id?: string
+          school_id: string
+          season_id?: string | null
+          student_completion_rate?: number | null
+          teacher_completion_rate?: number | null
+          updated_at?: string | null
+        }
+        Update: {
+          advanced_at?: string | null
+          advanced_by?: string | null
+          can_advance_to_educar?: boolean | null
+          created_at?: string | null
+          current_phase?: string
+          id?: string
+          school_id?: string
+          season_id?: string | null
+          student_completion_rate?: number | null
+          teacher_completion_rate?: number | null
+          updated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "season_phase_progress_season_id_fkey"
+            columns: ["season_id"]
+            isOneToOne: false
+            referencedRelation: "seasons"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       seasons: {
         Row: {
@@ -1347,6 +1568,10 @@ export type Database = {
     Functions: {
       award_badge_if_not_exists: {
         Args: { p_badge_id: string; p_user_id: string }
+        Returns: undefined
+      }
+      calculate_completion_rates: {
+        Args: { p_school_id: string; p_season_id: string }
         Returns: undefined
       }
       get_class_dashboard_stats: {
