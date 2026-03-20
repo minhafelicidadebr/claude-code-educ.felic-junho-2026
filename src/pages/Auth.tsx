@@ -33,12 +33,13 @@ const PERMA_ICONS = [
 ];
 
 const ROLE_OPTIONS = [
-  { value: 'estudante', label: 'Estudante', icon: GraduationCap, emoji: '🎓', description: 'Aluno participante da jornada', requiresSchool: true },
-  { value: 'lider_estudantil', label: 'Líder Estudantil', icon: Star, emoji: '⭐', description: 'Embaixador do bem-estar na turma', requiresSchool: true },
-  { value: 'professor_mentor', label: 'Professor Mentor', icon: BookOpen, emoji: '📖', description: 'Guardião do clima emocional', requiresSchool: true },
-  { value: 'gestor_escolar', label: 'Gestor Escolar', icon: BarChart3, emoji: '📊', description: 'Arquiteto da cultura escolar', requiresSchool: true },
-  { value: 'familia', label: 'Família', icon: Home, emoji: '❤️', description: 'Suporte na jornada do estudante', requiresSchool: false },
-  { value: 'funcionario', label: 'Funcionário', icon: Briefcase, emoji: '👤', description: 'Colaborador da comunidade escolar', requiresSchool: true },
+  { value: 'admin_rede', label: 'Administrador', icon: Shield, emoji: '🛡️', description: 'Gerencia toda a rede escolar', requiresSchool: false, canCreateSchool: true },
+  { value: 'gestor_escolar', label: 'Gestor Escolar', icon: BarChart3, emoji: '📊', description: 'Arquiteto da cultura escolar', requiresSchool: true, canCreateSchool: true },
+  { value: 'professor_mentor', label: 'Professor Mentor', icon: BookOpen, emoji: '📖', description: 'Guardião do clima emocional', requiresSchool: true, canCreateSchool: false },
+  { value: 'estudante', label: 'Estudante', icon: GraduationCap, emoji: '🎓', description: 'Aluno participante da jornada', requiresSchool: true, canCreateSchool: false },
+  { value: 'lider_estudantil', label: 'Líder Estudantil', icon: Star, emoji: '⭐', description: 'Embaixador do bem-estar na turma', requiresSchool: true, canCreateSchool: false },
+  { value: 'familia', label: 'Família', icon: Home, emoji: '❤️', description: 'Suporte na jornada do estudante', requiresSchool: false, canCreateSchool: false },
+  { value: 'funcionario', label: 'Funcionário', icon: Briefcase, emoji: '👤', description: 'Colaborador da comunidade escolar', requiresSchool: true, canCreateSchool: false },
 ];
 
 type AuthMode = 'signin' | 'signup';
@@ -66,11 +67,14 @@ export const Auth = () => {
   const [selectedSchool, setSelectedSchool] = useState('');
   const [schools, setSchools] = useState<SchoolNode[]>([]);
   const [loadingSchools, setLoadingSchools] = useState(false);
+  const [isCreatingSchool, setIsCreatingSchool] = useState(false);
+  const [newSchoolName, setNewSchoolName] = useState('');
 
   const { signIn, signUp, user, isLoading } = useSupabaseAuth();
 
   const currentRoleOption = ROLE_OPTIONS.find(r => r.value === selectedRole);
   const needsSchool = currentRoleOption?.requiresSchool ?? false;
+  const canCreateSchool = currentRoleOption?.canCreateSchool ?? false;
 
   // Fetch schools
   useEffect(() => {
@@ -124,17 +128,27 @@ export const Auth = () => {
       setError('Selecione seu perfil para continuar.');
       return;
     }
-    if (needsSchool && !selectedSchool) {
+    if (needsSchool && !selectedSchool && !isCreatingSchool) {
       setError('Selecione sua escola para continuar.');
+      return;
+    }
+    if (isCreatingSchool && !newSchoolName.trim()) {
+      setError('Digite o nome da escola para continuar.');
       return;
     }
 
     setIsSubmitting(true);
 
-    const { error: authError } = await signUp(data.email, data.password, data.name, {
+    const metadata: Record<string, any> = {
       role: selectedRole,
-      school_id: needsSchool ? selectedSchool : null,
-    });
+      school_id: (!isCreatingSchool && needsSchool) ? selectedSchool : null,
+    };
+
+    if (isCreatingSchool && newSchoolName.trim()) {
+      metadata.new_school_name = newSchoolName.trim();
+    }
+
+    const { error: authError } = await signUp(data.email, data.password, data.name, metadata);
 
     if (authError) {
       setError(getAuthErrorMessage(authError));
@@ -267,7 +281,7 @@ export const Auth = () => {
                       <label className="text-xs font-bold text-muted-foreground uppercase tracking-wider block">
                         Seu Perfil *
                       </label>
-                      <div className="grid grid-cols-2 gap-2">
+                      <div className="grid grid-cols-2 gap-2 sm:gap-2.5">
                         {ROLE_OPTIONS.map((role) => {
                           const Icon = role.icon;
                           const isSelected = selectedRole === role.value;
@@ -278,6 +292,8 @@ export const Auth = () => {
                               onClick={() => {
                                 setSelectedRole(role.value);
                                 setSelectedSchool('');
+                                setIsCreatingSchool(false);
+                                setNewSchoolName('');
                                 setError(null);
                               }}
                               className={`flex items-center gap-2 p-3 rounded-xl border-2 text-left transition-all ${
@@ -307,7 +323,7 @@ export const Auth = () => {
 
                     {/* ===== SCHOOL SELECTOR (conditional) ===== */}
                     <AnimatePresence>
-                      {needsSchool && (
+                      {(needsSchool || canCreateSchool) && (
                         <motion.div
                           initial={{ opacity: 0, height: 0 }}
                           animate={{ opacity: 1, height: 'auto' }}
@@ -316,29 +332,72 @@ export const Auth = () => {
                         >
                           <label className="text-xs font-bold text-muted-foreground uppercase tracking-wider block">
                             <School className="inline h-3 w-3 mr-1" />
-                            Escola *
+                            Escola {needsSchool ? '*' : '(opcional)'}
                           </label>
-                          {loadingSchools ? (
-                            <div className="flex items-center gap-2 p-3 text-sm text-muted-foreground">
-                              <Loader2 className="h-4 w-4 animate-spin" /> Carregando escolas...
-                            </div>
-                          ) : schools.length === 0 ? (
-                            <div className="p-3 rounded-lg bg-muted/50 border border-border text-sm text-muted-foreground">
-                              Nenhuma escola cadastrada ainda. Contate o administrador.
-                            </div>
+
+                          {!isCreatingSchool ? (
+                            <>
+                              {loadingSchools ? (
+                                <div className="flex items-center gap-2 p-3 text-sm text-muted-foreground">
+                                  <Loader2 className="h-4 w-4 animate-spin" /> Carregando escolas...
+                                </div>
+                              ) : schools.length === 0 && !canCreateSchool ? (
+                                <div className="p-3 rounded-lg bg-muted/50 border border-border text-sm text-muted-foreground">
+                                  Nenhuma escola cadastrada ainda. Contate o administrador.
+                                </div>
+                              ) : (
+                                <>
+                                  {schools.length > 0 && (
+                                    <Select value={selectedSchool} onValueChange={(v) => { setSelectedSchool(v); setError(null); }}>
+                                      <SelectTrigger className="h-11 sm:h-12 bg-secondary border-border">
+                                        <SelectValue placeholder="Selecione sua escola" />
+                                      </SelectTrigger>
+                                      <SelectContent>
+                                        {schools.map((school) => (
+                                          <SelectItem key={school.school_id} value={school.school_id}>
+                                            {school.node_name}
+                                          </SelectItem>
+                                        ))}
+                                      </SelectContent>
+                                    </Select>
+                                  )}
+                                  {canCreateSchool && (
+                                    <button
+                                      type="button"
+                                      onClick={() => { setIsCreatingSchool(true); setSelectedSchool(''); setError(null); }}
+                                      className="w-full flex items-center justify-center gap-2 p-2.5 rounded-lg border-2 border-dashed border-primary/30 text-primary text-sm font-medium hover:bg-primary/5 hover:border-primary/50 transition-all"
+                                    >
+                                      <School className="h-4 w-4" />
+                                      Cadastrar Nova Escola
+                                    </button>
+                                  )}
+                                </>
+                              )}
+                            </>
                           ) : (
-                            <Select value={selectedSchool} onValueChange={(v) => { setSelectedSchool(v); setError(null); }}>
-                              <SelectTrigger className="h-11 sm:h-12 bg-secondary border-border">
-                                <SelectValue placeholder="Selecione sua escola" />
-                              </SelectTrigger>
-                              <SelectContent>
-                                {schools.map((school) => (
-                                  <SelectItem key={school.school_id} value={school.school_id}>
-                                    {school.node_name}
-                                  </SelectItem>
-                                ))}
-                              </SelectContent>
-                            </Select>
+                            <motion.div
+                              initial={{ opacity: 0, y: -8 }}
+                              animate={{ opacity: 1, y: 0 }}
+                              className="space-y-2"
+                            >
+                              <div className="relative">
+                                <School className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                                <Input
+                                  value={newSchoolName}
+                                  onChange={(e) => setNewSchoolName(e.target.value)}
+                                  placeholder="Nome da nova escola"
+                                  className="h-11 sm:h-12 pl-10 bg-secondary border-border"
+                                  disabled={isSubmitting}
+                                />
+                              </div>
+                              <button
+                                type="button"
+                                onClick={() => { setIsCreatingSchool(false); setNewSchoolName(''); setError(null); }}
+                                className="text-xs text-muted-foreground hover:text-foreground transition-colors"
+                              >
+                                ← Selecionar escola existente
+                              </button>
+                            </motion.div>
                           )}
                         </motion.div>
                       )}
@@ -416,7 +475,13 @@ export const Auth = () => {
                         <span>{currentRoleOption.emoji}</span>
                         <span className="text-muted-foreground">Cadastrando como</span>
                         <span className="font-semibold text-primary">{currentRoleOption.label}</span>
-                        {selectedSchool && (
+                        {isCreatingSchool && newSchoolName && (
+                          <>
+                            <span className="text-muted-foreground">· Nova escola:</span>
+                            <span className="font-semibold text-foreground truncate">{newSchoolName}</span>
+                          </>
+                        )}
+                        {!isCreatingSchool && selectedSchool && (
                           <>
                             <span className="text-muted-foreground">em</span>
                             <span className="font-semibold text-foreground truncate">
