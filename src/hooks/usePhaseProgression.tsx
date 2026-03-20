@@ -29,7 +29,7 @@ export function usePhaseProgression(schoolId?: string) {
         .select('*')
         .eq('school_id', schoolId)
         .eq('season_id', season.id)
-        .maybeSingle();
+        .maybeSingle() as any;
       if (error) throw error;
       return data as PhaseProgress | null;
     },
