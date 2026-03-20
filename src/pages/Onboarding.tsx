@@ -89,7 +89,7 @@ const ROLE_CONFIG: Record<Role, {
     welcome: 'Bem-vindo(a), Família!',
     description: 'Acompanhe o bem-estar do(s) seu(s) filho(s) e participe da comunidade escolar.',
     extras: ['Nome e série do(s) filho(s)', 'Forma de acompanhamento'],
-    steps: ['welcome', 'context', 'avatar', 'family', 'complete'],
+    steps: ['welcome', 'consent', 'context', 'avatar', 'family', 'complete'],
   },
   [Role.PARCEIRO]: {
     icon: <Globe className="h-8 w-8" />,
