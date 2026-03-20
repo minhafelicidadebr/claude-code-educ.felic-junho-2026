@@ -239,6 +239,7 @@ export const Onboarding = () => {
     switch (currentStep) {
       case 'avatar': return !!selectedAvatar;
       case 'goals': return selectedGoals.length >= 1;
+      case 'consent': return isConsentValid(consents, role);
       default: return true;
     }
   };
