@@ -33,12 +33,13 @@ const PERMA_ICONS = [
 ];
 
 const ROLE_OPTIONS = [
-  { value: 'estudante', label: 'Estudante', icon: GraduationCap, emoji: '🎓', description: 'Aluno participante da jornada', requiresSchool: true },
-  { value: 'lider_estudantil', label: 'Líder Estudantil', icon: Star, emoji: '⭐', description: 'Embaixador do bem-estar na turma', requiresSchool: true },
-  { value: 'professor_mentor', label: 'Professor Mentor', icon: BookOpen, emoji: '📖', description: 'Guardião do clima emocional', requiresSchool: true },
-  { value: 'gestor_escolar', label: 'Gestor Escolar', icon: BarChart3, emoji: '📊', description: 'Arquiteto da cultura escolar', requiresSchool: true },
-  { value: 'familia', label: 'Família', icon: Home, emoji: '❤️', description: 'Suporte na jornada do estudante', requiresSchool: false },
-  { value: 'funcionario', label: 'Funcionário', icon: Briefcase, emoji: '👤', description: 'Colaborador da comunidade escolar', requiresSchool: true },
+  { value: 'admin_rede', label: 'Administrador', icon: Shield, emoji: '🛡️', description: 'Gerencia toda a rede escolar', requiresSchool: false, canCreateSchool: true },
+  { value: 'gestor_escolar', label: 'Gestor Escolar', icon: BarChart3, emoji: '📊', description: 'Arquiteto da cultura escolar', requiresSchool: true, canCreateSchool: true },
+  { value: 'professor_mentor', label: 'Professor Mentor', icon: BookOpen, emoji: '📖', description: 'Guardião do clima emocional', requiresSchool: true, canCreateSchool: false },
+  { value: 'estudante', label: 'Estudante', icon: GraduationCap, emoji: '🎓', description: 'Aluno participante da jornada', requiresSchool: true, canCreateSchool: false },
+  { value: 'lider_estudantil', label: 'Líder Estudantil', icon: Star, emoji: '⭐', description: 'Embaixador do bem-estar na turma', requiresSchool: true, canCreateSchool: false },
+  { value: 'familia', label: 'Família', icon: Home, emoji: '❤️', description: 'Suporte na jornada do estudante', requiresSchool: false, canCreateSchool: false },
+  { value: 'funcionario', label: 'Funcionário', icon: Briefcase, emoji: '👤', description: 'Colaborador da comunidade escolar', requiresSchool: true, canCreateSchool: false },
 ];
 
 type AuthMode = 'signin' | 'signup';
