@@ -292,6 +292,8 @@ export const Auth = () => {
                               onClick={() => {
                                 setSelectedRole(role.value);
                                 setSelectedSchool('');
+                                setIsCreatingSchool(false);
+                                setNewSchoolName('');
                                 setError(null);
                               }}
                               className={`flex items-center gap-2 p-3 rounded-xl border-2 text-left transition-all ${
