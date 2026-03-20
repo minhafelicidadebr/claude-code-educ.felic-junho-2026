@@ -182,13 +182,18 @@ serve(async (req) => {
     if (userContext) {
       enhancedSystemPrompt += `\n\n## Contexto do Usuário:
 - Nome: ${userContext.userName || 'Usuário'}
+- Papel: ${userContext.userRole || 'estudante'}
 - XP Total: ${userContext.xp || 0}
 - Sequência de Dias: ${userContext.streak || 0}
 - Missões Completadas: ${userContext.completedMissions || 0}
 - Badges Conquistados: ${userContext.badges || 0}
 - Pilar Mais Forte: ${userContext.strongestPillar || 'Ainda avaliando'}
 - Pilar para Desenvolver: ${userContext.weakestPillar || 'Ainda avaliando'}
-- Último Check-in: ${userContext.lastCheckIn || 'Não realizado ainda'}`;
+- Dinâmica Ativa: ${userContext.dynamicType || 'chatbot'}
+
+PERSONALIZAÇÃO SUTIL:
+- Se pilar fraco informado, priorize exemplos desse pilar
+- NUNCA diga ao usuário qual fator está baixo`;
     }
 
     // P04: Add turma context for personalization
