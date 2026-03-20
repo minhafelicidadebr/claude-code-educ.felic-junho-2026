@@ -128,17 +128,27 @@ export const Auth = () => {
       setError('Selecione seu perfil para continuar.');
       return;
     }
-    if (needsSchool && !selectedSchool) {
+    if (needsSchool && !selectedSchool && !isCreatingSchool) {
       setError('Selecione sua escola para continuar.');
+      return;
+    }
+    if (isCreatingSchool && !newSchoolName.trim()) {
+      setError('Digite o nome da escola para continuar.');
       return;
     }
 
     setIsSubmitting(true);
 
-    const { error: authError } = await signUp(data.email, data.password, data.name, {
+    const metadata: Record<string, any> = {
       role: selectedRole,
-      school_id: needsSchool ? selectedSchool : null,
-    });
+      school_id: (!isCreatingSchool && needsSchool) ? selectedSchool : null,
+    };
+
+    if (isCreatingSchool && newSchoolName.trim()) {
+      metadata.new_school_name = newSchoolName.trim();
+    }
+
+    const { error: authError } = await signUp(data.email, data.password, data.name, metadata);
 
     if (authError) {
       setError(getAuthErrorMessage(authError));
