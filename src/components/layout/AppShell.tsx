@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Sidebar } from './Sidebar';
 import { Topbar } from './Topbar';
 import { BottomNav } from './BottomNav';
+import { AppFooter } from './AppFooter';
 import { AccessibilityProvider } from '@/contexts/AccessibilityContext';
 import { AccessibilityPanel } from '@/components/accessibility/AccessibilityPanel';
 import { Accessibility } from 'lucide-react';
@@ -15,21 +16,26 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
 
   return (
     <AccessibilityProvider>
-      <div className="min-h-screen flex text-foreground bg-background">
+      <div className="min-h-screen flex flex-col text-foreground bg-background">
         {/* Skip to content link */}
         <a href="#main-content" className="skip-link">
           Pular para o conteúdo principal
         </a>
 
-        <Sidebar />
-        <div className="flex-1 flex flex-col md:pl-64 transition-all duration-200">
-          <Topbar />
-          <main id="main-content" role="main" className="flex-1 p-4 md:p-6 overflow-x-hidden mb-20 md:mb-0">
-            <div className="max-w-7xl mx-auto w-full">
-              {children}
+        <div className="flex flex-1">
+          <Sidebar />
+          <div className="flex-1 flex flex-col md:pl-64 transition-all duration-200">
+            <Topbar />
+            <main id="main-content" role="main" className="flex-1 p-4 md:p-6 overflow-x-hidden mb-20 md:mb-0">
+              <div className="max-w-7xl mx-auto w-full">
+                {children}
+              </div>
+            </main>
+            <div className="hidden md:block">
+              <AppFooter />
             </div>
-          </main>
-          <BottomNav />
+            <BottomNav />
+          </div>
         </div>
 
         {/* Accessibility FAB */}
