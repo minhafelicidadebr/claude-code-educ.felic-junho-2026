@@ -343,6 +343,11 @@ export const Onboarding = () => {
               </motion.div>
             )}
 
+            {/* ── STEP: CONSENT (LGPD) ── */}
+            {currentStep === 'consent' && (
+              <ConsentStep role={role} consents={consents} onChange={setConsents} />
+            )}
+
             {/* ── STEP: CONTEXT (escola, turma, bio…) ── */}
             {currentStep === 'context' && (
               <motion.div
