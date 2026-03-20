@@ -44,7 +44,7 @@ const ROLE_CONFIG: Record<Role, {
     welcome: 'Sua jornada de florescimento começa agora!',
     description: 'Complete missões, check-ins diários e ganhe XP enquanto desenvolve seu bem-estar.',
     extras: ['Escola e turma', 'Metas de bem-estar'],
-    steps: ['welcome', 'context', 'avatar', 'goals', 'complete'],
+    steps: ['welcome', 'consent', 'context', 'avatar', 'goals', 'complete'],
   },
   [Role.LIDER_ESTUDANTIL]: {
     icon: <Star className="h-8 w-8" />,
