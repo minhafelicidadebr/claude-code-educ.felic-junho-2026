@@ -71,7 +71,7 @@ const ROLE_CONFIG: Record<Role, {
     welcome: 'Bem-vindo(a), Gestor(a)!',
     description: 'Você monitora o bem-estar da escola inteira, aprova estratégias e acompanha certificações.',
     extras: ['Escola', 'Metas institucionais'],
-    steps: ['welcome', 'context', 'avatar', 'management', 'complete'],
+    steps: ['welcome', 'consent', 'context', 'avatar', 'management', 'complete'],
   },
   [Role.ADMIN_REDE]: {
     icon: <Shield className="h-8 w-8" />,
