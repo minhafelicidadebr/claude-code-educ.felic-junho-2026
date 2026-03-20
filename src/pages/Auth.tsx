@@ -67,6 +67,8 @@ export const Auth = () => {
   const [selectedSchool, setSelectedSchool] = useState('');
   const [schools, setSchools] = useState<SchoolNode[]>([]);
   const [loadingSchools, setLoadingSchools] = useState(false);
+  const [isCreatingSchool, setIsCreatingSchool] = useState(false);
+  const [newSchoolName, setNewSchoolName] = useState('');
 
   const { signIn, signUp, user, isLoading } = useSupabaseAuth();
 
