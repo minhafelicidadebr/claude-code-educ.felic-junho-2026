@@ -12,6 +12,7 @@ import { AppShell } from "@/components/layout/AppShell";
 import { EducationalLoader } from "@/components/layout/EducationalLoader";
 import { OfflineBanner } from "@/components/layout/OfflineBanner";
 import { Loader2 } from "lucide-react";
+import { Role } from "@/lib/types";
 
 // Lazy-loaded pages
 import {
@@ -38,6 +39,13 @@ const LoadingScreen = () => (
   </div>
 );
 
+const getAuthenticatedHome = (user: ReturnType<typeof useSupabaseAuth>["user"]) => {
+  if (!user) return "/auth";
+  if (user.role === Role.ADMIN_REDE) return "/admin/usuarios";
+  if (!user.hasCompletedOnboarding) return "/onboarding";
+  return "/dashboard";
+};
+
 // Protected Route Wrapper
 const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
   const { user, isLoading } = useSupabaseAuth();
@@ -45,7 +53,7 @@ const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
   
   if (isLoading) return <LoadingScreen />;
   if (!user) return <Navigate to="/auth" state={{ from: location }} replace />;
-  if (!user.hasCompletedOnboarding && location.pathname !== '/onboarding') {
+  if (user.role !== Role.ADMIN_REDE && !user.hasCompletedOnboarding && location.pathname !== '/onboarding') {
     return <Navigate to="/onboarding" replace />;
   }
 
@@ -57,7 +65,7 @@ const OnboardingRoute = ({ children }: { children: React.ReactNode }) => {
   const { user, isLoading } = useSupabaseAuth();
   if (isLoading) return <LoadingScreen />;
   if (!user) return <Navigate to="/auth" replace />;
-  if (user.hasCompletedOnboarding) return <Navigate to="/dashboard" replace />;
+  if (user.role === Role.ADMIN_REDE || user.hasCompletedOnboarding) return <Navigate to={getAuthenticatedHome(user)} replace />;
   return <>{children}</>;
 };
 
@@ -66,8 +74,7 @@ const PublicRoute = ({ children }: { children: React.ReactNode }) => {
   const { user, isLoading } = useSupabaseAuth();
   if (isLoading) return <LoadingScreen />;
   if (user) {
-    if (!user.hasCompletedOnboarding) return <Navigate to="/onboarding" replace />;
-    return <Navigate to="/dashboard" replace />;
+    return <Navigate to={getAuthenticatedHome(user)} replace />;
   }
   return <>{children}</>;
 };

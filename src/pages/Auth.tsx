@@ -118,6 +118,7 @@ export const Auth = () => {
       return;
     }
     setSuccess('Login realizado com sucesso! Redirecionando...');
+    setIsSubmitting(false);
   };
 
   const handleSignUp = async (data: SignUpFormData) => {
