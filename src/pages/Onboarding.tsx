@@ -107,7 +107,7 @@ const ROLE_CONFIG: Record<Role, {
     welcome: 'Bem-vindo(a) à equipe!',
     description: 'Como funcionário, você faz parte do ecossistema de bem-estar da escola.',
     extras: ['Escola e função', 'Área de atuação'],
-    steps: ['welcome', 'context', 'avatar', 'complete'],
+    steps: ['welcome', 'consent', 'context', 'avatar', 'complete'],
   },
 };
 
