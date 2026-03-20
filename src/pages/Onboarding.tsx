@@ -171,6 +171,13 @@ export const Onboarding = () => {
     organization: '',
     function: '',
   });
+  const [consents, setConsents] = useState<ConsentState>({
+    perma_data: false,
+    school_aggregated: false,
+    ai_mentor: false,
+    research: false,
+    copsoq: false,
+  });
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const currentStep = steps[currentStepIndex];
