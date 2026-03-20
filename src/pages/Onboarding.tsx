@@ -207,12 +207,19 @@ export const Onboarding = () => {
       if (contextData.function) bioLines.push(`Função: ${contextData.function}`);
       if (contextData.bio) bioLines.push(contextData.bio);
 
+      const consentPayload = {
+        ...consents,
+        consented_at: new Date().toISOString(),
+        version: '1.0',
+      };
+
       await updateProfile({
         avatar_id: selectedAvatar || 'avatar-star',
         has_completed_onboarding: true,
         school_id: contextData.school || null,
         class_id: contextData.classRoom || null,
         bio: bioLines.join(' | ') || null,
+        consents: consentPayload,
       });
       navigate('/dashboard', { replace: true });
     } catch (error) {
