@@ -74,6 +74,7 @@ export const Auth = () => {
 
   const currentRoleOption = ROLE_OPTIONS.find(r => r.value === selectedRole);
   const needsSchool = currentRoleOption?.requiresSchool ?? false;
+  const canCreateSchool = currentRoleOption?.canCreateSchool ?? false;
 
   // Fetch schools
   useEffect(() => {
