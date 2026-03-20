@@ -10,6 +10,7 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Role } from '@/lib/types';
 import { ROLE_LABELS } from '@/lib/rbac';
+import { ConsentStep, ConsentState, isConsentValid } from '@/components/onboarding/ConsentStep';
 import { 
   Sparkles, ChevronRight, ChevronLeft, Check, Loader2,
   Heart, Zap, Target, Users, Brain, Activity, GraduationCap,
