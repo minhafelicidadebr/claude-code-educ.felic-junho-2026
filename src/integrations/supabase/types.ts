@@ -59,6 +59,33 @@ export type Database = {
         }
         Relationships: []
       }
+      audit_log: {
+        Row: {
+          action: string
+          created_at: string | null
+          id: string
+          metadata: Json | null
+          resource: string | null
+          user_id: string
+        }
+        Insert: {
+          action: string
+          created_at?: string | null
+          id?: string
+          metadata?: Json | null
+          resource?: string | null
+          user_id: string
+        }
+        Update: {
+          action?: string
+          created_at?: string | null
+          id?: string
+          metadata?: Json | null
+          resource?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
       badges_earned: {
         Row: {
           badge_id: string
@@ -1016,6 +1043,7 @@ export type Database = {
           avatar_id: string | null
           bio: string | null
           class_id: string | null
+          consents: Json | null
           created_at: string
           email: string | null
           has_completed_onboarding: boolean | null
@@ -1030,6 +1058,7 @@ export type Database = {
           avatar_id?: string | null
           bio?: string | null
           class_id?: string | null
+          consents?: Json | null
           created_at?: string
           email?: string | null
           has_completed_onboarding?: boolean | null
@@ -1044,6 +1073,7 @@ export type Database = {
           avatar_id?: string | null
           bio?: string | null
           class_id?: string | null
+          consents?: Json | null
           created_at?: string
           email?: string | null
           has_completed_onboarding?: boolean | null
@@ -1298,7 +1328,21 @@ export type Database = {
       }
     }
     Views: {
-      [_ in never]: never
+      turma_perma_aggregated: {
+        Row: {
+          avg_a: number | null
+          avg_e: number | null
+          avg_m: number | null
+          avg_overall: number | null
+          avg_p: number | null
+          avg_r: number | null
+          avg_v: number | null
+          class_id: string | null
+          respondentes: number | null
+          school_id: string | null
+        }
+        Relationships: []
+      }
     }
     Functions: {
       award_badge_if_not_exists: {
