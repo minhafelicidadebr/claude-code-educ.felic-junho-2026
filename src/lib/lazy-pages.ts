@@ -1,0 +1,58 @@
+import { lazy } from 'react';
+
+// ═══════════════════════════════════════════════
+// LAZY IMPORTS — Code Splitting por Categoria
+// Cada página gera seu próprio chunk no build
+// ═══════════════════════════════════════════════
+
+// PRINCIPAL
+export const Dashboard = lazy(() => import("@/pages/Dashboard"));
+export const CheckIn = lazy(() => import("@/pages/CheckIn"));
+export const Missions = lazy(() => import("@/pages/Missions"));
+export const Notificacoes = lazy(() => import("@/pages/Notificacoes"));
+
+// APRENDIZAGEM
+export const Diagnosticos = lazy(() => import("@/pages/Diagnosticos"));
+export const Academia = lazy(() => import("@/pages/Academia"));
+export const BemEstarTV = lazy(() => import("@/pages/BemEstarTV"));
+export const Praticas = lazy(() => import("@/pages/Praticas"));
+export const Ferramentas = lazy(() => import("@/pages/Ferramentas"));
+
+// COMUNIDADE
+export const MinhaTurma = lazy(() => import("@/pages/MinhaTurma"));
+export const MissoesColetivas = lazy(() => import("@/pages/MissoesColetivas"));
+export const Embaixadoria = lazy(() => import("@/pages/Embaixadoria"));
+export const ProjetosODS = lazy(() => import("@/pages/ProjetosODS"));
+export const EventosComunidade = lazy(() => import("@/pages/EventosComunidade"));
+export const VitrinePraticas = lazy(() => import("@/pages/VitrinePraticas"));
+export const Scoreboard = lazy(() => import("@/pages/Scoreboard"));
+export const CirculosRestaurativos = lazy(() => import("@/pages/CirculosRestaurativos"));
+
+// FERRAMENTAS
+export const IAMentora = lazy(() => import("@/pages/IAMentora"));
+export const Loja = lazy(() => import("@/pages/Loja"));
+export const EscolaDePais = lazy(() => import("@/pages/EscolaDePais"));
+export const LoopSemanal = lazy(() => import("@/pages/LoopSemanal"));
+export const SemanaTematica = lazy(() => import("@/pages/SemanaTematica"));
+
+// GESTÃO
+export const DashboardMultiNivel = lazy(() => import("@/pages/DashboardMultiNivel"));
+export const DevolutivasIA = lazy(() => import("@/pages/DevolutivasIA"));
+export const PsychosocialDashboard = lazy(() => import("@/pages/PsychosocialDashboard"));
+export const MapaTerritorial = lazy(() => import("@/pages/MapaTerritorial"));
+export const Certificacao = lazy(() => import("@/pages/Certificacao"));
+export const Relatorios = lazy(() => import("@/pages/Relatorios"));
+export const Reciclo = lazy(() => import("@/pages/Reciclo"));
+export const AdminSeasons = lazy(() => import("@/pages/AdminSeasons"));
+export const AdminUsers = lazy(() => import("@/pages/AdminUsers"));
+export const AdminHealth = lazy(() => import("@/pages/AdminHealth"));
+
+// AUTENTICAÇÃO & ONBOARDING
+export const Auth = lazy(() => import("@/pages/Auth"));
+export const Onboarding = lazy(() => import("@/pages/Onboarding"));
+export const Profile = lazy(() => import("@/pages/Profile"));
+export const Landing = lazy(() => import("@/pages/Landing"));
+export const NotFound = lazy(() => import("@/pages/NotFound"));
+
+// PRIVACIDADE (P08 - LGPD)
+export const Privacidade = lazy(() => import("@/pages/Privacidade"));
