@@ -475,7 +475,13 @@ export const Auth = () => {
                         <span>{currentRoleOption.emoji}</span>
                         <span className="text-muted-foreground">Cadastrando como</span>
                         <span className="font-semibold text-primary">{currentRoleOption.label}</span>
-                        {selectedSchool && (
+                        {isCreatingSchool && newSchoolName && (
+                          <>
+                            <span className="text-muted-foreground">· Nova escola:</span>
+                            <span className="font-semibold text-foreground truncate">{newSchoolName}</span>
+                          </>
+                        )}
+                        {!isCreatingSchool && selectedSchool && (
                           <>
                             <span className="text-muted-foreground">em</span>
                             <span className="font-semibold text-foreground truncate">
