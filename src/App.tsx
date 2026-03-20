@@ -148,9 +148,11 @@ const AppWithGamification = () => {
 
 const App = () => (
   <QueryClientProvider client={queryClient}>
-    <SupabaseAuthProvider>
-      <AppWithGamification />
-    </SupabaseAuthProvider>
+    <ThemeProvider>
+      <SupabaseAuthProvider>
+        <AppWithGamification />
+      </SupabaseAuthProvider>
+    </ThemeProvider>
   </QueryClientProvider>
 );
 
