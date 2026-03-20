@@ -62,7 +62,7 @@ const ROLE_CONFIG: Record<Role, {
     welcome: 'Bem-vindo(a), Mentor(a) de Bem-Estar!',
     description: 'Você orienta turmas, valida missões e acompanha o desenvolvimento dos estudantes.',
     extras: ['Escola e disciplinas', 'Turmas que orienta'],
-    steps: ['welcome', 'context', 'avatar', 'pedagogy', 'complete'],
+    steps: ['welcome', 'consent', 'context', 'avatar', 'pedagogy', 'complete'],
   },
   [Role.GESTOR_ESCOLAR]: {
     icon: <Building2 className="h-8 w-8" />,
