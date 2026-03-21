@@ -574,6 +574,7 @@ export const TED_VIDEOS: TEDVideo[] = [
     speaker: 'Charles Duhigg',
     duration: '12',
     youtubeId: 'OMbsGBlpP30',
+    tedSlug: 'charles_duhigg_the_power_of_habit',
     thumbnail: 'https://img.youtube.com/vi/OMbsGBlpP30/maxresdefault.jpg',
     summary: 'Hábitos seguem um ciclo (gatilho → rotina → recompensa). Entender o ciclo permite redesenhar comportamentos sem depender de força de vontade infinita.',
     keyInsight: 'Você muda hábito mudando o design do ciclo, não a culpa.',
