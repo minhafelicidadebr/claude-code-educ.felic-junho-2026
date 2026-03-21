@@ -66,8 +66,8 @@ const ToolCatalog: React.FC = () => {
       {/* AI-Powered Recommendations */}
       <RecommendedTools wellbeingState="STABLE" />
 
-      {/* IA Mentora CTA */}
-      <IAMentoraCTA />
+
+
 
       {/* Hero Header */}
       <div className="relative bg-gradient-to-br from-card via-secondary to-primary/5 rounded-3xl p-8 md:p-12 border border-border overflow-hidden">
@@ -185,6 +185,9 @@ const ToolCatalog: React.FC = () => {
           />
         ))}
       </div>
+
+      {/* IA Mentora CTA — after tools grid */}
+      <IAMentoraCTA />
 
       {/* CTA to Academia */}
       <Card className="bg-gradient-to-r from-primary/10 via-accent/5 to-primary/10 border-primary/20 overflow-hidden relative">
