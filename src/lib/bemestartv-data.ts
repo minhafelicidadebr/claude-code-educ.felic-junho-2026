@@ -1272,6 +1272,7 @@ export const TED_VIDEOS: TEDVideo[] = [
     speaker: 'Matt Cutts',
     duration: '3',
     youtubeId: 'UNP03fDSj1U',
+    tedSlug: 'matt_cutts_try_something_new_for_30_days',
     thumbnail: 'https://img.youtube.com/vi/UNP03fDSj1U/maxresdefault.jpg',
     summary: 'Experimentos de 30 dias são viáveis e reveladores: você testa, aprende e decide continuar ou não. O foco é ação pequena e sustentável.',
     keyInsight: '30 dias é tempo suficiente para testar e decidir.',
