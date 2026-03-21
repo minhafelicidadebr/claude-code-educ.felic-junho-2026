@@ -262,6 +262,7 @@ export const TED_VIDEOS: TEDVideo[] = [
     speaker: 'Dan Gilbert',
     duration: '21',
     youtubeId: '4q1dgn_C0AU',
+    tedSlug: 'dan_gilbert_the_surprising_science_of_happiness',
     thumbnail: 'https://img.youtube.com/vi/4q1dgn_C0AU/maxresdefault.jpg',
     summary: 'A mente erra ao prever o que vai nos fazer felizes e subestima nossa adaptação. O vídeo ajuda a construir escolhas melhores com menos ilusão e mais consciência.',
     keyInsight: 'Você pode treinar perspectiva e decisão sem esperar condições perfeitas.',
