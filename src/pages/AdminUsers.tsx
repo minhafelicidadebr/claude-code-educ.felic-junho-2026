@@ -49,6 +49,16 @@ interface SchoolNode {
   total_xp: number;
 }
 
+interface ClassTeam {
+  id: string;
+  school_id: string;
+  class_id: string;
+  name: string;
+  level: number;
+  collective_xp: number;
+  created_at: string;
+}
+
 // ─── Role Config ───
 const ROLE_OPTIONS: { value: AppRole; label: string; icon: React.ReactNode; color: string; description: string; permissions: string[] }[] = [
   { value: 'admin_rede', label: 'Admin da Rede', icon: <Shield className="h-4 w-4" />, color: 'text-destructive bg-destructive/10 border-destructive/30', description: 'Acesso total à rede, gerencia temporadas, escolas e configurações globais.', permissions: ['Gerenciar escolas', 'Gerenciar temporadas', 'Configurar sistema', 'Ver todos os dados', 'Gerenciar usuários', 'Exportar relatórios'] },
@@ -395,11 +405,165 @@ const SchoolManagement = ({ schools, onRefresh }: { schools: SchoolNode[]; onRef
   );
 };
 
+const TeamManagement = ({ schools, teams, onRefresh }: { schools: SchoolNode[]; teams: ClassTeam[]; onRefresh: () => void }) => {
+  const [creating, setCreating] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [form, setForm] = useState({
+    school_id: '',
+    segment: 'ensino-medio',
+    yearLabel: '',
+    section: '',
+  });
+
+  const buildClassId = () => `${form.yearLabel.trim()} ${form.section.trim()}`.trim();
+  const buildTeamName = () => {
+    const segmentLabel = form.segment === 'fundamental-2' ? 'Fundamental II' : 'Ensino Médio';
+    return `${buildClassId()} • ${segmentLabel}`;
+  };
+
+  const handleCreate = async () => {
+    const classId = buildClassId();
+    if (!form.school_id || !form.yearLabel.trim() || !form.section.trim()) {
+      toast({ title: 'Campos obrigatórios', description: 'Selecione a escola e preencha série e turma.', variant: 'destructive' });
+      return;
+    }
+
+    setSaving(true);
+    try {
+      const { error } = await supabase.from('class_teams').insert({
+        school_id: form.school_id,
+        class_id: classId,
+        name: buildTeamName(),
+      });
+
+      if (error) throw error;
+
+      toast({ title: 'Turma criada!', description: `A turma ${buildTeamName()} já está pronta para vincular usuários.` });
+      setForm({ school_id: '', segment: 'ensino-medio', yearLabel: '', section: '' });
+      setCreating(false);
+      onRefresh();
+    } catch (e: any) {
+      toast({ title: 'Erro', description: e.message || 'Falha ao criar turma.', variant: 'destructive' });
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <div className="space-y-6">
+      <div className="flex items-center justify-between">
+        <div>
+          <h2 className="text-lg font-bold text-foreground flex items-center gap-2">
+            <Users className="h-5 w-5 text-primary" />
+            Turmas Oficiais
+          </h2>
+          <p className="text-sm text-muted-foreground">{teams.length} turmas conectadas ao ecossistema coletivo</p>
+        </div>
+        <Button onClick={() => setCreating(!creating)} size="sm" variant={creating ? 'outline' : 'default'}>
+          {creating ? <X className="h-4 w-4 mr-1" /> : <Plus className="h-4 w-4 mr-1" />}
+          {creating ? 'Cancelar' : 'Nova Turma'}
+        </Button>
+      </div>
+
+      <AnimatePresence>
+        {creating && (
+          <motion.div
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: 'auto' }}
+            exit={{ opacity: 0, height: 0 }}
+            className="bg-card rounded-2xl border-2 border-primary/30 p-6 space-y-4"
+          >
+            <h3 className="font-bold text-foreground">Criar turma oficial</h3>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Escola *</Label>
+                <Select value={form.school_id} onValueChange={value => setForm(f => ({ ...f, school_id: value }))}>
+                  <SelectTrigger><SelectValue placeholder="Selecione a escola" /></SelectTrigger>
+                  <SelectContent>
+                    {schools.map((school) => (
+                      <SelectItem key={school.school_id} value={school.school_id}>{school.node_name}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="space-y-2">
+                <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Segmento *</Label>
+                <Select value={form.segment} onValueChange={value => setForm(f => ({ ...f, segment: value }))}>
+                  <SelectTrigger><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="fundamental-2">Fundamental II</SelectItem>
+                    <SelectItem value="ensino-medio">Ensino Médio</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="space-y-2">
+                <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Série *</Label>
+                <Input value={form.yearLabel} onChange={e => setForm(f => ({ ...f, yearLabel: e.target.value }))} placeholder="Ex: 8º Ano ou 2ª Série" />
+              </div>
+              <div className="space-y-2">
+                <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Turma *</Label>
+                <Input value={form.section} onChange={e => setForm(f => ({ ...f, section: e.target.value.toUpperCase() }))} placeholder="Ex: A, B, Única" />
+              </div>
+            </div>
+
+            <div className="rounded-xl border border-border bg-secondary/40 p-4 text-sm">
+              <p className="text-muted-foreground">Identificador operacional</p>
+              <p className="font-bold text-foreground">{buildClassId() || 'Preencha série e turma'}</p>
+              <p className="text-xs text-muted-foreground mt-1">Esse vínculo é o que libera Minha Turma, Missões Coletivas, Embaixadoria, Projetos ODS, Eventos & Família, Vitrine e Scoreboard.</p>
+            </div>
+
+            <Button onClick={handleCreate} disabled={saving} className="w-full md:w-auto">
+              {saving ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Check className="h-4 w-4 mr-2" />}
+              Salvar Turma Oficial
+            </Button>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        {teams.map((team, i) => {
+          const schoolName = schools.find(s => s.school_id === team.school_id)?.node_name || team.school_id;
+          return (
+            <motion.div
+              key={team.id}
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: i * 0.04 }}
+              className="bg-card rounded-xl border border-border p-5"
+            >
+              <div className="flex items-start justify-between gap-3 mb-3">
+                <div>
+                  <h4 className="font-bold text-foreground text-sm">{team.name}</h4>
+                  <p className="text-[11px] text-muted-foreground">{schoolName}</p>
+                </div>
+                <Badge variant="outline">{team.class_id}</Badge>
+              </div>
+              <div className="flex items-center justify-between pt-3 border-t border-border text-xs text-muted-foreground">
+                <span className="flex items-center gap-1"><Zap className="h-3 w-3 text-xp" /> {team.collective_xp.toLocaleString()} XP</span>
+                <span>Nível {team.level}</span>
+              </div>
+            </motion.div>
+          );
+        })}
+
+        {teams.length === 0 && (
+          <div className="col-span-2 text-center py-12 text-muted-foreground">
+            <Users className="h-10 w-10 mx-auto mb-3 opacity-40" />
+            <p className="font-medium">Nenhuma turma oficial criada</p>
+            <p className="text-sm">Crie a primeira turma para liberar os módulos coletivos.</p>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};
+
 // ─── Main Page ───
 const AdminUsers: React.FC = () => {
   const { user } = useSupabaseAuth();
   const [users, setUsers] = useState<UserRecord[]>([]);
   const [schools, setSchools] = useState<SchoolNode[]>([]);
+  const [teams, setTeams] = useState<ClassTeam[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [filterRole, setFilterRole] = useState<AppRole | 'all'>('all');
@@ -409,11 +573,12 @@ const AdminUsers: React.FC = () => {
   const fetchData = useCallback(async () => {
     setLoading(true);
     try {
-      const [profilesRes, rolesRes, statsRes, schoolsRes] = await Promise.all([
+      const [profilesRes, rolesRes, statsRes, schoolsRes, teamsRes] = await Promise.all([
         supabase.from('profiles').select('user_id, name, email, school_id, class_id, has_completed_onboarding, created_at, avatar_id, bio, league').order('created_at', { ascending: false }).limit(500),
         supabase.from('user_roles').select('user_id, role'),
         supabase.from('gamification_stats').select('user_id, xp, streak, coins'),
         supabase.from('school_nodes').select('*').order('node_name'),
+        supabase.from('class_teams').select('id, school_id, class_id, name, level, collective_xp, created_at').order('created_at', { ascending: false }),
       ]);
 
       if (profilesRes.data && rolesRes.data) {
@@ -432,6 +597,7 @@ const AdminUsers: React.FC = () => {
         setUsers(merged);
       }
       if (schoolsRes.data) setSchools(schoolsRes.data);
+      if (teamsRes.data) setTeams(teamsRes.data);
     } catch (e) {
       console.error('Error fetching data:', e);
     } finally {
@@ -486,7 +652,7 @@ const AdminUsers: React.FC = () => {
             Gestão de Perfis & Acessos
           </h1>
           <p className="text-muted-foreground text-sm mt-1">
-            {users.length} usuários • {schools.length} escolas • {onboardingRate}% onboarding completo
+            {users.length} usuários • {schools.length} escolas • {teams.length} turmas • {onboardingRate}% onboarding completo
           </p>
         </div>
         <Button variant="outline" onClick={fetchData} disabled={loading} size="sm">
@@ -497,12 +663,15 @@ const AdminUsers: React.FC = () => {
 
       {/* Tabs */}
       <Tabs value={activeTab} onValueChange={setActiveTab}>
-        <TabsList className="grid w-full grid-cols-3">
+        <TabsList className="grid w-full grid-cols-4">
           <TabsTrigger value="users" className="flex items-center gap-2">
             <Users className="h-4 w-4" /> Usuários
           </TabsTrigger>
           <TabsTrigger value="schools" className="flex items-center gap-2">
             <Building2 className="h-4 w-4" /> Escolas
+          </TabsTrigger>
+          <TabsTrigger value="teams" className="flex items-center gap-2">
+            <UserPlus className="h-4 w-4" /> Turmas
           </TabsTrigger>
           <TabsTrigger value="permissions" className="flex items-center gap-2">
             <Shield className="h-4 w-4" /> Permissões
@@ -615,6 +784,10 @@ const AdminUsers: React.FC = () => {
         {/* ─── Schools Tab ─── */}
         <TabsContent value="schools" className="mt-6">
           <SchoolManagement schools={schools} onRefresh={fetchData} />
+        </TabsContent>
+
+        <TabsContent value="teams" className="mt-6">
+          <TeamManagement schools={schools} teams={teams} onRefresh={fetchData} />
         </TabsContent>
 
         {/* ─── Permissions Tab ─── */}

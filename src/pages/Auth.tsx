@@ -22,6 +22,7 @@ import { supabase } from '@/integrations/supabase/client';
 import {
   signInSchema, signUpSchema, SignInFormData, SignUpFormData, getAuthErrorMessage
 } from '@/lib/validations/auth';
+import appFlowerIcon from '@/assets/app-flower-icon.png';
 
 const PERMA_ICONS = [
   { icon: Heart, color: 'text-yellow-400', label: 'P', delay: 0 },
@@ -196,10 +197,15 @@ export const Auth = () => {
         {/* Logo & Title */}
         <div className="text-center space-y-3">
           <motion.div
-            className="inline-flex items-center justify-center w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-gradient-neon shadow-neon"
+            className="inline-flex items-center justify-center w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-gradient-neon shadow-neon p-3"
             whileHover={{ scale: 1.05, rotate: 5 }}
           >
-            <Sparkles className="h-8 w-8 sm:h-10 sm:w-10 text-white" />
+            <img
+              src={appFlowerIcon}
+              alt="Ícone Rede do Bem-Estar"
+              className="h-full w-full object-contain"
+              loading="eager"
+            />
           </motion.div>
           <h1 className="text-3xl sm:text-4xl font-bold text-foreground font-display tracking-tight">
             Rede do <span className="gradient-text-primary">Bem-Estar</span>

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
 import { useSupabaseAuth } from '@/hooks/useAuth';
@@ -8,9 +8,11 @@ import { Progress } from '@/components/ui/progress';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Role } from '@/lib/types';
 import { ROLE_LABELS } from '@/lib/rbac';
 import { ConsentStep, ConsentState, isConsentValid } from '@/components/onboarding/ConsentStep';
+import { supabase } from '@/integrations/supabase/client';
 import { 
   Sparkles, ChevronRight, ChevronLeft, Check, Loader2,
   Heart, Zap, Target, Users, Brain, Activity, GraduationCap,
@@ -137,6 +139,18 @@ const PERMA_COLORS: Record<string, string> = {
   V: 'bg-perma-v/10 border-perma-v/30 text-perma-v',
 };
 
+interface SchoolNodeOption {
+  school_id: string;
+  node_name: string;
+}
+
+interface ClassTeamOption {
+  id: string;
+  school_id: string;
+  class_id: string;
+  name: string;
+}
+
 const MANAGEMENT_GOALS = [
   { id: 'wellbeing-data', title: 'Dados de Bem-Estar', description: 'Monitorar indicadores PERMA+V da escola', icon: <BarChart3 className="h-5 w-5" /> },
   { id: 'team-engagement', title: 'Engajamento da Equipe', description: 'Aumentar participação de professores e alunos', icon: <Users className="h-5 w-5" /> },
@@ -171,6 +185,8 @@ export const Onboarding = () => {
     organization: '',
     function: '',
   });
+  const [schools, setSchools] = useState<SchoolNodeOption[]>([]);
+  const [classTeams, setClassTeams] = useState<ClassTeamOption[]>([]);
   const [consents, setConsents] = useState<ConsentState>({
     perma_data: false,
     school_aggregated: false,
@@ -179,6 +195,36 @@ export const Onboarding = () => {
     copsoq: false,
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const needsOfficialSchool = [Role.ESTUDANTE, Role.LIDER_ESTUDANTIL, Role.PROFESSOR_MENTOR, Role.GESTOR_ESCOLAR, Role.FUNCIONARIO].includes(role);
+  const needsOfficialClass = [Role.ESTUDANTE, Role.LIDER_ESTUDANTIL, Role.PROFESSOR_MENTOR].includes(role);
+
+  useEffect(() => {
+    const loadContextOptions = async () => {
+      const [{ data: schoolData }, { data: teamData }] = await Promise.all([
+        supabase.from('school_nodes').select('school_id, node_name').order('node_name'),
+        supabase.from('class_teams').select('id, school_id, class_id, name').order('name'),
+      ]);
+
+      if (schoolData) setSchools(schoolData);
+      if (teamData) setClassTeams(teamData);
+    };
+
+    loadContextOptions();
+  }, []);
+
+  useEffect(() => {
+    setContextData(prev => ({
+      ...prev,
+      school: user?.schoolId || prev.school,
+      classRoom: user?.classId || prev.classRoom,
+    }));
+  }, [user?.schoolId, user?.classId]);
+
+  const availableTeams = useMemo(() => {
+    if (!contextData.school) return [];
+    return classTeams.filter(team => team.school_id === contextData.school);
+  }, [classTeams, contextData.school]);
 
   const currentStep = steps[currentStepIndex];
   const progress = ((currentStepIndex + 1) / steps.length) * 100;
@@ -216,8 +262,8 @@ export const Onboarding = () => {
       await updateProfile({
         avatar_id: selectedAvatar || 'avatar-star',
         has_completed_onboarding: true,
-        school_id: contextData.school || null,
-        class_id: contextData.classRoom || null,
+        school_id: needsOfficialSchool ? (contextData.school || user?.schoolId || null) : null,
+        class_id: needsOfficialClass ? (contextData.classRoom || user?.classId || null) : null,
         bio: bioLines.join(' | ') || null,
         consents: consentPayload,
       });
@@ -240,6 +286,10 @@ export const Onboarding = () => {
       case 'avatar': return !!selectedAvatar;
       case 'goals': return selectedGoals.length >= 1;
       case 'consent': return isConsentValid(consents, role);
+      case 'context':
+        if (needsOfficialSchool && !contextData.school) return false;
+        if (needsOfficialClass && !contextData.classRoom) return false;
+        return true;
       default: return true;
     }
   };
@@ -370,32 +420,55 @@ export const Onboarding = () => {
                     <div className="space-y-2">
                       <Label htmlFor="school" className="text-sm font-semibold flex items-center gap-2">
                         <School className="h-4 w-4 text-primary" />
-                        Nome da Escola
+                        Escola oficial
                       </Label>
-                      <Input
-                        id="school"
-                        placeholder="Ex: Escola Estadual Viva Taguatinga"
+                      <Select
                         value={contextData.school}
-                        onChange={e => setContextData(d => ({ ...d, school: e.target.value }))}
-                        className="bg-background"
-                      />
+                        onValueChange={value => setContextData(d => ({ ...d, school: value, classRoom: '' }))}
+                      >
+                        <SelectTrigger className="bg-background">
+                          <SelectValue placeholder="Selecione a escola oficial" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {schools.map((school) => (
+                            <SelectItem key={school.school_id} value={school.school_id}>
+                              {school.node_name}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                      <p className="text-xs text-muted-foreground">
+                        O vínculo oficial da escola habilita painéis, gamificação e acesso aos módulos coletivos.
+                      </p>
                     </div>
                   )}
 
                   {/* Class */}
-                  {[Role.ESTUDANTE, Role.LIDER_ESTUDANTIL].includes(role) && (
+                  {[Role.ESTUDANTE, Role.LIDER_ESTUDANTIL, Role.PROFESSOR_MENTOR].includes(role) && (
                     <div className="space-y-2">
                       <Label htmlFor="classRoom" className="text-sm font-semibold flex items-center gap-2">
                         <Users className="h-4 w-4 text-primary" />
-                        Turma / Série
+                        Turma oficial
                       </Label>
-                      <Input
-                        id="classRoom"
-                        placeholder="Ex: 3° Ano A — Ensino Médio"
+                      <Select
                         value={contextData.classRoom}
-                        onChange={e => setContextData(d => ({ ...d, classRoom: e.target.value }))}
-                        className="bg-background"
-                      />
+                        onValueChange={value => setContextData(d => ({ ...d, classRoom: value }))}
+                        disabled={!contextData.school}
+                      >
+                        <SelectTrigger className="bg-background">
+                          <SelectValue placeholder={contextData.school ? 'Selecione a turma oficial' : 'Selecione primeiro a escola'} />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {availableTeams.map((team) => (
+                            <SelectItem key={team.id} value={team.class_id}>
+                              {team.name}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                      <p className="text-xs text-muted-foreground">
+                        Se a turma ainda não existir, ela deve ser criada pelo gestor escolar ou administrador no painel de gestão.
+                      </p>
                     </div>
                   )}
 
