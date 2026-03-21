@@ -72,6 +72,7 @@ export const TED_VIDEOS: TEDVideo[] = [
     speaker: 'Martin Seligman',
     duration: '23',
     youtubeId: 'e0LbwEVnfJA',
+    tedSlug: 'martin_seligman_the_new_era_of_positive_psychology',
     thumbnail: 'https://img.youtube.com/vi/e0LbwEVnfJA/maxresdefault.jpg',
     summary: 'O pai da Psicologia Positiva propõe que a psicologia deve estudar a força, não apenas a doença. Ele apresenta os três caminhos: Vida Agradável, Vida Engajada e Vida Significativa.',
     keyInsight: 'Bem-estar é competência: pode ser treinado com práticas pequenas e consistentes.',
