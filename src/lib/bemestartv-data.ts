@@ -1208,6 +1208,7 @@ export const TED_VIDEOS: TEDVideo[] = [
     speaker: 'Carol Dweck',
     duration: '10',
     youtubeId: '_X0mgOOSpLU',
+    tedSlug: 'carol_dweck_the_power_of_believing_that_you_can_improve',
     thumbnail: 'https://img.youtube.com/vi/_X0mgOOSpLU/maxresdefault.jpg',
     summary: 'Mentalidade de crescimento: habilidades se desenvolvem com prática, estratégia e feedback. O vídeo muda "sou assim" para "ainda estou aprendendo".',
     keyInsight: '"Ainda" é uma palavra que abre futuro.',
