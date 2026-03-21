@@ -1,35 +1,43 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Sparkles, MessageCircle, ArrowRight } from 'lucide-react';
+import { Sparkles, ArrowRight } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+
+const ALEGRIA_AVATAR = 'https://static.wixstatic.com/media/575677_a70d7ed8054e4759a5620b12f422e1cb~mv2.png/v1/fill/w_648,h_648,al_c,lg_1,q_90,enc_avif,quality_auto/avatares%20AI%20(7).png';
+
+const DYNAMICS = ['Quiz', 'Flashcards', 'VideoLab', 'Simulador', 'Poesia', 'Debate', 'Co-design'];
 
 export const IAMentoraCTA: React.FC = () => {
   const navigate = useNavigate();
 
   return (
-    <div className="rounded-2xl border border-primary/20 bg-gradient-to-r from-primary/10 via-accent/5 to-primary/10 p-5 mb-6 relative overflow-hidden">
-      <div className="absolute top-0 right-0 w-48 h-48 bg-primary/10 rounded-full blur-[80px] pointer-events-none" />
-      
-      <div className="relative z-10 flex flex-col sm:flex-row items-start sm:items-center gap-4">
-        <div className="w-14 h-14 rounded-2xl bg-primary/15 flex items-center justify-center shrink-0">
-          <MessageCircle className="h-7 w-7 text-primary" />
-        </div>
+    <div className="rounded-2xl border border-border bg-card p-5 relative overflow-hidden group hover:border-primary/25 transition-colors">
+      {/* Subtle ambient glow */}
+      <div className="absolute -top-10 -right-10 w-40 h-40 bg-primary/5 rounded-full blur-[60px] pointer-events-none group-hover:bg-primary/10 transition-colors" />
 
-        <div className="flex-1">
-          <Badge variant="outline" className="text-[10px] border-primary/30 text-primary mb-1">
+      <div className="relative z-10 flex flex-col sm:flex-row items-start sm:items-center gap-4">
+        {/* AlegrIA avatar */}
+        <img
+          src={ALEGRIA_AVATAR}
+          alt="AlegrIA — Mentora de Ciência da Felicidade"
+          className="w-14 h-14 rounded-2xl object-cover shrink-0 ring-2 ring-primary/15 group-hover:ring-primary/30 transition-all"
+          loading="lazy"
+        />
+
+        <div className="flex-1 min-w-0">
+          <Badge variant="outline" className="text-[10px] border-primary/25 text-primary mb-1.5">
             ✨ Sua Mentora Pessoal em Ciência da Felicidade
           </Badge>
-          <h3 className="text-sm font-bold text-foreground">
+          <h3 className="text-sm font-bold text-foreground leading-snug">
             Quer aprofundar essa ferramenta com a AlegrIA?
           </h3>
-          <p className="text-xs text-muted-foreground mt-1 leading-relaxed">
+          <p className="text-xs text-muted-foreground mt-1 leading-relaxed line-clamp-2">
             Cada ferramenta PERMA+V pode ser explorada em 10 dinâmicas diferentes: quiz adaptativo,
-            flashcards com repetição espaçada, simulações de decisão, poesia pedagógica, debate
-            socrático e muito mais.
+            flashcards com repetição espaçada, simulações de decisão, poesia pedagógica e mais.
           </p>
           <div className="flex flex-wrap gap-1 mt-2">
-            {['Quiz', 'Flashcards', 'VideoLab', 'Simulador', 'Poesia', 'Debate', 'Co-design'].map(d => (
+            {DYNAMICS.map(d => (
               <span key={d} className="text-[9px] px-1.5 py-0.5 bg-secondary rounded text-muted-foreground border border-border">
                 {d}
               </span>
