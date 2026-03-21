@@ -827,6 +827,7 @@ export const TED_VIDEOS: TEDVideo[] = [
     speaker: 'David Steindl-Rast',
     duration: '14',
     youtubeId: 'UtBsl3j0YRQ',
+    tedSlug: 'david_steindl_rast_want_to_be_happy_be_grateful',
     thumbnail: 'https://img.youtube.com/vi/UtBsl3j0YRQ/maxresdefault.jpg',
     summary: 'Gratidão é uma forma de atenção: treinar o olhar para o que funciona muda humor e relações. O vídeo enfatiza prática simples e repetível.',
     keyInsight: 'O que você treina na atenção, vira seu "mundo percebido".',
