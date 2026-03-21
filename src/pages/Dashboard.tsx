@@ -3,12 +3,15 @@ import { useSupabaseAuth } from '@/hooks/useAuth';
 import { useGamification } from '@/contexts/GamificationContext';
 import { useWeeklyLeaderboard } from '@/hooks/useWeeklyLeaderboard';
 import { useActiveSeason } from '@/hooks/useActiveSeason';
+import { useCurrentChapter } from '@/hooks/useCurrentChapter';
 import { calculateLevel } from '@/lib/gamification-data';
 import { Role } from '@/lib/types';
 import { motion, AnimatePresence } from 'framer-motion';
 import { StreakCalendar } from '@/components/dashboard/StreakCalendar';
 import { DailyInsightCard } from '@/components/dashboard/DailyInsightCard';
 import { AnimatedCounter } from '@/components/dashboard/AnimatedCounter';
+import { IFTScoreCard } from '@/components/dashboard/IFTScoreCard';
+import { SeasonChapterHero } from '@/components/season/SeasonChapterHero';
 import {
   Flame, Trophy, BookOpen, Heart, TrendingUp,
   PlayCircle, CheckCircle2, ClipboardList, ChevronRight,
@@ -535,10 +538,27 @@ export const Dashboard = () => {
   const levelInfo = calculateLevel(stats.xp);
   const smartActions = getSmartActions(stats, diagnosticResults, wellbeingState);
 
+  const { currentChapter, weekNumber, weekProgress } = useCurrentChapter();
+  const navigate = useNavigate();
+
   return (
     <div className="space-y-6 animate-fade-in pb-20 md:pb-0">
       <SeasonBanner variant="compact" />
       <WelcomeBanner userName={user.name} xp={stats.xp} streak={stats.streak} level={levelInfo} />
+      
+      {/* IFT Score + Chapter Hero */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <IFTScoreCard stats={stats} diagnosticResults={diagnosticResults} />
+        {currentChapter && (
+          <SeasonChapterHero
+            chapter={currentChapter}
+            weekNumber={weekNumber}
+            weekProgress={weekProgress}
+            onViewMissions={() => navigate('/missoes')}
+          />
+        )}
+      </div>
+
       <QuickCheckInCard />
       <StatsRow stats={stats} lastDiagnostic={lastDiagnostic} />
 
