@@ -3,12 +3,15 @@ import { useSupabaseAuth } from '@/hooks/useAuth';
 import { useGamification } from '@/contexts/GamificationContext';
 import { useWeeklyLeaderboard } from '@/hooks/useWeeklyLeaderboard';
 import { useActiveSeason } from '@/hooks/useActiveSeason';
+import { useCurrentChapter } from '@/hooks/useCurrentChapter';
 import { calculateLevel } from '@/lib/gamification-data';
 import { Role } from '@/lib/types';
 import { motion, AnimatePresence } from 'framer-motion';
 import { StreakCalendar } from '@/components/dashboard/StreakCalendar';
 import { DailyInsightCard } from '@/components/dashboard/DailyInsightCard';
 import { AnimatedCounter } from '@/components/dashboard/AnimatedCounter';
+import { IFTScoreCard } from '@/components/dashboard/IFTScoreCard';
+import { SeasonChapterHero } from '@/components/season/SeasonChapterHero';
 import {
   Flame, Trophy, BookOpen, Heart, TrendingUp,
   PlayCircle, CheckCircle2, ClipboardList, ChevronRight,
