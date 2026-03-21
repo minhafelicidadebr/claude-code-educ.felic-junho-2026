@@ -9,6 +9,7 @@ export interface TEDVideo {
   speaker: string;
   duration: string; // in minutes
   youtubeId: string;
+  tedSlug?: string; // TED embed slug for native embed
   thumbnail: string;
   summary: string;
   keyInsight: string;
