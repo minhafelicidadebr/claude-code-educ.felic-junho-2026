@@ -1,6 +1,7 @@
 import React from 'react';
 import { Globe, Instagram, Phone, MapPin } from 'lucide-react';
 import { useTheme } from '@/contexts/ThemeContext';
+import appFlowerIcon from '@/assets/app-flower-icon.png';
 
 const LOGO_LIGHT = 'https://static.wixstatic.com/media/575677_ce0c369dcc2848eab2911000d392c7db~mv2.png/v1/fill/w_600,h_241,al_c,q_85,usm_0.66_1.00_0.01,enc_avif,quality_auto/Logos%20-%20Instituto%20e%20Confer%C3%AAncia%20(60)_edited.png';
 const LOGO_DARK = 'https://static.wixstatic.com/media/575677_305a065d5eb1476d92ab62bc1035cd7e~mv2.png/v1/crop/x_0,y_884,w_2400,h_594/fill/w_223,h_55,al_c,q_85,usm_0.66_1.00_0.01,enc_avif,quality_auto/4.png';
@@ -15,12 +16,20 @@ export const AppFooter: React.FC = () => {
         <div className="grid md:grid-cols-3 gap-6 mb-6">
           {/* Logo */}
           <div className="flex flex-col gap-3">
-            <img
-              src={logo}
-              alt="Instituto Felicidade para Todos"
-              className="h-12 w-auto object-contain object-left"
-              loading="lazy"
-            />
+            <div className="flex items-center gap-3">
+              <img
+                src={appFlowerIcon}
+                alt="Ícone Rede do Bem-Estar"
+                className="h-10 w-10 object-contain"
+                loading="lazy"
+              />
+              <img
+                src={logo}
+                alt="Instituto Felicidade para Todos"
+                className="h-12 w-auto object-contain object-left"
+                loading="lazy"
+              />
+            </div>
             <p className="text-xs text-muted-foreground leading-relaxed max-w-xs">
               Ativando e animando ecossistemas sustentáveis de felicidade humana, socioambiental e organizacional.
             </p>
