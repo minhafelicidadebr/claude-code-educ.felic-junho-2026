@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
+import { DFTerritoryMap } from '@/components/dashboard/DFTerritoryMap';
 import { useSupabaseAuth } from '@/hooks/useAuth';
 import { Role } from '@/lib/types';
 import {
@@ -375,11 +376,18 @@ const NetworkTab: React.FC = () => {
         <KpiCard label="Práticas Totais" value={stats?.total_practices ?? 0} icon={<Brain className="h-5 w-5" />} color="text-[hsl(var(--perma-m))]" delay={0.3} />
       </div>
 
+      {/* DF Territory Map */}
+      <DFTerritoryMap schools={(schools || []).map(s => ({
+        school_id: s.school_id || s.id,
+        node_name: s.node_name,
+        total_xp: s.total_xp || 0,
+      }))} />
+
       <Card>
         <CardContent className="p-6">
           <h3 className="font-bold text-foreground flex items-center gap-2 mb-4">
             <Award className="h-4 w-4 text-primary" />
-            Ranking de Escolas (Nós da Rede)
+            Ranking de Escolas (Maturidade)
           </h3>
           <SchoolRankingTable schools={schools || []} />
         </CardContent>
