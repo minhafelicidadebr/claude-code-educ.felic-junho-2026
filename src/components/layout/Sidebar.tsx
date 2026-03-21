@@ -7,7 +7,7 @@ import { useNotifications } from '@/hooks/useNotifications';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
-import institutoFlowerLogo from '@/assets/instituto-felicidade-flower.png';
+import appFlowerIcon from '@/assets/app-flower-icon.png';
 
 const Icon = ({ name, className }: { name: string; className?: string }) => {
   // @ts-ignore
@@ -27,8 +27,8 @@ export const Sidebar: React.FC = () => {
       {/* Brand */}
       <div className="p-5 border-b border-border flex items-center gap-3">
         <img
-          src={institutoFlowerLogo}
-          alt="Instituto Felicidade"
+          src={appFlowerIcon}
+          alt="Ícone Rede do Bem-Estar"
           className="h-10 w-10 object-contain"
         />
         <div className="flex flex-col">

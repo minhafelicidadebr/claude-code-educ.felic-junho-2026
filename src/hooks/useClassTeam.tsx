@@ -80,6 +80,7 @@ export function useClassTeam() {
             .from('class_teams')
             .select('*')
             .eq('class_id', user.classId)
+            .eq('school_id', user.schoolId ?? '')
             .limit(1)
             .maybeSingle();
 
@@ -152,7 +153,7 @@ export function useClassTeam() {
     } finally {
       setIsLoading(false);
     }
-  }, [userId, user?.classId]);
+  }, [userId, user?.classId, user?.schoolId]);
 
   useEffect(() => {
     fetchTeamData();
