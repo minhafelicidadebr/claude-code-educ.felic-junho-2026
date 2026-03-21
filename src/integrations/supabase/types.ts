@@ -1653,6 +1653,15 @@ export type Database = {
         Returns: boolean
       }
       is_admin: { Args: { _user_id: string }; Returns: boolean }
+      map_app_role_to_team_member_role: {
+        Args: { _role: Database["public"]["Enums"]["app_role"] }
+        Returns: string
+      }
+      sync_team_members_for_team: {
+        Args: { _team_id: string }
+        Returns: number
+      }
+      sync_user_team_membership: { Args: { _user_id: string }; Returns: string }
     }
     Enums: {
       app_role:
