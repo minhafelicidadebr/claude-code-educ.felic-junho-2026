@@ -701,6 +701,7 @@ export const TED_VIDEOS: TEDVideo[] = [
     speaker: 'Barry Schwartz',
     duration: '19',
     youtubeId: 'VO6XEQIsCoM',
+    tedSlug: 'barry_schwartz_the_paradox_of_choice',
     thumbnail: 'https://img.youtube.com/vi/VO6XEQIsCoM/maxresdefault.jpg',
     summary: 'Mais opções nem sempre significam mais liberdade: podem gerar paralisia e arrependimento. O vídeo ensina a simplificar escolhas com critérios claros.',
     keyInsight: 'Menos escolhas, melhor decisão: critério > catálogo infinito.',
