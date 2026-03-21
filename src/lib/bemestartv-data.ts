@@ -448,6 +448,7 @@ export const TED_VIDEOS: TEDVideo[] = [
     speaker: 'Matthieu Ricard',
     duration: '20',
     youtubeId: 'vbLEf4HR74E',
+    tedSlug: 'matthieu_ricard_the_habits_of_happiness',
     thumbnail: 'https://img.youtube.com/vi/vbLEf4HR74E/maxresdefault.jpg',
     summary: 'Meditação e treino de atenção podem estar associados a mudanças em áreas ligadas a memória e regulação emocional. O foco é prática pequena e consistente.',
     keyInsight: 'Atenção é treinável — e isso muda como você reage ao dia.',
