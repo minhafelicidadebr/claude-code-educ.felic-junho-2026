@@ -764,6 +764,7 @@ export const TED_VIDEOS: TEDVideo[] = [
     speaker: 'Russ Harris',
     duration: '14',
     youtubeId: 'GnSHpBRLJrQ',
+    tedSlug: 'russ_harris_the_reality_slap',
     thumbnail: 'https://img.youtube.com/vi/GnSHpBRLJrQ/maxresdefault.jpg',
     summary: 'Buscar felicidade como meta rígida pode virar armadilha. O vídeo propõe flexibilidade psicológica: aceitar emoções e agir por valores.',
     keyInsight: 'Bem-estar cresce quando você age por valores, não por perfeição emocional.',
