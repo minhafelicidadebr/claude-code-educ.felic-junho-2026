@@ -1018,6 +1018,7 @@ export const TED_VIDEOS: TEDVideo[] = [
     speaker: 'Susan David',
     duration: '16',
     youtubeId: 'NDQ1Mi5I4rg',
+    tedSlug: 'susan_david_the_gift_and_power_of_emotional_courage',
     thumbnail: 'https://img.youtube.com/vi/NDQ1Mi5I4rg/maxresdefault.jpg',
     summary: 'Agilidade emocional é encarar emoções com coragem e clareza. O vídeo ensina a nomear, aceitar e escolher ações alinhadas a valores.',
     keyInsight: 'Nomear emoção reduz força; escolher valor aumenta direção.',
