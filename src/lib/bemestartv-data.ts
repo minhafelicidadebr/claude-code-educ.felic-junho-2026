@@ -199,6 +199,7 @@ export const TED_VIDEOS: TEDVideo[] = [
     speaker: 'Robert Waldinger',
     duration: '12',
     youtubeId: '8KkKuTCFvzI',
+    tedSlug: 'robert_waldinger_what_makes_a_good_life_lessons_from_the_longest_study_on_happiness',
     thumbnail: 'https://img.youtube.com/vi/8KkKuTCFvzI/maxresdefault.jpg',
     summary: 'O estudo mais longo sobre felicidade aponta vínculos de qualidade como proteção de saúde e bem-estar. Conexões consistentes valem mais que performance isolada.',
     keyInsight: 'Relacionamentos confiáveis são infraestrutura do bem-estar.',
