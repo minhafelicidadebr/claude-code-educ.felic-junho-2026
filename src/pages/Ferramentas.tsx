@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { RecommendedTools } from '@/components/ferramentas/RecommendedTools';
+import { IAMentoraCTA } from '@/components/ferramentas/IAMentoraCTA';
 import { CelebrationParticles } from '@/components/checkin/CelebrationParticles';
 import { useGamification } from '@/contexts/GamificationContext';
 import { 
