@@ -890,6 +890,7 @@ export const TED_VIDEOS: TEDVideo[] = [
     speaker: 'Dan Ariely',
     duration: '17',
     youtubeId: 'sxjT-pGVrTA',
+    tedSlug: 'dan_ariely_what_makes_us_feel_good_about_our_work',
     thumbnail: 'https://img.youtube.com/vi/sxjT-pGVrTA/maxresdefault.jpg',
     summary: 'Decisões humanas não são totalmente racionais: vieses e atalhos mentais influenciam escolhas. O vídeo ajuda a desenhar escolhas melhores com menos autoengano.',
     keyInsight: 'Melhorar decisão é criar "trilhos" — não confiar só na vontade.',
