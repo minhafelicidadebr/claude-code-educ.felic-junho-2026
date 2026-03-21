@@ -637,6 +637,7 @@ export const TED_VIDEOS: TEDVideo[] = [
     speaker: 'Kelly McGonigal',
     duration: '14',
     youtubeId: 'RcGyVTAoXEU',
+    tedSlug: 'kelly_mcgonigal_how_to_make_stress_your_friend',
     thumbnail: 'https://img.youtube.com/vi/RcGyVTAoXEU/maxresdefault.jpg',
     summary: 'Estresse pode ser reinterpretado como sinal de importância e preparação. Mudar a narrativa interna pode melhorar resposta fisiológica e ação.',
     keyInsight: 'Você não elimina estresse: você aprende a usá-lo com inteligência.',
