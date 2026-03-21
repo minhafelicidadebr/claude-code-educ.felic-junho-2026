@@ -954,6 +954,7 @@ export const TED_VIDEOS: TEDVideo[] = [
     speaker: 'Dan Pink',
     duration: '18',
     youtubeId: 'rrkrvAUbU9Y',
+    tedSlug: 'dan_pink_the_puzzle_of_motivation',
     thumbnail: 'https://img.youtube.com/vi/rrkrvAUbU9Y/maxresdefault.jpg',
     summary: 'Motivação sustentável cresce com autonomia, maestria e propósito. Recompensas externas podem funcionar no curto prazo, mas enfraquecer o longo prazo.',
     keyInsight: 'Motivação forte é design de contexto: autonomia + progresso + sentido.',
