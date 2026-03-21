@@ -388,6 +388,7 @@ export const TED_VIDEOS: TEDVideo[] = [
     speaker: 'Shawn Achor',
     duration: '12',
     youtubeId: 'fLJsdqxnZb0',
+    tedSlug: 'shawn_achor_the_happy_secret_to_better_work',
     thumbnail: 'https://img.youtube.com/vi/fLJsdqxnZb0/maxresdefault.jpg',
     summary: 'Shawn Achor argumenta que treinamos nosso cérebro ao contrário: "Se eu tiver sucesso, serei feliz". A ciência prova o oposto.',
     keyInsight: 'Apenas 10% da sua felicidade a longo prazo é prevista pelo mundo externo. 90% é prevista pela forma como seu cérebro processa o mundo.',
