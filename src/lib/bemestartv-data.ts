@@ -1145,6 +1145,7 @@ export const TED_VIDEOS: TEDVideo[] = [
     speaker: 'Lucy Hone',
     duration: '16',
     youtubeId: 'NWH8N-BvhAw',
+    tedSlug: 'lucy_hone_the_three_secrets_of_resilient_people',
     thumbnail: 'https://img.youtube.com/vi/NWH8N-BvhAw/maxresdefault.jpg',
     summary: 'Resiliência não é "ser forte o tempo todo": é foco no que controla, significado e prática diária de perspectiva. O vídeo traz princípios simples para seguir em frente.',
     keyInsight: 'Resiliência é um conjunto de escolhas repetidas, não um talento raro.',
