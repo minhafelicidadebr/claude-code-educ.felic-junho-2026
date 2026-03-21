@@ -194,6 +194,23 @@ serve(async (req) => {
 PERSONALIZAÇÃO SUTIL:
 - Se pilar fraco informado, priorize exemplos desse pilar
 - NUNCA diga ao usuário qual fator está baixo`;
+
+      if (userContext.activePillar && userContext.activePillarName) {
+        enhancedSystemPrompt += `
+
+## Pilar PERMA+V Ativo nesta Sessão
+- Pilar em foco: ${userContext.activePillarName} (${userContext.activePillar})
+- Pilar mais forte: ${userContext.strongestPillar}
+
+ADAPTAÇÕES OBRIGATÓRIAS por dinâmica:
+- dynamicType=quiz: questões DEVEM ser sobre ${userContext.activePillarName}
+- dynamicType=flashcard: cards sobre conceitos centrais do pilar ${userContext.activePillar}
+- dynamicType=videolab: sugerir vídeo TED mapeado para o pilar ${userContext.activePillar}
+- dynamicType=simulador: cenário ambientado em escola do DF sobre ${userContext.activePillarName}
+- dynamicType=poesia: tema central = ${userContext.activePillarName} aplicado à realidade escolar
+- dynamicType=chatbot: priorizar exemplos do pilar ${userContext.activePillar}
+- dynamicType=debate: tese controversa sobre ${userContext.activePillarName} no contexto escolar`;
+      }
     }
 
     // P04: Add turma context for personalization

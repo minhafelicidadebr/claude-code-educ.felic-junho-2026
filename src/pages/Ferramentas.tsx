@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { RecommendedTools } from '@/components/ferramentas/RecommendedTools';
+import { IAMentoraCTA } from '@/components/ferramentas/IAMentoraCTA';
 import { CelebrationParticles } from '@/components/checkin/CelebrationParticles';
 import { useGamification } from '@/contexts/GamificationContext';
 import { 
@@ -64,6 +65,9 @@ const ToolCatalog: React.FC = () => {
     <div className="space-y-8 animate-fade-in pb-20 md:pb-0">
       {/* AI-Powered Recommendations */}
       <RecommendedTools wellbeingState="STABLE" />
+
+      {/* IA Mentora CTA */}
+      <IAMentoraCTA />
 
       {/* Hero Header */}
       <div className="relative bg-gradient-to-br from-card via-secondary to-primary/5 rounded-3xl p-8 md:p-12 border border-border overflow-hidden">
