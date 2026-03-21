@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
+import { DFTerritoryMap } from '@/components/dashboard/DFTerritoryMap';
 import { useSupabaseAuth } from '@/hooks/useAuth';
 import { Role } from '@/lib/types';
 import {
