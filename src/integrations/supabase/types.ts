@@ -215,28 +215,43 @@ export type Database = {
         Row: {
           check_in_date: string
           created_at: string
+          daily_word: string | null
           energy: number
           id: string
           mood: number
           note: string | null
+          pulse_e: number | null
+          pulse_p: number | null
+          pulse_r: number | null
+          pulse_v: number | null
           user_id: string
         }
         Insert: {
           check_in_date?: string
           created_at?: string
+          daily_word?: string | null
           energy: number
           id?: string
           mood: number
           note?: string | null
+          pulse_e?: number | null
+          pulse_p?: number | null
+          pulse_r?: number | null
+          pulse_v?: number | null
           user_id: string
         }
         Update: {
           check_in_date?: string
           created_at?: string
+          daily_word?: string | null
           energy?: number
           id?: string
           mood?: number
           note?: string | null
+          pulse_e?: number | null
+          pulse_p?: number | null
+          pulse_r?: number | null
+          pulse_v?: number | null
           user_id?: string
         }
         Relationships: []
