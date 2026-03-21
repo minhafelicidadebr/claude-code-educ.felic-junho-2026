@@ -1082,6 +1082,7 @@ export const TED_VIDEOS: TEDVideo[] = [
     speaker: 'Brené Brown',
     duration: '20',
     youtubeId: 'psN1DORYYV0',
+    tedSlug: 'brene_brown_listening_to_shame',
     thumbnail: 'https://img.youtube.com/vi/psN1DORYYV0/maxresdefault.jpg',
     summary: 'Vergonha cresce no silêncio e diminui com empatia e linguagem clara. O vídeo mostra como reconhecer vergonha sem se definir por ela.',
     keyInsight: 'Empatia é antídoto: vergonha não precisa dirigir sua história.',
