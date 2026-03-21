@@ -135,6 +135,7 @@ export const TED_VIDEOS: TEDVideo[] = [
     speaker: 'Mihaly Csikszentmihalyi',
     duration: '18',
     youtubeId: 'fXIeFJCqsPs',
+    tedSlug: 'mihaly_csikszentmihalyi_flow_the_secret_to_happiness',
     thumbnail: 'https://img.youtube.com/vi/fXIeFJCqsPs/maxresdefault.jpg',
     summary: 'Flow é foco profundo quando desafio e habilidade se equilibram. O vídeo mostra como ajustar tarefa e distrações para transformar esforço em engajamento.',
     keyInsight: 'Flow não é sorte: é design do desafio + atenção protegida.',
