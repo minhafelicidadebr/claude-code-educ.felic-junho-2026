@@ -76,6 +76,9 @@ const CourseCatalog: React.FC = () => {
       {/* Learning Path Progress */}
       <LearningPathSummary />
 
+      {/* IA Mentora Banner */}
+      <IAMentoraBanner />
+
       {/* Hero Banner */}
       <div className="relative bg-gradient-to-br from-accent/20 via-card to-primary/10 rounded-3xl p-8 md:p-12 border border-border overflow-hidden">
         <div className="absolute top-0 right-0 w-96 h-96 bg-accent/10 rounded-full blur-[100px] pointer-events-none" />

@@ -318,6 +318,12 @@ const IAMentora: React.FC = () => {
 
   const currentDynamic = DYNAMICS.find(d => d.id === activeDynamic)!;
 
+  const PILLAR_MAP: Record<string, 'P'|'E'|'R'|'M'|'A'|'V'> = {
+    'Emoções Positivas': 'P', 'Engajamento': 'E', 'Relacionamentos': 'R',
+    'Significado': 'M', 'Realização': 'A', 'Vitalidade': 'V',
+  };
+  const pillarLetter = (name: string): 'P'|'E'|'R'|'M'|'A'|'V' => PILLAR_MAP[name] ?? 'E';
+
   const getUserContext = () => ({
     userName: user?.name || 'Usuário',
     userRole: user?.role || 'estudante',
@@ -329,6 +335,8 @@ const IAMentora: React.FC = () => {
     weakestPillar: 'Vitalidade',
     lastCheckIn: 'Recente',
     dynamicType: activeDynamic,
+    activePillar: pillarLetter('Vitalidade'),
+    activePillarName: 'Vitalidade',
   });
 
   const streamChat = async (userMessages: Message[]) => {
