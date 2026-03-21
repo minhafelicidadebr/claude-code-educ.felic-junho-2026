@@ -325,6 +325,7 @@ export const TED_VIDEOS: TEDVideo[] = [
     speaker: 'Brené Brown',
     duration: '20',
     youtubeId: 'iCvmsMzlF7o',
+    tedSlug: 'brene_brown_the_power_of_vulnerability',
     thumbnail: 'https://img.youtube.com/vi/iCvmsMzlF7o/maxresdefault.jpg',
     summary: 'Vulnerabilidade é componente de coragem e conexão — com limites e segurança. Evitar sentir pode reduzir também alegria e pertencimento.',
     keyInsight: 'Coragem é aparecer com segurança: honestidade + limites.',
