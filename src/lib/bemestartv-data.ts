@@ -511,6 +511,7 @@ export const TED_VIDEOS: TEDVideo[] = [
     speaker: 'Amy Cuddy',
     duration: '21',
     youtubeId: 'Ks-_Mh1QhMc',
+    tedSlug: 'amy_cuddy_your_body_language_may_shape_who_you_are',
     thumbnail: 'https://img.youtube.com/vi/Ks-_Mh1QhMc/maxresdefault.jpg',
     summary: 'Linguagem corporal influencia como você se sente e se posiciona. Ajustes simples podem reduzir nervosismo e aumentar presença em situações sociais.',
     keyInsight: 'Postura é uma alavanca rápida para confiança situacional.',
