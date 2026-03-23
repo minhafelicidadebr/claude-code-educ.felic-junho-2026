@@ -355,8 +355,8 @@ const IAMentora: React.FC = () => {
     weakestPillar: 'Vitalidade',
     lastCheckIn: 'Recente',
     dynamicType: activeDynamic,
-    activePillar: pillarLetter(stats.weakestPillar || 'Vitalidade'),
-    activePillarName: stats.weakestPillar || 'Vitalidade',
+    activePillar: pillarLetter('Vitalidade'),
+    activePillarName: 'Vitalidade',
   });
 
   // AI bridge: used by specialized components (onAskAI pattern)
