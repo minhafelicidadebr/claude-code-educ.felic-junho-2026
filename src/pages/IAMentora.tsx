@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import ReactMarkdown from 'react-markdown';
+import { useNavigate } from 'react-router-dom';
 import { useSupabaseAuth } from '@/hooks/useAuth';
 import { useGamification } from '@/contexts/GamificationContext';
 import {
@@ -18,6 +19,17 @@ import { Badge } from '@/components/ui/badge';
 import { Card, CardContent } from '@/components/ui/card';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
+
+// Specialized dynamic components
+import { VideoLab } from '@/components/ia-mentora/VideoLab';
+import { QuizAdaptativo } from '@/components/ia-mentora/QuizAdaptativo';
+import { FlashcardDeck } from '@/components/ia-mentora/FlashcardDeck';
+import { SimuladorDecisoes } from '@/components/ia-mentora/SimuladorDecisoes';
+import { ArenaDebate } from '@/components/ia-mentora/ArenaDebate';
+import { EstudioCodesign } from '@/components/ia-mentora/EstudioCodesign';
+import { TrilhaImplementacao } from '@/components/ia-mentora/TrilhaImplementacao';
+import { PoesiaPedagogica } from '@/components/ia-mentora/PoesiaPedagogica';
+import { EvidenceExplorer } from '@/components/ia-mentora/EvidenceExplorer';
 
 // ============================================
 // CONSTANTS
@@ -76,6 +88,9 @@ const SUGGESTED_PROMPTS = [
   { icon: <Target className="h-4 w-4" />, text: "Tenho dificuldade em alcançar meus objetivos.", category: "Realização", color: "text-perma-a" },
   { icon: <Activity className="h-4 w-4" />, text: "Estou sem energia. O que posso fazer?", category: "Vitalidade", color: "text-perma-v" },
 ];
+
+// Dynamics that have their own specialized UI (not chat-based)
+const SPECIALIZED_DYNAMICS: DynamicType[] = ['quiz', 'flashcard', 'videolab', 'evidence', 'trilha', 'poesia', 'simulador', 'codesign', 'debate'];
 
 // ============================================
 // TYPING INDICATOR
@@ -299,7 +314,8 @@ const DynamicsSidebar: React.FC<{
 // ============================================
 const IAMentora: React.FC = () => {
   const { user } = useSupabaseAuth();
-  const { stats } = useGamification();
+  const { stats, addXp } = useGamification();
+  const navigate = useNavigate();
 
   const [messages, setMessages] = useState<Message[]>([]);
   const [inputValue, setInputValue] = useState('');
@@ -307,6 +323,9 @@ const IAMentora: React.FC = () => {
   const [streamingId, setStreamingId] = useState<string | null>(null);
   const [activeDynamic, setActiveDynamic] = useState<DynamicType>('chatbot');
   const [sidebarOpen, setSidebarOpen] = useState(false);
+
+  // AI bridge state for onAskAI/aiResponse pattern
+  const [aiResponse, setAiResponse] = useState<string | undefined>(undefined);
 
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
@@ -323,6 +342,7 @@ const IAMentora: React.FC = () => {
     'Significado': 'M', 'Realização': 'A', 'Vitalidade': 'V',
   };
   const pillarLetter = (name: string): 'P'|'E'|'R'|'M'|'A'|'V' => PILLAR_MAP[name] ?? 'E';
+  const activePillarLetter = pillarLetter('Vitalidade');
 
   const getUserContext = () => ({
     userName: user?.name || 'Usuário',
@@ -338,6 +358,51 @@ const IAMentora: React.FC = () => {
     activePillar: pillarLetter('Vitalidade'),
     activePillarName: 'Vitalidade',
   });
+
+  // AI bridge: used by specialized components (onAskAI pattern)
+  const handleAskAI = useCallback(async (prompt: string) => {
+    try {
+      const response = await fetch(CHAT_URL, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
+        },
+        body: JSON.stringify({
+          messages: [{ role: 'user', content: prompt }],
+          userContext: getUserContext(),
+        }),
+      });
+
+      if (!response.ok) return;
+      if (!response.body) return;
+
+      const reader = response.body.getReader();
+      const decoder = new TextDecoder();
+      let result = '';
+      let buffer = '';
+
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        buffer += decoder.decode(value, { stream: true });
+        const lines = buffer.split('\n');
+        buffer = lines.pop() || '';
+        for (const line of lines) {
+          if (!line.startsWith('data: ')) continue;
+          const json = line.slice(6).trim();
+          if (json === '[DONE]') break;
+          try {
+            result += JSON.parse(json).choices?.[0]?.delta?.content || '';
+          } catch { /* skip */ }
+        }
+      }
+
+      setAiResponse(result);
+    } catch (error) {
+      console.error('AI bridge error:', error);
+    }
+  }, [activeDynamic, stats]);
 
   const streamChat = async (userMessages: Message[]) => {
     const response = await fetch(CHAT_URL, {
@@ -447,12 +512,11 @@ const IAMentora: React.FC = () => {
   const handleDynamicChange = (d: DynamicType) => {
     setActiveDynamic(d);
     setMessages([]);
-    const dyn = DYNAMICS.find(x => x.id === d)!;
-    if (d !== 'chatbot') {
-      const initMessage = `Ativar dinâmica: ${dyn.name}. Estou pronto(a) para começar a dinâmica "${dyn.name}" (${dyn.description}). Me guie pelo processo.`;
-      sendMessage(initMessage);
-    }
+    setAiResponse(undefined);
+    // Specialized dynamics have their own UI — no need to send a chat message
   };
+
+  const isSpecialized = SPECIALIZED_DYNAMICS.includes(activeDynamic);
 
   return (
     <div className="flex gap-4 h-[calc(100vh-8rem)] md:h-[calc(100vh-6rem)] animate-fade-in">
@@ -464,7 +528,7 @@ const IAMentora: React.FC = () => {
         onClose={() => setSidebarOpen(false)}
       />
 
-      {/* Main Chat Area */}
+      {/* Main Area */}
       <div className="flex-1 flex flex-col min-w-0">
         {/* Header */}
         <div className="flex-shrink-0 pb-3 space-y-3">
@@ -497,7 +561,7 @@ const IAMentora: React.FC = () => {
                 </p>
               </div>
 
-              {messages.length > 0 && (
+              {messages.length > 0 && activeDynamic === 'chatbot' && (
                 <Button variant="outline" size="sm" onClick={clearChat} className="gap-1.5 text-xs shrink-0">
                   <RefreshCw className="h-3 w-3" /> Nova
                 </Button>
@@ -508,122 +572,238 @@ const IAMentora: React.FC = () => {
           <PermaContextBar stats={stats} />
         </div>
 
-        {/* Chat Area */}
-        <div className="flex-1 min-h-0 relative">
-          <ScrollArea className="h-full pr-2">
-            {messages.length === 0 ? (
-              <div className="h-full flex flex-col items-center justify-center py-6">
-                <motion.div
-                  initial={{ scale: 0.8, opacity: 0 }}
-                  animate={{ scale: 1, opacity: 1 }}
-                  className="relative mb-5"
-                >
-                  <img src={ALEGRIA_AVATAR} alt="AlegrIA" className="w-20 h-20 rounded-2xl shadow-xl shadow-primary/20 object-cover" />
+        {/* Content Area — specialized UIs or chat */}
+        <div className="flex-1 min-h-0 relative overflow-auto">
+
+          {activeDynamic === 'videolab' && (
+            <VideoLab
+              currentModule={activePillarLetter}
+              userName={user?.name || 'Você'}
+              onComplete={(xp) => {
+                addXp(xp, 'VideoLab completo');
+                toast.success(`VideoLab concluído! +${xp} IFT 🎬`);
+              }}
+            />
+          )}
+
+          {activeDynamic === 'quiz' && (
+            <QuizAdaptativo
+              currentModule={activePillarLetter}
+              userName={user?.name || 'Você'}
+              onComplete={(score, xp) => {
+                addXp(xp, 'Quiz PERMA+V');
+                toast.success(`Quiz concluído! ${score}% · +${xp} IFT 🎯`);
+              }}
+              onAskAI={handleAskAI}
+              aiResponse={aiResponse}
+            />
+          )}
+
+          {activeDynamic === 'flashcard' && (
+            <FlashcardDeck
+              currentModule={activePillarLetter}
+              userName={user?.name || 'Você'}
+              onAskAI={handleAskAI}
+              aiResponse={aiResponse}
+              onXpGain={(xp) => {
+                addXp(xp, 'Flashcards PERMA+V');
+                toast.success(`Flashcards revisados! +${xp} IFT 🃏`);
+              }}
+            />
+          )}
+
+          {activeDynamic === 'simulador' && (
+            <SimuladorDecisoes
+              currentModule={activePillarLetter}
+              userName={user?.name || 'Você'}
+              userRole={user?.role || 'estudante'}
+              onComplete={(xp) => {
+                addXp(xp, 'Simulador de Decisões');
+                toast.success(`Simulação concluída! +${xp} IFT 🎮`);
+              }}
+              onAskAI={handleAskAI}
+              aiResponse={aiResponse}
+            />
+          )}
+
+          {activeDynamic === 'poesia' && (
+            <PoesiaPedagogica
+              currentModule={activePillarLetter}
+              userName={user?.name || 'Você'}
+              onComplete={(xp) => {
+                addXp(xp, 'Poesia Pedagógica');
+                toast.success(`Poesia criada! +${xp} IFT 🎭`);
+              }}
+              onAskAI={handleAskAI}
+              aiResponse={aiResponse}
+            />
+          )}
+
+          {activeDynamic === 'debate' && (
+            <ArenaDebate
+              currentModule={activePillarLetter}
+              userName={user?.name || 'Você'}
+              onComplete={(xp) => {
+                addXp(xp, 'Arena de Debate');
+                toast.success(`Debate concluído! +${xp} IFT ⚔️`);
+              }}
+              onAskAI={handleAskAI}
+              aiResponse={aiResponse}
+            />
+          )}
+
+          {activeDynamic === 'codesign' && (
+            <EstudioCodesign
+              currentModule={activePillarLetter}
+              userName={user?.name || 'Você'}
+              onComplete={(xp) => {
+                addXp(xp, 'Estúdio de Co-design');
+                toast.success(`Co-design concluído! +${xp} IFT 🏗️`);
+              }}
+              onAskAI={handleAskAI}
+              aiResponse={aiResponse}
+            />
+          )}
+
+          {activeDynamic === 'trilha' && (
+            <TrilhaImplementacao
+              currentModule={activePillarLetter}
+              userName={user?.name || 'Você'}
+              onComplete={(xp) => {
+                addXp(xp, 'Trilha de Implementação');
+                toast.success(`Trilha gerada! +${xp} IFT 📋`);
+              }}
+              onAskAI={handleAskAI}
+              aiResponse={aiResponse}
+            />
+          )}
+
+          {activeDynamic === 'evidence' && (
+            <EvidenceExplorer
+              currentPillar={activePillarLetter}
+              onNavigateBemEstarTV={() => navigate('/bemestartv')}
+            />
+          )}
+
+          {/* Chatbot — keeps the original chat UI */}
+          {activeDynamic === 'chatbot' && (
+            <ScrollArea className="h-full pr-2">
+              {messages.length === 0 ? (
+                <div className="h-full flex flex-col items-center justify-center py-6">
                   <motion.div
-                    animate={{ scale: [1, 1.2, 1] }}
-                    transition={{ duration: 2, repeat: Infinity }}
-                    className="absolute -bottom-1 -right-1 w-7 h-7 bg-perma-m rounded-full flex items-center justify-center border-3 border-background shadow-md"
+                    initial={{ scale: 0.8, opacity: 0 }}
+                    animate={{ scale: 1, opacity: 1 }}
+                    className="relative mb-5"
                   >
-                    <Heart className="h-3.5 w-3.5 text-white fill-current" />
+                    <img src={ALEGRIA_AVATAR} alt="AlegrIA" className="w-20 h-20 rounded-2xl shadow-xl shadow-primary/20 object-cover" />
+                    <motion.div
+                      animate={{ scale: [1, 1.2, 1] }}
+                      transition={{ duration: 2, repeat: Infinity }}
+                      className="absolute -bottom-1 -right-1 w-7 h-7 bg-perma-m rounded-full flex items-center justify-center border-3 border-background shadow-md"
+                    >
+                      <Heart className="h-3.5 w-3.5 text-white fill-current" />
+                    </motion.div>
                   </motion.div>
-                </motion.div>
 
-                <h2 className="text-lg font-bold text-foreground mb-1">
-                  Olá, {user?.name?.split(' ')[0]}! 👋
-                </h2>
-                <p className="text-muted-foreground text-center text-sm max-w-md mb-1">
-                  Sou a <strong>AlegrIA</strong>, sua mentora em Ciência da Felicidade e PERMA+V.
-                </p>
-                <p className="text-muted-foreground/60 text-center text-xs max-w-md mb-6">
-                  Dinâmica ativa: <strong>{currentDynamic.emoji} {currentDynamic.name}</strong> — {currentDynamic.description}
-                </p>
-
-                <div className="w-full max-w-xl">
-                  <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider mb-2 text-center">
-                    Pilares PERMA+V
+                  <h2 className="text-lg font-bold text-foreground mb-1">
+                    Olá, {user?.name?.split(' ')[0]}! 👋
+                  </h2>
+                  <p className="text-muted-foreground text-center text-sm max-w-md mb-1">
+                    Sou a <strong>AlegrIA</strong>, sua mentora em Ciência da Felicidade e PERMA+V.
                   </p>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                    {SUGGESTED_PROMPTS.map((prompt, idx) => (
-                      <motion.div
-                        key={idx}
-                        initial={{ opacity: 0, y: 10 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ delay: idx * 0.05 }}
-                      >
-                        <Card
-                          className="cursor-pointer hover:border-primary/40 hover:bg-secondary/50 transition-all group"
-                          onClick={() => sendMessage(prompt.text)}
+                  <p className="text-muted-foreground/60 text-center text-xs max-w-md mb-6">
+                    Dinâmica ativa: <strong>{currentDynamic.emoji} {currentDynamic.name}</strong> — {currentDynamic.description}
+                  </p>
+
+                  <div className="w-full max-w-xl">
+                    <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider mb-2 text-center">
+                      Pilares PERMA+V
+                    </p>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                      {SUGGESTED_PROMPTS.map((prompt, idx) => (
+                        <motion.div
+                          key={idx}
+                          initial={{ opacity: 0, y: 10 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          transition={{ delay: idx * 0.05 }}
                         >
-                          <CardContent className="p-3 flex items-center gap-3">
-                            <div className={cn("p-1.5 rounded-lg bg-secondary group-hover:bg-primary/10", prompt.color)}>
-                              {prompt.icon}
-                            </div>
-                            <div className="flex-1 min-w-0">
-                              <Badge variant="outline" className={cn("text-[9px] mb-0.5", prompt.color, "border-current/30")}>
-                                {prompt.category}
-                              </Badge>
-                              <p className="text-xs text-muted-foreground group-hover:text-foreground transition-colors line-clamp-1">
-                                {prompt.text}
-                              </p>
-                            </div>
-                          </CardContent>
-                        </Card>
-                      </motion.div>
-                    ))}
+                          <Card
+                            className="cursor-pointer hover:border-primary/40 hover:bg-secondary/50 transition-all group"
+                            onClick={() => sendMessage(prompt.text)}
+                          >
+                            <CardContent className="p-3 flex items-center gap-3">
+                              <div className={cn("p-1.5 rounded-lg bg-secondary group-hover:bg-primary/10", prompt.color)}>
+                                {prompt.icon}
+                              </div>
+                              <div className="flex-1 min-w-0">
+                                <Badge variant="outline" className={cn("text-[9px] mb-0.5", prompt.color, "border-current/30")}>
+                                  {prompt.category}
+                                </Badge>
+                                <p className="text-xs text-muted-foreground group-hover:text-foreground transition-colors line-clamp-1">
+                                  {prompt.text}
+                                </p>
+                              </div>
+                            </CardContent>
+                          </Card>
+                        </motion.div>
+                      ))}
+                    </div>
                   </div>
                 </div>
-              </div>
-            ) : (
-              <div className="space-y-4 py-3">
-                {messages.map((message) => (
-                  <MessageBubble
-                    key={message.id}
-                    message={message}
-                    userName={user?.name || 'Você'}
-                    isStreaming={streamingId === message.id}
-                  />
-                ))}
-                {isLoading && streamingId && messages.find(m => m.id === streamingId)?.content === '' && (
-                  <TypingIndicator />
-                )}
-                <div ref={messagesEndRef} />
-              </div>
-            )}
-          </ScrollArea>
+              ) : (
+                <div className="space-y-4 py-3">
+                  {messages.map((message) => (
+                    <MessageBubble
+                      key={message.id}
+                      message={message}
+                      userName={user?.name || 'Você'}
+                      isStreaming={streamingId === message.id}
+                    />
+                  ))}
+                  {isLoading && streamingId && messages.find(m => m.id === streamingId)?.content === '' && (
+                    <TypingIndicator />
+                  )}
+                  <div ref={messagesEndRef} />
+                </div>
+              )}
+            </ScrollArea>
+          )}
         </div>
 
-        {/* Input Area */}
-        <div className="flex-shrink-0 pt-3">
-          <form onSubmit={handleSubmit} className="relative">
-            <div className="relative bg-card border border-border rounded-2xl overflow-hidden focus-within:border-primary/50 focus-within:ring-2 focus-within:ring-primary/20 transition-all">
-              <Textarea
-                value={inputValue}
-                onChange={(e) => setInputValue(e.target.value)}
-                onKeyDown={handleKeyDown}
-                placeholder={`Converse com AlegrIA sobre ${currentDynamic.name.toLowerCase()}...`}
-                className="min-h-[56px] max-h-[160px] resize-none border-0 bg-transparent px-4 py-3.5 pr-14 focus-visible:ring-0 text-sm"
-                disabled={isLoading}
-              />
-              <Button
-                type="submit"
-                size="icon"
-                disabled={!inputValue.trim() || isLoading}
-                className={cn(
-                  "absolute right-2.5 bottom-2.5 rounded-xl h-9 w-9 transition-all",
-                  inputValue.trim()
-                    ? "bg-gradient-to-r from-primary to-accent hover:opacity-90 shadow-lg shadow-primary/20"
-                    : "bg-secondary"
-                )}
-              >
-                {isLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
-              </Button>
-            </div>
+        {/* Input Area — only for chatbot */}
+        {activeDynamic === 'chatbot' && (
+          <div className="flex-shrink-0 pt-3">
+            <form onSubmit={handleSubmit} className="relative">
+              <div className="relative bg-card border border-border rounded-2xl overflow-hidden focus-within:border-primary/50 focus-within:ring-2 focus-within:ring-primary/20 transition-all">
+                <Textarea
+                  value={inputValue}
+                  onChange={(e) => setInputValue(e.target.value)}
+                  onKeyDown={handleKeyDown}
+                  placeholder={`Converse com AlegrIA sobre ${currentDynamic.name.toLowerCase()}...`}
+                  className="min-h-[56px] max-h-[160px] resize-none border-0 bg-transparent px-4 py-3.5 pr-14 focus-visible:ring-0 text-sm"
+                  disabled={isLoading}
+                />
+                <Button
+                  type="submit"
+                  size="icon"
+                  disabled={!inputValue.trim() || isLoading}
+                  className={cn(
+                    "absolute right-2.5 bottom-2.5 rounded-xl h-9 w-9 transition-all",
+                    inputValue.trim()
+                      ? "bg-gradient-to-r from-primary to-accent hover:opacity-90 shadow-lg shadow-primary/20"
+                      : "bg-secondary"
+                  )}
+                >
+                  {isLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
+                </Button>
+              </div>
 
-            <p className="text-[9px] text-muted-foreground text-center mt-1.5">
-              AlegrIA · Suporte geral de bem-estar • Para saúde mental, consulte um profissional
-            </p>
-          </form>
-        </div>
+              <p className="text-[9px] text-muted-foreground text-center mt-1.5">
+                AlegrIA · Suporte geral de bem-estar • Para saúde mental, consulte um profissional
+              </p>
+            </form>
+          </div>
+        )}
       </div>
     </div>
   );
