@@ -342,7 +342,7 @@ const IAMentora: React.FC = () => {
     'Significado': 'M', 'Realização': 'A', 'Vitalidade': 'V',
   };
   const pillarLetter = (name: string): 'P'|'E'|'R'|'M'|'A'|'V' => PILLAR_MAP[name] ?? 'E';
-  const activePillarLetter = pillarLetter(stats.weakestPillar || 'Vitalidade');
+  const activePillarLetter = pillarLetter('Vitalidade');
 
   const getUserContext = () => ({
     userName: user?.name || 'Usuário',
