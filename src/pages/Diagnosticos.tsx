@@ -2,6 +2,7 @@ import React, { useState, useMemo, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useGamification } from '@/contexts/GamificationContext';
+import { useSupabaseAuth } from '@/hooks/useAuth';
 import {
   SURVEYS_DATA,
   FACTOR_DETAILS,
@@ -9,6 +10,7 @@ import {
   calculateScores,
   PermaFactor,
 } from '@/lib/diagnostics-data';
+import { canAccessSurvey } from '@/lib/diagnostic-access';
 import DiagnosticChatbot, { DIAGNOSTIC_AVATARS } from '@/components/diagnostics/DiagnosticChatbot';
 import DiagnosticAvatarCards from '@/components/diagnostics/DiagnosticAvatarCards';
 import {
@@ -56,7 +58,8 @@ const SCALE_OPTIONS = [
 ];
 
 // Combined surveys list
-const ALL_SURVEYS = [...SURVEYS_DATA, COPSOQ_SURVEY];
+// Combined surveys list (unfiltered — filtering happens per-role in the component)
+const ALL_SURVEYS_UNFILTERED = [...SURVEYS_DATA, COPSOQ_SURVEY];
 
 // Survey Card Component
 const SurveyCard = ({ survey, isCompleted, lastResult }: { 
@@ -1045,7 +1048,14 @@ export const Diagnosticos = () => {
   const navigate = useNavigate();
   const { id } = useParams<{ id: string }>();
   const { diagnosticResults, saveDiagnosticResult, addXp, addBadge } = useGamification();
+  const { user } = useSupabaseAuth();
   
+  // Role-based survey filtering
+  const ALL_SURVEYS = useMemo(() => {
+    if (!user?.role) return ALL_SURVEYS_UNFILTERED;
+    return ALL_SURVEYS_UNFILTERED.filter(s => canAccessSurvey(user.role, s.id));
+  }, [user?.role]);
+
   const [activeSurvey, setActiveSurvey] = useState<any>(null);
   const [showReport, setShowReport] = useState<DiagnosticResult | null>(null);
   const [isTaking, setIsTaking] = useState(false);
@@ -1055,6 +1065,12 @@ export const Diagnosticos = () => {
   // Handle URL parameter
   useEffect(() => {
     if (id) {
+      // Enforce role-based access at URL level
+      if (user?.role && !canAccessSurvey(user.role, id)) {
+        navigate('/diagnosticos', { replace: true });
+        return;
+      }
+
       // Check if it's COPSOQ
       if (id === 'copsoq-iii') {
         setActiveSurvey(COPSOQ_SURVEY as any);
@@ -1090,10 +1106,10 @@ export const Diagnosticos = () => {
       setIsTaking(false);
       setIsCopsoq(false);
     }
-  }, [id, diagnosticResults]);
+  }, [id, diagnosticResults, user?.role, navigate]);
 
   const handleComplete = (result: DiagnosticResult) => {
-    const survey = ALL_SURVEYS.find(s => s.id === result.surveyId);
+    const survey = ALL_SURVEYS_UNFILTERED.find(s => s.id === result.surveyId);
     if (survey) {
       saveDiagnosticResult(result);
       addXp(survey.xpReward, `Diagnóstico: ${survey.title}`);
@@ -1122,7 +1138,12 @@ export const Diagnosticos = () => {
     diagnosticResults.some(r => r.surveyId === s.id)
   ).length;
 
-  // Chatbot mode
+  // Chatbot mode — enforce role access
+  const handleSelectChatbot = (surveyId: string) => {
+    if (user?.role && !canAccessSurvey(user.role, surveyId)) return;
+    setChatbotSurveyId(surveyId);
+  };
+
   const chatbotAvatar = chatbotSurveyId
     ? DIAGNOSTIC_AVATARS.find(a => a.surveyId === chatbotSurveyId)
     : null;
@@ -1310,7 +1331,7 @@ export const Diagnosticos = () => {
             </p>
           </div>
         </div>
-        <DiagnosticAvatarCards onSelectSurvey={(surveyId) => setChatbotSurveyId(surveyId)} />
+        <DiagnosticAvatarCards onSelectSurvey={handleSelectChatbot} />
       </div>
 
       {/* Traditional Surveys Grid */}

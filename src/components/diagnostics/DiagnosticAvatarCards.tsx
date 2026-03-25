@@ -1,8 +1,10 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { Sparkles, MessageCircle, Brain, Clock, ArrowRight, Star, Zap } from 'lucide-react';
+import { Sparkles, MessageCircle, Brain, Clock, ArrowRight, Star, Zap, Lock } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { DIAGNOSTIC_AVATARS } from './DiagnosticChatbot';
+import { useSupabaseAuth } from '@/hooks/useAuth';
+import { canAccessSurvey, getBlockedReason } from '@/lib/diagnostic-access';
 
 interface SurveyMeta {
   id: string;
@@ -36,9 +38,9 @@ const SURVEY_META: SurveyMeta[] = [
   },
   {
     id: 'fib-corp',
-    title: 'FIB Corporativo',
+    title: 'FIB Escolar',
     subtitle: 'Eu quero medir minha felicidade holística!',
-    description: 'Inspirado no Butão — descubra o equilíbrio entre todas as dimensões da sua vida. Rápido e com IA!',
+    description: 'Inspirado no Butão — descubra o equilíbrio entre todas as dimensões da sua vida escolar. Rápido e com IA!',
     cta: 'Medir minha felicidade →',
     xp: 500,
     duration: '~6 min',
@@ -83,11 +85,48 @@ interface DiagnosticAvatarCardsProps {
 }
 
 const DiagnosticAvatarCards: React.FC<DiagnosticAvatarCardsProps> = ({ onSelectSurvey }) => {
+  const { user } = useSupabaseAuth();
+  const userRole = user?.role;
+
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
       {SURVEY_META.map((survey, index) => {
         const avatar = DIAGNOSTIC_AVATARS.find(a => a.surveyId === survey.id);
         if (!avatar) return null;
+
+        const isAllowed = userRole ? canAccessSurvey(userRole, survey.id) : true;
+        const blockedReason = userRole ? getBlockedReason(userRole, survey.id) : null;
+
+        if (!isAllowed) {
+          return (
+            <motion.div
+              key={survey.id}
+              initial={{ opacity: 0, y: 30 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: index * 0.1 }}
+              className="group relative bg-card/50 rounded-3xl border border-border overflow-hidden opacity-50 cursor-not-allowed"
+            >
+              <div className="relative p-6">
+                <div className="flex items-start justify-between mb-4">
+                  <div className="flex items-center gap-4">
+                    <div className="w-16 h-16 rounded-2xl overflow-hidden border-2 border-muted/20 shadow-lg shrink-0 grayscale">
+                      <img src={avatar.image} alt={avatar.name} className="w-full h-full object-cover" />
+                    </div>
+                    <div>
+                      <h3 className="font-bold text-lg text-muted-foreground font-display">{survey.title}</h3>
+                      <p className="text-xs text-muted-foreground">com {avatar.name}</p>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-1 bg-muted px-3 py-1.5 rounded-full">
+                    <Lock className="h-3 w-3 text-muted-foreground" />
+                    <span className="text-xs font-bold text-muted-foreground">Restrito</span>
+                  </div>
+                </div>
+                <p className="text-sm text-muted-foreground">{blockedReason}</p>
+              </div>
+            </motion.div>
+          );
+        }
 
         return (
           <motion.div

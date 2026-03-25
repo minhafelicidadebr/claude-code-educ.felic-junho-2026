@@ -215,7 +215,7 @@ const DiagnosticResultsDashboard: React.FC<DiagnosticResultsDashboardProps> = ({
 
   const level = getLevel(overallScore);
 
-  const surveyTitle = isVia ? 'Forças de Caráter VIA' : isPerma ? 'PERMA+V Profiler' : isFib ? 'FIB Corporativo' : 'Diagnóstico';
+  const surveyTitle = isVia ? 'Forças de Caráter VIA' : isPerma ? 'PERMA+V Profiler' : isFib ? 'FIB Escolar' : 'Diagnóstico';
 
   return (
     <div className="flex flex-col h-[calc(100vh-8rem)] md:h-[calc(100vh-6rem)] animate-fade-in">

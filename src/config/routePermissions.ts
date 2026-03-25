@@ -4,7 +4,7 @@ export const ROUTE_PERMISSIONS: Record<string, Role[]> = {
   '/admin/usuarios':       [Role.ADMIN_REDE, Role.GESTOR_ESCOLAR],
   '/admin/temporadas':     [Role.ADMIN_REDE],
   '/admin/saude':          [Role.ADMIN_REDE],
-  '/gestao-psicossocial':  [Role.GESTOR_ESCOLAR, Role.ADMIN_REDE, Role.PROFESSOR_MENTOR],
+  '/gestao-psicossocial':  [Role.GESTOR_ESCOLAR, Role.ADMIN_REDE, Role.PROFESSOR_MENTOR], // COPSOQ aggregated — Liga das Gestões only
   '/mapa-territorial':     [Role.GESTOR_ESCOLAR, Role.ADMIN_REDE],
   '/certificacao':         [Role.GESTOR_ESCOLAR, Role.ADMIN_REDE],
   '/relatorios':           [Role.GESTOR_ESCOLAR, Role.ADMIN_REDE, Role.PROFESSOR_MENTOR],

@@ -76,7 +76,8 @@ export const PERMA_PROFILER_QUESTIONS: DiagnosticQuestion[] = [
   { id: 'v4', text: 'Com que frequência você pratica atividades físicas?', factor: 'V' },
 ];
 
-// FIB Corporativo Questions (Índice de Felicidade Interna Bruta adaptado)
+// FIB Escolar Questions (Índice de Felicidade Interna Bruta adaptado para escolas)
+// Slug técnico mantido como 'fib-corp' para compatibilidade retroativa com diagnostic_results
 export const FIB_QUESTIONS: DiagnosticQuestion[] = [
   // Bem-estar psicológico
   { id: 'fib_p1', text: 'Quão satisfeito(a) você está com sua vida de modo geral?', factor: 'P' },
@@ -141,9 +142,9 @@ export const SURVEYS_DATA: Survey[] = [
   },
   {
     id: 'fib-corp',
-    title: 'FIB Corporativo',
-    description: 'Índice de Felicidade Interna Bruta adaptado para escolas.',
-    longDescription: 'O FIB (Felicidade Interna Bruta) Corporativo é uma adaptação do índice criado pelo Butão para medir a qualidade de vida e bem-estar de forma holística. Esta versão foi adaptada para o contexto educacional brasileiro, avaliando dimensões como bem-estar psicológico, uso do tempo, vitalidade e comunidade.',
+    title: 'FIB Escolar',
+    description: 'Índice de Felicidade Interna Bruta adaptado para o contexto escolar.',
+    longDescription: 'O FIB (Felicidade Interna Bruta) Escolar é uma adaptação do índice criado pelo Butão para medir a qualidade de vida e bem-estar de forma holística. Esta versão foi adaptada para o contexto educacional brasileiro, avaliando dimensões como bem-estar psicológico, uso do tempo, vitalidade e comunidade.',
     duration: '12 min',
     xpReward: 500,
     icon: 'Brain',
