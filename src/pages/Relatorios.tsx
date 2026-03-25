@@ -234,7 +234,6 @@ const Relatorios: React.FC = () => {
               Exportar PDF
             </Button>
           </RequirePermission>
-          </Button>
         </div>
       </motion.div>
 
