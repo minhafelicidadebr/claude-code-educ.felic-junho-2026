@@ -422,8 +422,9 @@ import { ptBR } from 'date-fns/locale';
            Distribuição de Risco
          </CardTitle>
          <CardDescription>
-           Classificação dos colaboradores por nível de risco
-         </CardDescription>
+          Classificação dos profissionais por nível de risco
+          {/* Mínimo de 5 respondentes para exibir dados agregados (LGPD) */}
+        </CardDescription>
        </CardHeader>
        <CardContent>
          <div className="h-64">
