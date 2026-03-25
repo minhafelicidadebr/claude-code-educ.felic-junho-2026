@@ -2,6 +2,7 @@ import React, { useState, useMemo, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useGamification } from '@/contexts/GamificationContext';
+import { useSupabaseAuth } from '@/hooks/useAuth';
 import {
   SURVEYS_DATA,
   FACTOR_DETAILS,
@@ -9,6 +10,7 @@ import {
   calculateScores,
   PermaFactor,
 } from '@/lib/diagnostics-data';
+import { canAccessSurvey } from '@/lib/diagnostic-access';
 import DiagnosticChatbot, { DIAGNOSTIC_AVATARS } from '@/components/diagnostics/DiagnosticChatbot';
 import DiagnosticAvatarCards from '@/components/diagnostics/DiagnosticAvatarCards';
 import {
