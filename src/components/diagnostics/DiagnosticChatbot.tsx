@@ -16,12 +16,12 @@ import { cn } from '@/lib/utils';
 import DiagnosticResultsDashboard from './DiagnosticResultsDashboard';
 import {
   PERMA_PROFILER_QUESTIONS,
-  FIB_QUESTIONS,
   calculateScores,
   FACTOR_DETAILS,
   getScoreInterpretation,
   type PermaFactor,
 } from '@/lib/diagnostics-data';
+import { FIB_ESCOLAR_QUESTIONS, calculateFibScores } from '@/lib/fib-escolar-data';
 import { VIA_QUESTIONS, VIA_VIRTUES, calculateViaScores, getTopStrengths } from '@/lib/via-data';
 import { COPSOQ_QUESTIONS } from '@/lib/copsoq-data';
 
