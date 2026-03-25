@@ -212,7 +212,10 @@ const DiagnosticChatbot: React.FC<DiagnosticChatbotProps> = ({ avatar, onBack })
       }
     }
 
-    // Call AI for personalized report
+    // Call AI for personalized report with timeout
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 45000); // 45s timeout
+
     try {
       const response = await fetch(CHAT_URL, {
         method: 'POST',
@@ -235,42 +238,61 @@ const DiagnosticChatbot: React.FC<DiagnosticChatbotProps> = ({ avatar, onBack })
           },
           reportMode: true,
         }),
+        signal: controller.signal,
       });
 
-      if (response.ok) {
-        const reader = response.body!.getReader();
-        const decoder = new TextDecoder();
-        let reportContent = '';
-        let buffer = '';
+      clearTimeout(timeoutId);
 
-        while (true) {
-          const { done, value } = await reader.read();
-          if (done) break;
-          buffer += decoder.decode(value, { stream: true });
+      if (!response.ok) {
+        const errorText = await response.text().catch(() => 'Erro desconhecido');
+        console.error('AI response error:', response.status, errorText);
+        throw new Error(`AI error ${response.status}`);
+      }
 
-          let newlineIndex: number;
-          while ((newlineIndex = buffer.indexOf('\n')) !== -1) {
-            let line = buffer.slice(0, newlineIndex);
-            buffer = buffer.slice(newlineIndex + 1);
-            if (line.endsWith('\r')) line = line.slice(0, -1);
-            if (!line.startsWith('data: ') || line.trim() === '') continue;
-            const jsonStr = line.slice(6).trim();
-            if (jsonStr === '[DONE]') break;
-            try {
-              const parsed = JSON.parse(jsonStr);
-              const delta = parsed.choices?.[0]?.delta?.content;
-              if (delta) {
-                reportContent += delta;
-                setAiReport(reportContent);
-              }
-            } catch { /* skip */ }
-          }
+      const reader = response.body!.getReader();
+      const decoder = new TextDecoder();
+      let reportContent = '';
+      let buffer = '';
+
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        buffer += decoder.decode(value, { stream: true });
+
+        let newlineIndex: number;
+        while ((newlineIndex = buffer.indexOf('\n')) !== -1) {
+          let line = buffer.slice(0, newlineIndex);
+          buffer = buffer.slice(newlineIndex + 1);
+          if (line.endsWith('\r')) line = line.slice(0, -1);
+          if (line.startsWith(':') || line.trim() === '') continue;
+          if (!line.startsWith('data: ')) continue;
+          const jsonStr = line.slice(6).trim();
+          if (jsonStr === '[DONE]') break;
+          try {
+            const parsed = JSON.parse(jsonStr);
+            const delta = parsed.choices?.[0]?.delta?.content;
+            if (delta) {
+              reportContent += delta;
+              setAiReport(reportContent);
+            }
+          } catch { /* partial JSON, skip */ }
         }
       }
-    } catch (error) {
+
+      if (!reportContent) {
+        throw new Error('Empty AI response');
+      }
+    } catch (error: any) {
+      clearTimeout(timeoutId);
       console.error('Report AI error:', error);
-      // Fallback: show scores without AI
-      setAiReport(`## Resultados\n\nScore geral: **${overallScore.toFixed(1)}/5.0** ✨\n\n${Object.entries(scores).map(([k, v]) => `- **${k}**: ${(v as number).toFixed(1)}`).join('\n')}`);
+      const isTimeout = error?.name === 'AbortError';
+      const fallbackTitle = isTimeout ? '⏱️ Tempo esgotado' : '📊 Seus Resultados';
+      const fallbackNote = isTimeout
+        ? 'A IA demorou demais. Aqui estão seus resultados calculados:'
+        : 'Não foi possível gerar o relatório com IA. Aqui estão seus resultados:';
+      setAiReport(
+        `## ${fallbackTitle}\n\n${fallbackNote}\n\n**Score geral: ${overallScore.toFixed(1)}** ✨\n\n${Object.entries(scores).map(([k, v]) => `- **${k}**: ${(v as number).toFixed(1)}`).join('\n')}\n\n> 💡 Você pode refazer o diagnóstico para tentar gerar o relatório com IA novamente.`
+      );
     } finally {
       setIsLoadingReport(false);
       setPhase('report');
