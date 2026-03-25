@@ -1464,6 +1464,59 @@ export type Database = {
         }
         Relationships: []
       }
+      season_checkpoints: {
+        Row: {
+          checkpoint_type: string
+          created_at: string
+          criteria_json: Json | null
+          description: string | null
+          id: string
+          phase: string
+          reached: boolean | null
+          reached_at: string | null
+          reached_by: string | null
+          school_id: string
+          season_id: string | null
+          title: string
+        }
+        Insert: {
+          checkpoint_type?: string
+          created_at?: string
+          criteria_json?: Json | null
+          description?: string | null
+          id?: string
+          phase: string
+          reached?: boolean | null
+          reached_at?: string | null
+          reached_by?: string | null
+          school_id: string
+          season_id?: string | null
+          title: string
+        }
+        Update: {
+          checkpoint_type?: string
+          created_at?: string
+          criteria_json?: Json | null
+          description?: string | null
+          id?: string
+          phase?: string
+          reached?: boolean | null
+          reached_at?: string | null
+          reached_by?: string | null
+          school_id?: string
+          season_id?: string | null
+          title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "season_checkpoints_season_id_fkey"
+            columns: ["season_id"]
+            isOneToOne: false
+            referencedRelation: "seasons"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       season_phase_progress: {
         Row: {
           advanced_at: string | null
@@ -1507,6 +1560,109 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "season_phase_progress_season_id_fkey"
+            columns: ["season_id"]
+            isOneToOne: false
+            referencedRelation: "seasons"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      season_readiness_snapshots: {
+        Row: {
+          computed_at: string
+          computed_by: string | null
+          id: string
+          phase: string
+          readiness_score: number | null
+          school_id: string
+          season_id: string | null
+          snapshot_data: Json
+        }
+        Insert: {
+          computed_at?: string
+          computed_by?: string | null
+          id?: string
+          phase: string
+          readiness_score?: number | null
+          school_id: string
+          season_id?: string | null
+          snapshot_data?: Json
+        }
+        Update: {
+          computed_at?: string
+          computed_by?: string | null
+          id?: string
+          phase?: string
+          readiness_score?: number | null
+          school_id?: string
+          season_id?: string | null
+          snapshot_data?: Json
+        }
+        Relationships: [
+          {
+            foreignKeyName: "season_readiness_snapshots_season_id_fkey"
+            columns: ["season_id"]
+            isOneToOne: false
+            referencedRelation: "seasons"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      season_tasks: {
+        Row: {
+          assigned_role: string | null
+          chapter_number: number | null
+          completed_at: string | null
+          completed_by: string | null
+          created_at: string
+          description: string | null
+          due_date: string | null
+          evidence_required: boolean | null
+          id: string
+          phase: string
+          school_id: string
+          season_id: string | null
+          status: string
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          assigned_role?: string | null
+          chapter_number?: number | null
+          completed_at?: string | null
+          completed_by?: string | null
+          created_at?: string
+          description?: string | null
+          due_date?: string | null
+          evidence_required?: boolean | null
+          id?: string
+          phase?: string
+          school_id: string
+          season_id?: string | null
+          status?: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          assigned_role?: string | null
+          chapter_number?: number | null
+          completed_at?: string | null
+          completed_by?: string | null
+          created_at?: string
+          description?: string | null
+          due_date?: string | null
+          evidence_required?: boolean | null
+          id?: string
+          phase?: string
+          school_id?: string
+          season_id?: string | null
+          status?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "season_tasks_season_id_fkey"
             columns: ["season_id"]
             isOneToOne: false
             referencedRelation: "seasons"
