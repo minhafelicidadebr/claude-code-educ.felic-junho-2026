@@ -1,8 +1,10 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { Sparkles, MessageCircle, Brain, Clock, ArrowRight, Star, Zap } from 'lucide-react';
+import { Sparkles, MessageCircle, Brain, Clock, ArrowRight, Star, Zap, Lock } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { DIAGNOSTIC_AVATARS } from './DiagnosticChatbot';
+import { useSupabaseAuth } from '@/hooks/useAuth';
+import { canAccessSurvey, getBlockedReason } from '@/lib/diagnostic-access';
 
 interface SurveyMeta {
   id: string;
