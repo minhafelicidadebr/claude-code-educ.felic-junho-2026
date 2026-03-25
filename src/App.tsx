@@ -154,25 +154,25 @@ const AppRoutes = () => {
       <Route path="/missoes-coletivas" element={<LazyRoute><ProtectedRoute><MissoesColetivas /></ProtectedRoute></LazyRoute>} />
       <Route path="/embaixadoria" element={<LazyRoute><ProtectedRoute><Embaixadoria /></ProtectedRoute></LazyRoute>} />
       <Route path="/praticas" element={<LazyRoute><ProtectedRoute><Praticas /></ProtectedRoute></LazyRoute>} />
-      <Route path="/painel-impacto" element={<LazyRoute><ProtectedRoute><DashboardMultiNivel /></ProtectedRoute></LazyRoute>} />
+      <Route path="/painel-impacto" element={<LazyRoute><GuardedRoute allowedRoles={[Role.GESTOR_ESCOLAR, Role.ADMIN_REDE, Role.PROFESSOR_MENTOR, Role.ESTUDANTE, Role.LIDER_ESTUDANTIL]}><DashboardMultiNivel /></GuardedRoute></LazyRoute>} />
       <Route path="/ia-mentora" element={<LazyRoute><ProtectedRoute><IAMentora /></ProtectedRoute></LazyRoute>} />
       <Route path="/perfil" element={<LazyRoute><ProtectedRoute><Profile /></ProtectedRoute></LazyRoute>} />
-      <Route path="/gestao-psicossocial" element={<LazyRoute><ProtectedRoute><PsychosocialDashboard /></ProtectedRoute></LazyRoute>} />
+      <Route path="/gestao-psicossocial" element={<LazyRoute><GuardedRoute allowedRoles={[Role.GESTOR_ESCOLAR, Role.ADMIN_REDE, Role.PROFESSOR_MENTOR]}><PsychosocialDashboard /></GuardedRoute></LazyRoute>} />
       <Route path="/bemestartv" element={<LazyRoute><ProtectedRoute><BemEstarTV /></ProtectedRoute></LazyRoute>} />
-      <Route path="/admin/saude" element={<LazyRoute><ProtectedRoute><AdminHealth /></ProtectedRoute></LazyRoute>} />
-      <Route path="/admin/usuarios" element={<LazyRoute><ProtectedRoute><AdminUsers /></ProtectedRoute></LazyRoute>} />
+      <Route path="/admin/saude" element={<LazyRoute><GuardedRoute allowedRoles={[Role.ADMIN_REDE]}><AdminHealth /></GuardedRoute></LazyRoute>} />
+      <Route path="/admin/usuarios" element={<LazyRoute><GuardedRoute allowedRoles={[Role.ADMIN_REDE, Role.GESTOR_ESCOLAR]}><AdminUsers /></GuardedRoute></LazyRoute>} />
       <Route path="/notificacoes" element={<LazyRoute><ProtectedRoute><Notificacoes /></ProtectedRoute></LazyRoute>} />
       <Route path="/projetos-ods" element={<LazyRoute><ProtectedRoute><ProjetosODS /></ProtectedRoute></LazyRoute>} />
       <Route path="/vitrine" element={<LazyRoute><ProtectedRoute><VitrinePraticas /></ProtectedRoute></LazyRoute>} />
       <Route path="/eventos" element={<LazyRoute><ProtectedRoute><EventosComunidade /></ProtectedRoute></LazyRoute>} />
       <Route path="/familia" element={<LazyRoute><ProtectedRoute><EscolaDePais /></ProtectedRoute></LazyRoute>} />
-      <Route path="/mapa-territorial" element={<LazyRoute><ProtectedRoute><MapaTerritorial /></ProtectedRoute></LazyRoute>} />
+      <Route path="/mapa-territorial" element={<LazyRoute><GuardedRoute allowedRoles={[Role.GESTOR_ESCOLAR, Role.ADMIN_REDE]}><MapaTerritorial /></GuardedRoute></LazyRoute>} />
       <Route path="/loop-semanal" element={<LazyRoute><ProtectedRoute><LoopSemanal /></ProtectedRoute></LazyRoute>} />
-      <Route path="/admin/temporadas" element={<LazyRoute><ProtectedRoute><AdminSeasons /></ProtectedRoute></LazyRoute>} />
-      <Route path="/certificacao" element={<LazyRoute><ProtectedRoute><Certificacao /></ProtectedRoute></LazyRoute>} />
-      <Route path="/relatorios" element={<LazyRoute><ProtectedRoute><Relatorios /></ProtectedRoute></LazyRoute>} />
+      <Route path="/admin/temporadas" element={<LazyRoute><GuardedRoute allowedRoles={[Role.ADMIN_REDE]}><AdminSeasons /></GuardedRoute></LazyRoute>} />
+      <Route path="/certificacao" element={<LazyRoute><GuardedRoute allowedRoles={[Role.GESTOR_ESCOLAR, Role.ADMIN_REDE]}><Certificacao /></GuardedRoute></LazyRoute>} />
+      <Route path="/relatorios" element={<LazyRoute><GuardedRoute allowedRoles={[Role.GESTOR_ESCOLAR, Role.ADMIN_REDE, Role.PROFESSOR_MENTOR]}><Relatorios /></GuardedRoute></LazyRoute>} />
       <Route path="/semana-tematica" element={<LazyRoute><ProtectedRoute><SemanaTematica /></ProtectedRoute></LazyRoute>} />
-      <Route path="/devolutivas" element={<LazyRoute><ProtectedRoute><DevolutivasIA /></ProtectedRoute></LazyRoute>} />
+      <Route path="/devolutivas" element={<LazyRoute><GuardedRoute allowedRoles={[Role.PROFESSOR_MENTOR, Role.GESTOR_ESCOLAR, Role.ADMIN_REDE]}><DevolutivasIA /></GuardedRoute></LazyRoute>} />
       <Route path="/circulos-restaurativos" element={<LazyRoute><ProtectedRoute><CirculosRestaurativos /></ProtectedRoute></LazyRoute>} />
       <Route path="/reciclo" element={<LazyRoute><ProtectedRoute><Reciclo /></ProtectedRoute></LazyRoute>} />
       
