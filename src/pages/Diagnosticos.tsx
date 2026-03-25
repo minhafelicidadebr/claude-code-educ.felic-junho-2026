@@ -58,7 +58,8 @@ const SCALE_OPTIONS = [
 ];
 
 // Combined surveys list
-const ALL_SURVEYS = [...SURVEYS_DATA, COPSOQ_SURVEY];
+// Combined surveys list (unfiltered — filtering happens per-role in the component)
+const ALL_SURVEYS_UNFILTERED = [...SURVEYS_DATA, COPSOQ_SURVEY];
 
 // Survey Card Component
 const SurveyCard = ({ survey, isCompleted, lastResult }: { 
