@@ -179,6 +179,10 @@ const DiagnosticChatbot: React.FC<DiagnosticChatbotProps> = ({ avatar, onBack })
       const viaScores = calculateViaScores(finalAnswers);
       scores = viaScores;
       overallScore = Object.values(viaScores).reduce((a, b) => a + b, 0) / Object.values(viaScores).length;
+    } else if (avatar.surveyId === 'fib-corp') {
+      const fibResult = calculateFibScores(finalAnswers);
+      scores = fibResult.scores as unknown as Record<string, number>;
+      overallScore = fibResult.overallScore;
     } else {
       const result = calculateScores(finalAnswers, questions as any);
       scores = result.scores;
