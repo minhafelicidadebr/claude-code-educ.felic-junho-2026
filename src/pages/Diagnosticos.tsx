@@ -1138,7 +1138,12 @@ export const Diagnosticos = () => {
     diagnosticResults.some(r => r.surveyId === s.id)
   ).length;
 
-  // Chatbot mode
+  // Chatbot mode — enforce role access
+  const handleSelectChatbot = (surveyId: string) => {
+    if (user?.role && !canAccessSurvey(user.role, surveyId)) return;
+    setChatbotSurveyId(surveyId);
+  };
+
   const chatbotAvatar = chatbotSurveyId
     ? DIAGNOSTIC_AVATARS.find(a => a.surveyId === chatbotSurveyId)
     : null;
