@@ -9,7 +9,7 @@ import {
 import {
   ArrowLeft, RefreshCw, Sparkles, Award, TrendingUp, TrendingDown,
   BarChart3, Activity, Info, Star, Brain, BookOpen, Shield, Heart,
-  Target, Zap, Sun, Trophy, Download, ChevronRight,
+  Target, Zap, Sun, Trophy, Download, ChevronRight, School,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -21,6 +21,7 @@ import { cn } from '@/lib/utils';
 import {
   FACTOR_DETAILS, getScoreInterpretation, type PermaFactor,
 } from '@/lib/diagnostics-data';
+import { FIB_FACTOR_DETAILS, FIB_FACTOR_COLORS, getFibInterpretation, type FibFactor } from '@/lib/fib-escolar-data';
 import { VIA_VIRTUES, VIA_QUESTIONS, getTopStrengths, VIA_REFERENCES } from '@/lib/via-data';
 import type { DiagnosticAvatar } from './DiagnosticChatbot';
 
@@ -50,13 +51,14 @@ const PERMA_COLORS = [
   'hsl(130, 70%, 50%)',   // V
 ];
 
-const VIA_COLORS: Record<string, string> = {
-  sabedoria: 'hsl(220, 80%, 60%)',
-  coragem: 'hsl(0, 75%, 55%)',
-  humanidade: 'hsl(330, 70%, 60%)',
-  justica: 'hsl(40, 85%, 55%)',
-  temperanca: 'hsl(175, 65%, 45%)',
-  transcendencia: 'hsl(270, 65%, 60%)',
+const FIB_COLORS_ARR = [
+  FIB_FACTOR_COLORS.padrao_vida,
+  FIB_FACTOR_COLORS.bem_estar,
+  FIB_FACTOR_COLORS.satisfacao_escola,
+];
+
+const ICON_MAP: Record<string, React.ComponentType<{ className?: string }>> = {
+  Heart, Brain, Target, Activity, Sun, Zap, Trophy, TrendingUp, School,
 };
 
 const SCORE_LEVELS = [
@@ -164,10 +166,38 @@ const DiagnosticResultsDashboard: React.FC<DiagnosticResultsDashboardProps> = ({
   const isVia = avatar.surveyId === 'via-strengths';
   const isPerma = avatar.surveyId === 'perma-pro';
   const isFib = avatar.surveyId === 'fib-corp';
+  const isCopsoq = avatar.surveyId === 'copsoq-iii';
 
-  // ---- PERMA/FIB data ----
+  const VIA_COLORS: Record<string, string> = {
+    sabedoria: 'hsl(220, 80%, 60%)',
+    coragem: 'hsl(0, 75%, 55%)',
+    humanidade: 'hsl(330, 70%, 60%)',
+    justica: 'hsl(40, 85%, 55%)',
+    temperanca: 'hsl(175, 65%, 45%)',
+    transcendencia: 'hsl(270, 65%, 60%)',
+  };
+
+  // ---- FIB data ----
+  const fibData = useMemo(() => {
+    if (!isFib) return [];
+    return (Object.keys(FIB_FACTOR_DETAILS) as FibFactor[])
+      .filter(f => scores[f] !== undefined && scores[f] > 0)
+      .map((f, i) => ({
+        factor: FIB_FACTOR_DETAILS[f].shortName,
+        fullName: FIB_FACTOR_DETAILS[f].name,
+        score: scores[f],
+        color: FIB_COLORS_ARR[i],
+        icon: FIB_FACTOR_DETAILS[f].icon,
+        tips: FIB_FACTOR_DETAILS[f].tips,
+        description: FIB_FACTOR_DETAILS[f].description,
+      }));
+  }, [scores, isFib]);
+
+  const fibSorted = useMemo(() => [...fibData].sort((a, b) => b.score - a.score), [fibData]);
+
+  // ---- PERMA data ----
   const permaData = useMemo(() => {
-    if (isVia) return [];
+    if (isVia || isFib) return [];
     return (Object.keys(FACTOR_DETAILS) as PermaFactor[])
       .filter(f => scores[f] > 0)
       .map((f, i) => ({
@@ -178,7 +208,7 @@ const DiagnosticResultsDashboard: React.FC<DiagnosticResultsDashboardProps> = ({
         icon: FACTOR_DETAILS[f].icon,
         tips: FACTOR_DETAILS[f].tips,
       }));
-  }, [scores, isVia]);
+  }, [scores, isVia, isFib]);
 
   const permaSorted = useMemo(() => [...permaData].sort((a, b) => b.score - a.score), [permaData]);
   const strengths = permaSorted.slice(0, 2);
@@ -203,17 +233,25 @@ const DiagnosticResultsDashboard: React.FC<DiagnosticResultsDashboardProps> = ({
 
   const topStrengths = useMemo(() => isVia ? getTopStrengths(answers, 5) : [], [answers, isVia]);
 
+  // Determine which data to use for charts
+  const chartData = isFib ? fibData : isVia ? viaData : permaData;
+  const maxScore = isFib ? 4 : 5;
+
   // Radar chart data
-  const radarData = isVia
+  const radarData = isFib
+    ? fibData.map(f => ({ name: f.factor, score: f.score, fullMark: 4 }))
+    : isVia
     ? viaData.map(v => ({ name: v.virtue, score: v.score, fullMark: 5 }))
     : permaData.map(p => ({ name: p.factor, score: p.score, fullMark: 5 }));
 
   // Bar chart data
-  const barData = isVia
+  const barData = isFib
+    ? fibData.map(f => ({ name: f.factor, score: f.score, fill: f.color }))
+    : isVia
     ? viaData.map(v => ({ name: v.virtue, score: v.score, fill: v.color }))
     : permaData.map(p => ({ name: p.factor, score: p.score, fill: p.color }));
 
-  const level = getLevel(overallScore);
+  const level = isFib ? getFibInterpretation(overallScore) : getLevel(overallScore);
 
   const surveyTitle = isVia ? 'Forças de Caráter VIA' : isPerma ? 'PERMA+V Profiler' : isFib ? 'FIB Escolar' : 'Diagnóstico';
 
@@ -276,9 +314,9 @@ const DiagnosticResultsDashboard: React.FC<DiagnosticResultsDashboardProps> = ({
                 <div className="flex flex-wrap items-center justify-center md:justify-start gap-2 mt-3">
                   <Badge className="bg-primary/20 text-primary border-primary/30">
                     <Star className="h-3 w-3 mr-1" />
-                    Score: {overallScore.toFixed(2)}/5.0
+                    Score: {overallScore.toFixed(2)}/{maxScore}.0
                   </Badge>
-                  <Badge className={cn(level.bg, level.color, 'border-0')}>
+                  <Badge className={cn('bgColor' in level ? level.bgColor : (level as any).bg, level.color, 'border-0')}>
                     {level.emoji} {level.label}
                   </Badge>
                 </div>

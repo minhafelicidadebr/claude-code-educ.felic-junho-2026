@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import * as LucideIcons from 'lucide-react';
 import { useSupabaseAuth } from '@/hooks/useAuth';
@@ -8,6 +8,7 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 import appFlowerIcon from '@/assets/app-flower-icon.png';
+import AcolhimentoModal from './AcolhimentoModal';
 
 const Icon = ({ name, className }: { name: string; className?: string }) => {
   // @ts-ignore
@@ -19,6 +20,7 @@ export const Sidebar: React.FC = () => {
   const { user } = useSupabaseAuth();
   const location = useLocation();
   const { unreadCount } = useNotifications();
+  const [showAcolhimento, setShowAcolhimento] = useState(false);
 
   if (!user) return null;
 
@@ -95,6 +97,21 @@ export const Sidebar: React.FC = () => {
         </nav>
       </ScrollArea>
 
+      {/* Acolhimento CTA */}
+      <div className="px-3 pb-2">
+        <button
+          onClick={() => setShowAcolhimento(true)}
+          className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/20 hover:border-emerald-500/40 transition-all duration-200 group"
+        >
+          <div className="p-1.5 rounded-lg bg-emerald-500/20">
+            <LucideIcons.HeartHandshake className="h-[18px] w-[18px] text-emerald-400 group-hover:scale-110 transition-transform" />
+          </div>
+          <span className="text-sm font-bold text-emerald-400 tracking-wide uppercase">
+            Acolhimento
+          </span>
+        </button>
+      </div>
+
       {/* User card + footer */}
       <div className="p-3 border-t border-border">
         <Link
@@ -122,6 +139,9 @@ export const Sidebar: React.FC = () => {
           </span>
         </div>
       </div>
+
+      {/* Acolhimento Modal */}
+      <AcolhimentoModal open={showAcolhimento} onClose={() => setShowAcolhimento(false)} />
     </aside>
   );
 };
