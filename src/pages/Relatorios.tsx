@@ -8,36 +8,22 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { toast } from '@/hooks/use-toast';
-import { Role } from '@/lib/types';
+import { toast } from 'sonner';
+import jsPDF from 'jspdf';
 import {
   RadarChart, Radar, PolarGrid, PolarAngleAxis, PolarRadiusAxis,
-  ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip, CartesianGrid,
-  PieChart, Pie, Cell, AreaChart, Area
+  ResponsiveContainer, PieChart, Pie, Cell, AreaChart, Area,
+  XAxis, YAxis, Tooltip, CartesianGrid,
 } from 'recharts';
 import {
-  FileText, Download, Loader2, BarChart3, PieChart as PieChartIcon,
-  TrendingUp, Users, Heart, BookOpen, Target, Award, Sparkles,
-  Calendar, Filter, Eye
+  FileText, Download, Loader2, TrendingUp, Users, Heart,
+  BookOpen, Target, Award, Sparkles, Info,
 } from 'lucide-react';
-
-const PERMA_COLORS = {
-  P: 'hsl(var(--perma-p))',
-  E: 'hsl(var(--perma-e))',
-  R: 'hsl(var(--perma-r))',
-  M: 'hsl(var(--perma-m))',
-  A: 'hsl(var(--perma-a))',
-  V: 'hsl(var(--perma-v))',
-};
+import { Skeleton } from '@/components/ui/skeleton';
 
 const PERMA_LABELS: Record<string, string> = {
-  P: 'Emoções Positivas',
-  E: 'Engajamento',
-  R: 'Relacionamentos',
-  M: 'Significado',
-  A: 'Realização',
-  V: 'Vitalidade',
+  P: 'Emoções Positivas', E: 'Engajamento', R: 'Relacionamentos',
+  M: 'Significado', A: 'Realização', V: 'Vitalidade',
 };
 
 // ─── PERMA Radar ───
@@ -74,14 +60,48 @@ const PermaRadarChart: React.FC<{ data: Array<{ factor: string; avg_score: numbe
   );
 };
 
-// ─── Engagement Over Time ───
-const EngagementChart: React.FC = () => {
-  const mockData = Array.from({ length: 10 }, (_, i) => ({
-    week: `S${i + 1}`,
-    checkins: Math.floor(20 + Math.random() * 60),
-    missions: Math.floor(5 + Math.random() * 30),
-    practices: Math.floor(3 + Math.random() * 25),
-  }));
+// ─── Engagement Over Time (REAL DATA) ───
+const EngagementChart: React.FC<{ schoolId?: string | null }> = ({ schoolId }) => {
+  const { data: engData = [], isLoading } = useQuery({
+    queryKey: ['engagement-timeseries', schoolId],
+    queryFn: async () => {
+      if (!schoolId) return [];
+      const { data } = await (supabase as any).rpc(
+        'get_school_engagement_timeseries',
+        { p_school_id: schoolId, p_weeks: 10 }
+      );
+      return (data || []).map((d: any) => ({
+        week: d.week_label,
+        checkins: Number(d.checkins),
+        missions: Number(d.missions),
+      }));
+    },
+    enabled: !!schoolId,
+    staleTime: 5 * 60 * 1000,
+  });
+
+  if (isLoading) {
+    return (
+      <Card className="border-border/60">
+        <CardContent className="p-5">
+          <Skeleton className="h-[250px] w-full rounded-xl" />
+        </CardContent>
+      </Card>
+    );
+  }
+
+  if (!schoolId || engData.length === 0) {
+    return (
+      <Card className="border-border/60">
+        <CardContent className="p-8 text-center">
+          <Info className="h-12 w-12 text-muted-foreground mx-auto mb-3" />
+          <p className="text-muted-foreground">
+            Sem dados de engajamento ainda. Realize check-ins e missões para gerar o gráfico.
+          </p>
+        </CardContent>
+      </Card>
+    );
+  }
 
   return (
     <Card className="border-border/60">
@@ -90,7 +110,7 @@ const EngagementChart: React.FC = () => {
           <TrendingUp className="h-5 w-5 text-accent" /> Engajamento ao Longo do Tempo
         </h3>
         <ResponsiveContainer width="100%" height={250}>
-          <AreaChart data={mockData}>
+          <AreaChart data={engData}>
             <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
             <XAxis dataKey="week" tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 11 }} />
             <YAxis tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 11 }} />
@@ -100,7 +120,6 @@ const EngagementChart: React.FC = () => {
             />
             <Area type="monotone" dataKey="checkins" stackId="1" stroke="hsl(var(--primary))" fill="hsl(var(--primary) / 0.3)" name="Check-ins" />
             <Area type="monotone" dataKey="missions" stackId="1" stroke="hsl(var(--accent))" fill="hsl(var(--accent) / 0.3)" name="Missões" />
-            <Area type="monotone" dataKey="practices" stackId="1" stroke="hsl(var(--perma-v))" fill="hsl(var(--perma-v) / 0.3)" name="Práticas" />
           </AreaChart>
         </ResponsiveContainer>
       </CardContent>
@@ -191,20 +210,131 @@ const Relatorios: React.FC = () => {
     enabled: !!user?.schoolId,
   });
 
-  const mockRoleDistribution = [
-    { role: 'Estudantes', count: 120 },
-    { role: 'Professores', count: 18 },
-    { role: 'Gestores', count: 5 },
-    { role: 'Famílias', count: 45 },
-    { role: 'Líderes', count: 12 },
-  ];
+  // Real role distribution from RPC
+  const { data: roleDistribution = [] } = useQuery({
+    queryKey: ['role-distribution', user?.schoolId],
+    queryFn: async () => {
+      if (!user?.schoolId) return [];
+      const { data } = await (supabase as any)
+        .rpc('get_school_role_distribution', { p_school_id: user.schoolId });
+      const ROLE_PT: Record<string, string> = {
+        estudante: 'Estudantes', professor_mentor: 'Professores',
+        gestor_escolar: 'Gestores', lider_estudantil: 'Líderes',
+        familia: 'Famílias', funcionario: 'Funcionários',
+        parceiro: 'Parceiros', admin_rede: 'Admins',
+      };
+      return (data || []).map((d: any) => ({
+        role: ROLE_PT[d.role] || d.role,
+        count: Number(d.count),
+      }));
+    },
+    enabled: !!user?.schoolId,
+    staleTime: 10 * 60 * 1000,
+  });
 
+  // Real PDF export with jsPDF + audit log
   const handleExport = async () => {
+    if (!user) return;
     setExporting(true);
-    // Simulate export delay
-    await new Promise(r => setTimeout(r, 2000));
-    toast({ title: 'Relatório exportado!', description: 'O download será iniciado em instantes.' });
-    setExporting(false);
+    try {
+      const doc = new jsPDF();
+      const W = doc.internal.pageSize.getWidth();
+      const H = doc.internal.pageSize.getHeight();
+      const today = new Date().toLocaleDateString('pt-BR');
+
+      // ── CAPA ──
+      doc.setFillColor(13, 148, 136);
+      doc.rect(0, 0, W, 42, 'F');
+      doc.setFontSize(18);
+      doc.setTextColor(255, 255, 255);
+      doc.setFont('helvetica', 'bold');
+      doc.text('Relatório Executivo', W / 2, 18, { align: 'center' });
+      doc.setFontSize(11);
+      doc.setFont('helvetica', 'normal');
+      doc.text('Rede do Bem-Estar · Missão Escola Viva', W / 2, 28, { align: 'center' });
+      doc.text(`Gerado em ${today} · Escola: ${user.schoolId || 'N/A'}`, W / 2, 36, { align: 'center' });
+
+      // ── MÉTRICAS GERAIS ──
+      doc.setTextColor(30, 30, 30);
+      doc.setFontSize(14);
+      doc.setFont('helvetica', 'bold');
+      doc.text('Indicadores Gerais da Rede', 20, 55);
+      doc.setDrawColor(200);
+      doc.line(20, 58, W - 20, 58);
+
+      const metrics: [string, string][] = [
+        ['Total de escolas', String(networkStats?.total_schools || 'N/D')],
+        ['Total de usuários', String(networkStats?.total_users || 'N/D')],
+        ['Total de turmas', String(networkStats?.total_teams || 'N/D')],
+        ['XP acumulado', Number(networkStats?.total_xp || 0).toLocaleString('pt-BR')],
+        ['Humor médio (1-5)', Number(networkStats?.avg_mood || 0).toFixed(1)],
+      ];
+
+      doc.setFontSize(11);
+      doc.setFont('helvetica', 'normal');
+      metrics.forEach(([label, val], i) => {
+        doc.setTextColor(80, 80, 80);
+        doc.text(`${label}:`, 25, 68 + i * 10);
+        doc.setTextColor(13, 148, 136);
+        doc.setFont('helvetica', 'bold');
+        doc.text(val, 120, 68 + i * 10);
+        doc.setFont('helvetica', 'normal');
+      });
+
+      // ── PERMA+V ──
+      if (permaData.length > 0) {
+        doc.setTextColor(30, 30, 30);
+        doc.setFontSize(14);
+        doc.setFont('helvetica', 'bold');
+        doc.text('Indicadores PERMA+V', 20, 125);
+        doc.line(20, 128, W - 20, 128);
+
+        doc.setFontSize(11);
+        doc.setFont('helvetica', 'normal');
+        permaData.forEach((d: any, i: number) => {
+          const score = Number(d.avg_score);
+          const barW = (score / 5) * 60;
+          doc.setTextColor(80, 80, 80);
+          doc.text(`${PERMA_LABELS[d.factor] || d.factor}:`, 25, 138 + i * 12);
+          doc.setFillColor(13, 148, 136);
+          doc.roundedRect(100, 133 + i * 12, barW, 6, 2, 2, 'F');
+          doc.setTextColor(13, 148, 136);
+          doc.text(`${score.toFixed(1)}/5`, 165, 138 + i * 12);
+        });
+      }
+
+      // ── RODAPÉ ──
+      doc.setFontSize(8);
+      doc.setTextColor(160, 160, 160);
+      doc.text(
+        'Instituto Felicidade para Todos · Dados agregados — privacidade garantida por design',
+        W / 2, H - 8, { align: 'center' }
+      );
+
+      const filename = `relatorio-rbe-${user.schoolId || 'rede'}-${today.replace(/\//g, '-')}.pdf`;
+      doc.save(filename);
+
+      // Audit log (fire-and-forget)
+      supabase.from('audit_log').insert({
+        user_id: user.id,
+        action: 'export_report',
+        resource: 'relatorio_executivo_pdf',
+        metadata: {
+          school_id: user.schoolId,
+          filename,
+          exported_at: new Date().toISOString(),
+          perma_factors: permaData.length,
+          network_users: networkStats?.total_users,
+        },
+      }).then(() => {});
+
+      toast.success('Relatório exportado com sucesso!');
+    } catch (err) {
+      console.error(err);
+      toast.error('Erro ao gerar PDF. Verifique os dados e tente novamente.');
+    } finally {
+      setExporting(false);
+    }
   };
 
   return (
@@ -261,11 +391,22 @@ const Relatorios: React.FC = () => {
         </TabsContent>
 
         <TabsContent value="engagement">
-          <EngagementChart />
+          <EngagementChart schoolId={user?.schoolId} />
         </TabsContent>
 
         <TabsContent value="profiles">
-          <RoleDistributionChart data={mockRoleDistribution} />
+          {roleDistribution.length > 0 ? (
+            <RoleDistributionChart data={roleDistribution} />
+          ) : (
+            <Card className="border-border/60">
+              <CardContent className="p-8 text-center">
+                <Users className="h-12 w-12 text-muted-foreground mx-auto mb-3" />
+                <p className="text-muted-foreground">
+                  Sem dados de perfil disponíveis. Usuários precisam estar vinculados à escola.
+                </p>
+              </CardContent>
+            </Card>
+          )}
         </TabsContent>
       </Tabs>
     </div>
