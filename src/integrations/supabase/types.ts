@@ -59,6 +59,80 @@ export type Database = {
         }
         Relationships: []
       }
+      ai_feedback: {
+        Row: {
+          comment: string | null
+          created_at: string
+          id: string
+          interaction_id: string | null
+          rating: number
+          user_id: string
+        }
+        Insert: {
+          comment?: string | null
+          created_at?: string
+          id?: string
+          interaction_id?: string | null
+          rating: number
+          user_id: string
+        }
+        Update: {
+          comment?: string | null
+          created_at?: string
+          id?: string
+          interaction_id?: string | null
+          rating?: number
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ai_feedback_interaction_id_fkey"
+            columns: ["interaction_id"]
+            isOneToOne: false
+            referencedRelation: "ai_interaction_log"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ai_interaction_log: {
+        Row: {
+          created_at: string
+          dynamic_type: string
+          id: string
+          pillar: string | null
+          prompt_version: string | null
+          response_time_ms: number | null
+          safety_flag: boolean | null
+          tool_name: string | null
+          user_id: string
+          validation_passed: boolean | null
+        }
+        Insert: {
+          created_at?: string
+          dynamic_type: string
+          id?: string
+          pillar?: string | null
+          prompt_version?: string | null
+          response_time_ms?: number | null
+          safety_flag?: boolean | null
+          tool_name?: string | null
+          user_id: string
+          validation_passed?: boolean | null
+        }
+        Update: {
+          created_at?: string
+          dynamic_type?: string
+          id?: string
+          pillar?: string | null
+          prompt_version?: string | null
+          response_time_ms?: number | null
+          safety_flag?: boolean | null
+          tool_name?: string | null
+          user_id?: string
+          validation_passed?: boolean | null
+        }
+        Relationships: []
+      }
       audit_log: {
         Row: {
           action: string
@@ -1297,6 +1371,70 @@ export type Database = {
           },
         ]
       }
+      practice_bookmarks: {
+        Row: {
+          created_at: string
+          id: string
+          practice_id: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          practice_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          practice_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "practice_bookmarks_practice_id_fkey"
+            columns: ["practice_id"]
+            isOneToOne: false
+            referencedRelation: "best_practices"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      practice_comments: {
+        Row: {
+          content: string
+          created_at: string
+          id: string
+          practice_id: string
+          status: string
+          user_id: string
+        }
+        Insert: {
+          content: string
+          created_at?: string
+          id?: string
+          practice_id: string
+          status?: string
+          user_id: string
+        }
+        Update: {
+          content?: string
+          created_at?: string
+          id?: string
+          practice_id?: string
+          status?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "practice_comments_practice_id_fkey"
+            columns: ["practice_id"]
+            isOneToOne: false
+            referencedRelation: "best_practices"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       practice_progress: {
         Row: {
           completed_at: string | null
@@ -1338,6 +1476,60 @@ export type Database = {
           xp_earned?: number
         }
         Relationships: []
+      }
+      practice_replications: {
+        Row: {
+          created_at: string
+          evidence_url: string | null
+          id: string
+          practice_id: string
+          replicated_by: string
+          result_notes: string | null
+          school_id: string
+          season_id: string | null
+          status: string
+          summary: string | null
+        }
+        Insert: {
+          created_at?: string
+          evidence_url?: string | null
+          id?: string
+          practice_id: string
+          replicated_by: string
+          result_notes?: string | null
+          school_id: string
+          season_id?: string | null
+          status?: string
+          summary?: string | null
+        }
+        Update: {
+          created_at?: string
+          evidence_url?: string | null
+          id?: string
+          practice_id?: string
+          replicated_by?: string
+          result_notes?: string | null
+          school_id?: string
+          season_id?: string | null
+          status?: string
+          summary?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "practice_replications_practice_id_fkey"
+            columns: ["practice_id"]
+            isOneToOne: false
+            referencedRelation: "best_practices"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "practice_replications_season_id_fkey"
+            columns: ["season_id"]
+            isOneToOne: false
+            referencedRelation: "seasons"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       profiles: {
         Row: {
@@ -1438,6 +1630,8 @@ export type Database = {
           id: string
           node_motto: string | null
           node_name: string
+          ra_code: string | null
+          ra_name: string | null
           school_id: string
           total_xp: number
           updated_at: string
@@ -1448,6 +1642,8 @@ export type Database = {
           id?: string
           node_motto?: string | null
           node_name: string
+          ra_code?: string | null
+          ra_name?: string | null
           school_id: string
           total_xp?: number
           updated_at?: string
@@ -1458,6 +1654,8 @@ export type Database = {
           id?: string
           node_motto?: string | null
           node_name?: string
+          ra_code?: string | null
+          ra_name?: string | null
           school_id?: string
           total_xp?: number
           updated_at?: string
@@ -1758,6 +1956,8 @@ export type Database = {
           name: string
           partner_type: string | null
           partnership_date: string | null
+          ra_code: string | null
+          ra_name: string | null
           school_id: string
           status: string | null
           updated_at: string
@@ -1777,6 +1977,8 @@ export type Database = {
           name: string
           partner_type?: string | null
           partnership_date?: string | null
+          ra_code?: string | null
+          ra_name?: string | null
           school_id: string
           status?: string | null
           updated_at?: string
@@ -1796,6 +1998,8 @@ export type Database = {
           name?: string
           partner_type?: string | null
           partnership_date?: string | null
+          ra_code?: string | null
+          ra_name?: string | null
           school_id?: string
           status?: string | null
           updated_at?: string
