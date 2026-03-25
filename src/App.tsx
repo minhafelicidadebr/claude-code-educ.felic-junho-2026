@@ -13,6 +13,8 @@ import { EducationalLoader } from "@/components/layout/EducationalLoader";
 import { OfflineBanner } from "@/components/layout/OfflineBanner";
 import { Loader2 } from "lucide-react";
 import { Role } from "@/lib/types";
+import { AccessDenied } from "@/components/auth/AccessDenied";
+import { supabase } from "@/integrations/supabase/client";
 
 // Lazy-loaded pages
 import {
