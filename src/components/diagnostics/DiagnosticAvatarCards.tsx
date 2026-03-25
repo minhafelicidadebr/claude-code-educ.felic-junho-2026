@@ -36,9 +36,9 @@ const SURVEY_META: SurveyMeta[] = [
   },
   {
     id: 'fib-corp',
-    title: 'FIB Corporativo',
+    title: 'FIB Escolar',
     subtitle: 'Eu quero medir minha felicidade holística!',
-    description: 'Inspirado no Butão — descubra o equilíbrio entre todas as dimensões da sua vida. Rápido e com IA!',
+    description: 'Inspirado no Butão — descubra o equilíbrio entre todas as dimensões da sua vida escolar. Rápido e com IA!',
     cta: 'Medir minha felicidade →',
     xp: 500,
     duration: '~6 min',

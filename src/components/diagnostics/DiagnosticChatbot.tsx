@@ -53,7 +53,7 @@ export const DIAGNOSTIC_AVATARS: DiagnosticAvatar[] = [
     name: 'FIBia',
     image: '/avatars/fibia-fib.png',
     surveyId: 'fib-corp',
-    greeting: 'Olá! Eu sou a FIBia 🌸 Vamos medir juntos(as) a sua Felicidade Interna Bruta — é rápido, basta tocar na escala!',
+    greeting: 'Olá! Eu sou a FIBia 🌸 Vamos medir juntos(as) a sua Felicidade Escolar — é rápido, basta tocar na escala!',
     color: 'text-perma-e',
     bgGradient: 'from-perma-e/20 via-perma-m/10 to-transparent',
   },

@@ -142,9 +142,9 @@ export const SURVEYS_DATA: Survey[] = [
   },
   {
     id: 'fib-corp',
-    title: 'FIB Corporativo',
-    description: 'Índice de Felicidade Interna Bruta adaptado para escolas.',
-    longDescription: 'O FIB (Felicidade Interna Bruta) Corporativo é uma adaptação do índice criado pelo Butão para medir a qualidade de vida e bem-estar de forma holística. Esta versão foi adaptada para o contexto educacional brasileiro, avaliando dimensões como bem-estar psicológico, uso do tempo, vitalidade e comunidade.',
+    title: 'FIB Escolar',
+    description: 'Índice de Felicidade Interna Bruta adaptado para o contexto escolar.',
+    longDescription: 'O FIB (Felicidade Interna Bruta) Escolar é uma adaptação do índice criado pelo Butão para medir a qualidade de vida e bem-estar de forma holística. Esta versão foi adaptada para o contexto educacional brasileiro, avaliando dimensões como bem-estar psicológico, uso do tempo, vitalidade e comunidade.',
     duration: '12 min',
     xpReward: 500,
     icon: 'Brain',
