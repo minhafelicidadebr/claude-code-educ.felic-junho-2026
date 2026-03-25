@@ -51,13 +51,14 @@ const PERMA_COLORS = [
   'hsl(130, 70%, 50%)',   // V
 ];
 
-const VIA_COLORS: Record<string, string> = {
-  sabedoria: 'hsl(220, 80%, 60%)',
-  coragem: 'hsl(0, 75%, 55%)',
-  humanidade: 'hsl(330, 70%, 60%)',
-  justica: 'hsl(40, 85%, 55%)',
-  temperanca: 'hsl(175, 65%, 45%)',
-  transcendencia: 'hsl(270, 65%, 60%)',
+const FIB_COLORS_ARR = [
+  FIB_FACTOR_COLORS.padrao_vida,
+  FIB_FACTOR_COLORS.bem_estar,
+  FIB_FACTOR_COLORS.satisfacao_escola,
+];
+
+const ICON_MAP: Record<string, React.ComponentType<{ className?: string }>> = {
+  Heart, Brain, Target, Activity, Sun, Zap, Trophy, TrendingUp, School,
 };
 
 const SCORE_LEVELS = [
