@@ -92,7 +92,7 @@ const SCALE_OPTIONS = [
 function getSurveyQuestions(surveyId: string) {
   switch (surveyId) {
     case 'perma-pro': return PERMA_PROFILER_QUESTIONS;
-    case 'fib-corp': return FIB_QUESTIONS;
+    case 'fib-corp': return FIB_ESCOLAR_QUESTIONS;
     case 'via-strengths': return VIA_QUESTIONS;
     case 'copsoq-iii': return COPSOQ_QUESTIONS;
     default: return PERMA_PROFILER_QUESTIONS;
