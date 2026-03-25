@@ -76,53 +76,15 @@ export const PERMA_PROFILER_QUESTIONS: DiagnosticQuestion[] = [
   { id: 'v4', text: 'Com que frequência você pratica atividades físicas?', factor: 'V' },
 ];
 
-// FIB Escolar Questions (Índice de Felicidade Interna Bruta adaptado para escolas)
-// Slug técnico mantido como 'fib-corp' para compatibilidade retroativa com diagnostic_results
-export const FIB_QUESTIONS: DiagnosticQuestion[] = [
-  // Bem-estar psicológico
-  { id: 'fib_p1', text: 'Quão satisfeito(a) você está com sua vida de modo geral?', factor: 'P' },
-  { id: 'fib_p2', text: 'Com que frequência você experimenta sentimentos de paz e calma?', factor: 'P' },
-  { id: 'fib_p3', text: 'Você sente que sua vida tem equilíbrio entre trabalho e lazer?', factor: 'P' },
-  { id: 'fib_p4', text: 'Com que frequência você se sente em harmonia consigo mesmo(a)?', factor: 'P' },
-  { id: 'fib_p5', text: 'Com que frequência você consegue relaxar e aproveitar o momento presente?', factor: 'P' },
-  
-  // Engajamento e Produtividade
-  { id: 'fib_e1', text: 'Com que frequência você se sente motivado(a) para estudar/trabalhar?', factor: 'E' },
-  { id: 'fib_e2', text: 'Com que frequência você encontra interesse nas suas atividades diárias?', factor: 'E' },
-  { id: 'fib_e3', text: 'Você sente que aprende coisas novas regularmente?', factor: 'E' },
-  { id: 'fib_e4', text: 'Com que frequência você sente que usa bem seus talentos?', factor: 'E' },
-  { id: 'fib_e5', text: 'Com que frequência você sente entusiasmo pelas suas atividades?', factor: 'E' },
-  { id: 'fib_e6', text: 'Com que frequência você sente curiosidade por aprender?', factor: 'E' },
-  
-  // Relações e Comunidade
-  { id: 'fib_r1', text: 'Você se sente parte de uma comunidade escolar acolhedora?', factor: 'R' },
-  { id: 'fib_r2', text: 'Com que frequência você ajuda ou é ajudado(a) pelos colegas?', factor: 'R' },
-  { id: 'fib_r3', text: 'Você confia nas pessoas ao seu redor na escola?', factor: 'R' },
-  { id: 'fib_r4', text: 'Com que frequência você participa de atividades em grupo?', factor: 'R' },
-  { id: 'fib_r5', text: 'Você sente que pertence ao seu grupo de amigos/turma?', factor: 'R' },
-  { id: 'fib_r6', text: 'Com que frequência você se sente respeitado(a) pelos outros?', factor: 'R' },
-  
-  // Propósito e Valores
-  { id: 'fib_m1', text: 'Você sente que sua educação te prepara para a vida?', factor: 'M' },
-  { id: 'fib_m2', text: 'Com que frequência você reflete sobre seus valores pessoais?', factor: 'M' },
-  { id: 'fib_m3', text: 'Você sente que pode expressar sua identidade livremente?', factor: 'M' },
-  { id: 'fib_m4', text: 'Com que frequência você sente que está no caminho certo?', factor: 'M' },
-  { id: 'fib_m5', text: 'Você sente que suas ações têm impacto positivo?', factor: 'M' },
-  
-  // Realização e Crescimento
-  { id: 'fib_a1', text: 'Com que frequência você sente que está crescendo como pessoa?', factor: 'A' },
-  { id: 'fib_a2', text: 'Você sente que está progredindo academicamente?', factor: 'A' },
-  { id: 'fib_a3', text: 'Com que frequência você celebra suas conquistas?', factor: 'A' },
-  { id: 'fib_a4', text: 'Você sente que tem autonomia sobre suas escolhas?', factor: 'A' },
-  { id: 'fib_a5', text: 'Com que frequência você supera desafios?', factor: 'A' },
-  
-  // Vitalidade e Saúde
-  { id: 'fib_v1', text: 'Com que frequência você pratica atividades físicas?', factor: 'V' },
-  { id: 'fib_v2', text: 'Você se alimenta de forma saudável?', factor: 'V' },
-  { id: 'fib_v3', text: 'Com que frequência você dorme bem?', factor: 'V' },
-  { id: 'fib_v4', text: 'Você cuida da sua saúde mental regularmente?', factor: 'V' },
-  { id: 'fib_v5', text: 'Com que frequência você se sente com energia durante o dia?', factor: 'V' },
-];
+// FIB Escolar — agora usa dados reais do FIB-T (Furtado, 2020) em src/lib/fib-escolar-data.ts
+// Legacy export mantido para compatibilidade com o SurveyTaker tradicional
+import { FIB_ESCOLAR_QUESTIONS } from './fib-escolar-data';
+
+export const FIB_QUESTIONS: DiagnosticQuestion[] = FIB_ESCOLAR_QUESTIONS.map(q => ({
+  id: q.id,
+  text: q.text,
+  factor: (q.factor === 'padrao_vida' ? 'A' : q.factor === 'bem_estar' ? 'P' : 'R') as PermaFactor,
+}));
 
 // Survey definitions
 export const SURVEYS_DATA: Survey[] = [
@@ -144,15 +106,15 @@ export const SURVEYS_DATA: Survey[] = [
     id: 'fib-corp',
     title: 'FIB Escolar',
     description: 'Índice de Felicidade Interna Bruta adaptado para o contexto escolar.',
-    longDescription: 'O FIB (Felicidade Interna Bruta) Escolar é uma adaptação do índice criado pelo Butão para medir a qualidade de vida e bem-estar de forma holística. Esta versão foi adaptada para o contexto educacional brasileiro, avaliando dimensões como bem-estar psicológico, uso do tempo, vitalidade e comunidade.',
+    longDescription: 'O FIB Escolar é baseado no instrumento FIB-T de Furtado (2020), adaptado do índice do Butão. Mede 3 fatores — Padrão de Vida, Bem-Estar e Satisfação com a Escola — organizados em 9 domínios. Escala de 0 a 4.',
     duration: '12 min',
     xpReward: 500,
     icon: 'Brain',
     color: 'text-perma-e',
     bgColor: 'bg-perma-e/10',
     questions: FIB_QUESTIONS,
-    scientificBasis: 'Adaptado do Gross National Happiness Index do Butão e validado para contextos educacionais.',
-    reference: 'Centre for Bhutan Studies. Gross National Happiness Index.',
+    scientificBasis: 'Baseado no FIB-T de Furtado (2020), adaptado do Gross National Happiness Index do Butão.',
+    reference: 'Furtado, C. A. (2020). FIB-T: Felicidade Interna Bruta do Trabalhador.',
   },
 ];
 
