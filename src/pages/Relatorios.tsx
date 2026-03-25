@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
+import { RequirePermission } from '@/components/auth/RequirePermission';
 import { useSupabaseAuth } from '@/hooks/useAuth';
 import { supabase } from '@/integrations/supabase/client';
 import { useQuery } from '@tanstack/react-query';
@@ -227,10 +228,12 @@ const Relatorios: React.FC = () => {
               Visualize dados consolidados da rede, exporte relatórios executivos e acompanhe indicadores PERMA+V.
             </p>
           </div>
-          <Button onClick={handleExport} disabled={exporting} className="shrink-0">
-            {exporting ? <Loader2 className="h-4 w-4 animate-spin mr-1" /> : <Download className="h-4 w-4 mr-1" />}
-            Exportar PDF
-          </Button>
+          <RequirePermission action="export_reports">
+            <Button onClick={handleExport} disabled={exporting} className="shrink-0">
+              {exporting ? <Loader2 className="h-4 w-4 animate-spin mr-1" /> : <Download className="h-4 w-4 mr-1" />}
+              Exportar PDF
+            </Button>
+          </RequirePermission>
         </div>
       </motion.div>
 
