@@ -1331,7 +1331,7 @@ export const Diagnosticos = () => {
             </p>
           </div>
         </div>
-        <DiagnosticAvatarCards onSelectSurvey={(surveyId) => setChatbotSurveyId(surveyId)} />
+        <DiagnosticAvatarCards onSelectSurvey={handleSelectChatbot} />
       </div>
 
       {/* Traditional Surveys Grid */}
