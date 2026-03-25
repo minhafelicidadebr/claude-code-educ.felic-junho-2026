@@ -9,7 +9,7 @@ import {
 import {
   ArrowLeft, RefreshCw, Sparkles, Award, TrendingUp, TrendingDown,
   BarChart3, Activity, Info, Star, Brain, BookOpen, Shield, Heart,
-  Target, Zap, Sun, Trophy, Download, ChevronRight,
+  Target, Zap, Sun, Trophy, Download, ChevronRight, School,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -21,6 +21,7 @@ import { cn } from '@/lib/utils';
 import {
   FACTOR_DETAILS, getScoreInterpretation, type PermaFactor,
 } from '@/lib/diagnostics-data';
+import { FIB_FACTOR_DETAILS, FIB_FACTOR_COLORS, getFibInterpretation, type FibFactor } from '@/lib/fib-escolar-data';
 import { VIA_VIRTUES, VIA_QUESTIONS, getTopStrengths, VIA_REFERENCES } from '@/lib/via-data';
 import type { DiagnosticAvatar } from './DiagnosticChatbot';
 
