@@ -3,17 +3,28 @@ import { motion } from 'framer-motion';
 import { useSupabaseAuth } from '@/hooks/useAuth';
 import { supabase } from '@/integrations/supabase/client';
 import { useQuery } from '@tanstack/react-query';
+import { useActiveSeason } from '@/hooks/useActiveSeason';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
+import { RequirePermission } from '@/components/auth/RequirePermission';
+import { toast } from 'sonner';
 import {
-  Award, Shield, Trophy, Star, CheckCircle2, Circle,
-  TrendingUp, Users, BookOpen, Heart, Zap, Target,
-  Lock, ChevronRight, Sparkles
+  Award, Shield, Trophy, CheckCircle2, Circle,
+  Users, BookOpen, Heart, Zap, Target,
+  Lock, Sparkles, Globe, Megaphone
 } from 'lucide-react';
 
-// ─── Certification Levels ───
+// ─── Types ───
+interface CertCriterion {
+  id: string;
+  label: string;
+  description: string;
+  icon: React.ReactNode;
+  check: (stats: SchoolStats) => boolean;
+}
+
 interface CertLevel {
   id: string;
   label: string;
@@ -25,14 +36,6 @@ interface CertLevel {
   criteria: CertCriterion[];
 }
 
-interface CertCriterion {
-  id: string;
-  label: string;
-  description: string;
-  icon: React.ReactNode;
-  check: (stats: SchoolStats) => boolean;
-}
-
 interface SchoolStats {
   totalXp: number;
   totalMembers: number;
@@ -41,9 +44,14 @@ interface SchoolStats {
   totalMissions: number;
   totalPractices: number;
   diagnosticsComplete: number;
+  teacherDiagRate: number;
   certLevel: string;
+  odsValidated: number;
+  odsDistinct: number;
+  embaixadoriaActive: boolean;
 }
 
+// ─── Certification Levels ───
 const CERT_LEVELS: CertLevel[] = [
   {
     id: 'bronze',
@@ -54,13 +62,15 @@ const CERT_LEVELS: CertLevel[] = [
     borderColor: 'border-amber-500/30',
     minXp: 500,
     criteria: [
-      { id: 'c1', label: '80% adesão diagnósticos', description: 'Pelo menos 80% dos membros completaram diagnósticos', icon: <BookOpen className="h-4 w-4" />, check: s => s.diagnosticsComplete >= 80 },
-      { id: 'c2', label: '3+ turmas ativas', description: 'Pelo menos 3 turmas criadas e engajadas', icon: <Users className="h-4 w-4" />, check: s => s.totalTeams >= 3 },
-      { id: 'c3', label: '500+ XP coletivo', description: 'A escola acumulou pelo menos 500 XP', icon: <Zap className="h-4 w-4" />, check: s => s.totalXp >= 500 },
+      { id: 'b1', label: '70%+ estudantes diagnosticados', description: 'PERMA+V ou FIB aplicado', icon: <BookOpen className="h-4 w-4" />, check: s => s.diagnosticsComplete >= 70 },
+      { id: 'b2', label: '60%+ docentes diagnosticados', description: 'COPSOQ ou PERMA aplicado', icon: <Users className="h-4 w-4" />, check: s => s.teacherDiagRate >= 60 },
+      { id: 'b3', label: 'Embaixadoria ativa', description: '1+ módulo aprovado nesta temporada', icon: <Megaphone className="h-4 w-4" />, check: s => s.embaixadoriaActive },
+      { id: 'b4', label: '1+ projeto ODS validado', description: 'Projeto com status validated', icon: <Globe className="h-4 w-4" />, check: s => s.odsValidated >= 1 },
+      { id: 'b5', label: '500+ XP coletivo', description: 'Engajamento basal atingido', icon: <Zap className="h-4 w-4" />, check: s => s.totalXp >= 500 },
     ],
   },
   {
-    id: 'silver',
+    id: 'prata',
     label: 'Prata – Nó Resiliente',
     icon: <Shield className="h-8 w-8" />,
     color: 'text-gray-300',
@@ -68,14 +78,15 @@ const CERT_LEVELS: CertLevel[] = [
     borderColor: 'border-gray-400/30',
     minXp: 2000,
     criteria: [
-      { id: 'c4', label: '10+ missões coletivas', description: 'Pelo menos 10 missões coletivas concluídas', icon: <Target className="h-4 w-4" />, check: s => s.totalMissions >= 10 },
-      { id: 'c5', label: 'Média bem-estar ≥ 3.5', description: 'Média de humor da escola acima de 3.5/5', icon: <Heart className="h-4 w-4" />, check: s => s.avgMood >= 3.5 },
-      { id: 'c6', label: '2000+ XP coletivo', description: 'A escola acumulou pelo menos 2000 XP', icon: <Zap className="h-4 w-4" />, check: s => s.totalXp >= 2000 },
-      { id: 'c7', label: '20+ práticas concluídas', description: 'Membros da escola completaram 20+ práticas', icon: <BookOpen className="h-4 w-4" />, check: s => s.totalPractices >= 20 },
+      { id: 's1', label: '80%+ estudantes e docentes diagnosticados', description: 'Baseline ampliado nos dois grupos', icon: <BookOpen className="h-4 w-4" />, check: s => s.diagnosticsComplete >= 80 && s.teacherDiagRate >= 80 },
+      { id: 's2', label: '2+ projetos ODS validados', description: 'Ampliação do impacto territorial', icon: <Globe className="h-4 w-4" />, check: s => s.odsValidated >= 2 },
+      { id: 's3', label: '2+ ODS distintos cobertos', description: 'Diversidade de objetivos globais', icon: <Target className="h-4 w-4" />, check: s => s.odsDistinct >= 2 },
+      { id: 's4', label: '2000+ XP coletivo', description: 'Engajamento sustentado', icon: <Zap className="h-4 w-4" />, check: s => s.totalXp >= 2000 },
+      { id: 's5', label: 'Média bem-estar ≥ 3.5', description: 'Clima escolar positivo consolidado', icon: <Heart className="h-4 w-4" />, check: s => s.avgMood >= 3.5 },
     ],
   },
   {
-    id: 'gold',
+    id: 'ouro',
     label: 'Ouro – Nó Florescente',
     icon: <Trophy className="h-8 w-8" />,
     color: 'text-yellow-400',
@@ -83,30 +94,16 @@ const CERT_LEVELS: CertLevel[] = [
     borderColor: 'border-yellow-400/30',
     minXp: 5000,
     criteria: [
-      { id: 'c8', label: '30+ missões coletivas', description: 'Comunidade altamente engajada em missões', icon: <Target className="h-4 w-4" />, check: s => s.totalMissions >= 30 },
-      { id: 'c9', label: '50+ práticas concluídas', description: 'Práticas integradas à rotina escolar', icon: <BookOpen className="h-4 w-4" />, check: s => s.totalPractices >= 50 },
-      { id: 'c10', label: '5000+ XP coletivo', description: 'Impacto coletivo extraordinário', icon: <Zap className="h-4 w-4" />, check: s => s.totalXp >= 5000 },
-      { id: 'c11', label: 'Média bem-estar ≥ 4.0', description: 'Escola com alto nível de florescimento', icon: <Heart className="h-4 w-4" />, check: s => s.avgMood >= 4.0 },
-    ],
-  },
-  {
-    id: 'platinum',
-    label: 'Platina – Nó Irradiante',
-    icon: <Star className="h-8 w-8" />,
-    color: 'text-cyan-400',
-    bgColor: 'bg-cyan-400/10',
-    borderColor: 'border-cyan-400/30',
-    minXp: 10000,
-    criteria: [
-      { id: 'c12', label: '10000+ XP coletivo', description: 'Escola referência na rede', icon: <Zap className="h-4 w-4" />, check: s => s.totalXp >= 10000 },
-      { id: 'c13', label: '100+ práticas concluídas', description: 'Cultura de bem-estar consolidada', icon: <BookOpen className="h-4 w-4" />, check: s => s.totalPractices >= 100 },
-      { id: 'c14', label: 'Média bem-estar ≥ 4.5', description: 'Excelência em florescimento', icon: <Heart className="h-4 w-4" />, check: s => s.avgMood >= 4.5 },
-      { id: 'c15', label: 'Projeto ODS concluído', description: 'Pelo menos 1 projeto ODS concluído com impacto medido', icon: <Target className="h-4 w-4" />, check: () => false },
+      { id: 'g1', label: '3+ projetos ODS validados', description: 'Impacto amplo e documentado', icon: <Globe className="h-4 w-4" />, check: s => s.odsValidated >= 3 },
+      { id: 'g2', label: '3+ ODS distintos cobertos', description: 'Diversidade máxima de impacto', icon: <Target className="h-4 w-4" />, check: s => s.odsDistinct >= 3 },
+      { id: 'g3', label: '5000+ XP coletivo', description: 'Escola referência de engajamento', icon: <Zap className="h-4 w-4" />, check: s => s.totalXp >= 5000 },
+      { id: 'g4', label: 'Média bem-estar ≥ 4.0', description: 'Florescimento coletivo consolidado', icon: <Heart className="h-4 w-4" />, check: s => s.avgMood >= 4.0 },
+      { id: 'g5', label: '50+ práticas concluídas', description: 'Cultura de bem-estar na rotina', icon: <BookOpen className="h-4 w-4" />, check: s => s.totalPractices >= 50 },
     ],
   },
 ];
 
-// ─── Certification Card ───
+// ─── CertCard ───
 const CertCard: React.FC<{ level: CertLevel; stats: SchoolStats; isCurrentLevel: boolean; isLocked: boolean }> = ({
   level, stats, isCurrentLevel, isLocked,
 }) => {
@@ -165,13 +162,26 @@ const CertCard: React.FC<{ level: CertLevel; stats: SchoolStats; isCurrentLevel:
 // ─── Main Page ───
 const Certificacao: React.FC = () => {
   const { user } = useSupabaseAuth();
+  const { season } = useActiveSeason();
 
   const { data: stats } = useQuery({
-    queryKey: ['school-cert-stats', user?.schoolId],
+    queryKey: ['school-cert-stats', user?.schoolId, season?.id],
     queryFn: async () => {
       if (!user?.schoolId) return null;
-      const { data } = await supabase.rpc('get_school_dashboard_stats', { p_school_id: user.schoolId });
-      const row = data?.[0];
+
+      const [{ data: basicData }, snapResult] = await Promise.all([
+        supabase.rpc('get_school_dashboard_stats', { p_school_id: user.schoolId }),
+        season?.id
+          ? supabase.rpc('compute_school_cert_snapshot' as any, {
+              p_school_id: user.schoolId,
+              p_season_id: season.id,
+            })
+          : Promise.resolve({ data: null }),
+      ]);
+
+      const row = basicData?.[0];
+      const snap = (snapResult as any)?.data || {};
+
       return {
         totalXp: Number(row?.total_xp || 0),
         totalMembers: Number(row?.total_members || 0),
@@ -179,8 +189,12 @@ const Certificacao: React.FC = () => {
         avgMood: Number(row?.avg_mood || 0),
         totalMissions: Number(row?.total_missions || 0),
         totalPractices: Number(row?.total_practices || 0),
-        diagnosticsComplete: 50,
+        diagnosticsComplete: Number(snap.student_diag_rate || 0),
+        teacherDiagRate: Number(snap.teacher_diag_rate || 0),
         certLevel: row?.certification_level || 'none',
+        odsValidated: Number(snap.ods_validated || 0),
+        odsDistinct: Number(snap.ods_distinct || 0),
+        embaixadoriaActive: Boolean(snap.embaixadoria_active),
       } as SchoolStats;
     },
     enabled: !!user?.schoolId,
@@ -188,10 +202,11 @@ const Certificacao: React.FC = () => {
 
   const schoolStats: SchoolStats = stats || {
     totalXp: 0, totalMembers: 0, totalTeams: 0, avgMood: 0,
-    totalMissions: 0, totalPractices: 0, diagnosticsComplete: 0, certLevel: 'none',
+    totalMissions: 0, totalPractices: 0, diagnosticsComplete: 0,
+    teacherDiagRate: 0, certLevel: 'none', odsValidated: 0,
+    odsDistinct: 0, embaixadoriaActive: false,
   };
 
-  // Determine current certification level
   const getCurrentLevel = () => {
     for (let i = CERT_LEVELS.length - 1; i >= 0; i--) {
       const met = CERT_LEVELS[i].criteria.filter(c => c.check(schoolStats)).length;
@@ -201,6 +216,49 @@ const Certificacao: React.FC = () => {
   };
 
   const currentLevel = getCurrentLevel();
+
+  const handleAwardCert = async (level: 'bronze' | 'prata' | 'ouro') => {
+    if (!user?.schoolId || !season?.id) {
+      toast.error('Temporada ativa não encontrada.');
+      return;
+    }
+
+    const levelDef = CERT_LEVELS.find(l => l.id === level);
+    if (!levelDef) return;
+
+    const metCount = levelDef.criteria.filter(c => c.check(schoolStats)).length;
+    const score = Math.round((metCount / levelDef.criteria.length) * 100);
+
+    const criteriaSnapshot = Object.fromEntries(
+      levelDef.criteria.map(c => [c.id, { label: c.label, met: c.check(schoolStats) }])
+    );
+
+    const { error } = await supabase.from('certification_awards' as any).insert({
+      school_id: user.schoolId,
+      season_id: season.id,
+      level,
+      score,
+      criteria_snapshot: criteriaSnapshot,
+      metrics_snapshot: {
+        totalXp: schoolStats.totalXp,
+        avgMood: schoolStats.avgMood,
+        diagnosticsComplete: schoolStats.diagnosticsComplete,
+        teacherDiagRate: schoolStats.teacherDiagRate,
+        odsValidated: schoolStats.odsValidated,
+        odsDistinct: schoolStats.odsDistinct,
+      },
+      awarded_by: user.id,
+    } as any);
+
+    if (!error) {
+      toast.success(`Selo ${level} emitido com ${score}% dos critérios atingidos!`);
+      await supabase.from('school_nodes')
+        .update({ certification_level: level })
+        .eq('school_id', user.schoolId);
+    } else {
+      toast.error('Erro ao emitir selo. Tente novamente.');
+    }
+  };
 
   return (
     <div className="space-y-6">
@@ -219,9 +277,9 @@ const Certificacao: React.FC = () => {
             Certificação da Escola 🏅
           </h1>
           <p className="text-muted-foreground mt-2 max-w-xl">
-            Acompanhe o progresso da sua escola rumo à certificação. De Bronze a Platina, cada nível representa um marco de florescimento coletivo.
+            Acompanhe o progresso da sua escola rumo à certificação. De Bronze a Ouro, cada nível representa um marco de florescimento coletivo.
           </p>
-          <div className="flex items-center gap-3 mt-4">
+          <div className="flex items-center gap-3 mt-4 flex-wrap">
             <Badge variant="outline" className="text-sm">
               XP Escola: {schoolStats.totalXp.toLocaleString()}
             </Badge>
@@ -233,7 +291,7 @@ const Certificacao: React.FC = () => {
       </motion.div>
 
       {/* Certification levels */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         {CERT_LEVELS.map((level, i) => {
           const prevLevelComplete = i === 0 || CERT_LEVELS[i - 1].criteria.every(c => c.check(schoolStats));
           return (
@@ -247,6 +305,37 @@ const Certificacao: React.FC = () => {
           );
         })}
       </div>
+
+      {/* Award button */}
+      {currentLevel !== 'none' && (
+        <RequirePermission action="award_certification">
+          <motion.div
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+          >
+            <Card className="border-primary/20">
+              <CardContent className="p-5 flex items-center justify-between flex-wrap gap-4">
+                <div>
+                  <h3 className="font-bold text-foreground flex items-center gap-2">
+                    <Sparkles className="h-5 w-5 text-primary" /> Emitir Selo Oficial
+                  </h3>
+                  <p className="text-sm text-muted-foreground mt-1">
+                    Registra o nível <span className="font-medium text-foreground">{currentLevel}</span> com evidências auditáveis para a cerimônia.
+                  </p>
+                </div>
+                <Button
+                  onClick={() => handleAwardCert(currentLevel as 'bronze' | 'prata' | 'ouro')}
+                  size="sm"
+                  className="gap-2"
+                >
+                  <Award className="h-4 w-4" />
+                  Emitir Certificação
+                </Button>
+              </CardContent>
+            </Card>
+          </motion.div>
+        </RequirePermission>
+      )}
     </div>
   );
 };

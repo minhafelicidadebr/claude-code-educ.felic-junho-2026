@@ -211,6 +211,53 @@ export type Database = {
           },
         ]
       }
+      certification_awards: {
+        Row: {
+          awarded_at: string
+          awarded_by: string
+          ceremony_date: string | null
+          criteria_snapshot: Json
+          id: string
+          level: string
+          metrics_snapshot: Json
+          school_id: string
+          score: number
+          season_id: string | null
+        }
+        Insert: {
+          awarded_at?: string
+          awarded_by: string
+          ceremony_date?: string | null
+          criteria_snapshot?: Json
+          id?: string
+          level: string
+          metrics_snapshot?: Json
+          school_id: string
+          score?: number
+          season_id?: string | null
+        }
+        Update: {
+          awarded_at?: string
+          awarded_by?: string
+          ceremony_date?: string | null
+          criteria_snapshot?: Json
+          id?: string
+          level?: string
+          metrics_snapshot?: Json
+          school_id?: string
+          score?: number
+          season_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "certification_awards_season_id_fkey"
+            columns: ["season_id"]
+            isOneToOne: false
+            referencedRelation: "seasons"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       check_ins: {
         Row: {
           check_in_date: string
@@ -1588,6 +1635,10 @@ export type Database = {
       calculate_completion_rates: {
         Args: { p_school_id: string; p_season_id: string }
         Returns: undefined
+      }
+      compute_school_cert_snapshot: {
+        Args: { p_school_id: string; p_season_id: string }
+        Returns: Json
       }
       get_class_dashboard_stats: {
         Args: { p_class_id: string }
