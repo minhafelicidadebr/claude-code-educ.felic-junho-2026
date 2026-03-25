@@ -1103,7 +1103,7 @@ export const Diagnosticos = () => {
   }, [id, diagnosticResults]);
 
   const handleComplete = (result: DiagnosticResult) => {
-    const survey = ALL_SURVEYS.find(s => s.id === result.surveyId);
+    const survey = ALL_SURVEYS_UNFILTERED.find(s => s.id === result.surveyId);
     if (survey) {
       saveDiagnosticResult(result);
       addXp(survey.xpReward, `Diagnóstico: ${survey.title}`);
