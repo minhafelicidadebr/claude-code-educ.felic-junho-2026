@@ -62,6 +62,47 @@ const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
   return <AppShell>{children}</AppShell>;
 };
 
+// Guarded Route — role-based access control
+const GuardedRoute = ({
+  children,
+  allowedRoles,
+}: {
+  children: React.ReactNode;
+  allowedRoles: Role[];
+}) => {
+  const { user, isLoading } = useSupabaseAuth();
+  const location = useLocation();
+
+  if (isLoading) return <LoadingScreen />;
+  if (!user) return <Navigate to="/auth" state={{ from: location }} replace />;
+  if (user.role !== Role.ADMIN_REDE && !user.hasCompletedOnboarding && location.pathname !== '/onboarding') {
+    return <Navigate to="/onboarding" replace />;
+  }
+
+  const hasAccess = allowedRoles.length === 0 || allowedRoles.includes(user.role);
+
+  if (!hasAccess) {
+    supabase.from('audit_log').insert({
+      user_id: user.id,
+      action: 'access_denied',
+      resource: location.pathname,
+      metadata: {
+        required_roles: allowedRoles,
+        user_role: user.role,
+        attempted_at: new Date().toISOString(),
+      },
+    }).then(() => {});
+
+    return (
+      <AppShell>
+        <AccessDenied attemptedPath={location.pathname} requiredRoles={allowedRoles} />
+      </AppShell>
+    );
+  }
+
+  return <AppShell>{children}</AppShell>;
+};
+
 // Onboarding Route
 const OnboardingRoute = ({ children }: { children: React.ReactNode }) => {
   const { user, isLoading } = useSupabaseAuth();
