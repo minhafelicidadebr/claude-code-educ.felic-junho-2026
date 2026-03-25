@@ -1065,6 +1065,12 @@ export const Diagnosticos = () => {
   // Handle URL parameter
   useEffect(() => {
     if (id) {
+      // Enforce role-based access at URL level
+      if (user?.role && !canAccessSurvey(user.role, id)) {
+        navigate('/diagnosticos', { replace: true });
+        return;
+      }
+
       // Check if it's COPSOQ
       if (id === 'copsoq-iii') {
         setActiveSurvey(COPSOQ_SURVEY as any);
@@ -1100,7 +1106,7 @@ export const Diagnosticos = () => {
       setIsTaking(false);
       setIsCopsoq(false);
     }
-  }, [id, diagnosticResults]);
+  }, [id, diagnosticResults, user?.role, navigate]);
 
   const handleComplete = (result: DiagnosticResult) => {
     const survey = ALL_SURVEYS_UNFILTERED.find(s => s.id === result.surveyId);
