@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import * as LucideIcons from 'lucide-react';
 import { useSupabaseAuth } from '@/hooks/useAuth';
@@ -8,6 +8,7 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 import appFlowerIcon from '@/assets/app-flower-icon.png';
+import AcolhimentoModal from './AcolhimentoModal';
 
 const Icon = ({ name, className }: { name: string; className?: string }) => {
   // @ts-ignore
