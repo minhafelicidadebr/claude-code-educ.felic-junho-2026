@@ -773,6 +773,118 @@ export type Database = {
           },
         ]
       }
+      evidence_items: {
+        Row: {
+          checklist_json: Json | null
+          created_at: string
+          evidence_type: string
+          file_name: string | null
+          file_size: number | null
+          file_url: string | null
+          id: string
+          mime_type: string | null
+          notes: string | null
+          school_id: string | null
+          scope_id: string | null
+          scope_type: string
+          season_id: string | null
+          status: string
+          submitted_at: string | null
+          title: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          checklist_json?: Json | null
+          created_at?: string
+          evidence_type?: string
+          file_name?: string | null
+          file_size?: number | null
+          file_url?: string | null
+          id?: string
+          mime_type?: string | null
+          notes?: string | null
+          school_id?: string | null
+          scope_id?: string | null
+          scope_type?: string
+          season_id?: string | null
+          status?: string
+          submitted_at?: string | null
+          title?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          checklist_json?: Json | null
+          created_at?: string
+          evidence_type?: string
+          file_name?: string | null
+          file_size?: number | null
+          file_url?: string | null
+          id?: string
+          mime_type?: string | null
+          notes?: string | null
+          school_id?: string | null
+          scope_id?: string | null
+          scope_type?: string
+          season_id?: string | null
+          status?: string
+          submitted_at?: string | null
+          title?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "evidence_items_season_id_fkey"
+            columns: ["season_id"]
+            isOneToOne: false
+            referencedRelation: "seasons"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      evidence_reviews: {
+        Row: {
+          created_at: string
+          decided_at: string
+          decision: string
+          evidence_id: string
+          id: string
+          notes: string | null
+          reviewer_id: string
+          rubric_snapshot: Json | null
+        }
+        Insert: {
+          created_at?: string
+          decided_at?: string
+          decision?: string
+          evidence_id: string
+          id?: string
+          notes?: string | null
+          reviewer_id: string
+          rubric_snapshot?: Json | null
+        }
+        Update: {
+          created_at?: string
+          decided_at?: string
+          decision?: string
+          evidence_id?: string
+          id?: string
+          notes?: string | null
+          reviewer_id?: string
+          rubric_snapshot?: Json | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "evidence_reviews_evidence_id_fkey"
+            columns: ["evidence_id"]
+            isOneToOne: false
+            referencedRelation: "evidence_items"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       family_mission_participations: {
         Row: {
           completed_at: string | null
