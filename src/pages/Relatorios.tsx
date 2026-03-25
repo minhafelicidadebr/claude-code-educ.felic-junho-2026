@@ -228,9 +228,12 @@ const Relatorios: React.FC = () => {
               Visualize dados consolidados da rede, exporte relatórios executivos e acompanhe indicadores PERMA+V.
             </p>
           </div>
-          <Button onClick={handleExport} disabled={exporting} className="shrink-0">
-            {exporting ? <Loader2 className="h-4 w-4 animate-spin mr-1" /> : <Download className="h-4 w-4 mr-1" />}
-            Exportar PDF
+          <RequirePermission action="export_reports">
+            <Button onClick={handleExport} disabled={exporting} className="shrink-0">
+              {exporting ? <Loader2 className="h-4 w-4 animate-spin mr-1" /> : <Download className="h-4 w-4 mr-1" />}
+              Exportar PDF
+            </Button>
+          </RequirePermission>
           </Button>
         </div>
       </motion.div>
