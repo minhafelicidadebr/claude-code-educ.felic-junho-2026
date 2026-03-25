@@ -20,6 +20,7 @@ export const Sidebar: React.FC = () => {
   const { user } = useSupabaseAuth();
   const location = useLocation();
   const { unreadCount } = useNotifications();
+  const [showAcolhimento, setShowAcolhimento] = useState(false);
 
   if (!user) return null;
 
