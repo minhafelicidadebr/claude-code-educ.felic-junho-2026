@@ -1677,12 +1677,28 @@ export type Database = {
           total_xp: number
         }[]
       }
+      get_school_engagement_timeseries: {
+        Args: { p_school_id: string; p_weeks?: number }
+        Returns: {
+          checkins: number
+          missions: number
+          week_label: string
+          week_start: string
+        }[]
+      }
       get_school_perma_averages: {
         Args: { p_school_id: string }
         Returns: {
           avg_score: number
           factor: string
           respondents: number
+        }[]
+      }
+      get_school_role_distribution: {
+        Args: { p_school_id: string }
+        Returns: {
+          count: number
+          role: string
         }[]
       }
       get_user_role: {
