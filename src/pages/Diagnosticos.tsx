@@ -1048,7 +1048,14 @@ export const Diagnosticos = () => {
   const navigate = useNavigate();
   const { id } = useParams<{ id: string }>();
   const { diagnosticResults, saveDiagnosticResult, addXp, addBadge } = useGamification();
+  const { user } = useSupabaseAuth();
   
+  // Role-based survey filtering
+  const ALL_SURVEYS = useMemo(() => {
+    if (!user?.role) return ALL_SURVEYS_UNFILTERED;
+    return ALL_SURVEYS_UNFILTERED.filter(s => canAccessSurvey(user.role, s.id));
+  }, [user?.role]);
+
   const [activeSurvey, setActiveSurvey] = useState<any>(null);
   const [showReport, setShowReport] = useState<DiagnosticResult | null>(null);
   const [isTaking, setIsTaking] = useState(false);
