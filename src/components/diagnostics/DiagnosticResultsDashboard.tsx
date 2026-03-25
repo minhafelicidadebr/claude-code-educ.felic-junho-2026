@@ -314,9 +314,9 @@ const DiagnosticResultsDashboard: React.FC<DiagnosticResultsDashboardProps> = ({
                 <div className="flex flex-wrap items-center justify-center md:justify-start gap-2 mt-3">
                   <Badge className="bg-primary/20 text-primary border-primary/30">
                     <Star className="h-3 w-3 mr-1" />
-                    Score: {overallScore.toFixed(2)}/5.0
+                    Score: {overallScore.toFixed(2)}/{maxScore}.0
                   </Badge>
-                  <Badge className={cn(level.bg, level.color, 'border-0')}>
+                  <Badge className={cn('bgColor' in level ? level.bgColor : (level as any).bg, level.color, 'border-0')}>
                     {level.emoji} {level.label}
                   </Badge>
                 </div>
