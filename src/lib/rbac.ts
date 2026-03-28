@@ -65,6 +65,13 @@ export const SIDEBAR_SECTIONS: NavSection[] = [
     ],
   },
   {
+    title: 'Corporativo',
+    items: [
+      { label: "Bem-Estar no Trabalho", to: "/bem-estar-trabalho", icon: "Sparkles", roles: [Role.PROFESSOR_MENTOR, Role.GESTOR_ESCOLAR, Role.ADMIN_REDE] },
+      { label: "NR-1 Riscos Psicossociais", to: "/nr1-compliance", icon: "ShieldCheck", roles: [Role.PROFESSOR_MENTOR, Role.GESTOR_ESCOLAR, Role.ADMIN_REDE] },
+    ],
+  },
+  {
     title: 'Gestão',
     items: [
       { label: "Painel de Impacto", to: "/painel-impacto", icon: "TrendingUp", roles: [Role.ESTUDANTE, Role.LIDER_ESTUDANTIL, Role.PROFESSOR_MENTOR, Role.GESTOR_ESCOLAR, Role.ADMIN_REDE] },

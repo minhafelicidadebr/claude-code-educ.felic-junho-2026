@@ -176,6 +176,10 @@ const AppRoutes = () => {
       <Route path="/circulos-restaurativos" element={<LazyRoute><ProtectedRoute><CirculosRestaurativos /></ProtectedRoute></LazyRoute>} />
       <Route path="/reciclo" element={<LazyRoute><GuardedRoute allowedRoles={[Role.ADMIN_REDE]}><Reciclo /></GuardedRoute></LazyRoute>} />
       
+      {/* Corporativo — NR-1 + Bem-Estar no Trabalho */}
+      <Route path="/bem-estar-trabalho" element={<LazyRoute><GuardedRoute allowedRoles={[Role.PROFESSOR_MENTOR, Role.GESTOR_ESCOLAR, Role.ADMIN_REDE]}><BemEstarTrabalho /></GuardedRoute></LazyRoute>} />
+      <Route path="/nr1-compliance" element={<LazyRoute><GuardedRoute allowedRoles={[Role.PROFESSOR_MENTOR, Role.GESTOR_ESCOLAR, Role.ADMIN_REDE]}><NR1Compliance /></GuardedRoute></LazyRoute>} />
+      
       <Route path="*" element={<LazyRoute><NotFound /></LazyRoute>} />
     </Routes>
   );
