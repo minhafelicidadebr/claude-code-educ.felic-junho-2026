@@ -26,7 +26,7 @@ import {
   ProjetosODS, VitrinePraticas, EventosComunidade, EscolaDePais,
   MapaTerritorial, LoopSemanal, AdminSeasons, Certificacao,
   Relatorios, SemanaTematica, DevolutivasIA, CirculosRestaurativos,
-  Reciclo, Privacidade,
+  Reciclo, Privacidade, BemEstarTrabalho, NR1Compliance,
 } from "@/lib/lazy-pages";
 
 const queryClient = new QueryClient();
