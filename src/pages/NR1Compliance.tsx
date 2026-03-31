@@ -1,10 +1,12 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import * as LucideIcons from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { Progress } from '@/components/ui/progress';
 import { ScrollArea } from '@/components/ui/scroll-area';
+import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from '@/components/ui/accordion';
 import {
@@ -17,97 +19,175 @@ const Icon = ({ name, className }: { name: string; className?: string }) => {
   return C ? <C className={className} /> : <LucideIcons.Circle className={className} />;
 };
 
-// ── Hero ──
-const NR1Hero = () => (
-  <motion.div
-    initial={{ opacity: 0, y: 20 }}
-    animate={{ opacity: 1, y: 0 }}
-    className="relative overflow-hidden rounded-2xl border border-border bg-gradient-to-br from-orange-500/10 via-card to-red-500/5 p-6 md:p-8"
-  >
-    <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_bottom_left,hsl(var(--destructive)/0.08),transparent_60%)]" />
-    <div className="relative z-10">
-      <div className="flex items-center gap-2 mb-3">
-        <Badge className="bg-orange-500/20 text-orange-400 border-orange-500/30 text-xs">
-          NR-1 / GRO / PGR
-        </Badge>
-        <Badge variant="outline" className="text-xs border-red-500/30 text-red-400">
-          Manual MTE 2026
-        </Badge>
-      </div>
-      <h1 className="text-2xl md:text-3xl font-bold text-foreground mb-2">
-        Conformidade NR-1 — Riscos Psicossociais
-      </h1>
-      <p className="text-muted-foreground max-w-2xl">
-        Como a plataforma atende cada exigência da NR-1. Clique em cada exigência para entender como
-        nossos motores entregam prontidão documental e governança real.
-      </p>
-    </div>
-    <div className="absolute top-6 right-6 hidden md:flex">
-      <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-orange-500/20 to-red-500/10 border border-orange-500/30 flex items-center justify-center">
-        <LucideIcons.ShieldCheck className="h-7 w-7 text-orange-400" />
-      </div>
-    </div>
-  </motion.div>
-);
+// ── Compliance Score Ring ──
+const ComplianceScoreRing = ({ score, label, color }: { score: number; label: string; color: string }) => {
+  const circumference = 2 * Math.PI * 36;
+  const offset = circumference - (score / 100) * circumference;
+  const statusColor = score >= 80 ? 'text-emerald-400' : score >= 50 ? 'text-amber-400' : 'text-red-400';
+  const statusBg = score >= 80 ? 'from-emerald-500/20' : score >= 50 ? 'from-amber-500/20' : 'from-red-500/20';
 
-// ── Motor Card ──
-const MotorCard = ({
-  motor,
-  onOpen,
-}: {
-  motor: NR1Motor;
-  onOpen: () => void;
-}) => (
-  <motion.div
-    initial={{ opacity: 0, x: -20 }}
-    animate={{ opacity: 1, x: 0 }}
-    transition={{ delay: motor.id * 0.08 }}
-    whileHover={{ x: 4 }}
-    onClick={onOpen}
-    className="cursor-pointer"
-  >
-    <Card className={`bg-card/80 border ${motor.borderColor} hover:shadow-lg hover:shadow-primary/5 transition-all duration-300`}>
-      <CardContent className="p-4 flex items-center gap-4">
-        {/* Number */}
-        <div className={`w-10 h-10 rounded-full ${motor.bgColor} flex items-center justify-center shrink-0`}>
-          <span className={`text-sm font-bold ${motor.color}`}>{motor.id}</span>
+  return (
+    <div className="flex flex-col items-center gap-2">
+      <div className="relative w-20 h-20">
+        <svg className="w-20 h-20 -rotate-90" viewBox="0 0 80 80">
+          <circle cx="40" cy="40" r="36" fill="none" stroke="hsl(var(--border))" strokeWidth="4" />
+          <motion.circle
+            cx="40" cy="40" r="36" fill="none"
+            stroke={color}
+            strokeWidth="4"
+            strokeLinecap="round"
+            strokeDasharray={circumference}
+            initial={{ strokeDashoffset: circumference }}
+            animate={{ strokeDashoffset: offset }}
+            transition={{ duration: 1.5, ease: 'easeOut' }}
+          />
+        </svg>
+        <div className="absolute inset-0 flex items-center justify-center">
+          <span className={`text-lg font-bold ${statusColor}`}>{score}%</span>
         </div>
+      </div>
+      <span className="text-[10px] font-medium text-muted-foreground text-center">{label}</span>
+    </div>
+  );
+};
 
-        {/* Icon */}
-        <div className={`p-2.5 rounded-xl ${motor.bgColor} shrink-0`}>
-          <Icon name={motor.icon} className={`h-5 w-5 ${motor.color}`} />
-        </div>
+// ── Hero with Compliance Score ──
+const NR1Hero = () => {
+  const globalScore = 72; // simulated
 
-        {/* Content */}
-        <div className="flex-1 min-w-0">
-          <div className="flex items-center gap-2 mb-0.5">
-            <span className={`text-[10px] font-bold ${motor.color} uppercase tracking-wider`}>
-              {motor.exigencia}:
-            </span>
-            <h3 className="text-sm font-bold text-foreground">{motor.titulo}</h3>
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      className="relative overflow-hidden rounded-2xl border border-border bg-gradient-to-br from-orange-500/10 via-card to-red-500/5 p-6 md:p-8"
+    >
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_bottom_left,hsl(var(--destructive)/0.08),transparent_60%)]" />
+      <div className="relative z-10 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
+        <div className="flex-1">
+          <div className="flex items-center gap-2 mb-3">
+            <Badge className="bg-orange-500/20 text-orange-400 border-orange-500/30 text-xs">
+              NR-1 / GRO / PGR
+            </Badge>
+            <Badge variant="outline" className="text-xs border-red-500/30 text-red-400">
+              Manual MTE 2026
+            </Badge>
           </div>
-          <p className="text-xs text-muted-foreground">{motor.subtitulo}</p>
-          <span className={`text-[10px] font-bold ${motor.color} mt-1 inline-block`}>{motor.motorNome}</span>
+          <h1 className="text-2xl md:text-3xl font-bold text-foreground mb-2">
+            Conformidade NR-1 — Riscos Psicossociais
+          </h1>
+          <p className="text-muted-foreground max-w-2xl text-sm">
+            Gerencie riscos psicossociais com rastreabilidade auditável. Cada ação gera evidência, cada motor gera compliance.
+          </p>
+          <div className="flex items-center gap-3 mt-4">
+            <Badge className="bg-emerald-500/20 text-emerald-400 border-emerald-500/30 text-xs">
+              <LucideIcons.TrendingUp className="h-3 w-3 mr-1" />
+              +12% vs Q4
+            </Badge>
+            <Badge className="bg-amber-500/20 text-amber-400 border-amber-500/30 text-xs">
+              <LucideIcons.Clock className="h-3 w-3 mr-1" />
+              Próxima re-medição: Q2
+            </Badge>
+          </div>
         </div>
 
-        {/* Arrow */}
-        <LucideIcons.ChevronRight className="h-5 w-5 text-muted-foreground/40 shrink-0" />
-      </CardContent>
-    </Card>
-  </motion.div>
-);
+        {/* Score Rings */}
+        <div className="flex gap-4 md:gap-6">
+          <ComplianceScoreRing score={globalScore} label="Score Global" color="hsl(var(--primary))" />
+          <ComplianceScoreRing score={85} label="Mensurar" color="#f59e0b" />
+          <ComplianceScoreRing score={68} label="Transformar" color="#10b981" />
+        </div>
+      </div>
+    </motion.div>
+  );
+};
 
-// ── Motor Detail Modal ──
-const MotorDetailModal = ({
-  motor,
-  open,
-  onClose,
-}: {
-  motor: NR1Motor | null;
-  open: boolean;
-  onClose: () => void;
-}) => {
+// ── Quick Stats Strip ──
+const QuickStats = () => {
+  const stats = [
+    { icon: 'FileCheck', label: 'Evidências', value: '47', color: 'text-emerald-400', bg: 'bg-emerald-500/10' },
+    { icon: 'AlertTriangle', label: 'Pendências', value: '5', color: 'text-amber-400', bg: 'bg-amber-500/10' },
+    { icon: 'Users', label: 'Participação', value: '82%', color: 'text-sky-400', bg: 'bg-sky-500/10' },
+    { icon: 'Trophy', label: 'XP Compliance', value: '2.4k', color: 'text-violet-400', bg: 'bg-violet-500/10' },
+  ];
+
+  return (
+    <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+      {stats.map((s, i) => (
+        <motion.div
+          key={s.label}
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: i * 0.08 }}
+        >
+          <Card className="bg-card/80 border-border">
+            <CardContent className="p-3 flex items-center gap-3">
+              <div className={`p-2 rounded-lg ${s.bg}`}>
+                <Icon name={s.icon} className={`h-4 w-4 ${s.color}`} />
+              </div>
+              <div>
+                <p className="text-lg font-bold text-foreground">{s.value}</p>
+                <p className="text-[10px] text-muted-foreground">{s.label}</p>
+              </div>
+            </CardContent>
+          </Card>
+        </motion.div>
+      ))}
+    </div>
+  );
+};
+
+// ── Motor Card (Enhanced) ──
+const MotorCard = ({ motor, onOpen }: { motor: NR1Motor; onOpen: () => void }) => {
+  const mockProgress = [85, 68, 55, 72, 60][motor.id - 1];
+  const xpReward = [150, 120, 200, 180, 100][motor.id - 1];
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, x: -20 }}
+      animate={{ opacity: 1, x: 0 }}
+      transition={{ delay: motor.id * 0.08 }}
+      whileHover={{ x: 4 }}
+      onClick={onOpen}
+      className="cursor-pointer group"
+    >
+      <Card className={`bg-card/80 border ${motor.borderColor} hover:shadow-lg hover:shadow-primary/5 transition-all duration-300`}>
+        <CardContent className="p-4">
+          <div className="flex items-center gap-4">
+            <div className={`w-10 h-10 rounded-full ${motor.bgColor} flex items-center justify-center shrink-0`}>
+              <span className={`text-sm font-bold ${motor.color}`}>{motor.id}</span>
+            </div>
+            <div className={`p-2.5 rounded-xl ${motor.bgColor} shrink-0`}>
+              <Icon name={motor.icon} className={`h-5 w-5 ${motor.color}`} />
+            </div>
+            <div className="flex-1 min-w-0">
+              <div className="flex items-center gap-2 mb-0.5">
+                <span className={`text-[10px] font-bold ${motor.color} uppercase tracking-wider`}>
+                  {motor.exigencia}:
+                </span>
+                <h3 className="text-sm font-bold text-foreground">{motor.titulo}</h3>
+              </div>
+              <p className="text-xs text-muted-foreground">{motor.subtitulo}</p>
+              <div className="flex items-center gap-3 mt-2">
+                <Progress value={mockProgress} className="h-1.5 flex-1" />
+                <span className="text-[10px] font-bold text-muted-foreground">{mockProgress}%</span>
+                <Badge variant="outline" className="text-[9px] border-amber-500/30 text-amber-400">
+                  +{xpReward} XP
+                </Badge>
+              </div>
+            </div>
+            <LucideIcons.ChevronRight className="h-5 w-5 text-muted-foreground/40 shrink-0 group-hover:text-primary transition-colors" />
+          </div>
+        </CardContent>
+      </Card>
+    </motion.div>
+  );
+};
+
+// ── Motor Detail Modal (Enhanced) ──
+const MotorDetailModal = ({ motor, open, onClose }: { motor: NR1Motor | null; open: boolean; onClose: () => void }) => {
   if (!motor) return null;
+  const mockProgress = [85, 68, 55, 72, 60][motor.id - 1];
+
   return (
     <Dialog open={open} onOpenChange={onClose}>
       <DialogContent className="max-w-xl max-h-[85vh] overflow-y-auto bg-card border-border">
@@ -116,17 +196,17 @@ const MotorDetailModal = ({
             <div className={`p-3 rounded-xl ${motor.bgColor}`}>
               <Icon name={motor.icon} className={`h-6 w-6 ${motor.color}`} />
             </div>
-            <div>
+            <div className="flex-1">
               <p className={`text-[10px] font-bold ${motor.color} uppercase tracking-wider`}>
                 Exigência {motor.exigencia}
               </p>
               <DialogTitle className="text-lg">{motor.titulo}</DialogTitle>
             </div>
+            <ComplianceScoreRing score={mockProgress} label="" color="hsl(var(--primary))" />
           </div>
         </DialogHeader>
 
         <div className="space-y-5 mt-3">
-          {/* How it works */}
           <div className="rounded-xl bg-amber-500/5 border border-amber-500/20 p-4">
             <div className="flex items-center gap-2 mb-2">
               <LucideIcons.Lock className="h-4 w-4 text-amber-400" />
@@ -135,27 +215,51 @@ const MotorDetailModal = ({
             <p className="text-sm text-muted-foreground leading-relaxed">{motor.comoAtende}</p>
           </div>
 
-          {/* Motor responsible */}
           <div className="rounded-xl bg-secondary/50 border border-border p-4">
             <p className="text-[10px] text-muted-foreground uppercase tracking-wider mb-1">Motor responsável:</p>
             <p className="text-sm font-bold text-foreground">{motor.motorNome}</p>
             <p className={`text-xs ${motor.color}`}>{motor.subtitulo}</p>
           </div>
 
-          {/* Features */}
           <div>
             <h4 className="text-xs font-bold text-foreground uppercase tracking-wider mb-3">Funcionalidades</h4>
             <div className="space-y-2">
               {motor.funcionalidades.map((f, i) => (
-                <div key={i} className="flex items-start gap-3 text-sm">
+                <motion.div
+                  key={i}
+                  initial={{ opacity: 0, x: -10 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ delay: i * 0.05 }}
+                  className="flex items-start gap-3 text-sm"
+                >
                   <LucideIcons.CheckCircle2 className={`h-4 w-4 ${motor.color} mt-0.5 shrink-0`} />
                   <span className="text-foreground">{f}</span>
+                </motion.div>
+              ))}
+            </div>
+          </div>
+
+          {/* Gamification Integration */}
+          <div className="rounded-xl bg-gradient-to-r from-primary/5 to-accent/5 border border-primary/20 p-4">
+            <h4 className="text-xs font-bold text-foreground uppercase tracking-wider mb-3 flex items-center gap-2">
+              <LucideIcons.Trophy className="h-4 w-4 text-amber-400" />
+              Recompensas de Compliance
+            </h4>
+            <div className="grid grid-cols-3 gap-2">
+              {[
+                { icon: 'Zap', label: 'XP', value: '+150', color: 'text-amber-400' },
+                { icon: 'Medal', label: 'Badge', value: 'NR-1', color: 'text-violet-400' },
+                { icon: 'Coins', label: 'IFT', value: '+30', color: 'text-emerald-400' },
+              ].map((r) => (
+                <div key={r.label} className="flex flex-col items-center gap-1 p-2 rounded-lg bg-card/50">
+                  <Icon name={r.icon} className={`h-4 w-4 ${r.color}`} />
+                  <span className={`text-xs font-bold ${r.color}`}>{r.value}</span>
+                  <span className="text-[9px] text-muted-foreground">{r.label}</span>
                 </div>
               ))}
             </div>
           </div>
 
-          {/* Transparency */}
           <div className="rounded-xl bg-amber-500/5 border border-amber-500/20 p-4 flex items-start gap-3">
             <LucideIcons.AlertTriangle className="h-4 w-4 text-amber-400 mt-0.5 shrink-0" />
             <div>
@@ -181,12 +285,14 @@ const JourneyActorTabs = () => {
   return (
     <div className="flex gap-2 overflow-x-auto pb-2">
       {JOURNEY_ACTORS.map((actor) => (
-        <button
+        <motion.button
           key={actor.id}
           onClick={() => setActiveActor(actor.id)}
+          whileHover={{ scale: 1.02 }}
+          whileTap={{ scale: 0.98 }}
           className={`flex items-center gap-2 px-4 py-3 rounded-xl border text-left transition-all shrink-0 ${
             activeActor === actor.id
-              ? 'bg-primary/10 border-primary/30'
+              ? 'bg-primary/10 border-primary/30 shadow-sm'
               : 'bg-card border-border hover:border-primary/20'
           }`}
         >
@@ -197,136 +303,264 @@ const JourneyActorTabs = () => {
             </p>
             <p className="text-[10px] text-muted-foreground">{actor.description}</p>
           </div>
-        </button>
+        </motion.button>
       ))}
     </div>
   );
 };
 
-// ── Journey Phase ──
+// ── Journey Phase Accordion ──
 const JourneyPhaseAccordion = () => (
   <Accordion type="single" collapsible className="space-y-2">
-    {JOURNEY_PHASES.map((phase) => (
-      <AccordionItem key={phase.id} value={`phase-${phase.id}`} className="border-none">
-        <AccordionTrigger className="px-4 py-3 rounded-xl bg-card border border-border hover:border-primary/20 hover:no-underline transition-all [&[data-state=open]]:border-primary/30 [&[data-state=open]]:bg-primary/5">
-          <div className="flex items-center gap-3">
-            <div className="w-8 h-8 rounded-lg bg-secondary flex items-center justify-center">
-              <Icon
-                name={
-                  phase.id === 1 ? 'FileText' :
-                  phase.id === 2 ? 'Radar' :
-                  phase.id === 3 ? 'BarChart3' :
-                  phase.id === 4 ? 'Zap' :
-                  phase.id === 5 ? 'GraduationCap' : 'FileCheck'
-                }
-                className="h-4 w-4 text-foreground"
-              />
-            </div>
-            <div className="text-left">
-              <div className="flex items-center gap-2">
-                <span className="text-sm font-bold text-foreground">{phase.id}. {phase.name}</span>
-                <Badge className={`text-[9px] ${phase.motorColor} border-none`}>
-                  {phase.motorTag}
-                </Badge>
+    {JOURNEY_PHASES.map((phase) => {
+      const phaseIcons = ['FileText', 'Radar', 'BarChart3', 'Zap', 'GraduationCap', 'FileCheck'];
+      return (
+        <AccordionItem key={phase.id} value={`phase-${phase.id}`} className="border-none">
+          <AccordionTrigger className="px-4 py-3 rounded-xl bg-card border border-border hover:border-primary/20 hover:no-underline transition-all [&[data-state=open]]:border-primary/30 [&[data-state=open]]:bg-primary/5">
+            <div className="flex items-center gap-3">
+              <div className="w-8 h-8 rounded-lg bg-secondary flex items-center justify-center">
+                <Icon name={phaseIcons[phase.id - 1] || 'Circle'} className="h-4 w-4 text-foreground" />
               </div>
-              <p className="text-[10px] text-muted-foreground">{phase.stepsCount} etapas</p>
-            </div>
-          </div>
-        </AccordionTrigger>
-        <AccordionContent className="px-4 pt-3 pb-4">
-          <div className="space-y-2 pl-11">
-            {phase.steps.map((step, i) => (
-              <div key={i} className="flex items-start gap-3">
-                <div className="w-5 h-5 rounded-full bg-emerald-500/20 flex items-center justify-center shrink-0 mt-0.5">
-                  <LucideIcons.Check className="h-3 w-3 text-emerald-400" />
+              <div className="text-left">
+                <div className="flex items-center gap-2">
+                  <span className="text-sm font-bold text-foreground">{phase.id}. {phase.name}</span>
+                  <Badge className={`text-[9px] ${phase.motorColor} border-none`}>
+                    {phase.motorTag}
+                  </Badge>
                 </div>
-                <span className="text-sm text-foreground">{step}</span>
+                <p className="text-[10px] text-muted-foreground">{phase.stepsCount} etapas</p>
               </div>
-            ))}
-            <Button variant="link" className="text-primary text-xs p-0 h-auto mt-2 pl-8">
-              {phase.linkLabel} →
-            </Button>
-          </div>
-        </AccordionContent>
-      </AccordionItem>
-    ))}
+            </div>
+          </AccordionTrigger>
+          <AccordionContent className="px-4 pt-3 pb-4">
+            <div className="space-y-2 pl-11">
+              {phase.steps.map((step, i) => (
+                <motion.div
+                  key={i}
+                  initial={{ opacity: 0, x: -10 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ delay: i * 0.04 }}
+                  className="flex items-start gap-3"
+                >
+                  <div className="w-5 h-5 rounded-full bg-emerald-500/20 flex items-center justify-center shrink-0 mt-0.5">
+                    <LucideIcons.Check className="h-3 w-3 text-emerald-400" />
+                  </div>
+                  <span className="text-sm text-foreground">{step}</span>
+                </motion.div>
+              ))}
+              <Button variant="link" className="text-primary text-xs p-0 h-auto mt-2 pl-8">
+                {phase.linkLabel} →
+              </Button>
+            </div>
+          </AccordionContent>
+        </AccordionItem>
+      );
+    })}
   </Accordion>
 );
+
+// ── Compliance Badges ──
+const ComplianceBadges = () => {
+  const badges = [
+    { name: 'Identificador', desc: 'Complete o COPSOQ III', icon: 'Radar', rarity: 'COMMON', color: 'text-amber-400', earned: true },
+    { name: 'Analista', desc: 'Analise 5+ dimensões', icon: 'BarChart3', rarity: 'RARE', color: 'text-sky-400', earned: true },
+    { name: 'Transformador', desc: 'Implemente 3+ intervenções', icon: 'Zap', rarity: 'RARE', color: 'text-emerald-400', earned: false },
+    { name: 'Educador', desc: 'Complete 3+ trilhas', icon: 'GraduationCap', rarity: 'EPIC', color: 'text-violet-400', earned: false },
+    { name: 'Guardião NR-1', desc: 'Score ≥ 85% de compliance', icon: 'ShieldCheck', rarity: 'LEGENDARY', color: 'text-orange-400', earned: false },
+  ];
+
+  const rarityColors: Record<string, string> = {
+    COMMON: 'border-slate-500/30 bg-slate-500/10',
+    RARE: 'border-sky-500/30 bg-sky-500/10',
+    EPIC: 'border-violet-500/30 bg-violet-500/10',
+    LEGENDARY: 'border-orange-500/30 bg-orange-500/10',
+  };
+
+  return (
+    <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
+      {badges.map((b, i) => (
+        <motion.div
+          key={b.name}
+          initial={{ opacity: 0, scale: 0.9 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ delay: i * 0.08 }}
+          className={`flex flex-col items-center gap-2 p-4 rounded-xl border ${rarityColors[b.rarity]} ${!b.earned ? 'opacity-40 grayscale' : ''} transition-all`}
+        >
+          <div className="relative">
+            <Icon name={b.icon} className={`h-6 w-6 ${b.color}`} />
+            {b.earned && (
+              <div className="absolute -top-1 -right-1 w-3 h-3 rounded-full bg-emerald-500 flex items-center justify-center">
+                <LucideIcons.Check className="h-2 w-2 text-white" />
+              </div>
+            )}
+          </div>
+          <span className="text-xs font-bold text-foreground text-center">{b.name}</span>
+          <span className="text-[9px] text-muted-foreground text-center">{b.desc}</span>
+          <Badge variant="outline" className="text-[8px]">{b.rarity}</Badge>
+        </motion.div>
+      ))}
+    </div>
+  );
+};
+
+// ── Checklist de Prontidão ──
+const ReadinessChecklist = () => {
+  const items = [
+    { label: 'COPSOQ III aplicado', done: true },
+    { label: 'Bandas de risco classificadas', done: true },
+    { label: 'Backlog de intervenções criado', done: true },
+    { label: 'Responsáveis designados', done: false },
+    { label: 'Trilhas de capacitação ativas', done: false },
+    { label: 'Relatório Q1 gerado', done: false },
+    { label: 'Evidências documentais completas', done: false },
+    { label: 'Ciclo de re-medição agendado', done: false },
+  ];
+
+  const completed = items.filter(i => i.done).length;
+  const pct = Math.round((completed / items.length) * 100);
+
+  return (
+    <Card className="bg-card border-border">
+      <CardContent className="p-5">
+        <div className="flex items-center justify-between mb-4">
+          <h3 className="text-sm font-bold text-foreground flex items-center gap-2">
+            <LucideIcons.ClipboardCheck className="h-4 w-4 text-primary" />
+            Prontidão para Auditoria
+          </h3>
+          <Badge className={`text-xs ${pct >= 80 ? 'bg-emerald-500/20 text-emerald-400' : 'bg-amber-500/20 text-amber-400'}`}>
+            {pct}%
+          </Badge>
+        </div>
+        <Progress value={pct} className="h-2 mb-4" />
+        <div className="space-y-2">
+          {items.map((item, i) => (
+            <div key={i} className="flex items-center gap-3 text-sm">
+              {item.done ? (
+                <LucideIcons.CheckCircle2 className="h-4 w-4 text-emerald-400 shrink-0" />
+              ) : (
+                <LucideIcons.Circle className="h-4 w-4 text-muted-foreground/30 shrink-0" />
+              )}
+              <span className={item.done ? 'text-foreground' : 'text-muted-foreground'}>{item.label}</span>
+            </div>
+          ))}
+        </div>
+      </CardContent>
+    </Card>
+  );
+};
 
 // ── Main Page ──
 const NR1Compliance = () => {
   const [selectedMotor, setSelectedMotor] = useState<NR1Motor | null>(null);
+  const [activeTab, setActiveTab] = useState('overview');
 
   return (
     <ScrollArea className="h-[calc(100vh-4rem)]">
-      <div className="max-w-5xl mx-auto px-4 py-6 space-y-8">
+      <div className="max-w-6xl mx-auto px-4 py-6 space-y-6">
         <NR1Hero />
+        <QuickStats />
 
-        {/* 5 Motors */}
-        <section>
-          <h2 className="text-lg font-bold text-foreground mb-4 flex items-center gap-2">
-            <LucideIcons.Shield className="h-5 w-5 text-orange-400" />
-            5 Exigências da NR-1
-          </h2>
-          <div className="space-y-3">
+        <Tabs value={activeTab} onValueChange={setActiveTab}>
+          <TabsList className="bg-secondary/50 border border-border">
+            <TabsTrigger value="overview" className="text-xs">
+              <LucideIcons.Shield className="h-3.5 w-3.5 mr-1.5" />
+              5 Motores
+            </TabsTrigger>
+            <TabsTrigger value="journey" className="text-xs">
+              <LucideIcons.Map className="h-3.5 w-3.5 mr-1.5" />
+              Jornada
+            </TabsTrigger>
+            <TabsTrigger value="badges" className="text-xs">
+              <LucideIcons.Award className="h-3.5 w-3.5 mr-1.5" />
+              Conquistas
+            </TabsTrigger>
+            <TabsTrigger value="readiness" className="text-xs">
+              <LucideIcons.ClipboardCheck className="h-3.5 w-3.5 mr-1.5" />
+              Prontidão
+            </TabsTrigger>
+          </TabsList>
+
+          <TabsContent value="overview" className="mt-4 space-y-3">
             {NR1_MOTORS.map((motor) => (
-              <MotorCard
-                key={motor.id}
-                motor={motor}
-                onOpen={() => setSelectedMotor(motor)}
-              />
+              <MotorCard key={motor.id} motor={motor} onOpen={() => setSelectedMotor(motor)} />
             ))}
-          </div>
-        </section>
+          </TabsContent>
 
-        {/* Operational Journey */}
-        <section>
-          <h2 className="text-lg font-bold text-foreground mb-2 flex items-center gap-2">
-            <LucideIcons.Map className="h-5 w-5 text-primary" />
-            Jornada Operacional NR-1
-          </h2>
-          <p className="text-sm text-muted-foreground mb-5">
-            O roadmap completo de cada ator no ecossistema organizacional — da contratação do SaaS à prontidão para auditoria.
-          </p>
-
-          <JourneyActorTabs />
-
-          <div className="mt-4">
+          <TabsContent value="journey" className="mt-4 space-y-5">
+            <JourneyActorTabs />
             <JourneyPhaseAccordion />
-          </div>
-
-          {/* Fundamentation Note */}
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 0.5 }}
-            className="mt-6 rounded-xl bg-amber-500/5 border border-amber-500/20 p-4"
-          >
-            <div className="flex items-start gap-3">
-              <LucideIcons.BookOpen className="h-5 w-5 text-amber-400 mt-0.5 shrink-0" />
-              <div>
-                <h4 className="text-xs font-bold text-amber-400 uppercase tracking-wider mb-1">
-                  Fundamentação NR-1 (Manual MTE 2026)
-                </h4>
-                <p className="text-xs text-muted-foreground leading-relaxed">{NR1_FUNDAMENTATION}</p>
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ delay: 0.5 }}
+              className="rounded-xl bg-amber-500/5 border border-amber-500/20 p-4"
+            >
+              <div className="flex items-start gap-3">
+                <LucideIcons.BookOpen className="h-5 w-5 text-amber-400 mt-0.5 shrink-0" />
+                <div>
+                  <h4 className="text-xs font-bold text-amber-400 uppercase tracking-wider mb-1">
+                    Fundamentação NR-1 (Manual MTE 2026)
+                  </h4>
+                  <p className="text-xs text-muted-foreground leading-relaxed">{NR1_FUNDAMENTATION}</p>
+                </div>
               </div>
+            </motion.div>
+            <div className="flex justify-center">
+              <Button className="bg-primary text-primary-foreground px-8 py-3 text-sm font-bold rounded-xl">
+                <LucideIcons.Rocket className="h-4 w-4 mr-2" />
+                Iniciar Jornada
+              </Button>
             </div>
-          </motion.div>
+          </TabsContent>
 
-          {/* CTA */}
-          <div className="mt-6 flex justify-center">
-            <Button className="bg-primary text-primary-foreground px-8 py-3 text-sm font-bold rounded-xl">
-              <LucideIcons.Rocket className="h-4 w-4 mr-2" />
-              Iniciar Jornada
-            </Button>
-          </div>
-        </section>
+          <TabsContent value="badges" className="mt-4 space-y-4">
+            <div className="rounded-xl bg-gradient-to-r from-primary/5 to-accent/5 border border-primary/20 p-4">
+              <h3 className="text-sm font-bold text-foreground mb-1 flex items-center gap-2">
+                <LucideIcons.Trophy className="h-4 w-4 text-amber-400" />
+                Badges de Compliance NR-1
+              </h3>
+              <p className="text-xs text-muted-foreground mb-4">
+                Complete ações de compliance para desbloquear badges exclusivos e ganhar XP.
+              </p>
+              <ComplianceBadges />
+            </div>
+          </TabsContent>
 
-        <MotorDetailModal
-          motor={selectedMotor}
-          open={!!selectedMotor}
-          onClose={() => setSelectedMotor(null)}
-        />
+          <TabsContent value="readiness" className="mt-4">
+            <div className="grid md:grid-cols-2 gap-4">
+              <ReadinessChecklist />
+              <Card className="bg-card border-border">
+                <CardContent className="p-5">
+                  <h3 className="text-sm font-bold text-foreground mb-4 flex items-center gap-2">
+                    <LucideIcons.Calendar className="h-4 w-4 text-primary" />
+                    Ciclo de Conformidade
+                  </h3>
+                  <div className="space-y-3">
+                    {['Q1 — Baseline & Identificação', 'Q2 — Intervenções & Treinamento', 'Q3 — Acompanhamento & Revisão', 'Q4 — Re-medição & Relatório Final'].map((q, i) => (
+                      <div key={q} className="flex items-center gap-3 p-3 rounded-xl bg-secondary/50">
+                        <div className={`w-8 h-8 rounded-lg flex items-center justify-center ${i === 0 ? 'bg-emerald-500/20' : 'bg-muted'}`}>
+                          <span className={`text-xs font-bold ${i === 0 ? 'text-emerald-400' : 'text-muted-foreground'}`}>
+                            Q{i + 1}
+                          </span>
+                        </div>
+                        <div className="flex-1">
+                          <p className="text-sm text-foreground">{q}</p>
+                        </div>
+                        {i === 0 && (
+                          <Badge className="bg-emerald-500/20 text-emerald-400 border-emerald-500/30 text-[9px]">
+                            Ativo
+                          </Badge>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+          </TabsContent>
+        </Tabs>
+
+        <MotorDetailModal motor={selectedMotor} open={!!selectedMotor} onClose={() => setSelectedMotor(null)} />
       </div>
     </ScrollArea>
   );
