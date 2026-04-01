@@ -51,6 +51,12 @@ export const AdminHealth = lazy(() => import("@/pages/AdminHealth"));
 export const BemEstarTrabalho = lazy(() => import("@/pages/BemEstarTrabalho"));
 export const NR1Compliance = lazy(() => import("@/pages/NR1Compliance"));
 
+// SAAS
+export const AdminBilling = lazy(() => import("@/pages/AdminBilling"));
+export const OrgDashboard = lazy(() => import("@/pages/OrgDashboard"));
+export const SetupEscola = lazy(() => import("@/pages/SetupEscola"));
+export const AcceptInvite = lazy(() => import("@/pages/AcceptInvite"));
+
 // AUTENTICAÇÃO & ONBOARDING
 export const Auth = lazy(() => import("@/pages/Auth"));
 export const Onboarding = lazy(() => import("@/pages/Onboarding"));
