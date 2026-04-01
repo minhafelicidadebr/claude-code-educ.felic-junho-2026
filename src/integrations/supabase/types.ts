@@ -543,6 +543,51 @@ export type Database = {
           },
         ]
       }
+      csv_import_jobs: {
+        Row: {
+          completed_at: string | null
+          created_at: string
+          error_rows: number | null
+          errors_json: Json | null
+          file_name: string | null
+          id: string
+          imported_by: string
+          school_id: string
+          started_at: string | null
+          status: string
+          success_rows: number | null
+          total_rows: number | null
+        }
+        Insert: {
+          completed_at?: string | null
+          created_at?: string
+          error_rows?: number | null
+          errors_json?: Json | null
+          file_name?: string | null
+          id?: string
+          imported_by: string
+          school_id: string
+          started_at?: string | null
+          status?: string
+          success_rows?: number | null
+          total_rows?: number | null
+        }
+        Update: {
+          completed_at?: string | null
+          created_at?: string
+          error_rows?: number | null
+          errors_json?: Json | null
+          file_name?: string | null
+          id?: string
+          imported_by?: string
+          school_id?: string
+          started_at?: string | null
+          status?: string
+          success_rows?: number | null
+          total_rows?: number | null
+        }
+        Relationships: []
+      }
       diagnostic_results: {
         Row: {
           answers: Json
@@ -1188,6 +1233,48 @@ export type Database = {
         }
         Relationships: []
       }
+      invite_tokens: {
+        Row: {
+          created_at: string
+          email: string | null
+          expires_at: string
+          id: string
+          invited_by: string
+          note: string | null
+          role: string
+          school_id: string
+          token: string
+          used_at: string | null
+          used_by: string | null
+        }
+        Insert: {
+          created_at?: string
+          email?: string | null
+          expires_at?: string
+          id?: string
+          invited_by: string
+          note?: string | null
+          role?: string
+          school_id: string
+          token?: string
+          used_at?: string | null
+          used_by?: string | null
+        }
+        Update: {
+          created_at?: string
+          email?: string | null
+          expires_at?: string
+          id?: string
+          invited_by?: string
+          note?: string | null
+          role?: string
+          school_id?: string
+          token?: string
+          used_at?: string | null
+          used_by?: string | null
+        }
+        Relationships: []
+      }
       invoices: {
         Row: {
           amount_cents: number
@@ -1420,6 +1507,98 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      org_members: {
+        Row: {
+          accepted_at: string | null
+          created_at: string
+          id: string
+          invited_by: string | null
+          org_id: string
+          role: string
+          user_id: string
+        }
+        Insert: {
+          accepted_at?: string | null
+          created_at?: string
+          id?: string
+          invited_by?: string | null
+          org_id: string
+          role?: string
+          user_id: string
+        }
+        Update: {
+          accepted_at?: string | null
+          created_at?: string
+          id?: string
+          invited_by?: string | null
+          org_id?: string
+          role?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "org_members_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      organizations: {
+        Row: {
+          accent_color: string | null
+          billing_cnpj: string | null
+          billing_email: string | null
+          contract_type: string | null
+          created_at: string
+          created_by: string | null
+          id: string
+          logo_url: string | null
+          max_schools: number | null
+          name: string
+          primary_color: string | null
+          slug: string
+          subdomain: string | null
+          type: string
+          updated_at: string
+        }
+        Insert: {
+          accent_color?: string | null
+          billing_cnpj?: string | null
+          billing_email?: string | null
+          contract_type?: string | null
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          logo_url?: string | null
+          max_schools?: number | null
+          name: string
+          primary_color?: string | null
+          slug: string
+          subdomain?: string | null
+          type?: string
+          updated_at?: string
+        }
+        Update: {
+          accent_color?: string | null
+          billing_cnpj?: string | null
+          billing_email?: string | null
+          contract_type?: string | null
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          logo_url?: string | null
+          max_schools?: number | null
+          name?: string
+          primary_color?: string | null
+          slug?: string
+          subdomain?: string | null
+          type?: string
+          updated_at?: string
+        }
+        Relationships: []
       }
       plan_features: {
         Row: {
@@ -1697,41 +1876,67 @@ export type Database = {
       school_nodes: {
         Row: {
           certification_level: string | null
+          city: string | null
           created_at: string
           id: string
+          inep_code: string | null
+          logo_url: string | null
           node_motto: string | null
           node_name: string
+          org_id: string | null
+          primary_color: string | null
           ra_code: string | null
           ra_name: string | null
           school_id: string
+          state: string | null
           total_xp: number
           updated_at: string
         }
         Insert: {
           certification_level?: string | null
+          city?: string | null
           created_at?: string
           id?: string
+          inep_code?: string | null
+          logo_url?: string | null
           node_motto?: string | null
           node_name: string
+          org_id?: string | null
+          primary_color?: string | null
           ra_code?: string | null
           ra_name?: string | null
           school_id: string
+          state?: string | null
           total_xp?: number
           updated_at?: string
         }
         Update: {
           certification_level?: string | null
+          city?: string | null
           created_at?: string
           id?: string
+          inep_code?: string | null
+          logo_url?: string | null
           node_motto?: string | null
           node_name?: string
+          org_id?: string | null
+          primary_color?: string | null
           ra_code?: string | null
           ra_name?: string | null
           school_id?: string
+          state?: string | null
           total_xp?: number
           updated_at?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "school_nodes_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       season_checkpoints: {
         Row: {
@@ -2025,6 +2230,7 @@ export type Database = {
           current_period_start: string
           id: string
           invoice_email: string | null
+          org_id: string | null
           plan: Database["public"]["Enums"]["subscription_plan"]
           school_id: string
           seats_included: number
@@ -2046,6 +2252,7 @@ export type Database = {
           current_period_start?: string
           id?: string
           invoice_email?: string | null
+          org_id?: string | null
           plan?: Database["public"]["Enums"]["subscription_plan"]
           school_id: string
           seats_included?: number
@@ -2067,6 +2274,7 @@ export type Database = {
           current_period_start?: string
           id?: string
           invoice_email?: string | null
+          org_id?: string | null
           plan?: Database["public"]["Enums"]["subscription_plan"]
           school_id?: string
           seats_included?: number
@@ -2076,6 +2284,13 @@ export type Database = {
           updated_at?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "subscriptions_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "subscriptions_school_id_fkey"
             columns: ["school_id"]
@@ -2261,6 +2476,17 @@ export type Database = {
         Args: { p_school_id: string; p_season_id: string }
         Returns: Json
       }
+      create_school_with_admin: {
+        Args: {
+          p_admin_user_id?: string
+          p_city?: string
+          p_inep_code?: string
+          p_school_motto?: string
+          p_school_name: string
+          p_state?: string
+        }
+        Returns: Json
+      }
       get_class_dashboard_stats: {
         Args: { p_class_id: string }
         Returns: {
@@ -2273,6 +2499,7 @@ export type Database = {
           total_practices: number
         }[]
       }
+      get_invite_school_name: { Args: { p_token: string }; Returns: string }
       get_network_dashboard_stats: {
         Args: never
         Returns: {
@@ -2285,6 +2512,7 @@ export type Database = {
           total_xp: number
         }[]
       }
+      get_org_dashboard: { Args: { p_org_id: string }; Returns: Json }
       get_school_dashboard_stats: {
         Args: { p_school_id: string }
         Returns: {
@@ -2361,6 +2589,7 @@ export type Database = {
         Args: { _role: Database["public"]["Enums"]["app_role"] }
         Returns: string
       }
+      redeem_invite_token: { Args: { p_token: string }; Returns: Json }
       sync_team_members_for_team: {
         Args: { _team_id: string }
         Returns: number
