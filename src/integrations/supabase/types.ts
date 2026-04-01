@@ -1188,6 +1188,56 @@ export type Database = {
         }
         Relationships: []
       }
+      invoices: {
+        Row: {
+          amount_cents: number
+          asaas_payment_id: string | null
+          created_at: string
+          currency: string
+          description: string | null
+          due_date: string
+          id: string
+          paid_at: string | null
+          school_id: string
+          status: string
+          subscription_id: string
+        }
+        Insert: {
+          amount_cents: number
+          asaas_payment_id?: string | null
+          created_at?: string
+          currency?: string
+          description?: string | null
+          due_date: string
+          id?: string
+          paid_at?: string | null
+          school_id: string
+          status?: string
+          subscription_id: string
+        }
+        Update: {
+          amount_cents?: number
+          asaas_payment_id?: string | null
+          created_at?: string
+          currency?: string
+          description?: string | null
+          due_date?: string
+          id?: string
+          paid_at?: string | null
+          school_id?: string
+          status?: string
+          subscription_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "invoices_subscription_id_fkey"
+            columns: ["subscription_id"]
+            isOneToOne: false
+            referencedRelation: "subscriptions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       missions_completed: {
         Row: {
           completed_at: string
@@ -1370,6 +1420,27 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      plan_features: {
+        Row: {
+          enabled: boolean
+          feature_key: string
+          limit_value: number | null
+          plan: Database["public"]["Enums"]["subscription_plan"]
+        }
+        Insert: {
+          enabled?: boolean
+          feature_key: string
+          limit_value?: number | null
+          plan: Database["public"]["Enums"]["subscription_plan"]
+        }
+        Update: {
+          enabled?: boolean
+          feature_key?: string
+          limit_value?: number | null
+          plan?: Database["public"]["Enums"]["subscription_plan"]
+        }
+        Relationships: []
       }
       practice_bookmarks: {
         Row: {
@@ -1940,6 +2011,80 @@ export type Database = {
         }
         Relationships: []
       }
+      subscriptions: {
+        Row: {
+          asaas_customer_id: string | null
+          asaas_subscription_id: string | null
+          billing_cnpj: string | null
+          billing_name: string | null
+          cancel_at_period_end: boolean
+          contract_ref: string | null
+          contract_type: string
+          created_at: string
+          current_period_end: string
+          current_period_start: string
+          id: string
+          invoice_email: string | null
+          plan: Database["public"]["Enums"]["subscription_plan"]
+          school_id: string
+          seats_included: number
+          seats_used: number
+          status: string
+          trial_ends_at: string | null
+          updated_at: string
+        }
+        Insert: {
+          asaas_customer_id?: string | null
+          asaas_subscription_id?: string | null
+          billing_cnpj?: string | null
+          billing_name?: string | null
+          cancel_at_period_end?: boolean
+          contract_ref?: string | null
+          contract_type?: string
+          created_at?: string
+          current_period_end?: string
+          current_period_start?: string
+          id?: string
+          invoice_email?: string | null
+          plan?: Database["public"]["Enums"]["subscription_plan"]
+          school_id: string
+          seats_included?: number
+          seats_used?: number
+          status?: string
+          trial_ends_at?: string | null
+          updated_at?: string
+        }
+        Update: {
+          asaas_customer_id?: string | null
+          asaas_subscription_id?: string | null
+          billing_cnpj?: string | null
+          billing_name?: string | null
+          cancel_at_period_end?: boolean
+          contract_ref?: string | null
+          contract_type?: string
+          created_at?: string
+          current_period_end?: string
+          current_period_start?: string
+          id?: string
+          invoice_email?: string | null
+          plan?: Database["public"]["Enums"]["subscription_plan"]
+          school_id?: string
+          seats_included?: number
+          seats_used?: number
+          status?: string
+          trial_ends_at?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "subscriptions_school_id_fkey"
+            columns: ["school_id"]
+            isOneToOne: true
+            referencedRelation: "school_nodes"
+            referencedColumns: ["school_id"]
+          },
+        ]
+      }
       territory_partners: {
         Row: {
           address: string | null
@@ -2108,6 +2253,10 @@ export type Database = {
         Args: { p_school_id: string; p_season_id: string }
         Returns: undefined
       }
+      check_feature_access: {
+        Args: { p_feature_key: string; p_school_id: string }
+        Returns: Json
+      }
       compute_school_cert_snapshot: {
         Args: { p_school_id: string; p_season_id: string }
         Returns: Json
@@ -2173,6 +2322,7 @@ export type Database = {
           role: string
         }[]
       }
+      get_subscription_summary: { Args: { p_school_id: string }; Returns: Json }
       get_user_role: {
         Args: { _user_id: string }
         Returns: Database["public"]["Enums"]["app_role"]
@@ -2235,6 +2385,7 @@ export type Database = {
       notification_type: "SUCCESS" | "INFO" | "WARNING" | "MENTOR"
       perma_factor: "P" | "E" | "R" | "M" | "A" | "V"
       season_phase: "mensurar" | "educar" | "transformar" | "evoluir"
+      subscription_plan: "free" | "starter" | "pro" | "rede" | "enterprise"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -2380,6 +2531,7 @@ export const Constants = {
       notification_type: ["SUCCESS", "INFO", "WARNING", "MENTOR"],
       perma_factor: ["P", "E", "R", "M", "A", "V"],
       season_phase: ["mensurar", "educar", "transformar", "evoluir"],
+      subscription_plan: ["free", "starter", "pro", "rede", "enterprise"],
     },
   },
 } as const
