@@ -27,6 +27,7 @@ import {
   MapaTerritorial, LoopSemanal, AdminSeasons, Certificacao,
   Relatorios, SemanaTematica, DevolutivasIA, CirculosRestaurativos,
   Reciclo, Privacidade, BemEstarTrabalho, NR1Compliance,
+  AdminBilling, OrgDashboard, SetupEscola, AcceptInvite,
 } from "@/lib/lazy-pages";
 
 const queryClient = new QueryClient();
