@@ -4,6 +4,7 @@ import ReactMarkdown from 'react-markdown';
 import { useNavigate } from 'react-router-dom';
 import { useSupabaseAuth } from '@/hooks/useAuth';
 import { useGamification } from '@/contexts/GamificationContext';
+import { useProductAnalytics } from '@/hooks/useProductAnalytics';
 import {
   Send, Sparkles, Heart, Zap, Brain, Lightbulb,
   MessageCircle, RefreshCw, User, Loader2,

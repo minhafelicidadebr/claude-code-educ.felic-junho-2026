@@ -93,6 +93,7 @@ const AppRoutes = () => (
     <Route path="/admin/temporadas" element={<G roles={[...ADMIN_ONLY]}><AdminSeasons /></G>} />
     <Route path="/admin/usuarios" element={<G roles={[Role.ADMIN_REDE, Role.GESTOR_ESCOLAR]}><AdminUsers /></G>} />
     <Route path="/admin/saude" element={<G roles={[...ADMIN_ONLY]}><AdminHealth /></G>} />
+    <Route path="/admin/analytics" element={<G roles={[...ADMIN_ONLY]}><AdminAnalytics /></G>} />
     <Route path="/admin/billing" element={<G roles={[Role.GESTOR_ESCOLAR, Role.ADMIN_REDE]}><AdminBilling /></G>} />
 
     {/* ── SaaS / Rede ── */}

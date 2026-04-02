@@ -2337,6 +2337,7 @@ const Landing = () => {
       <PermaSection />
       <RegistrationSection />
       <InstituteSection />
+      <PricingSection />
       <CTASection />
       <Footer />
     </div>
