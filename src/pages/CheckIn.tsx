@@ -75,6 +75,7 @@ const CheckInForm = ({ onComplete }: { onComplete: () => void }) => {
         note: note.trim() || undefined,
       };
       await recordCheckIn(entry);
+      trackEvent('first_checkin');
       setIsSubmitting(false);
       setStep('complete');
       setTimeout(onComplete, 2000);

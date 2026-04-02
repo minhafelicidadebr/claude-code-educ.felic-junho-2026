@@ -160,6 +160,16 @@ export const Auth = () => {
       return;
     }
 
+    if (trialFromUrl && planFromUrl !== 'free') {
+      try {
+        localStorage.setItem('pending_plan_upgrade', JSON.stringify({
+          plan: planFromUrl,
+          trial: true,
+          trial_ends_at: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(),
+        }));
+      } catch {}
+    }
+
     setSuccess('Conta criada com sucesso! Verifique seu email para confirmar. 🎉');
     setIsSubmitting(false);
   };

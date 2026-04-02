@@ -60,6 +60,22 @@ const SetupEscola = () => {
         setSchoolId(data.school_id);
         setSchoolName(schoolName.trim());
         await refreshProfile();
+
+        // Apply pending plan upgrade from pricing CTA
+        const pending = localStorage.getItem('pending_plan_upgrade');
+        if (pending && data.school_id) {
+          try {
+            const { plan, trial_ends_at } = JSON.parse(pending);
+            await (supabase as any).from('subscriptions').update({
+              plan,
+              status: 'trial',
+              trial_ends_at,
+              current_period_end: trial_ends_at,
+            }).eq('school_id', data.school_id);
+            localStorage.removeItem('pending_plan_upgrade');
+          } catch {}
+        }
+
         toast.success('Escola criada com sucesso!');
         setStep(2);
       } else {
