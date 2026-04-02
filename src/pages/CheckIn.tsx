@@ -18,6 +18,7 @@ import {
 } from 'recharts';
 import { CelebrationParticles } from '@/components/checkin/CelebrationParticles';
 import { StreakCalendar } from '@/components/dashboard/StreakCalendar';
+import { useProductAnalytics } from '@/hooks/useProductAnalytics';
 
 // Helper to parse date - handles both ISO strings and date-only strings
 const parseCheckInDate = (dateStr: string): Date => {
