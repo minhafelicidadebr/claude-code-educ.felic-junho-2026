@@ -441,6 +441,7 @@ const IAMentora: React.FC = () => {
     };
 
     setMessages(prev => [...prev, userMessage]);
+    if (messages.length === 0) trackEvent('first_ia_interaction', { dynamic: activeDynamic });
     setInputValue('');
     setIsLoading(true);
 
