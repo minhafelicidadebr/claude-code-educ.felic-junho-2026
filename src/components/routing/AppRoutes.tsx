@@ -1,0 +1,106 @@
+import { Routes, Route, Navigate } from "react-router-dom";
+import { Role } from "@/lib/types";
+import {
+  LazyRoute, PublicRoute, ProtectedRoute, GuardedRoute, OnboardingRoute,
+} from "./RouteWrappers";
+import {
+  Landing, Auth, Dashboard, Missions, Profile, Scoreboard,
+  Ferramentas, Diagnosticos, Academia, IAMentora, Loja, CheckIn,
+  Onboarding, NotFound, PsychosocialDashboard, BemEstarTV,
+  MinhaTurma, Praticas, DashboardMultiNivel, AdminHealth,
+  AdminUsers, MissoesColetivas, Embaixadoria, Notificacoes,
+  ProjetosODS, VitrinePraticas, EventosComunidade, EscolaDePais,
+  MapaTerritorial, LoopSemanal, AdminSeasons, Certificacao,
+  Relatorios, SemanaTematica, DevolutivasIA, CirculosRestaurativos,
+  Reciclo, Privacidade, BemEstarTrabalho, NR1Compliance,
+  AdminBilling, OrgDashboard, SetupEscola, AcceptInvite,
+} from "@/lib/lazy-pages";
+
+// Helper to reduce boilerplate
+const P = ({ children }: { children: React.ReactNode }) => (
+  <LazyRoute><ProtectedRoute>{children}</ProtectedRoute></LazyRoute>
+);
+
+const G = ({ roles, children }: { roles: Role[]; children: React.ReactNode }) => (
+  <LazyRoute><GuardedRoute allowedRoles={roles}>{children}</GuardedRoute></LazyRoute>
+);
+
+const GESTAO = [Role.GESTOR_ESCOLAR, Role.ADMIN_REDE] as const;
+const GESTAO_PROF = [Role.PROFESSOR_MENTOR, Role.GESTOR_ESCOLAR, Role.ADMIN_REDE] as const;
+const ADMIN_ONLY = [Role.ADMIN_REDE] as const;
+
+const AppRoutes = () => (
+  <Routes>
+    {/* ── Público ── */}
+    <Route path="/" element={<LazyRoute><Landing /></LazyRoute>} />
+    <Route path="/auth" element={<LazyRoute><PublicRoute><Auth /></PublicRoute></LazyRoute>} />
+    <Route path="/login" element={<Navigate to="/auth" replace />} />
+    <Route path="/onboarding" element={<LazyRoute><OnboardingRoute><Onboarding /></OnboardingRoute></LazyRoute>} />
+    <Route path="/privacidade" element={<LazyRoute><Privacidade /></LazyRoute>} />
+    <Route path="/convite/:token" element={<LazyRoute><AcceptInvite /></LazyRoute>} />
+
+    {/* ── Principal ── */}
+    <Route path="/dashboard" element={<P><Dashboard /></P>} />
+    <Route path="/missoes" element={<P><Missions /></P>} />
+    <Route path="/scoreboard" element={<P><Scoreboard /></P>} />
+    <Route path="/loja" element={<P><Loja /></P>} />
+    <Route path="/checkin" element={<P><CheckIn /></P>} />
+    <Route path="/notificacoes" element={<P><Notificacoes /></P>} />
+    <Route path="/perfil" element={<P><Profile /></P>} />
+
+    {/* ── Aprendizagem ── */}
+    <Route path="/ferramentas" element={<P><Ferramentas /></P>} />
+    <Route path="/ferramentas/:id" element={<P><Ferramentas /></P>} />
+    <Route path="/diagnosticos" element={<P><Diagnosticos /></P>} />
+    <Route path="/diagnosticos/:id" element={<P><Diagnosticos /></P>} />
+    <Route path="/educar" element={<P><Academia /></P>} />
+    <Route path="/academia" element={<P><Academia /></P>} />
+    <Route path="/academia/:courseId" element={<P><Academia /></P>} />
+    <Route path="/academia/:courseId/:moduleId" element={<P><Academia /></P>} />
+    <Route path="/praticas" element={<P><Praticas /></P>} />
+    <Route path="/bemestartv" element={<P><BemEstarTV /></P>} />
+    <Route path="/ia-mentora" element={<P><IAMentora /></P>} />
+
+    {/* ── Comunidade ── */}
+    <Route path="/turma" element={<P><MinhaTurma /></P>} />
+    <Route path="/missoes-coletivas" element={<P><MissoesColetivas /></P>} />
+    <Route path="/embaixadoria" element={<P><Embaixadoria /></P>} />
+    <Route path="/projetos-ods" element={<P><ProjetosODS /></P>} />
+    <Route path="/eventos" element={<P><EventosComunidade /></P>} />
+    <Route path="/vitrine" element={<P><VitrinePraticas /></P>} />
+    <Route path="/circulos-restaurativos" element={<P><CirculosRestaurativos /></P>} />
+
+    {/* ── Ferramentas extras ── */}
+    <Route path="/familia" element={<P><EscolaDePais /></P>} />
+    <Route path="/loop-semanal" element={<P><LoopSemanal /></P>} />
+    <Route path="/semana-tematica" element={<P><SemanaTematica /></P>} />
+
+    {/* ── Corporativo (NR-1) ── */}
+    <Route path="/bem-estar-trabalho" element={<G roles={[...GESTAO_PROF]}><BemEstarTrabalho /></G>} />
+    <Route path="/nr1-compliance" element={<G roles={[...GESTAO_PROF]}><NR1Compliance /></G>} />
+
+    {/* ── Gestão ── */}
+    <Route path="/painel-impacto" element={<G roles={[Role.ESTUDANTE, Role.LIDER_ESTUDANTIL, ...GESTAO_PROF]}><DashboardMultiNivel /></G>} />
+    <Route path="/devolutivas" element={<G roles={[...GESTAO_PROF]}><DevolutivasIA /></G>} />
+    <Route path="/gestao-psicossocial" element={<G roles={[...GESTAO_PROF]}><PsychosocialDashboard /></G>} />
+    <Route path="/mapa-territorial" element={<G roles={[...GESTAO]}><MapaTerritorial /></G>} />
+    <Route path="/certificacao" element={<G roles={[...GESTAO]}><Certificacao /></G>} />
+    <Route path="/relatorios" element={<G roles={[...GESTAO_PROF]}><Relatorios /></G>} />
+    <Route path="/reciclo" element={<G roles={[...ADMIN_ONLY]}><Reciclo /></G>} />
+
+    {/* ── Admin ── */}
+    <Route path="/admin/temporadas" element={<G roles={[...ADMIN_ONLY]}><AdminSeasons /></G>} />
+    <Route path="/admin/usuarios" element={<G roles={[Role.ADMIN_REDE, Role.GESTOR_ESCOLAR]}><AdminUsers /></G>} />
+    <Route path="/admin/saude" element={<G roles={[...ADMIN_ONLY]}><AdminHealth /></G>} />
+    <Route path="/admin/billing" element={<G roles={[Role.GESTOR_ESCOLAR, Role.ADMIN_REDE]}><AdminBilling /></G>} />
+
+    {/* ── SaaS / Rede ── */}
+    <Route path="/org/dashboard" element={<G roles={[...ADMIN_ONLY]}><OrgDashboard /></G>} />
+    <Route path="/setup/escola" element={<G roles={[Role.GESTOR_ESCOLAR]}><SetupEscola /></G>} />
+
+    {/* ── 404 ── */}
+    <Route path="*" element={<LazyRoute><NotFound /></LazyRoute>} />
+  </Routes>
+);
+
+export default AppRoutes;
