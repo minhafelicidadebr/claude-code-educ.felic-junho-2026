@@ -56,6 +56,7 @@ const ENERGY_LEVELS = [
 // Check-in Form Component
 const CheckInForm = ({ onComplete }: { onComplete: () => void }) => {
   const { recordCheckIn, stats, isLoading: contextLoading } = useGamification();
+  const { trackEvent } = useProductAnalytics();
   const [step, setStep] = useState<'mood' | 'energy' | 'note' | 'complete'>('mood');
   const [mood, setMood] = useState<number | null>(null);
   const [energy, setEnergy] = useState<number | null>(null);
