@@ -316,6 +316,7 @@ const DynamicsSidebar: React.FC<{
 const IAMentora: React.FC = () => {
   const { user } = useSupabaseAuth();
   const { stats, addXp } = useGamification();
+  const { trackEvent } = useProductAnalytics();
   const navigate = useNavigate();
 
   const [messages, setMessages] = useState<Message[]>([]);
