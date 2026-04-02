@@ -57,6 +57,8 @@ export const Auth = () => {
   const searchParams = new URLSearchParams(location.search);
   const initialMode = searchParams.get('mode') === 'signup' ? 'signup' : 'signin';
   const preselectedRole = searchParams.get('role') || '';
+  const planFromUrl = searchParams.get('plan') || 'free';
+  const trialFromUrl = searchParams.get('trial') === 'true';
 
   const [mode, setMode] = useState<AuthMode>(initialMode);
   const [showPassword, setShowPassword] = useState(false);
