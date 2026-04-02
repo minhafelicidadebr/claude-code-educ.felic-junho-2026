@@ -14,6 +14,7 @@ import {
   Relatorios, SemanaTematica, DevolutivasIA, CirculosRestaurativos,
   Reciclo, Privacidade, BemEstarTrabalho, NR1Compliance,
   AdminBilling, OrgDashboard, SetupEscola, AcceptInvite,
+  AdminAnalytics,
 } from "@/lib/lazy-pages";
 
 // Helper to reduce boilerplate
