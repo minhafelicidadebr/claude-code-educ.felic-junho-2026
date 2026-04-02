@@ -4,6 +4,7 @@ import ReactMarkdown from 'react-markdown';
 import { useNavigate } from 'react-router-dom';
 import { useSupabaseAuth } from '@/hooks/useAuth';
 import { useGamification } from '@/contexts/GamificationContext';
+import { useProductAnalytics } from '@/hooks/useProductAnalytics';
 import {
   Send, Sparkles, Heart, Zap, Brain, Lightbulb,
   MessageCircle, RefreshCw, User, Loader2,
@@ -315,6 +316,7 @@ const DynamicsSidebar: React.FC<{
 const IAMentora: React.FC = () => {
   const { user } = useSupabaseAuth();
   const { stats, addXp } = useGamification();
+  const { trackEvent } = useProductAnalytics();
   const navigate = useNavigate();
 
   const [messages, setMessages] = useState<Message[]>([]);
@@ -439,6 +441,7 @@ const IAMentora: React.FC = () => {
     };
 
     setMessages(prev => [...prev, userMessage]);
+    if (messages.length === 0) trackEvent('first_ia_interaction', { dynamic: activeDynamic });
     setInputValue('');
     setIsLoading(true);
 

@@ -14,6 +14,7 @@ import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { cn } from '@/lib/utils';
 import { MetodologiaFloralSection } from '@/components/landing/MetodologiaFloralSection';
+import { PricingSection } from '@/components/landing/PricingSection';
 import institutoFlowerLogo from '@/assets/instituto-felicidade-flower.png';
 
 // ============================================
@@ -2336,6 +2337,7 @@ const Landing = () => {
       <PermaSection />
       <RegistrationSection />
       <InstituteSection />
+      <PricingSection />
       <CTASection />
       <Footer />
     </div>

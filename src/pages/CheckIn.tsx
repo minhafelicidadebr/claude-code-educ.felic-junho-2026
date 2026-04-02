@@ -18,6 +18,7 @@ import {
 } from 'recharts';
 import { CelebrationParticles } from '@/components/checkin/CelebrationParticles';
 import { StreakCalendar } from '@/components/dashboard/StreakCalendar';
+import { useProductAnalytics } from '@/hooks/useProductAnalytics';
 
 // Helper to parse date - handles both ISO strings and date-only strings
 const parseCheckInDate = (dateStr: string): Date => {
@@ -55,6 +56,7 @@ const ENERGY_LEVELS = [
 // Check-in Form Component
 const CheckInForm = ({ onComplete }: { onComplete: () => void }) => {
   const { recordCheckIn, stats, isLoading: contextLoading } = useGamification();
+  const { trackEvent } = useProductAnalytics();
   const [step, setStep] = useState<'mood' | 'energy' | 'note' | 'complete'>('mood');
   const [mood, setMood] = useState<number | null>(null);
   const [energy, setEnergy] = useState<number | null>(null);
@@ -73,6 +75,7 @@ const CheckInForm = ({ onComplete }: { onComplete: () => void }) => {
         note: note.trim() || undefined,
       };
       await recordCheckIn(entry);
+      trackEvent('first_checkin');
       setIsSubmitting(false);
       setStep('complete');
       setTimeout(onComplete, 2000);

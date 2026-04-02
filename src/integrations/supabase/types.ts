@@ -59,6 +59,33 @@ export type Database = {
         }
         Relationships: []
       }
+      activation_events: {
+        Row: {
+          event_type: string
+          id: string
+          metadata: Json | null
+          occurred_at: string
+          school_id: string | null
+          user_id: string
+        }
+        Insert: {
+          event_type: string
+          id?: string
+          metadata?: Json | null
+          occurred_at?: string
+          school_id?: string | null
+          user_id: string
+        }
+        Update: {
+          event_type?: string
+          id?: string
+          metadata?: Json | null
+          occurred_at?: string
+          school_id?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
       ai_feedback: {
         Row: {
           comment: string | null
@@ -1873,6 +1900,54 @@ export type Database = {
           },
         ]
       }
+      school_health_scores: {
+        Row: {
+          activation_pct: number | null
+          churn_risk: string | null
+          computed_at: string
+          dau_7d: number | null
+          diagnostics_pct: number | null
+          id: string
+          mau: number | null
+          missions_30d: number | null
+          risk_reasons: Json | null
+          school_id: string
+          score: number
+          streak_avg: number | null
+          total_users: number | null
+        }
+        Insert: {
+          activation_pct?: number | null
+          churn_risk?: string | null
+          computed_at?: string
+          dau_7d?: number | null
+          diagnostics_pct?: number | null
+          id?: string
+          mau?: number | null
+          missions_30d?: number | null
+          risk_reasons?: Json | null
+          school_id: string
+          score?: number
+          streak_avg?: number | null
+          total_users?: number | null
+        }
+        Update: {
+          activation_pct?: number | null
+          churn_risk?: string | null
+          computed_at?: string
+          dau_7d?: number | null
+          diagnostics_pct?: number | null
+          id?: string
+          mau?: number | null
+          missions_30d?: number | null
+          risk_reasons?: Json | null
+          school_id?: string
+          score?: number
+          streak_avg?: number | null
+          total_users?: number | null
+        }
+        Relationships: []
+      }
       school_nodes: {
         Row: {
           certification_level: string | null
@@ -2476,6 +2551,10 @@ export type Database = {
         Args: { p_school_id: string; p_season_id: string }
         Returns: Json
       }
+      compute_school_health_score: {
+        Args: { p_school_id: string }
+        Returns: Json
+      }
       create_school_with_admin: {
         Args: {
           p_admin_user_id?: string
@@ -2510,6 +2589,19 @@ export type Database = {
           total_teams: number
           total_users: number
           total_xp: number
+        }[]
+      }
+      get_network_health_scores: {
+        Args: never
+        Returns: {
+          churn_risk: string
+          dau_7d: number
+          last_computed: string
+          mau: number
+          node_name: string
+          school_id: string
+          score: number
+          total_users: number
         }[]
       }
       get_org_dashboard: { Args: { p_org_id: string }; Returns: Json }

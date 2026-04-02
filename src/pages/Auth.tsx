@@ -57,6 +57,8 @@ export const Auth = () => {
   const searchParams = new URLSearchParams(location.search);
   const initialMode = searchParams.get('mode') === 'signup' ? 'signup' : 'signin';
   const preselectedRole = searchParams.get('role') || '';
+  const planFromUrl = searchParams.get('plan') || 'free';
+  const trialFromUrl = searchParams.get('trial') === 'true';
 
   const [mode, setMode] = useState<AuthMode>(initialMode);
   const [showPassword, setShowPassword] = useState(false);
@@ -156,6 +158,16 @@ export const Auth = () => {
       setError(getAuthErrorMessage(authError));
       setIsSubmitting(false);
       return;
+    }
+
+    if (trialFromUrl && planFromUrl !== 'free') {
+      try {
+        localStorage.setItem('pending_plan_upgrade', JSON.stringify({
+          plan: planFromUrl,
+          trial: true,
+          trial_ends_at: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(),
+        }));
+      } catch {}
     }
 
     setSuccess('Conta criada com sucesso! Verifique seu email para confirmar. 🎉');
