@@ -47,6 +47,8 @@ export const AdminSeasons = lazy(() => import("@/pages/AdminSeasons"));
 export const AdminUsers = lazy(() => import("@/pages/AdminUsers"));
 export const AdminHealth = lazy(() => import("@/pages/AdminHealth"));
 export const AdminAnalytics = lazy(() => import("@/pages/AdminAnalytics"));
+export const AdminAIObservatory = lazy(() => import("@/pages/AdminAIObservatory"));
+export const AdminAuditLog = lazy(() => import("@/pages/AdminAuditLog"));
 
 // CORPORATIVO (NR-1 + Bem-Estar no Trabalho)
 export const BemEstarTrabalho = lazy(() => import("@/pages/BemEstarTrabalho"));

@@ -85,6 +85,8 @@ export const SIDEBAR_SECTIONS: NavSection[] = [
       { label: "Usuários e Papéis", to: "/admin/usuarios", icon: "Users", roles: [Role.ADMIN_REDE, Role.GESTOR_ESCOLAR] },
       { label: "Saúde do Sistema", to: "/admin/saude", icon: "Activity", roles: [Role.ADMIN_REDE] },
       { label: "Product Analytics", to: "/admin/analytics", icon: "BarChart3", roles: [Role.ADMIN_REDE] },
+      { label: "IA Observatory", to: "/admin/ai-observatory", icon: "Brain", roles: [Role.ADMIN_REDE] },
+      { label: "Trilha de Auditoria", to: "/admin/audit-log", icon: "ScrollText", roles: [Role.ADMIN_REDE] },
       { label: "Plano & Billing", to: "/admin/billing", icon: "CreditCard", roles: [Role.GESTOR_ESCOLAR, Role.ADMIN_REDE] },
       { label: "Dashboard da Rede", to: "/org/dashboard", icon: "Network", roles: [Role.ADMIN_REDE] },
       { label: "Setup da Escola", to: "/setup/escola", icon: "Settings2", roles: [Role.GESTOR_ESCOLAR] },

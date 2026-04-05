@@ -279,6 +279,32 @@ const AdminSeasons: React.FC = () => {
         </Card>
       )}
 
+      {/* League Calculation for active evoluir seasons */}
+      {seasons.filter(s => s.is_active && s.phase === 'evoluir').map(s => (
+        <Card key={`league-${s.id}`} className="border-border">
+          <CardContent className="p-4 flex items-center justify-between">
+            <div>
+              <p className="font-bold text-foreground text-sm">Calcular Ligas — {s.name}</p>
+              <p className="text-xs text-muted-foreground">Fase Evoluir: compute promoções e rebaixamentos</p>
+            </div>
+            <Button
+              variant="outline"
+              onClick={async () => {
+                try {
+                  const { data } = await (supabase as any).rpc('compute_league_season_results', { p_season_id: s.id });
+                  toast({ title: `Ligas calculadas: ${data?.promoted || 0} promovidas, ${data?.relegated || 0} rebaixadas` });
+                  queryClient.invalidateQueries({ queryKey: ['admin-seasons'] });
+                } catch {
+                  toast({ title: 'Erro ao calcular ligas', variant: 'destructive' });
+                }
+              }}
+            >
+              <TrendingUp className="h-4 w-4 mr-1" /> Calcular Ligas
+            </Button>
+          </CardContent>
+        </Card>
+      ))}
+
       {/* Dialogs */}
       {showCreate && <SeasonForm open={showCreate} onClose={() => setShowCreate(false)} />}
       {editingSeason && <SeasonForm season={editingSeason} open={!!editingSeason} onClose={() => setEditingSeason(null)} />}
