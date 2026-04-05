@@ -14,7 +14,7 @@ import {
   Relatorios, SemanaTematica, DevolutivasIA, CirculosRestaurativos,
   Reciclo, Privacidade, BemEstarTrabalho, NR1Compliance,
   AdminBilling, OrgDashboard, SetupEscola, AcceptInvite,
-  AdminAnalytics,
+  AdminAnalytics, AdminAIObservatory, AdminAuditLog,
 } from "@/lib/lazy-pages";
 
 // Helper to reduce boilerplate
@@ -94,6 +94,8 @@ const AppRoutes = () => (
     <Route path="/admin/usuarios" element={<G roles={[Role.ADMIN_REDE, Role.GESTOR_ESCOLAR]}><AdminUsers /></G>} />
     <Route path="/admin/saude" element={<G roles={[...ADMIN_ONLY]}><AdminHealth /></G>} />
     <Route path="/admin/analytics" element={<G roles={[...ADMIN_ONLY]}><AdminAnalytics /></G>} />
+    <Route path="/admin/ai-observatory" element={<G roles={[...ADMIN_ONLY]}><AdminAIObservatory /></G>} />
+    <Route path="/admin/audit-log" element={<G roles={[...ADMIN_ONLY]}><AdminAuditLog /></G>} />
     <Route path="/admin/billing" element={<G roles={[Role.GESTOR_ESCOLAR, Role.ADMIN_REDE]}><AdminBilling /></G>} />
 
     {/* ── SaaS / Rede ── */}

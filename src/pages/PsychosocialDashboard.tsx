@@ -71,6 +71,8 @@ import {
 import { toast } from 'sonner';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
+import { CopsoqRiskBands } from '@/components/diagnostics/CopsoqRiskBands';
+import { ILIBacklog } from '@/components/diagnostics/ILIBacklog';
  
  // ============================================
  // TYPES
@@ -749,10 +751,11 @@ import { ptBR } from 'date-fns/locale';
  // MAIN COMPONENT
  // ============================================
 export const PsychosocialDashboard = () => {
-  const { user } = useSupabaseAuth();
-  const [schoolFilter, setSchoolFilter] = useState<string>('all');
-  const [classFilter, setClassFilter] = useState<string>('all');
-  const [isExporting, setIsExporting] = useState(false);
+   const { user } = useSupabaseAuth();
+   const [schoolFilter, setSchoolFilter] = useState<string>('all');
+   const [classFilter, setClassFilter] = useState<string>('all');
+   const [isExporting, setIsExporting] = useState(false);
+   const [copsoqScoresState, setCopsoqScoresState] = useState<any[]>([]);
 
   const { data, isLoading, error, refetch } = useAggregatedCopsoqData(
     schoolFilter === 'all' ? undefined : schoolFilter,
@@ -948,8 +951,10 @@ export const PsychosocialDashboard = () => {
            <TabsTrigger value="overview">Visão Geral</TabsTrigger>
            <TabsTrigger value="factors">Por Fator</TabsTrigger>
            <TabsTrigger value="groups">Por Grupo</TabsTrigger>
-           <TabsTrigger value="actions">Recomendações</TabsTrigger>
-         </TabsList>
+          <TabsTrigger value="actions">Recomendações</TabsTrigger>
+            <TabsTrigger value="risk-bands">Semáforo de Risco</TabsTrigger>
+            <TabsTrigger value="ili-backlog">Backlog ILI</TabsTrigger>
+          </TabsList>
  
          <TabsContent value="overview" className="space-y-6">
            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -1011,10 +1016,18 @@ export const PsychosocialDashboard = () => {
            </div>
          </TabsContent>
  
-         <TabsContent value="actions">
-           <RecommendationsPanel criticalAreas={data.criticalAreas} />
-         </TabsContent>
-       </Tabs>
+          <TabsContent value="actions">
+            <RecommendationsPanel criticalAreas={data.criticalAreas} />
+          </TabsContent>
+
+          <TabsContent value="risk-bands">
+            <CopsoqRiskBands schoolId={user?.schoolId || ''} />
+          </TabsContent>
+
+          <TabsContent value="ili-backlog">
+            <ILIBacklog schoolId={user?.schoolId || ''} scores={copsoqScoresState} />
+          </TabsContent>
+        </Tabs>
  
        {/* Scientific Footer */}
        <Card className="border-border bg-muted/50">

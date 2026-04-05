@@ -444,6 +444,8 @@ export type Database = {
           collective_xp: number
           created_at: string
           id: string
+          league: Database["public"]["Enums"]["league_type"] | null
+          league_xp_at_end: number | null
           level: number
           name: string
           school_id: string
@@ -457,6 +459,8 @@ export type Database = {
           collective_xp?: number
           created_at?: string
           id?: string
+          league?: Database["public"]["Enums"]["league_type"] | null
+          league_xp_at_end?: number | null
           level?: number
           name: string
           school_id: string
@@ -470,6 +474,8 @@ export type Database = {
           collective_xp?: number
           created_at?: string
           id?: string
+          league?: Database["public"]["Enums"]["league_type"] | null
+          league_xp_at_end?: number | null
           level?: number
           name?: string
           school_id?: string
@@ -1348,6 +1354,63 @@ export type Database = {
             columns: ["subscription_id"]
             isOneToOne: false
             referencedRelation: "subscriptions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      league_transitions: {
+        Row: {
+          class_team_id: string
+          computed_at: string
+          direction: string
+          final_rank: number | null
+          final_xp: number
+          from_league: Database["public"]["Enums"]["league_type"]
+          id: string
+          notified: boolean
+          school_id: string
+          season_id: string
+          to_league: Database["public"]["Enums"]["league_type"]
+        }
+        Insert: {
+          class_team_id: string
+          computed_at?: string
+          direction: string
+          final_rank?: number | null
+          final_xp?: number
+          from_league: Database["public"]["Enums"]["league_type"]
+          id?: string
+          notified?: boolean
+          school_id: string
+          season_id: string
+          to_league: Database["public"]["Enums"]["league_type"]
+        }
+        Update: {
+          class_team_id?: string
+          computed_at?: string
+          direction?: string
+          final_rank?: number | null
+          final_xp?: number
+          from_league?: Database["public"]["Enums"]["league_type"]
+          id?: string
+          notified?: boolean
+          school_id?: string
+          season_id?: string
+          to_league?: Database["public"]["Enums"]["league_type"]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "league_transitions_class_team_id_fkey"
+            columns: ["class_team_id"]
+            isOneToOne: false
+            referencedRelation: "class_teams"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "league_transitions_season_id_fkey"
+            columns: ["season_id"]
+            isOneToOne: false
+            referencedRelation: "seasons"
             referencedColumns: ["id"]
           },
         ]
@@ -2547,6 +2610,10 @@ export type Database = {
         Args: { p_feature_key: string; p_school_id: string }
         Returns: Json
       }
+      compute_league_season_results: {
+        Args: { p_season_id: string }
+        Returns: Json
+      }
       compute_school_cert_snapshot: {
         Args: { p_school_id: string; p_season_id: string }
         Returns: Json
@@ -2566,6 +2633,48 @@ export type Database = {
         }
         Returns: Json
       }
+      get_ai_dynamics_breakdown: {
+        Args: { p_days?: number }
+        Returns: {
+          avg_rating: number
+          avg_response_ms: number
+          dynamic_type: string
+          flag_rate_pct: number
+          safety_flags: number
+          total: number
+          validation_pass_pct: number
+        }[]
+      }
+      get_ai_observatory_summary: { Args: { p_days?: number }; Returns: Json }
+      get_ai_safety_timeline: {
+        Args: { p_days?: number }
+        Returns: {
+          day_label: string
+          flag_rate: number
+          flags: number
+          total: number
+        }[]
+      }
+      get_audit_log_filtered: {
+        Args: {
+          p_action?: string
+          p_from?: string
+          p_limit?: number
+          p_offset?: number
+          p_to?: string
+          p_user_id?: string
+        }
+        Returns: {
+          action: string
+          created_at: string
+          id: string
+          metadata: Json
+          resource: string
+          total_count: number
+          user_id: string
+          user_name: string
+        }[]
+      }
       get_class_dashboard_stats: {
         Args: { p_class_id: string }
         Returns: {
@@ -2576,6 +2685,18 @@ export type Database = {
           total_members: number
           total_missions: number
           total_practices: number
+        }[]
+      }
+      get_copsoq_school_scores: {
+        Args: { p_school_id: string }
+        Returns: {
+          avg_score: number
+          factor: string
+          max_score: number
+          min_score: number
+          respondents: number
+          risk_level: string
+          std_dev: number
         }[]
       }
       get_invite_school_name: { Args: { p_token: string }; Returns: string }

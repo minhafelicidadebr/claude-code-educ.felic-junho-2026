@@ -38,7 +38,27 @@ export default defineConfig(({ mode }) => ({
               cacheName: "supabase-api",
               expiration: {
                 maxEntries: 50,
-                maxAgeSeconds: 300, // 5 min
+                maxAgeSeconds: 300,
+              },
+            },
+          },
+          {
+            urlPattern: /^https:\/\/.*\.supabase\.co\/storage\/v1\/object\//,
+            handler: "NetworkOnly",
+            options: {
+              backgroundSync: {
+                name: "evidence-upload-queue",
+                options: { maxRetentionTime: 24 * 60 },
+              },
+            },
+          },
+          {
+            urlPattern: /^https:\/\/.*\.supabase\.co\/rest\/v1\/(check_ins|missions_completed|evidence_items)/,
+            handler: "NetworkOnly",
+            options: {
+              backgroundSync: {
+                name: "data-mutations-queue",
+                options: { maxRetentionTime: 24 * 60 },
               },
             },
           },
