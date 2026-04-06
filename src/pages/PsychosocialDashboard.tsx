@@ -955,6 +955,7 @@ export const PsychosocialDashboard = () => {
           <TabsTrigger value="actions">Recomendações</TabsTrigger>
             <TabsTrigger value="risk-bands">Semáforo de Risco</TabsTrigger>
             <TabsTrigger value="ili-backlog">Backlog ILI</TabsTrigger>
+            <TabsTrigger value="matrix">Matriz COPSOQ × Playbook</TabsTrigger>
           </TabsList>
  
          <TabsContent value="overview" className="space-y-6">
