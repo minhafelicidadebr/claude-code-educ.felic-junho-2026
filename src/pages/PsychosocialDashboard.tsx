@@ -73,6 +73,7 @@ import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { CopsoqRiskBands } from '@/components/diagnostics/CopsoqRiskBands';
 import { ILIBacklog } from '@/components/diagnostics/ILIBacklog';
+import { CopsoqPlaybookMatrix } from '@/components/diagnostics/CopsoqPlaybookMatrix';
  
  // ============================================
  // TYPES
@@ -954,6 +955,7 @@ export const PsychosocialDashboard = () => {
           <TabsTrigger value="actions">Recomendações</TabsTrigger>
             <TabsTrigger value="risk-bands">Semáforo de Risco</TabsTrigger>
             <TabsTrigger value="ili-backlog">Backlog ILI</TabsTrigger>
+            <TabsTrigger value="matrix">Matriz COPSOQ × Playbook</TabsTrigger>
           </TabsList>
  
          <TabsContent value="overview" className="space-y-6">
@@ -1024,10 +1026,20 @@ export const PsychosocialDashboard = () => {
             <CopsoqRiskBands schoolId={user?.schoolId || ''} />
           </TabsContent>
 
-          <TabsContent value="ili-backlog">
-            <ILIBacklog schoolId={user?.schoolId || ''} scores={copsoqScoresState} />
-          </TabsContent>
-        </Tabs>
+           <TabsContent value="ili-backlog">
+             <ILIBacklog schoolId={user?.schoolId || ''} scores={copsoqScoresState} />
+           </TabsContent>
+
+           <TabsContent value="matrix">
+             <CopsoqPlaybookMatrix
+               copsoqScores={
+                 Object.fromEntries(
+                   (data?.overallRiskMetrics || []).map((m: RiskMetric) => [m.factor, m.avgScore])
+                 )
+               }
+             />
+           </TabsContent>
+         </Tabs>
  
        {/* Scientific Footer */}
        <Card className="border-border bg-muted/50">
