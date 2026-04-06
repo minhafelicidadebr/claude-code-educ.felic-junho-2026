@@ -1033,10 +1033,10 @@ export const PsychosocialDashboard = () => {
            <TabsContent value="matrix">
              <CopsoqPlaybookMatrix
                copsoqScores={
-                 data?.overallRiskMetrics?.reduce((acc: any, m: any) => {
+                 data?.overallRiskMetrics?.reduce((acc: Record<string, number>, m: { factor: string; avgScore: number }) => {
                    acc[m.factor] = m.avgScore;
                    return acc;
-                 }, {}) || {}
+                 }, {} as Record<string, number>)
                }
              />
            </TabsContent>
