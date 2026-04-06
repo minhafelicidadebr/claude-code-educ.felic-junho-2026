@@ -1026,10 +1026,21 @@ export const PsychosocialDashboard = () => {
             <CopsoqRiskBands schoolId={user?.schoolId || ''} />
           </TabsContent>
 
-          <TabsContent value="ili-backlog">
-            <ILIBacklog schoolId={user?.schoolId || ''} scores={copsoqScoresState} />
-          </TabsContent>
-        </Tabs>
+           <TabsContent value="ili-backlog">
+             <ILIBacklog schoolId={user?.schoolId || ''} scores={copsoqScoresState} />
+           </TabsContent>
+
+           <TabsContent value="matrix">
+             <CopsoqPlaybookMatrix
+               copsoqScores={
+                 data?.overallRiskMetrics?.reduce((acc: any, m: any) => {
+                   acc[m.factor] = m.avgScore;
+                   return acc;
+                 }, {}) || {}
+               }
+             />
+           </TabsContent>
+         </Tabs>
  
        {/* Scientific Footer */}
        <Card className="border-border bg-muted/50">
