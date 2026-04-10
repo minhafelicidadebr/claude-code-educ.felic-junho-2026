@@ -1,7 +1,9 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import * as LucideIcons from 'lucide-react';
 import { useGamification } from '@/contexts/GamificationContext';
+import { useSupabaseAuth } from '@/hooks/useAuth';
+import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -643,7 +645,8 @@ const MyCollectionPreview: React.FC<{
 // MAIN LOJA PAGE
 // ============================================
 const Loja: React.FC = () => {
-  const { stats, addXp } = useGamification();
+  const { stats, refreshData } = useGamification();
+  const { user } = useSupabaseAuth();
   const { toast } = useToast();
   
   const [categoryFilter, setCategoryFilter] = useState<ItemCategory | 'ALL'>('ALL');
@@ -652,34 +655,35 @@ const Loja: React.FC = () => {
   const [showPurchaseDialog, setShowPurchaseDialog] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);
   const [purchasedItem, setPurchasedItem] = useState<StoreItem | null>(null);
+  const [isPurchasing, setIsPurchasing] = useState(false);
   
-  // Owned items (from localStorage)
-  const [ownedItems, setOwnedItems] = useState<string[]>(() => {
-    const stored = localStorage.getItem('owned_store_items');
-    return stored ? JSON.parse(stored) : [];
-  });
-  
-  // User coins (from gamification context - we need to add spend function)
+  // Owned items from Supabase
+  const [ownedItems, setOwnedItems] = useState<string[]>([]);
   const [userCoins, setUserCoins] = useState(stats.coins);
+
+  // Sync coins from context
+  useEffect(() => { setUserCoins(stats.coins); }, [stats.coins]);
+
+  // Load purchases from DB
+  useEffect(() => {
+    if (!user?.id) return;
+    supabase
+      .from('store_purchases')
+      .select('item_id')
+      .eq('user_id', user.id)
+      .then(({ data }) => {
+        if (data) setOwnedItems(data.map(d => d.item_id));
+      });
+  }, [user?.id]);
   
-  // Filter items
   const filteredItems = useMemo(() => {
     let items = ALL_STORE_ITEMS;
-    
-    if (categoryFilter !== 'ALL') {
-      items = items.filter(i => i.category === categoryFilter);
-    }
-    
-    if (rarityFilter !== 'ALL') {
-      items = items.filter(i => i.rarity === rarityFilter);
-    }
-    
-    // Sort by rarity (legendary first) then by price
+    if (categoryFilter !== 'ALL') items = items.filter(i => i.category === categoryFilter);
+    if (rarityFilter !== 'ALL') items = items.filter(i => i.rarity === rarityFilter);
     const rarityOrder: Record<ItemRarity, number> = { LEGENDARY: 0, EPIC: 1, RARE: 2, COMMON: 3 };
     return items.sort((a, b) => {
-      const rarityDiff = rarityOrder[a.rarity] - rarityOrder[b.rarity];
-      if (rarityDiff !== 0) return rarityDiff;
-      return b.price - a.price;
+      const d = rarityOrder[a.rarity] - rarityOrder[b.rarity];
+      return d !== 0 ? d : b.price - a.price;
     });
   }, [categoryFilter, rarityFilter]);
   
@@ -688,46 +692,43 @@ const Loja: React.FC = () => {
     setShowPurchaseDialog(true);
   };
   
-  const confirmPurchase = () => {
-    if (!selectedItem) return;
+  const confirmPurchase = async () => {
+    if (!selectedItem || isPurchasing) return;
+    setIsPurchasing(true);
     
     const finalPrice = selectedItem.discount 
       ? Math.floor(selectedItem.price * (1 - selectedItem.discount)) 
       : selectedItem.price;
     
-    if (userCoins < finalPrice) {
-      toast({
-        title: "Moedas insuficientes",
-        description: "Complete mais missões para ganhar moedas!",
-        variant: "destructive",
+    try {
+      const { data, error } = await supabase.rpc('purchase_store_item', {
+        p_item_id: selectedItem.id,
+        p_item_category: selectedItem.category,
+        p_price: finalPrice,
       });
-      return;
+
+      if (error) throw error;
+
+      const result = data as any;
+      if (!result?.success) {
+        toast({ title: "Erro", description: result?.error || "Compra falhou", variant: "destructive" });
+        return;
+      }
+
+      // Update local state
+      setOwnedItems(prev => [...prev, selectedItem.id]);
+      setUserCoins(result.new_coins);
+      setShowPurchaseDialog(false);
+      setPurchasedItem(selectedItem);
+      setShowSuccess(true);
+
+      // Refresh gamification data
+      await refreshData();
+    } catch (err: any) {
+      toast({ title: "Erro na compra", description: err.message, variant: "destructive" });
+    } finally {
+      setIsPurchasing(false);
     }
-    
-    // Deduct coins
-    const newCoins = userCoins - finalPrice;
-    setUserCoins(newCoins);
-    
-    // Update localStorage for stats
-    const storedStats = localStorage.getItem('gamification_stats');
-    if (storedStats) {
-      const parsedStats = JSON.parse(storedStats);
-      parsedStats.coins = newCoins;
-      localStorage.setItem('gamification_stats', JSON.stringify(parsedStats));
-    }
-    
-    // Add to owned items
-    const newOwned = [...ownedItems, selectedItem.id];
-    setOwnedItems(newOwned);
-    localStorage.setItem('owned_store_items', JSON.stringify(newOwned));
-    
-    // Close purchase dialog, show success
-    setShowPurchaseDialog(false);
-    setPurchasedItem(selectedItem);
-    setShowSuccess(true);
-    
-    // Add XP for purchase
-    addXp(25, 'Compra na Loja');
   };
   
   return (
