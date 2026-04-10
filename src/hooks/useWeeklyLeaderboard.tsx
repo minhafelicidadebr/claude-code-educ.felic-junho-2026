@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useSupabaseAuth } from './useAuth';
 
@@ -8,8 +8,8 @@ interface LeaderboardEntry {
   name: string;
   avatar_id: string | null;
   xp_earned: number;
-  school_id: string | null;
-  class_id: string | null;
+  school_id?: string | null;
+  class_id?: string | null;
 }
 
 interface UserRank {
@@ -19,36 +19,55 @@ interface UserRank {
   xp_earned: number;
 }
 
+export type LeaderboardScope = 'global' | 'school' | 'class';
+
 export const useWeeklyLeaderboard = () => {
   const { user } = useSupabaseAuth();
-  
-  const [leaderboard, setLeaderboard] = useState<LeaderboardEntry[]>([]);
+
+  const [globalBoard, setGlobalBoard] = useState<LeaderboardEntry[]>([]);
+  const [schoolBoard, setSchoolBoard] = useState<LeaderboardEntry[]>([]);
+  const [classBoard, setClassBoard] = useState<LeaderboardEntry[]>([]);
   const [userRank, setUserRank] = useState<UserRank | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const fetchLeaderboard = async () => {
+  const fetchLeaderboard = useCallback(async () => {
     try {
       setLoading(true);
       setError(null);
 
-      // Fetch top 10 leaderboard
-      const { data: leaderboardData, error: leaderboardError } = await supabase
-        .rpc('get_weekly_leaderboard', { p_limit: 10 });
+      // Global leaderboard
+      const { data: globalData, error: globalError } = await supabase
+        .rpc('get_weekly_leaderboard', { p_limit: 20 });
+      if (globalError) throw globalError;
+      setGlobalBoard(globalData || []);
 
-      if (leaderboardError) throw leaderboardError;
-
-      setLeaderboard(leaderboardData || []);
-
-      // Fetch user's rank if logged in
       if (user?.id) {
+        // User rank details via new RPC
         const { data: rankData, error: rankError } = await supabase
-          .rpc('get_user_weekly_rank', { p_user_id: user.id });
+          .rpc('get_user_rank_details', { p_user_id: user.id });
+        if (!rankError && rankData) {
+          const r = rankData as any;
+          setUserRank({
+            global_rank: r.global_rank || 0,
+            school_rank: r.school_rank || null,
+            class_rank: r.class_rank || null,
+            xp_earned: r.xp_earned || 0,
+          });
 
-        if (rankError) throw rankError;
+          // School leaderboard
+          if (r.school_id) {
+            const { data: sData } = await supabase
+              .rpc('get_school_leaderboard', { p_school_id: r.school_id, p_limit: 20 });
+            setSchoolBoard(sData || []);
+          }
 
-        if (rankData && rankData.length > 0) {
-          setUserRank(rankData[0]);
+          // Class leaderboard
+          if (r.class_id) {
+            const { data: cData } = await supabase
+              .rpc('get_class_leaderboard', { p_class_id: r.class_id, p_limit: 20 });
+            setClassBoard(cData || []);
+          }
         }
       }
     } catch (err) {
@@ -57,34 +76,34 @@ export const useWeeklyLeaderboard = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [user?.id]);
 
   useEffect(() => {
     fetchLeaderboard();
 
-    // Subscribe to realtime updates
     const channel = supabase
       .channel('weekly_xp_changes')
-      .on(
-        'postgres_changes',
-        {
-          event: '*',
-          schema: 'public',
-          table: 'weekly_xp',
-        },
-        () => {
-          fetchLeaderboard();
-        }
-      )
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'weekly_xp' }, () => {
+        fetchLeaderboard();
+      })
       .subscribe();
 
-    return () => {
-      supabase.removeChannel(channel);
-    };
-  }, [user?.id]);
+    return () => { supabase.removeChannel(channel); };
+  }, [fetchLeaderboard]);
+
+  const getLeaderboard = (scope: LeaderboardScope): LeaderboardEntry[] => {
+    switch (scope) {
+      case 'school': return schoolBoard;
+      case 'class': return classBoard;
+      default: return globalBoard;
+    }
+  };
 
   return {
-    leaderboard,
+    leaderboard: globalBoard,
+    schoolBoard,
+    classBoard,
+    getLeaderboard,
     userRank,
     loading,
     error,
