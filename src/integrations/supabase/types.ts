@@ -86,6 +86,39 @@ export type Database = {
         }
         Relationships: []
       }
+      ai_chat_sessions: {
+        Row: {
+          created_at: string
+          dynamic_type: string
+          id: string
+          message_count: number
+          messages_json: Json
+          title: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          dynamic_type?: string
+          id?: string
+          message_count?: number
+          messages_json?: Json
+          title?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          dynamic_type?: string
+          id?: string
+          message_count?: number
+          messages_json?: Json
+          title?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       ai_feedback: {
         Row: {
           comment: string | null
@@ -2528,6 +2561,33 @@ export type Database = {
         }
         Relationships: []
       }
+      weekly_rewards: {
+        Row: {
+          coins_awarded: number
+          created_at: string
+          id: string
+          rank: number
+          user_id: string
+          week_start: string
+        }
+        Insert: {
+          coins_awarded?: number
+          created_at?: string
+          id?: string
+          rank: number
+          user_id: string
+          week_start: string
+        }
+        Update: {
+          coins_awarded?: number
+          created_at?: string
+          id?: string
+          rank?: number
+          user_id?: string
+          week_start?: string
+        }
+        Relationships: []
+      }
       weekly_xp: {
         Row: {
           id: string
@@ -2633,6 +2693,7 @@ export type Database = {
         }
         Returns: Json
       }
+      distribute_weekly_rewards: { Args: never; Returns: Json }
       get_ai_dynamics_breakdown: {
         Args: { p_days?: number }
         Returns: {
@@ -2685,6 +2746,16 @@ export type Database = {
           total_members: number
           total_missions: number
           total_practices: number
+        }[]
+      }
+      get_class_leaderboard: {
+        Args: { p_class_id: string; p_limit?: number }
+        Returns: {
+          avatar_id: string
+          name: string
+          rank: number
+          user_id: string
+          xp_earned: number
         }[]
       }
       get_copsoq_school_scores: {
@@ -2748,6 +2819,17 @@ export type Database = {
           week_start: string
         }[]
       }
+      get_school_leaderboard: {
+        Args: { p_limit?: number; p_school_id: string }
+        Returns: {
+          avatar_id: string
+          class_id: string
+          name: string
+          rank: number
+          user_id: string
+          xp_earned: number
+        }[]
+      }
       get_school_perma_averages: {
         Args: { p_school_id: string }
         Returns: {
@@ -2764,6 +2846,7 @@ export type Database = {
         }[]
       }
       get_subscription_summary: { Args: { p_school_id: string }; Returns: Json }
+      get_user_rank_details: { Args: { p_user_id: string }; Returns: Json }
       get_user_role: {
         Args: { _user_id: string }
         Returns: Database["public"]["Enums"]["app_role"]
@@ -2801,6 +2884,10 @@ export type Database = {
       map_app_role_to_team_member_role: {
         Args: { _role: Database["public"]["Enums"]["app_role"] }
         Returns: string
+      }
+      purchase_store_item: {
+        Args: { p_item_category: string; p_item_id: string; p_price: number }
+        Returns: Json
       }
       redeem_invite_token: { Args: { p_token: string }; Returns: Json }
       sync_team_members_for_team: {

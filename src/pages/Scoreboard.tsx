@@ -262,7 +262,7 @@ const WeeklyDistributionChart: React.FC<{ leaderboard: any[] }> = ({ leaderboard
 // MAIN SCOREBOARD
 // ============================================
 export const Scoreboard = () => {
-  const { leaderboard, userRank, loading, error } = useWeeklyLeaderboard();
+  const { getLeaderboard, userRank, loading, error } = useWeeklyLeaderboard();
   const { user } = useSupabaseAuth();
   const [scope, setScope] = useState<'global' | 'school' | 'class'>('global');
 
@@ -270,11 +270,9 @@ export const Scoreboard = () => {
   const weekEnd = endOfWeek(new Date(), { weekStartsOn: 1 });
   const weekRange = `${format(weekStart, 'd', { locale: ptBR })} - ${format(weekEnd, 'd MMM', { locale: ptBR })}`;
 
-  const totalXP = leaderboard.reduce((sum, e) => sum + e.xp_earned, 0);
-  const activeUsers = leaderboard.length;
-
-  // For scope filtering (currently leaderboard is global; UI shows tabs for future expansion)
-  const filteredLeaderboard = leaderboard;
+  const filteredLeaderboard = getLeaderboard(scope);
+  const totalXP = filteredLeaderboard.reduce((sum, e) => sum + e.xp_earned, 0);
+  const activeUsers = filteredLeaderboard.length;
 
   return (
     <div className="space-y-6 animate-fade-in pb-20 md:pb-0">
