@@ -86,6 +86,39 @@ export type Database = {
         }
         Relationships: []
       }
+      ai_chat_sessions: {
+        Row: {
+          created_at: string
+          dynamic_type: string
+          id: string
+          message_count: number
+          messages_json: Json
+          title: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          dynamic_type?: string
+          id?: string
+          message_count?: number
+          messages_json?: Json
+          title?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          dynamic_type?: string
+          id?: string
+          message_count?: number
+          messages_json?: Json
+          title?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       ai_feedback: {
         Row: {
           comment: string | null
@@ -2715,6 +2748,16 @@ export type Database = {
           total_practices: number
         }[]
       }
+      get_class_leaderboard: {
+        Args: { p_class_id: string; p_limit?: number }
+        Returns: {
+          avatar_id: string
+          name: string
+          rank: number
+          user_id: string
+          xp_earned: number
+        }[]
+      }
       get_copsoq_school_scores: {
         Args: { p_school_id: string }
         Returns: {
@@ -2776,6 +2819,17 @@ export type Database = {
           week_start: string
         }[]
       }
+      get_school_leaderboard: {
+        Args: { p_limit?: number; p_school_id: string }
+        Returns: {
+          avatar_id: string
+          class_id: string
+          name: string
+          rank: number
+          user_id: string
+          xp_earned: number
+        }[]
+      }
       get_school_perma_averages: {
         Args: { p_school_id: string }
         Returns: {
@@ -2792,6 +2846,7 @@ export type Database = {
         }[]
       }
       get_subscription_summary: { Args: { p_school_id: string }; Returns: Json }
+      get_user_rank_details: { Args: { p_user_id: string }; Returns: Json }
       get_user_role: {
         Args: { _user_id: string }
         Returns: Database["public"]["Enums"]["app_role"]
