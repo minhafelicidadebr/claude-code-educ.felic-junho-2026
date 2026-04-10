@@ -2528,6 +2528,33 @@ export type Database = {
         }
         Relationships: []
       }
+      weekly_rewards: {
+        Row: {
+          coins_awarded: number
+          created_at: string
+          id: string
+          rank: number
+          user_id: string
+          week_start: string
+        }
+        Insert: {
+          coins_awarded?: number
+          created_at?: string
+          id?: string
+          rank: number
+          user_id: string
+          week_start: string
+        }
+        Update: {
+          coins_awarded?: number
+          created_at?: string
+          id?: string
+          rank?: number
+          user_id?: string
+          week_start?: string
+        }
+        Relationships: []
+      }
       weekly_xp: {
         Row: {
           id: string
@@ -2633,6 +2660,7 @@ export type Database = {
         }
         Returns: Json
       }
+      distribute_weekly_rewards: { Args: never; Returns: Json }
       get_ai_dynamics_breakdown: {
         Args: { p_days?: number }
         Returns: {
@@ -2801,6 +2829,10 @@ export type Database = {
       map_app_role_to_team_member_role: {
         Args: { _role: Database["public"]["Enums"]["app_role"] }
         Returns: string
+      }
+      purchase_store_item: {
+        Args: { p_item_category: string; p_item_id: string; p_price: number }
+        Returns: Json
       }
       redeem_invite_token: { Args: { p_token: string }; Returns: Json }
       sync_team_members_for_team: {
