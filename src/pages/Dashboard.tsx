@@ -1,5 +1,7 @@
 import React from 'react';
 import { useSupabaseAuth } from '@/hooks/useAuth';
+import { DailyLoginBonusCard } from '@/components/dashboard/DailyLoginBonusCard';
+import { StreakRepairCard } from '@/components/dashboard/StreakRepairCard';
 import { useGamification } from '@/contexts/GamificationContext';
 import { useWeeklyLeaderboard } from '@/hooks/useWeeklyLeaderboard';
 import { useActiveSeason } from '@/hooks/useActiveSeason';
@@ -561,6 +563,12 @@ export const Dashboard = () => {
             onViewMissions={() => navigate('/missoes')}
           />
         )}
+      </div>
+
+      {/* Daily Login Bonus + Streak Repair */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <DailyLoginBonusCard />
+        <StreakRepairCard />
       </div>
 
       <QuickCheckInCard />
