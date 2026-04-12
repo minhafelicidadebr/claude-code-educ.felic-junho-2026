@@ -159,7 +159,7 @@ serve(async (req) => {
   }
 
   try {
-    const { messages, userContext, turmaContext } = await req.json();
+    const { messages, userContext, turmaContext, memories } = await req.json();
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
     
     if (!LOVABLE_API_KEY) {
@@ -229,6 +229,18 @@ INSTRUÇÕES DE PERSONALIZAÇÃO:
 - Relacione com o capítulo/antagonista atual
 - NUNCA diga scores numéricos; diga "a turma pode explorar mais [fator]"
 - Termine com pergunta reflexiva conectada ao contexto`;
+    }
+
+    // P05: Cross-session memory injection
+    if (memories && memories.length > 0) {
+      enhancedSystemPrompt += `\n\n## Memórias Relevantes do Usuário (use naturalmente, não liste mecanicamente):
+${memories.map((m: any) => `- [${m.memory_type}] ${m.content}`).join('\n')}
+
+INSTRUÇÕES:
+- Referencie memórias sutilmente para demonstrar continuidade
+- Se o usuário mencionou um objetivo, pergunte sobre progresso
+- Se há memória emocional de risco, ofereça acolhimento proativo
+- NUNCA diga "segundo minhas memórias" ou similar`;
     }
 
     const response = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
