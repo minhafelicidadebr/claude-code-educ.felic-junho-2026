@@ -193,6 +193,39 @@ export type Database = {
         }
         Relationships: []
       }
+      alegria_memory: {
+        Row: {
+          content: string
+          created_at: string
+          id: string
+          last_referenced: string | null
+          memory_type: string
+          salience_score: number
+          source_session_id: string | null
+          user_id: string
+        }
+        Insert: {
+          content: string
+          created_at?: string
+          id?: string
+          last_referenced?: string | null
+          memory_type: string
+          salience_score?: number
+          source_session_id?: string | null
+          user_id: string
+        }
+        Update: {
+          content?: string
+          created_at?: string
+          id?: string
+          last_referenced?: string | null
+          memory_type?: string
+          salience_score?: number
+          source_session_id?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
       audit_log: {
         Row: {
           action: string
@@ -651,6 +684,45 @@ export type Database = {
           status?: string
           success_rows?: number | null
           total_rows?: number | null
+        }
+        Relationships: []
+      }
+      daily_login_bonus: {
+        Row: {
+          coins_earned: number
+          consecutive_day: number
+          created_at: string
+          gems_earned: number
+          id: string
+          login_date: string
+          loot_box_type: string | null
+          user_id: string
+          week_start: string
+          xp_earned: number
+        }
+        Insert: {
+          coins_earned?: number
+          consecutive_day?: number
+          created_at?: string
+          gems_earned?: number
+          id?: string
+          login_date?: string
+          loot_box_type?: string | null
+          user_id: string
+          week_start: string
+          xp_earned?: number
+        }
+        Update: {
+          coins_earned?: number
+          consecutive_day?: number
+          created_at?: string
+          gems_earned?: number
+          id?: string
+          login_date?: string
+          loot_box_type?: string | null
+          user_id?: string
+          week_start?: string
+          xp_earned?: number
         }
         Relationships: []
       }
@@ -2387,6 +2459,33 @@ export type Database = {
         }
         Relationships: []
       }
+      streak_repairs: {
+        Row: {
+          coins_spent: number
+          id: string
+          month_year: string
+          repaired_at: string
+          streak_restored_to: number
+          user_id: string
+        }
+        Insert: {
+          coins_spent: number
+          id?: string
+          month_year?: string
+          repaired_at?: string
+          streak_restored_to: number
+          user_id: string
+        }
+        Update: {
+          coins_spent?: number
+          id?: string
+          month_year?: string
+          repaired_at?: string
+          streak_restored_to?: number
+          user_id?: string
+        }
+        Relationships: []
+      }
       subscriptions: {
         Row: {
           asaas_customer_id: string | null
@@ -2537,6 +2636,51 @@ export type Database = {
         }
         Relationships: []
       }
+      user_preferences: {
+        Row: {
+          color_blind_mode: string | null
+          created_at: string
+          high_contrast: boolean
+          id: string
+          large_text: boolean
+          notification_enabled: boolean
+          preferred_check_in_time: string | null
+          privacy_mode: boolean
+          reading_mode: boolean
+          reduced_motion: boolean
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          color_blind_mode?: string | null
+          created_at?: string
+          high_contrast?: boolean
+          id?: string
+          large_text?: boolean
+          notification_enabled?: boolean
+          preferred_check_in_time?: string | null
+          privacy_mode?: boolean
+          reading_mode?: boolean
+          reduced_motion?: boolean
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          color_blind_mode?: string | null
+          created_at?: string
+          high_contrast?: boolean
+          id?: string
+          large_text?: boolean
+          notification_enabled?: boolean
+          preferred_check_in_time?: string | null
+          privacy_mode?: boolean
+          reading_mode?: boolean
+          reduced_motion?: boolean
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           granted_at: string
@@ -2670,6 +2814,7 @@ export type Database = {
         Args: { p_feature_key: string; p_school_id: string }
         Returns: Json
       }
+      claim_daily_login_bonus: { Args: { p_user_id: string }; Returns: Json }
       compute_league_season_results: {
         Args: { p_season_id: string }
         Returns: Json
@@ -2890,6 +3035,7 @@ export type Database = {
         Returns: Json
       }
       redeem_invite_token: { Args: { p_token: string }; Returns: Json }
+      repair_streak: { Args: { p_user_id: string }; Returns: Json }
       sync_team_members_for_team: {
         Args: { _team_id: string }
         Returns: number
