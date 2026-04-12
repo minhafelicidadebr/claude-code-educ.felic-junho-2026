@@ -439,3 +439,51 @@
     text-wrap: balance;
   }
 }
+
+/* === WCAG 2.3.3 — Reduced Motion === */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+.reduced-motion *, .reduced-motion *::before, .reduced-motion *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+
+/* === High Contrast Mode (WCAG 1.4.6 AAA — 7:1 ratio) === */
+.high-contrast {
+  --background: 0 0% 0%;
+  --foreground: 0 0% 100%;
+  --card: 0 0% 5%;
+  --card-foreground: 0 0% 100%;
+  --muted-foreground: 0 0% 80%;
+  --border: 0 0% 40%;
+}
+
+/* === Large Text Mode === */
+.large-text {
+  font-size: 118%;
+  line-height: 1.7;
+}
+
+/* === Reading Mode (TDAH / Dislexia friendly) === */
+.reading-mode {
+  letter-spacing: 0.05em;
+  word-spacing: 0.1em;
+}
+.reading-mode * {
+  line-height: 1.8 !important;
+}
+
+/* === Touch Target Minimum (WCAG 2.5.5) === */
+button, [role="button"], a[href], input, select, textarea {
+  min-height: 44px;
+  min-width: 44px;
+}
