@@ -5,7 +5,7 @@ import { useSubscription } from '@/hooks/useSubscription';
 
 export function useAIRateLimit() {
   const { user } = useSupabaseAuth();
-  const { currentPlan } = useSubscription();
+  const { plan } = useSubscription();
 
   const { data: rateLimit } = useQuery({
     queryKey: ['ai-rate-limit', user?.id],
