@@ -193,6 +193,45 @@ export type Database = {
         }
         Relationships: []
       }
+      ai_usage_log: {
+        Row: {
+          cost_usd: number
+          created_at: string
+          dynamic_type: string
+          id: string
+          input_tokens: number
+          model_used: string
+          output_tokens: number
+          plan_id: string
+          school_id: string | null
+          user_id: string
+        }
+        Insert: {
+          cost_usd?: number
+          created_at?: string
+          dynamic_type: string
+          id?: string
+          input_tokens?: number
+          model_used: string
+          output_tokens?: number
+          plan_id?: string
+          school_id?: string | null
+          user_id: string
+        }
+        Update: {
+          cost_usd?: number
+          created_at?: string
+          dynamic_type?: string
+          id?: string
+          input_tokens?: number
+          model_used?: string
+          output_tokens?: number
+          plan_id?: string
+          school_id?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
       alegria_memory: {
         Row: {
           content: string
@@ -374,6 +413,95 @@ export type Database = {
             columns: ["team_id"]
             isOneToOne: false
             referencedRelation: "class_teams"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      boss_battles: {
+        Row: {
+          antagonist_emoji: string
+          antagonist_id: string
+          antagonist_name: string
+          class_id: string | null
+          created_at: string
+          current_hp: number
+          ends_at: string
+          id: string
+          max_hp: number
+          school_id: string
+          season_chapter: number
+          starts_at: string
+          status: string
+          winner_summary: Json | null
+        }
+        Insert: {
+          antagonist_emoji?: string
+          antagonist_id: string
+          antagonist_name: string
+          class_id?: string | null
+          created_at?: string
+          current_hp: number
+          ends_at: string
+          id?: string
+          max_hp: number
+          school_id: string
+          season_chapter?: number
+          starts_at: string
+          status?: string
+          winner_summary?: Json | null
+        }
+        Update: {
+          antagonist_emoji?: string
+          antagonist_id?: string
+          antagonist_name?: string
+          class_id?: string | null
+          created_at?: string
+          current_hp?: number
+          ends_at?: string
+          id?: string
+          max_hp?: number
+          school_id?: string
+          season_chapter?: number
+          starts_at?: string
+          status?: string
+          winner_summary?: Json | null
+        }
+        Relationships: []
+      }
+      boss_damage_log: {
+        Row: {
+          action_type: string
+          battle_id: string
+          damage_dealt: number
+          dealt_at: string
+          id: string
+          user_id: string
+          xp_bonus: number
+        }
+        Insert: {
+          action_type: string
+          battle_id: string
+          damage_dealt: number
+          dealt_at?: string
+          id?: string
+          user_id: string
+          xp_bonus?: number
+        }
+        Update: {
+          action_type?: string
+          battle_id?: string
+          damage_dealt?: number
+          dealt_at?: string
+          id?: string
+          user_id?: string
+          xp_bonus?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "boss_damage_log_battle_id_fkey"
+            columns: ["battle_id"]
+            isOneToOne: false
+            referencedRelation: "boss_battles"
             referencedColumns: ["id"]
           },
         ]
@@ -641,6 +769,33 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      concept_mastery: {
+        Row: {
+          concept_id: string
+          confidence: number
+          last_reviewed: string | null
+          mastery_level: number
+          reviews_count: number
+          user_id: string
+        }
+        Insert: {
+          concept_id: string
+          confidence?: number
+          last_reviewed?: string | null
+          mastery_level?: number
+          reviews_count?: number
+          user_id: string
+        }
+        Update: {
+          concept_id?: string
+          confidence?: number
+          last_reviewed?: string | null
+          mastery_level?: number
+          reviews_count?: number
+          user_id?: string
+        }
+        Relationships: []
       }
       csv_import_jobs: {
         Row: {
@@ -1371,6 +1526,45 @@ export type Database = {
         }
         Relationships: []
       }
+      guardian_consents: {
+        Row: {
+          consented_at: string | null
+          created_at: string
+          guardian_cpf_hash: string
+          guardian_email: string
+          guardian_name: string
+          id: string
+          minor_user_id: string
+          relationship: string
+          token: string
+          token_expires_at: string
+        }
+        Insert: {
+          consented_at?: string | null
+          created_at?: string
+          guardian_cpf_hash?: string
+          guardian_email: string
+          guardian_name: string
+          id?: string
+          minor_user_id: string
+          relationship?: string
+          token?: string
+          token_expires_at?: string
+        }
+        Update: {
+          consented_at?: string | null
+          created_at?: string
+          guardian_cpf_hash?: string
+          guardian_email?: string
+          guardian_name?: string
+          id?: string
+          minor_user_id?: string
+          relationship?: string
+          token?: string
+          token_expires_at?: string
+        }
+        Relationships: []
+      }
       invite_tokens: {
         Row: {
           created_at: string
@@ -1519,6 +1713,81 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      lgpd_consent_events: {
+        Row: {
+          consent_type: string
+          created_at: string
+          granted: boolean
+          guardian_id: string | null
+          id: string
+          ip_hash: string
+          is_minor: boolean
+          terms_version: string
+          user_agent_hash: string
+          user_id: string
+        }
+        Insert: {
+          consent_type: string
+          created_at?: string
+          granted: boolean
+          guardian_id?: string | null
+          id?: string
+          ip_hash?: string
+          is_minor?: boolean
+          terms_version?: string
+          user_agent_hash?: string
+          user_id: string
+        }
+        Update: {
+          consent_type?: string
+          created_at?: string
+          granted?: boolean
+          guardian_id?: string | null
+          id?: string
+          ip_hash?: string
+          is_minor?: boolean
+          terms_version?: string
+          user_agent_hash?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      lgpd_data_requests: {
+        Row: {
+          completed_at: string | null
+          created_at: string
+          download_expires_at: string | null
+          download_url: string | null
+          id: string
+          rejection_reason: string | null
+          request_type: string
+          status: string
+          user_id: string
+        }
+        Insert: {
+          completed_at?: string | null
+          created_at?: string
+          download_expires_at?: string | null
+          download_url?: string | null
+          id?: string
+          rejection_reason?: string | null
+          request_type: string
+          status?: string
+          user_id: string
+        }
+        Update: {
+          completed_at?: string | null
+          created_at?: string
+          download_expires_at?: string | null
+          download_url?: string | null
+          id?: string
+          rejection_reason?: string | null
+          request_type?: string
+          status?: string
+          user_id?: string
+        }
+        Relationships: []
       }
       missions_completed: {
         Row: {
@@ -2068,6 +2337,265 @@ export type Database = {
           },
         ]
       }
+      quest_chains: {
+        Row: {
+          completion_badge_id: string
+          completion_gems: number
+          completion_xp_bonus: number
+          created_at: string
+          description: string
+          featured: boolean
+          id: string
+          perma_factor: string
+          title: string
+          total_steps: number
+          unlock_level: number
+        }
+        Insert: {
+          completion_badge_id: string
+          completion_gems?: number
+          completion_xp_bonus?: number
+          created_at?: string
+          description: string
+          featured?: boolean
+          id: string
+          perma_factor: string
+          title: string
+          total_steps: number
+          unlock_level?: number
+        }
+        Update: {
+          completion_badge_id?: string
+          completion_gems?: number
+          completion_xp_bonus?: number
+          created_at?: string
+          description?: string
+          featured?: boolean
+          id?: string
+          perma_factor?: string
+          title?: string
+          total_steps?: number
+          unlock_level?: number
+        }
+        Relationships: []
+      }
+      quest_steps: {
+        Row: {
+          chain_id: string
+          completion_condition: Json
+          description: string
+          id: string
+          narrative_reveal: string
+          requires_evidence: boolean
+          requires_reflection: boolean
+          requires_social: boolean
+          step_number: number
+          title: string
+          xp_reward: number
+        }
+        Insert: {
+          chain_id: string
+          completion_condition?: Json
+          description: string
+          id: string
+          narrative_reveal?: string
+          requires_evidence?: boolean
+          requires_reflection?: boolean
+          requires_social?: boolean
+          step_number: number
+          title: string
+          xp_reward?: number
+        }
+        Update: {
+          chain_id?: string
+          completion_condition?: Json
+          description?: string
+          id?: string
+          narrative_reveal?: string
+          requires_evidence?: boolean
+          requires_reflection?: boolean
+          requires_social?: boolean
+          step_number?: number
+          title?: string
+          xp_reward?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "quest_steps_chain_id_fkey"
+            columns: ["chain_id"]
+            isOneToOne: false
+            referencedRelation: "quest_chains"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      quiz_item_bank: {
+        Row: {
+          avg_response_time_ms: number | null
+          correct_index: number
+          created_at: string
+          difficulty_tier: string
+          explanation: string
+          id: string
+          options: Json
+          perma_factor: string
+          pseudo_difficulty: number
+          question_text: string
+          scientific_source: string | null
+          times_correct: number
+          times_presented: number
+        }
+        Insert: {
+          avg_response_time_ms?: number | null
+          correct_index?: number
+          created_at?: string
+          difficulty_tier?: string
+          explanation?: string
+          id: string
+          options?: Json
+          perma_factor: string
+          pseudo_difficulty?: number
+          question_text: string
+          scientific_source?: string | null
+          times_correct?: number
+          times_presented?: number
+        }
+        Update: {
+          avg_response_time_ms?: number | null
+          correct_index?: number
+          created_at?: string
+          difficulty_tier?: string
+          explanation?: string
+          id?: string
+          options?: Json
+          perma_factor?: string
+          pseudo_difficulty?: number
+          question_text?: string
+          scientific_source?: string | null
+          times_correct?: number
+          times_presented?: number
+        }
+        Relationships: []
+      }
+      quiz_responses: {
+        Row: {
+          correct: boolean
+          id: string
+          item_id: string
+          responded_at: string
+          response_time_ms: number | null
+          selected_index: number
+          session_id: string
+          theta_after: number | null
+          theta_before: number | null
+          user_id: string
+        }
+        Insert: {
+          correct?: boolean
+          id?: string
+          item_id: string
+          responded_at?: string
+          response_time_ms?: number | null
+          selected_index: number
+          session_id: string
+          theta_after?: number | null
+          theta_before?: number | null
+          user_id: string
+        }
+        Update: {
+          correct?: boolean
+          id?: string
+          item_id?: string
+          responded_at?: string
+          response_time_ms?: number | null
+          selected_index?: number
+          session_id?: string
+          theta_after?: number | null
+          theta_before?: number | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "quiz_responses_session_id_fkey"
+            columns: ["session_id"]
+            isOneToOne: false
+            referencedRelation: "quiz_sessions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      quiz_sessions: {
+        Row: {
+          completed_at: string | null
+          id: string
+          items_correct: number
+          items_presented: number
+          perma_factor: string | null
+          session_type: string
+          started_at: string
+          theta_end: number | null
+          theta_start: number
+          user_id: string
+          xp_earned: number
+        }
+        Insert: {
+          completed_at?: string | null
+          id?: string
+          items_correct?: number
+          items_presented?: number
+          perma_factor?: string | null
+          session_type?: string
+          started_at?: string
+          theta_end?: number | null
+          theta_start?: number
+          user_id: string
+          xp_earned?: number
+        }
+        Update: {
+          completed_at?: string | null
+          id?: string
+          items_correct?: number
+          items_presented?: number
+          perma_factor?: string | null
+          session_type?: string
+          started_at?: string
+          theta_end?: number | null
+          theta_start?: number
+          user_id?: string
+          xp_earned?: number
+        }
+        Relationships: []
+      }
+      referrals: {
+        Row: {
+          clicked_at: string
+          converted_at: string | null
+          id: string
+          referred_id: string | null
+          referrer_id: string
+          share_type: string
+          xp_credited: number | null
+        }
+        Insert: {
+          clicked_at?: string
+          converted_at?: string | null
+          id?: string
+          referred_id?: string | null
+          referrer_id: string
+          share_type?: string
+          xp_credited?: number | null
+        }
+        Update: {
+          clicked_at?: string
+          converted_at?: string | null
+          id?: string
+          referred_id?: string | null
+          referrer_id?: string
+          share_type?: string
+          xp_credited?: number | null
+        }
+        Relationships: []
+      }
       school_health_scores: {
         Row: {
           activation_pct: number | null
@@ -2432,6 +2960,126 @@ export type Database = {
         }
         Relationships: []
       }
+      sm2_cards: {
+        Row: {
+          accumulated_off_days: number
+          card_id: string
+          card_type: string
+          created_at: string
+          easiness_factor: number
+          id: string
+          interval_days: number
+          last_quality: number | null
+          next_review_date: string
+          perma_factor: string | null
+          repetition_count: number
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          accumulated_off_days?: number
+          card_id: string
+          card_type?: string
+          created_at?: string
+          easiness_factor?: number
+          id?: string
+          interval_days?: number
+          last_quality?: number | null
+          next_review_date?: string
+          perma_factor?: string | null
+          repetition_count?: number
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          accumulated_off_days?: number
+          card_id?: string
+          card_type?: string
+          created_at?: string
+          easiness_factor?: number
+          id?: string
+          interval_days?: number
+          last_quality?: number | null
+          next_review_date?: string
+          perma_factor?: string | null
+          repetition_count?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      sm2_reviews: {
+        Row: {
+          card_id: string
+          ef_after: number | null
+          ef_before: number | null
+          id: string
+          interval_assigned: number
+          quality: number
+          response_time_ms: number | null
+          reviewed_at: string
+          user_id: string
+        }
+        Insert: {
+          card_id: string
+          ef_after?: number | null
+          ef_before?: number | null
+          id?: string
+          interval_assigned: number
+          quality: number
+          response_time_ms?: number | null
+          reviewed_at?: string
+          user_id: string
+        }
+        Update: {
+          card_id?: string
+          ef_after?: number | null
+          ef_before?: number | null
+          id?: string
+          interval_assigned?: number
+          quality?: number
+          response_time_ms?: number | null
+          reviewed_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      social_gifts: {
+        Row: {
+          coins_cost: number
+          gift_type: string
+          id: string
+          message: string | null
+          read_at: string | null
+          recipient_id: string
+          sender_id: string
+          sent_at: string
+          xp_granted: number
+        }
+        Insert: {
+          coins_cost?: number
+          gift_type?: string
+          id?: string
+          message?: string | null
+          read_at?: string | null
+          recipient_id: string
+          sender_id: string
+          sent_at?: string
+          xp_granted?: number
+        }
+        Update: {
+          coins_cost?: number
+          gift_type?: string
+          id?: string
+          message?: string | null
+          read_at?: string | null
+          recipient_id?: string
+          sender_id?: string
+          sent_at?: string
+          xp_granted?: number
+        }
+        Relationships: []
+      }
       store_purchases: {
         Row: {
           coins_spent: number
@@ -2681,6 +3329,44 @@ export type Database = {
         }
         Relationships: []
       }
+      user_quest_progress: {
+        Row: {
+          chain_id: string
+          completed_at: string | null
+          completed_steps: Json
+          current_step: number
+          id: string
+          started_at: string
+          user_id: string
+        }
+        Insert: {
+          chain_id: string
+          completed_at?: string | null
+          completed_steps?: Json
+          current_step?: number
+          id?: string
+          started_at?: string
+          user_id: string
+        }
+        Update: {
+          chain_id?: string
+          completed_at?: string | null
+          completed_steps?: Json
+          current_step?: number
+          id?: string
+          started_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "user_quest_progress_chain_id_fkey"
+            columns: ["chain_id"]
+            isOneToOne: false
+            referencedRelation: "quest_chains"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       user_roles: {
         Row: {
           granted_at: string
@@ -2810,6 +3496,10 @@ export type Database = {
         Args: { p_school_id: string; p_season_id: string }
         Returns: undefined
       }
+      check_ai_rate_limit: {
+        Args: { p_plan_id?: string; p_user_id: string }
+        Returns: Json
+      }
       check_feature_access: {
         Args: { p_feature_key: string; p_school_id: string }
         Returns: Json
@@ -2827,6 +3517,7 @@ export type Database = {
         Args: { p_school_id: string }
         Returns: Json
       }
+      compute_student_risk_score: { Args: { p_user_id: string }; Returns: Json }
       create_school_with_admin: {
         Args: {
           p_admin_user_id?: string
@@ -2836,6 +3527,11 @@ export type Database = {
           p_school_name: string
           p_state?: string
         }
+        Returns: Json
+      }
+      credit_referral: { Args: { p_referred_id: string }; Returns: undefined }
+      deal_boss_damage: {
+        Args: { p_action_type: string; p_battle_id: string; p_user_id: string }
         Returns: Json
       }
       distribute_weekly_rewards: { Args: never; Returns: Json }
@@ -3026,6 +3722,7 @@ export type Database = {
         Returns: boolean
       }
       is_admin: { Args: { _user_id: string }; Returns: boolean }
+      lgpd_anonymize_user: { Args: { p_user_id: string }; Returns: Json }
       map_app_role_to_team_member_role: {
         Args: { _role: Database["public"]["Enums"]["app_role"] }
         Returns: string
@@ -3036,11 +3733,37 @@ export type Database = {
       }
       redeem_invite_token: { Args: { p_token: string }; Returns: Json }
       repair_streak: { Args: { p_user_id: string }; Returns: Json }
+      send_social_gift: {
+        Args: {
+          p_gift_type?: string
+          p_message?: string
+          p_recipient_id: string
+          p_sender_id: string
+        }
+        Returns: Json
+      }
+      sm2_review_card: {
+        Args: {
+          p_card_id: string
+          p_quality: number
+          p_response_time_ms?: number
+          p_user_id: string
+        }
+        Returns: Json
+      }
       sync_team_members_for_team: {
         Args: { _team_id: string }
         Returns: number
       }
       sync_user_team_membership: { Args: { _user_id: string }; Returns: string }
+      update_quiz_theta: {
+        Args: {
+          p_item_id: string
+          p_selected_index: number
+          p_session_id: string
+        }
+        Returns: Json
+      }
     }
     Enums: {
       app_role:
