@@ -8,10 +8,10 @@ export function useAIRateLimit() {
   const { plan } = useSubscription();
 
   const { data: rateLimit } = useQuery({
-    queryKey: ['ai-rate-limit', user?.id],
+    queryKey: ['ai-rate-limit', user?.id, plan],
     queryFn: async () => {
       if (!user) return null;
-      const planId = currentPlan?.plan_id || 'free';
+      const planId = plan || 'free';
       const { data, error } = await supabase.rpc('check_ai_rate_limit', {
         p_user_id: user.id, p_plan_id: planId
       });
