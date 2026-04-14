@@ -1,0 +1,72 @@
+// ============================================
+// FUNNEL DEFINITIONS — Growth & conversion funnels
+// JSON_09: PRODUCT_ANALYTICS_AND_GROWTH_INSTRUMENTATION
+// ============================================
+
+import { ANALYTICS_EVENTS } from './events';
+
+export interface FunnelStep {
+  event: string;
+  label: string;
+  description: string;
+}
+
+export interface FunnelDefinition {
+  id: string;
+  name: string;
+  description: string;
+  steps: FunnelStep[];
+  expectedCompletionDays: number;
+}
+
+export const FUNNELS: FunnelDefinition[] = [
+  {
+    id: 'activation',
+    name: 'Funil de Ativação',
+    description: 'Jornada do cadastro até o primeiro valor percebido (Aha Moment)',
+    steps: [
+      { event: ANALYTICS_EVENTS.SIGNUP_COMPLETED, label: 'Cadastro', description: 'Usuário cria conta' },
+      { event: ANALYTICS_EVENTS.EMAIL_VERIFIED, label: 'Email verificado', description: 'Confirma endereço' },
+      { event: ANALYTICS_EVENTS.ONBOARDING_COMPLETED, label: 'Onboarding', description: 'Completa personalização' },
+      { event: ANALYTICS_EVENTS.FIRST_CHECKIN, label: 'Primeiro Check-in', description: 'Realiza pulse check' },
+      { event: ANALYTICS_EVENTS.FIRST_DIAGNOSTIC, label: 'Primeiro Diagnóstico', description: 'Completa PERMA+V' },
+    ],
+    expectedCompletionDays: 3,
+  },
+  {
+    id: 'engagement_loop',
+    name: 'Loop de Engajamento Semanal',
+    description: 'Ciclo recorrente de ações que gera hábito',
+    steps: [
+      { event: ANALYTICS_EVENTS.CHECKIN_COMPLETED, label: 'Check-in', description: 'Registro diário' },
+      { event: ANALYTICS_EVENTS.MISSION_COMPLETED, label: 'Missão', description: 'Completa missão individual' },
+      { event: ANALYTICS_EVENTS.AI_SESSION_STARTED, label: 'IA Mentora', description: 'Inicia sessão com Alegria' },
+      { event: ANALYTICS_EVENTS.PRACTICE_COMPLETED, label: 'Prática', description: 'Completa prática guiada' },
+    ],
+    expectedCompletionDays: 7,
+  },
+  {
+    id: 'premium_conversion',
+    name: 'Conversão Premium',
+    description: 'Jornada do uso gratuito até a assinatura paga',
+    steps: [
+      { event: ANALYTICS_EVENTS.FEATURE_GATE_HIT, label: 'Gate atingido', description: 'Encontra limite do plano' },
+      { event: ANALYTICS_EVENTS.PRICING_PAGE_VIEWED, label: 'Vê preços', description: 'Acessa página de planos' },
+      { event: ANALYTICS_EVENTS.UPGRADE_CTA_CLICKED, label: 'Clica upgrade', description: 'Inicia fluxo de upgrade' },
+      { event: ANALYTICS_EVENTS.SUBSCRIPTION_CREATED, label: 'Assina', description: 'Completa pagamento' },
+    ],
+    expectedCompletionDays: 30,
+  },
+  {
+    id: 'institutional_onboarding',
+    name: 'Onboarding Institucional',
+    description: 'Setup completo de uma escola na plataforma',
+    steps: [
+      { event: ANALYTICS_EVENTS.SCHOOL_CREATED, label: 'Escola criada', description: 'Registro da unidade' },
+      { event: ANALYTICS_EVENTS.INVITE_SENT, label: 'Convites', description: 'Envia convites para equipe' },
+      { event: ANALYTICS_EVENTS.CSV_IMPORT_STARTED, label: 'Importação', description: 'Importa dados de alunos' },
+      { event: ANALYTICS_EVENTS.DIAGNOSTIC_COMPLETED, label: 'Diagnóstico', description: 'Primeira coleta realizada' },
+    ],
+    expectedCompletionDays: 14,
+  },
+];
