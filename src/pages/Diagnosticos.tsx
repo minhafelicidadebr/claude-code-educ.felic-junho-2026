@@ -1252,117 +1252,98 @@ export const Diagnosticos = () => {
     );
   }
 
-  // Main list view
+  // Build last-scores map and completed set for premium cards
+  const lastScoresMap: Record<string, number | undefined> = {};
+  const completedIds = new Set<string>();
+  ALL_SURVEYS.forEach((s) => {
+    const last = getLastResult(s.id);
+    if (last) {
+      lastScoresMap[s.id] = last.overallScore;
+      completedIds.add(s.id);
+    }
+  });
+
+  const totalXpAvailable = ALL_SURVEYS.reduce((sum, s) => sum + s.xpReward, 0);
+
+  // Main list view — Apple-Health-like Bento data-storytelling
   return (
     <div className="space-y-8 animate-fade-in pb-20 md:pb-0">
-      {/* Header */}
-      <div className="relative bg-gradient-to-br from-card to-secondary rounded-3xl p-8 border border-border overflow-hidden">
-        <div className="absolute top-0 right-0 w-64 h-64 bg-primary/10 rounded-full blur-[80px] pointer-events-none" />
-        
-        <div className="relative z-10">
-          <div className="flex items-center gap-2 mb-2">
-            <ClipboardList className="h-5 w-5 text-primary" />
-            <span className="text-xs font-bold text-primary uppercase tracking-widest">Diagnósticos</span>
-          </div>
-          <h1 className="text-3xl font-bold text-foreground mb-2 font-display">
-            Hub de <span className="gradient-text-primary">Diagnósticos</span>
-          </h1>
-          <p className="text-muted-foreground max-w-2xl">
-            Avaliações científicas para mapear seu bem-estar e descobrir oportunidades de florescimento.
-          </p>
+      {/* Editorial hero with progress orb */}
+      <DiagnosticHero
+        totalSurveys={ALL_SURVEYS.length}
+        completedSurveys={completedSurveys}
+        totalXpAvailable={totalXpAvailable}
+        totalResults={diagnosticResults.length}
+      />
 
-          {/* Progress */}
-          <div className="mt-6 max-w-md">
-            <div className="flex justify-between text-sm mb-2">
-              <span className="text-muted-foreground">Progresso Geral</span>
-              <span className="font-bold text-foreground">{completedSurveys}/{ALL_SURVEYS.length} completos</span>
-            </div>
-            <Progress value={(completedSurveys / ALL_SURVEYS.length) * 100} className="h-2" />
-          </div>
-        </div>
-      </div>
-
-      {/* Quick Stats */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <Card className="p-4 bg-card border-border">
-          <div className="flex items-center gap-2 mb-1">
-            <Brain className="h-4 w-4 text-primary" />
-            <span className="text-xs text-muted-foreground font-bold uppercase">Avaliações</span>
-          </div>
-          <p className="text-2xl font-bold text-foreground">{ALL_SURVEYS.length}</p>
-        </Card>
-        <Card className="p-4 bg-card border-border">
-          <div className="flex items-center gap-2 mb-1">
-            <CheckCircle className="h-4 w-4 text-perma-m" />
-            <span className="text-xs text-muted-foreground font-bold uppercase">Completas</span>
-          </div>
-          <p className="text-2xl font-bold text-foreground">{completedSurveys}</p>
-        </Card>
-        <Card className="p-4 bg-card border-border">
-          <div className="flex items-center gap-2 mb-1">
-            <Sparkles className="h-4 w-4 text-xp" />
-            <span className="text-xs text-muted-foreground font-bold uppercase">XP Disponível</span>
-          </div>
-          <p className="text-2xl font-bold text-xp">
-            {ALL_SURVEYS.reduce((sum, s) => sum + s.xpReward, 0).toLocaleString()}
-          </p>
-        </Card>
-        <Card className="p-4 bg-card border-border">
-          <div className="flex items-center gap-2 mb-1">
-            <Calendar className="h-4 w-4 text-muted-foreground" />
-            <span className="text-xs text-muted-foreground font-bold uppercase">Resultados</span>
-          </div>
-          <p className="text-2xl font-bold text-foreground">{diagnosticResults.length}</p>
-        </Card>
-      </div>
-
-      {/* 🤖 AI Chatbot Diagnostics — Premium Section */}
-      <div className="space-y-4">
-        <div className="flex items-center gap-3">
-          <div className="p-2 bg-primary/20 rounded-lg">
-            <Brain className="h-5 w-5 text-primary" />
-          </div>
+      {/* Conversational diagnostics — premium avatar bento */}
+      <section aria-labelledby="ia-conversacional" className="space-y-4">
+        <header className="flex items-end justify-between gap-3 flex-wrap">
           <div>
-            <h2 className="text-xl font-bold text-foreground font-display">
-              Diagnósticos com <span className="gradient-text-primary">IA Conversacional</span>
+            <div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.18em] text-muted-foreground mb-1">
+              <Brain className="h-3.5 w-3.5" />
+              Diagnósticos com IA conversacional
+            </div>
+            <h2 id="ia-conversacional" className="font-display text-2xl md:text-3xl font-bold text-foreground">
+              Converse com nossos avatares
             </h2>
-            <p className="text-sm text-muted-foreground">
-              Converse com nossos avatares especializados — uma experiência guiada e empática
+            <p className="text-sm text-muted-foreground mt-1 max-w-2xl">
+              Uma experiência guiada, empática e cientificamente embasada — interpretação determinística
+              com aprofundamento opcional pela IA.
             </p>
           </div>
-        </div>
-        <DiagnosticAvatarCards onSelectSurvey={handleSelectChatbot} />
-      </div>
+          <div className="hidden md:flex items-center gap-2 text-[10px] uppercase tracking-wider text-muted-foreground font-bold">
+            <span className="inline-flex h-1.5 w-1.5 rounded-full bg-perma-m animate-pulse" />
+            Sem alucinação · citações verificáveis
+          </div>
+        </header>
+        <DiagnosticAvatarCardsPremium
+          onSelect={handleSelectChatbot}
+          lastScores={lastScoresMap}
+          completedIds={completedIds}
+        />
+      </section>
 
-      {/* Traditional Surveys Grid */}
-      <div className="space-y-4">
-        <h2 className="text-lg font-bold text-foreground font-display flex items-center gap-2">
-          <ClipboardList className="h-5 w-5 text-muted-foreground" />
-          Formulários Tradicionais
-        </h2>
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      {/* Traditional surveys — kept for users who prefer step-by-step forms */}
+      <section aria-labelledby="formularios-tradicionais" className="space-y-4">
+        <header>
+          <h2
+            id="formularios-tradicionais"
+            className="font-display text-lg font-bold text-foreground flex items-center gap-2"
+          >
+            <ClipboardList className="h-4 w-4 text-muted-foreground" />
+            Modo formulário tradicional
+          </h2>
+          <p className="text-xs text-muted-foreground mt-0.5">
+            Prefere responder questão por questão? Mesma ciência, formato clássico.
+          </p>
+        </header>
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-5">
           {ALL_SURVEYS.map((survey) => (
             <SurveyCard
               key={survey.id}
               survey={survey as any}
-              isCompleted={diagnosticResults.some(r => r.surveyId === survey.id)}
+              isCompleted={diagnosticResults.some((r) => r.surveyId === survey.id)}
               lastResult={getLastResult(survey.id)}
             />
           ))}
         </div>
-      </div>
+      </section>
 
-      {/* Info Box */}
-      <Card className="p-6 bg-gradient-to-r from-accent/10 to-primary/10 border-accent/20">
+      {/* Trust footer — scientific transparency */}
+      <Card className="p-5 md:p-6 bg-gradient-to-r from-accent/10 via-primary/5 to-transparent border-accent/20">
         <div className="flex items-start gap-4">
-          <div className="p-3 bg-accent/20 rounded-xl text-accent">
-            <Brain className="h-6 w-6" />
+          <div className="p-3 bg-accent/20 rounded-2xl text-accent shrink-0">
+            <Brain className="h-5 w-5" />
           </div>
-          <div>
-            <h3 className="font-bold text-foreground mb-1">Baseado em Ciência</h3>
-            <p className="text-sm text-muted-foreground">
-              Todos os diagnósticos são validados cientificamente. Os chatbots utilizam IA generativa (Gemini 3.1 Pro) 
-              com prompts estruturados via Tree of Thoughts para conduzir avaliações empáticas e precisas.
+          <div className="min-w-0">
+            <h3 className="font-display font-bold text-foreground mb-1">
+              Como protegemos a integridade científica
+            </h3>
+            <p className="text-sm text-muted-foreground leading-relaxed">
+              Cada interpretação parte de tabelas determinísticas baseadas em literatura revisada por pares
+              (Seligman, Butler & Kern, Peterson, Furtado, COPSOQ Brasil). A IA generativa só atua quando
+              você opta por aprofundar — sempre com citações obrigatórias e bloqueios anti-alucinação.
             </p>
           </div>
         </div>
