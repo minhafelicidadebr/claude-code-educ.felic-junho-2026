@@ -1813,6 +1813,39 @@ export type Database = {
         }
         Relationships: []
       }
+      model_performance_metrics: {
+        Row: {
+          computed_at: string
+          id: string
+          metadata: Json | null
+          metric_name: string
+          metric_value: number
+          model_name: string
+          model_version: string
+          sample_size: number | null
+        }
+        Insert: {
+          computed_at?: string
+          id?: string
+          metadata?: Json | null
+          metric_name: string
+          metric_value: number
+          model_name: string
+          model_version: string
+          sample_size?: number | null
+        }
+        Update: {
+          computed_at?: string
+          id?: string
+          metadata?: Json | null
+          metric_name?: string
+          metric_value?: number
+          model_name?: string
+          model_version?: string
+          sample_size?: number | null
+        }
+        Relationships: []
+      }
       notifications: {
         Row: {
           created_at: string
@@ -2593,6 +2626,86 @@ export type Database = {
           referrer_id?: string
           share_type?: string
           xp_credited?: number | null
+        }
+        Relationships: []
+      }
+      risk_intervention_log: {
+        Row: {
+          acknowledged_at: string | null
+          acknowledged_by: string | null
+          id: string
+          intervention_payload: Json | null
+          intervention_type: string
+          prediction_id: string | null
+          triggered_at: string
+          user_id: string
+        }
+        Insert: {
+          acknowledged_at?: string | null
+          acknowledged_by?: string | null
+          id?: string
+          intervention_payload?: Json | null
+          intervention_type: string
+          prediction_id?: string | null
+          triggered_at?: string
+          user_id: string
+        }
+        Update: {
+          acknowledged_at?: string | null
+          acknowledged_by?: string | null
+          id?: string
+          intervention_payload?: Json | null
+          intervention_type?: string
+          prediction_id?: string | null
+          triggered_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "risk_intervention_log_prediction_id_fkey"
+            columns: ["prediction_id"]
+            isOneToOne: false
+            referencedRelation: "risk_predictions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      risk_predictions: {
+        Row: {
+          computed_at: string
+          expires_at: string
+          id: string
+          model_version: string
+          recommendations: Json
+          risk_score: number
+          risk_tier: string
+          school_id: string | null
+          signals: Json
+          user_id: string
+        }
+        Insert: {
+          computed_at?: string
+          expires_at?: string
+          id?: string
+          model_version?: string
+          recommendations?: Json
+          risk_score: number
+          risk_tier: string
+          school_id?: string | null
+          signals?: Json
+          user_id: string
+        }
+        Update: {
+          computed_at?: string
+          expires_at?: string
+          id?: string
+          model_version?: string
+          recommendations?: Json
+          risk_score?: number
+          risk_tier?: string
+          school_id?: string | null
+          signals?: Json
+          user_id?: string
         }
         Relationships: []
       }
@@ -3727,6 +3840,7 @@ export type Database = {
         Args: { _role: Database["public"]["Enums"]["app_role"] }
         Returns: string
       }
+      predict_user_risk: { Args: { p_user_id: string }; Returns: Json }
       purchase_store_item: {
         Args: { p_item_category: string; p_item_id: string; p_price: number }
         Returns: Json
@@ -3756,6 +3870,10 @@ export type Database = {
         Returns: number
       }
       sync_user_team_membership: { Args: { _user_id: string }; Returns: string }
+      trigger_risk_intervention: {
+        Args: { p_prediction_id: string }
+        Returns: Json
+      }
       update_quiz_theta: {
         Args: {
           p_item_id: string
