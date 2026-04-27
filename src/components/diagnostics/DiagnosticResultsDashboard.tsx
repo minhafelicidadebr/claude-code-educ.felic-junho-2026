@@ -387,31 +387,61 @@ const DiagnosticResultsDashboard: React.FC<DiagnosticResultsDashboardProps> = ({
                 </div>
               </motion.div>
 
-              {/* Radar */}
-              <Card className="bg-card border-border overflow-hidden">
-                <CardHeader className="pb-2">
+              {/* Radar — Premium */}
+              <Card className="relative bg-gradient-to-br from-card via-card to-primary/5 border-border/70 overflow-hidden shadow-sm">
+                <div className="absolute -top-16 -right-16 w-48 h-48 rounded-full bg-primary/10 blur-3xl pointer-events-none" />
+                <CardHeader className="pb-1 relative">
                   <CardTitle className="text-sm flex items-center gap-2">
-                    <BarChart3 className="h-4 w-4 text-primary" />
-                    Perfil {isVia ? 'de Virtudes' : isPerma ? 'PERMA+V' : 'FIB'}
+                    <span className="inline-flex items-center justify-center h-7 w-7 rounded-lg bg-primary/15 text-primary">
+                      <BarChart3 className="h-4 w-4" />
+                    </span>
+                    <div className="flex-1">
+                      <span className="font-bold">Perfil {isVia ? 'de Virtudes' : isPerma ? 'PERMA+V' : 'FIB'}</span>
+                      <p className="text-[10px] font-normal text-muted-foreground mt-0.5">
+                        Quanto mais regular o polígono, mais equilibrado seu florescimento
+                      </p>
+                    </div>
                   </CardTitle>
                 </CardHeader>
-                <CardContent>
+                <CardContent className="relative">
                   <div className="h-72 md:h-80">
                     <ResponsiveContainer width="100%" height="100%">
                       <RadarChart data={radarData} margin={{ top: 20, right: 30, bottom: 20, left: 30 }}>
-                        <PolarGrid stroke="hsl(var(--border))" />
+                        <defs>
+                          <radialGradient id="radarFill" cx="50%" cy="50%" r="65%">
+                            <stop offset="0%" stopColor="hsl(var(--primary))" stopOpacity={0.45} />
+                            <stop offset="100%" stopColor="hsl(var(--accent))" stopOpacity={0.12} />
+                          </radialGradient>
+                        </defs>
+                        <PolarGrid stroke="hsl(var(--border))" strokeOpacity={0.6} />
                         <PolarAngleAxis
                           dataKey="name"
-                          tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 11, fontWeight: 600 }}
+                          tick={{ fill: 'hsl(var(--foreground))', fontSize: 11, fontWeight: 700 }}
                         />
-                        <PolarRadiusAxis angle={30} domain={[0, 5]} tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 9 }} />
+                        <PolarRadiusAxis
+                          angle={30}
+                          domain={[0, maxScore]}
+                          tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 9 }}
+                          stroke="hsl(var(--border))"
+                          tickCount={5}
+                        />
                         <Radar
                           name="Score"
                           dataKey="score"
                           stroke="hsl(var(--primary))"
-                          fill="hsl(var(--primary))"
-                          fillOpacity={0.25}
+                          fill="url(#radarFill)"
                           strokeWidth={2.5}
+                          dot={{ r: 4, fill: 'hsl(var(--primary))', stroke: 'hsl(var(--background))', strokeWidth: 2 }}
+                        />
+                        <Tooltip
+                          contentStyle={{
+                            background: 'hsl(var(--popover))',
+                            border: '1px solid hsl(var(--border))',
+                            borderRadius: '12px',
+                            fontSize: '12px',
+                            color: 'hsl(var(--popover-foreground))',
+                            boxShadow: '0 10px 30px -10px hsl(var(--primary) / 0.25)',
+                          }}
                         />
                       </RadarChart>
                     </ResponsiveContainer>
@@ -419,35 +449,53 @@ const DiagnosticResultsDashboard: React.FC<DiagnosticResultsDashboardProps> = ({
                 </CardContent>
               </Card>
 
-              {/* Bar Chart */}
-              <Card className="bg-card border-border overflow-hidden">
-                <CardHeader className="pb-2">
+              {/* Bar Chart — Premium */}
+              <Card className="relative bg-gradient-to-br from-card via-card to-emerald-500/5 border-border/70 overflow-hidden shadow-sm">
+                <div className="absolute -bottom-16 -left-16 w-48 h-48 rounded-full bg-emerald-500/10 blur-3xl pointer-events-none" />
+                <CardHeader className="pb-1 relative">
                   <CardTitle className="text-sm flex items-center gap-2">
-                    <TrendingUp className="h-4 w-4 text-accent" />
-                    Comparativo por {isVia ? 'Virtude' : 'Dimensão'}
+                    <span className="inline-flex items-center justify-center h-7 w-7 rounded-lg bg-emerald-500/15 text-emerald-500">
+                      <TrendingUp className="h-4 w-4" />
+                    </span>
+                    <div className="flex-1">
+                      <span className="font-bold">Comparativo por {isVia ? 'Virtude' : 'Dimensão'}</span>
+                      <p className="text-[10px] font-normal text-muted-foreground mt-0.5">
+                        Barras mais altas indicam onde você está mais florescendo agora
+                      </p>
+                    </div>
                   </CardTitle>
                 </CardHeader>
-                <CardContent>
+                <CardContent className="relative">
                   <div className="h-64 md:h-72">
                     <ResponsiveContainer width="100%" height="100%">
-                      <BarChart data={barData} margin={{ top: 10, right: 10, bottom: 20, left: 0 }}>
-                        <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
+                      <BarChart data={barData} margin={{ top: 10, right: 10, bottom: 24, left: 0 }}>
+                        <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" strokeOpacity={0.5} vertical={false} />
                         <XAxis
                           dataKey="name"
-                          tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 10 }}
+                          tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 10, fontWeight: 600 }}
                           angle={-15}
                           textAnchor="end"
+                          axisLine={{ stroke: 'hsl(var(--border))' }}
+                          tickLine={false}
                         />
-                        <YAxis domain={[0, 5]} tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 10 }} />
+                        <YAxis
+                          domain={[0, maxScore]}
+                          tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 10 }}
+                          axisLine={false}
+                          tickLine={false}
+                        />
                         <Tooltip
+                          cursor={{ fill: 'hsl(var(--muted) / 0.4)' }}
                           contentStyle={{
-                            background: 'hsl(var(--card))',
+                            background: 'hsl(var(--popover))',
                             border: '1px solid hsl(var(--border))',
                             borderRadius: '12px',
                             fontSize: '12px',
+                            color: 'hsl(var(--popover-foreground))',
+                            boxShadow: '0 10px 30px -10px hsl(var(--primary) / 0.25)',
                           }}
                         />
-                        <Bar dataKey="score" radius={[6, 6, 0, 0]} maxBarSize={48}>
+                        <Bar dataKey="score" radius={[8, 8, 0, 0]} maxBarSize={56}>
                           {barData.map((entry, i) => (
                             <Cell key={i} fill={entry.fill} />
                           ))}
@@ -458,15 +506,23 @@ const DiagnosticResultsDashboard: React.FC<DiagnosticResultsDashboardProps> = ({
                 </CardContent>
               </Card>
 
-              {/* Score Distribution (Pie) */}
-              <Card className="bg-card border-border overflow-hidden">
-                <CardHeader className="pb-2">
+              {/* Score Distribution (Pie) — Premium */}
+              <Card className="relative bg-gradient-to-br from-card via-card to-xp/5 border-border/70 overflow-hidden shadow-sm">
+                <div className="absolute -top-16 -left-16 w-48 h-48 rounded-full bg-xp/10 blur-3xl pointer-events-none" />
+                <CardHeader className="pb-1 relative">
                   <CardTitle className="text-sm flex items-center gap-2">
-                    <Star className="h-4 w-4 text-xp" />
-                    Distribuição de Scores
+                    <span className="inline-flex items-center justify-center h-7 w-7 rounded-lg bg-xp/15 text-xp">
+                      <Star className="h-4 w-4" />
+                    </span>
+                    <div className="flex-1">
+                      <span className="font-bold">Distribuição de Energia</span>
+                      <p className="text-[10px] font-normal text-muted-foreground mt-0.5">
+                        Veja como sua energia se distribui entre as dimensões
+                      </p>
+                    </div>
                   </CardTitle>
                 </CardHeader>
-                <CardContent>
+                <CardContent className="relative">
                   <div className="h-56 md:h-64">
                     <ResponsiveContainer width="100%" height="100%">
                       <PieChart>
@@ -475,11 +531,13 @@ const DiagnosticResultsDashboard: React.FC<DiagnosticResultsDashboardProps> = ({
                           dataKey="score"
                           nameKey="name"
                           cx="50%" cy="50%"
-                          outerRadius="70%"
-                          innerRadius="40%"
-                          paddingAngle={3}
+                          outerRadius="72%"
+                          innerRadius="44%"
+                          paddingAngle={4}
                           label={({ name, score }) => `${name}: ${score.toFixed(1)}`}
                           labelLine={false}
+                          stroke="hsl(var(--background))"
+                          strokeWidth={2}
                         >
                           {barData.map((entry, i) => (
                             <Cell key={i} fill={entry.fill} />
@@ -487,10 +545,12 @@ const DiagnosticResultsDashboard: React.FC<DiagnosticResultsDashboardProps> = ({
                         </Pie>
                         <Tooltip
                           contentStyle={{
-                            background: 'hsl(var(--card))',
+                            background: 'hsl(var(--popover))',
                             border: '1px solid hsl(var(--border))',
                             borderRadius: '12px',
                             fontSize: '12px',
+                            color: 'hsl(var(--popover-foreground))',
+                            boxShadow: '0 10px 30px -10px hsl(var(--primary) / 0.25)',
                           }}
                         />
                       </PieChart>
@@ -501,7 +561,31 @@ const DiagnosticResultsDashboard: React.FC<DiagnosticResultsDashboardProps> = ({
             </TabsContent>
 
             {/* ====== TAB: DETAILS ====== */}
-            <TabsContent value="details" className="space-y-6 mt-4">
+            <TabsContent value="details" className="space-y-5 mt-4 focus-visible:outline-none">
+              {/* Pedagogical guide */}
+              <motion.div
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.4 }}
+                className="relative overflow-hidden rounded-2xl border border-emerald-500/20 bg-gradient-to-br from-emerald-500/5 via-card to-teal-500/5 p-4 sm:p-5"
+              >
+                <div className="absolute -top-8 -right-8 w-32 h-32 rounded-full bg-emerald-500/10 blur-3xl pointer-events-none" />
+                <div className="relative flex items-start gap-3">
+                  <div className="shrink-0 w-10 h-10 rounded-xl bg-emerald-500/15 text-emerald-500 flex items-center justify-center">
+                    <Compass className="h-5 w-5" />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-emerald-600 dark:text-emerald-400 mb-1">
+                      Sua bússola de florescimento
+                    </p>
+                    <p className="text-sm text-foreground/90 leading-relaxed">
+                      Aqui você vê o <strong className="text-foreground">detalhe de cada dimensão</strong>, seus <strong className="text-foreground">pontos fortes</strong> para celebrar e <strong className="text-foreground">áreas de atenção</strong> para cuidar com gentileza. Lembre-se: pontos baixos não são fraquezas — são <em>convites para crescer</em>.
+                    </p>
+                  </div>
+                </div>
+              </motion.div>
+
+
               {/* Factor Bars */}
               <Card className="bg-card border-border">
                 <CardHeader className="pb-2">
