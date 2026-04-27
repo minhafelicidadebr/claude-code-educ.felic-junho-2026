@@ -36,7 +36,7 @@ export function useMissionPresence(missionId: string | null) {
           p_status: status,
         });
       } catch (err) {
-        logger.warn('mission_presence.heartbeat_failed', { missionId, err: String(err) });
+        logger.warn('mission_presence', 'heartbeat_failed', { missionId, err: String(err) });
       }
     },
     [missionId, userId]
