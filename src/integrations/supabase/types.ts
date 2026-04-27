@@ -86,6 +86,98 @@ export type Database = {
         }
         Relationships: []
       }
+      agent_actions: {
+        Row: {
+          action_payload: Json
+          action_type: string
+          executed_at: string
+          goal_id: string | null
+          id: string
+          model_used: string
+          outcome: string | null
+          outcome_observed_at: string | null
+          reasoning: string | null
+          user_id: string
+        }
+        Insert: {
+          action_payload?: Json
+          action_type: string
+          executed_at?: string
+          goal_id?: string | null
+          id?: string
+          model_used?: string
+          outcome?: string | null
+          outcome_observed_at?: string | null
+          reasoning?: string | null
+          user_id: string
+        }
+        Update: {
+          action_payload?: Json
+          action_type?: string
+          executed_at?: string
+          goal_id?: string | null
+          id?: string
+          model_used?: string
+          outcome?: string | null
+          outcome_observed_at?: string | null
+          reasoning?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "agent_actions_goal_id_fkey"
+            columns: ["goal_id"]
+            isOneToOne: false
+            referencedRelation: "agent_goals"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      agent_goals: {
+        Row: {
+          baseline_value: number | null
+          created_at: string
+          current_value: number | null
+          ends_at: string
+          goal_type: string
+          id: string
+          starts_at: string
+          status: string
+          target_metric: string
+          target_value: number
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          baseline_value?: number | null
+          created_at?: string
+          current_value?: number | null
+          ends_at?: string
+          goal_type: string
+          id?: string
+          starts_at?: string
+          status?: string
+          target_metric: string
+          target_value: number
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          baseline_value?: number | null
+          created_at?: string
+          current_value?: number | null
+          ends_at?: string
+          goal_type?: string
+          id?: string
+          starts_at?: string
+          status?: string
+          target_metric?: string
+          target_value?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       ai_chat_sessions: {
         Row: {
           created_at: string
@@ -892,6 +984,63 @@ export type Database = {
         }
         Relationships: []
       }
+      contracts_b2g: {
+        Row: {
+          contract_number: string
+          contracting_body: string
+          created_at: string
+          edital_url: string | null
+          ends_at: string
+          fiscal_responsible: Json | null
+          id: string
+          metadata: Json | null
+          modality: string
+          pncp_id: string | null
+          school_id: string
+          signed_at: string
+          starts_at: string
+          status: string
+          total_value_cents: number
+          updated_at: string
+        }
+        Insert: {
+          contract_number: string
+          contracting_body: string
+          created_at?: string
+          edital_url?: string | null
+          ends_at: string
+          fiscal_responsible?: Json | null
+          id?: string
+          metadata?: Json | null
+          modality: string
+          pncp_id?: string | null
+          school_id: string
+          signed_at: string
+          starts_at: string
+          status?: string
+          total_value_cents: number
+          updated_at?: string
+        }
+        Update: {
+          contract_number?: string
+          contracting_body?: string
+          created_at?: string
+          edital_url?: string | null
+          ends_at?: string
+          fiscal_responsible?: Json | null
+          id?: string
+          metadata?: Json | null
+          modality?: string
+          pncp_id?: string | null
+          school_id?: string
+          signed_at?: string
+          starts_at?: string
+          status?: string
+          total_value_cents?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
       csv_import_jobs: {
         Row: {
           completed_at: string | null
@@ -1573,6 +1722,62 @@ export type Database = {
           },
         ]
       }
+      fiscal_documents: {
+        Row: {
+          contract_id: string | null
+          document_number: string
+          document_type: string
+          id: string
+          issued_at: string
+          issuer_cnpj: string
+          metadata: Json | null
+          pdf_url: string | null
+          receiver_cnpj: string
+          school_id: string
+          status: string
+          total_value_cents: number
+          xml_url: string | null
+        }
+        Insert: {
+          contract_id?: string | null
+          document_number: string
+          document_type: string
+          id?: string
+          issued_at?: string
+          issuer_cnpj: string
+          metadata?: Json | null
+          pdf_url?: string | null
+          receiver_cnpj: string
+          school_id: string
+          status?: string
+          total_value_cents: number
+          xml_url?: string | null
+        }
+        Update: {
+          contract_id?: string | null
+          document_number?: string
+          document_type?: string
+          id?: string
+          issued_at?: string
+          issuer_cnpj?: string
+          metadata?: Json | null
+          pdf_url?: string | null
+          receiver_cnpj?: string
+          school_id?: string
+          status?: string
+          total_value_cents?: number
+          xml_url?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "fiscal_documents_contract_id_fkey"
+            columns: ["contract_id"]
+            isOneToOne: false
+            referencedRelation: "contracts_b2g"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       flash_events: {
         Row: {
           announced_at: string | null
@@ -1867,6 +2072,86 @@ export type Database = {
             columns: ["season_id"]
             isOneToOne: false
             referencedRelation: "seasons"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      learning_path_arms: {
+        Row: {
+          alpha: number
+          beta: number
+          content_id: string
+          content_type: string
+          created_at: string
+          id: string
+          last_pulled_at: string | null
+          pulls: number
+          rewards: number
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          alpha?: number
+          beta?: number
+          content_id: string
+          content_type: string
+          created_at?: string
+          id?: string
+          last_pulled_at?: string | null
+          pulls?: number
+          rewards?: number
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          alpha?: number
+          beta?: number
+          content_id?: string
+          content_type?: string
+          created_at?: string
+          id?: string
+          last_pulled_at?: string | null
+          pulls?: number
+          rewards?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      learning_path_pulls: {
+        Row: {
+          arm_id: string
+          id: string
+          pulled_at: string
+          reward: number | null
+          reward_observed_at: string | null
+          sampled_value: number
+          user_id: string
+        }
+        Insert: {
+          arm_id: string
+          id?: string
+          pulled_at?: string
+          reward?: number | null
+          reward_observed_at?: string | null
+          sampled_value: number
+          user_id: string
+        }
+        Update: {
+          arm_id?: string
+          id?: string
+          pulled_at?: string
+          reward?: number | null
+          reward_observed_at?: string | null
+          sampled_value?: number
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "learning_path_pulls_arm_id_fkey"
+            columns: ["arm_id"]
+            isOneToOne: false
+            referencedRelation: "learning_path_arms"
             referencedColumns: ["id"]
           },
         ]
@@ -2677,6 +2962,93 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      push_campaigns: {
+        Row: {
+          body: string
+          created_at: string
+          created_by: string
+          delivered_count: number | null
+          failed_count: number | null
+          id: string
+          link_to: string | null
+          scheduled_at: string | null
+          school_id: string | null
+          segment_filter: Json | null
+          sent_at: string | null
+          status: string
+          title: string
+        }
+        Insert: {
+          body: string
+          created_at?: string
+          created_by: string
+          delivered_count?: number | null
+          failed_count?: number | null
+          id?: string
+          link_to?: string | null
+          scheduled_at?: string | null
+          school_id?: string | null
+          segment_filter?: Json | null
+          sent_at?: string | null
+          status?: string
+          title: string
+        }
+        Update: {
+          body?: string
+          created_at?: string
+          created_by?: string
+          delivered_count?: number | null
+          failed_count?: number | null
+          id?: string
+          link_to?: string | null
+          scheduled_at?: string | null
+          school_id?: string | null
+          segment_filter?: Json | null
+          sent_at?: string | null
+          status?: string
+          title?: string
+        }
+        Relationships: []
+      }
+      push_subscriptions: {
+        Row: {
+          auth_key: string
+          created_at: string
+          device_label: string | null
+          endpoint: string
+          id: string
+          last_seen_at: string
+          p256dh_key: string
+          revoked_at: string | null
+          user_agent: string | null
+          user_id: string
+        }
+        Insert: {
+          auth_key: string
+          created_at?: string
+          device_label?: string | null
+          endpoint: string
+          id?: string
+          last_seen_at?: string
+          p256dh_key: string
+          revoked_at?: string | null
+          user_agent?: string | null
+          user_id: string
+        }
+        Update: {
+          auth_key?: string
+          created_at?: string
+          device_label?: string | null
+          endpoint?: string
+          id?: string
+          last_seen_at?: string
+          p256dh_key?: string
+          revoked_at?: string | null
+          user_agent?: string | null
+          user_id?: string
+        }
+        Relationships: []
       }
       quest_chains: {
         Row: {
@@ -3614,6 +3986,118 @@ export type Database = {
         }
         Relationships: []
       }
+      stories: {
+        Row: {
+          background_color: string | null
+          caption: string | null
+          created_at: string
+          duration_ms: number | null
+          expires_at: string
+          id: string
+          is_archived: boolean
+          media_type: string
+          media_url: string | null
+          reactions_count: number
+          school_id: string | null
+          user_id: string
+          views_count: number
+        }
+        Insert: {
+          background_color?: string | null
+          caption?: string | null
+          created_at?: string
+          duration_ms?: number | null
+          expires_at?: string
+          id?: string
+          is_archived?: boolean
+          media_type: string
+          media_url?: string | null
+          reactions_count?: number
+          school_id?: string | null
+          user_id: string
+          views_count?: number
+        }
+        Update: {
+          background_color?: string | null
+          caption?: string | null
+          created_at?: string
+          duration_ms?: number | null
+          expires_at?: string
+          id?: string
+          is_archived?: boolean
+          media_type?: string
+          media_url?: string | null
+          reactions_count?: number
+          school_id?: string | null
+          user_id?: string
+          views_count?: number
+        }
+        Relationships: []
+      }
+      story_reactions: {
+        Row: {
+          created_at: string
+          id: string
+          reaction_type: string
+          story_id: string
+          user_id: string
+          xp_awarded: number
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          reaction_type: string
+          story_id: string
+          user_id: string
+          xp_awarded?: number
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          reaction_type?: string
+          story_id?: string
+          user_id?: string
+          xp_awarded?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "story_reactions_story_id_fkey"
+            columns: ["story_id"]
+            isOneToOne: false
+            referencedRelation: "stories"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      story_views: {
+        Row: {
+          id: string
+          story_id: string
+          viewed_at: string
+          viewer_id: string
+        }
+        Insert: {
+          id?: string
+          story_id: string
+          viewed_at?: string
+          viewer_id: string
+        }
+        Update: {
+          id?: string
+          story_id?: string
+          viewed_at?: string
+          viewer_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "story_views_story_id_fkey"
+            columns: ["story_id"]
+            isOneToOne: false
+            referencedRelation: "stories"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       streak_repairs: {
         Row: {
           coins_spent: number
@@ -3724,6 +4208,69 @@ export type Database = {
             referencedColumns: ["school_id"]
           },
         ]
+      }
+      tenant_branding: {
+        Row: {
+          accent_hsl: string
+          background_hsl: string
+          created_at: string
+          custom_css: string | null
+          custom_domain: string | null
+          display_name: string
+          email_from: string | null
+          favicon_url: string | null
+          font_body: string | null
+          font_display: string | null
+          foreground_hsl: string
+          id: string
+          is_active: boolean
+          logo_url: string | null
+          primary_hsl: string
+          school_id: string
+          secondary_hsl: string
+          updated_at: string
+        }
+        Insert: {
+          accent_hsl?: string
+          background_hsl?: string
+          created_at?: string
+          custom_css?: string | null
+          custom_domain?: string | null
+          display_name: string
+          email_from?: string | null
+          favicon_url?: string | null
+          font_body?: string | null
+          font_display?: string | null
+          foreground_hsl?: string
+          id?: string
+          is_active?: boolean
+          logo_url?: string | null
+          primary_hsl?: string
+          school_id: string
+          secondary_hsl?: string
+          updated_at?: string
+        }
+        Update: {
+          accent_hsl?: string
+          background_hsl?: string
+          created_at?: string
+          custom_css?: string | null
+          custom_domain?: string | null
+          display_name?: string
+          email_from?: string | null
+          favicon_url?: string | null
+          font_body?: string | null
+          font_display?: string | null
+          foreground_hsl?: string
+          id?: string
+          is_active?: boolean
+          logo_url?: string | null
+          primary_hsl?: string
+          school_id?: string
+          secondary_hsl?: string
+          updated_at?: string
+        }
+        Relationships: []
       }
       territory_partners: {
         Row: {
@@ -4215,6 +4762,7 @@ export type Database = {
         Returns: Json
       }
       claim_daily_login_bonus: { Args: { p_user_id: string }; Returns: Json }
+      cleanup_expired_stories: { Args: never; Returns: Json }
       compute_league_season_results: {
         Args: { p_season_id: string }
         Returns: Json
@@ -4441,6 +4989,15 @@ export type Database = {
         Args: { _role: Database["public"]["Enums"]["app_role"] }
         Returns: string
       }
+      next_best_content: {
+        Args: { p_content_type: string; p_top_k?: number; p_user_id: string }
+        Returns: {
+          content_id: string
+          expected_value: number
+          pulls: number
+          sampled_value: number
+        }[]
+      }
       predict_user_risk: { Args: { p_user_id: string }; Returns: Json }
       purchase_store_item: {
         Args: { p_item_category: string; p_item_id: string; p_price: number }
@@ -4485,6 +5042,15 @@ export type Database = {
       sync_user_team_membership: { Args: { _user_id: string }; Returns: string }
       trigger_risk_intervention: {
         Args: { p_prediction_id: string }
+        Returns: Json
+      }
+      update_mab_reward: {
+        Args: {
+          p_content_id: string
+          p_content_type: string
+          p_reward: number
+          p_user_id: string
+        }
         Returns: Json
       }
       update_quiz_theta: {
