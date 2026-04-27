@@ -2,6 +2,7 @@ import React from 'react';
 import { useSupabaseAuth } from '@/hooks/useAuth';
 import { DailyLoginBonusCard } from '@/components/dashboard/DailyLoginBonusCard';
 import { StreakRepairCard } from '@/components/dashboard/StreakRepairCard';
+import { RiskPredictionCard } from '@/components/risk/RiskPredictionCard';
 import { useGamification } from '@/contexts/GamificationContext';
 import { useWeeklyLeaderboard } from '@/hooks/useWeeklyLeaderboard';
 import { useActiveSeason } from '@/hooks/useActiveSeason';
@@ -570,6 +571,9 @@ export const Dashboard = () => {
         <DailyLoginBonusCard />
         <StreakRepairCard />
       </div>
+
+      {/* Sprint 1 — Predictive Risk Engine */}
+      <RiskPredictionCard />
 
       <QuickCheckInCard />
       <StatsRow stats={stats} lastDiagnostic={lastDiagnostic} />
