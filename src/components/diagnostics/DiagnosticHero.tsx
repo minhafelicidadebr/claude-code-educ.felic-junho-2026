@@ -11,7 +11,7 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import { Sparkles, Brain, ShieldCheck, Activity } from 'lucide-react';
-import { useReducedMotion, safeAnimate, safeTransition } from '@/hooks/useReducedMotion';
+import { useReducedMotion, safeTransition } from '@/hooks/useReducedMotion';
 
 interface DiagnosticHeroProps {
   totalSurveys: number;
