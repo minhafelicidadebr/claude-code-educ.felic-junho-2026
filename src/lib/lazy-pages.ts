@@ -69,3 +69,9 @@ export const NotFound = lazy(() => import("@/pages/NotFound"));
 
 // PRIVACIDADE (P08 - LGPD)
 export const Privacidade = lazy(() => import("@/pages/Privacidade"));
+
+// SPRINTS 7, 16, 17, 18 — Enterprise & Compliance UIs
+export const AdminFairness = lazy(() => import("@/pages/AdminFairness"));
+export const AdminApiKeys = lazy(() => import("@/pages/AdminApiKeys"));
+export const MeusDados = lazy(() => import("@/pages/MeusDados"));
+export const MinhasCredenciais = lazy(() => import("@/pages/MinhasCredenciais"));
