@@ -1041,6 +1041,73 @@ export type Database = {
         }
         Relationships: []
       }
+      credential_revocations: {
+        Row: {
+          credential_id: string
+          id: string
+          revocation_reason: string
+          revoked_at: string
+          revoked_by: string
+        }
+        Insert: {
+          credential_id: string
+          id?: string
+          revocation_reason: string
+          revoked_at?: string
+          revoked_by: string
+        }
+        Update: {
+          credential_id?: string
+          id?: string
+          revocation_reason?: string
+          revoked_at?: string
+          revoked_by?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "credential_revocations_credential_id_fkey"
+            columns: ["credential_id"]
+            isOneToOne: false
+            referencedRelation: "verifiable_credentials"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      credential_shares: {
+        Row: {
+          credential_id: string
+          id: string
+          metadata: Json | null
+          platform: string
+          shared_at: string
+          user_id: string
+        }
+        Insert: {
+          credential_id: string
+          id?: string
+          metadata?: Json | null
+          platform: string
+          shared_at?: string
+          user_id: string
+        }
+        Update: {
+          credential_id?: string
+          id?: string
+          metadata?: Json | null
+          platform?: string
+          shared_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "credential_shares_credential_id_fkey"
+            columns: ["credential_id"]
+            isOneToOne: false
+            referencedRelation: "verifiable_credentials"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       csv_import_jobs: {
         Row: {
           completed_at: string | null
@@ -1122,6 +1189,42 @@ export type Database = {
           user_id?: string
           week_start?: string
           xp_earned?: number
+        }
+        Relationships: []
+      }
+      demographic_attributes: {
+        Row: {
+          age_bracket: string | null
+          consent_at: string | null
+          consent_given: boolean
+          gender: string | null
+          race_self_declared: string | null
+          region: string | null
+          socioeconomic_bracket: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          age_bracket?: string | null
+          consent_at?: string | null
+          consent_given?: boolean
+          gender?: string | null
+          race_self_declared?: string | null
+          region?: string | null
+          socioeconomic_bracket?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          age_bracket?: string | null
+          consent_at?: string | null
+          consent_given?: boolean
+          gender?: string | null
+          race_self_declared?: string | null
+          region?: string | null
+          socioeconomic_bracket?: string | null
+          updated_at?: string
+          user_id?: string
         }
         Relationships: []
       }
@@ -1599,6 +1702,116 @@ export type Database = {
             columns: ["evidence_id"]
             isOneToOne: false
             referencedRelation: "evidence_items"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      fairness_audits: {
+        Row: {
+          alert_triggered: boolean
+          audit_type: string
+          comparison_group: string
+          comparison_value: number
+          computed_at: string
+          disparate_impact_ratio: number | null
+          id: string
+          metadata: Json | null
+          metric_name: string
+          protected_attribute: string
+          reference_group: string
+          reference_value: number
+          sample_size_cmp: number
+          sample_size_ref: number
+          scope: string
+          scope_id: string | null
+          statistical_parity_diff: number | null
+          threshold_pct: number
+        }
+        Insert: {
+          alert_triggered?: boolean
+          audit_type: string
+          comparison_group: string
+          comparison_value: number
+          computed_at?: string
+          disparate_impact_ratio?: number | null
+          id?: string
+          metadata?: Json | null
+          metric_name: string
+          protected_attribute: string
+          reference_group: string
+          reference_value: number
+          sample_size_cmp: number
+          sample_size_ref: number
+          scope?: string
+          scope_id?: string | null
+          statistical_parity_diff?: number | null
+          threshold_pct?: number
+        }
+        Update: {
+          alert_triggered?: boolean
+          audit_type?: string
+          comparison_group?: string
+          comparison_value?: number
+          computed_at?: string
+          disparate_impact_ratio?: number | null
+          id?: string
+          metadata?: Json | null
+          metric_name?: string
+          protected_attribute?: string
+          reference_group?: string
+          reference_value?: number
+          sample_size_cmp?: number
+          sample_size_ref?: number
+          scope?: string
+          scope_id?: string | null
+          statistical_parity_diff?: number | null
+          threshold_pct?: number
+        }
+        Relationships: []
+      }
+      fairness_findings: {
+        Row: {
+          acknowledged_at: string | null
+          acknowledged_by: string | null
+          audit_id: string
+          created_at: string
+          description: string
+          id: string
+          recommended_action: string | null
+          resolved_at: string | null
+          severity: string
+          title: string
+        }
+        Insert: {
+          acknowledged_at?: string | null
+          acknowledged_by?: string | null
+          audit_id: string
+          created_at?: string
+          description: string
+          id?: string
+          recommended_action?: string | null
+          resolved_at?: string | null
+          severity: string
+          title: string
+        }
+        Update: {
+          acknowledged_at?: string | null
+          acknowledged_by?: string | null
+          audit_id?: string
+          created_at?: string
+          description?: string
+          id?: string
+          recommended_action?: string | null
+          resolved_at?: string | null
+          severity?: string
+          title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "fairness_findings_audit_id_fkey"
+            columns: ["audit_id"]
+            isOneToOne: false
+            referencedRelation: "fairness_audits"
             referencedColumns: ["id"]
           },
         ]
@@ -2201,9 +2414,14 @@ export type Database = {
           created_at: string
           download_expires_at: string | null
           download_url: string | null
+          expires_at: string
           id: string
+          metadata: Json | null
+          processing_started_at: string | null
+          reason: string | null
           rejection_reason: string | null
           request_type: string
+          requested_at: string
           status: string
           user_id: string
         }
@@ -2212,9 +2430,14 @@ export type Database = {
           created_at?: string
           download_expires_at?: string | null
           download_url?: string | null
+          expires_at?: string
           id?: string
+          metadata?: Json | null
+          processing_started_at?: string | null
+          reason?: string | null
           rejection_reason?: string | null
           request_type: string
+          requested_at?: string
           status?: string
           user_id: string
         }
@@ -2223,13 +2446,62 @@ export type Database = {
           created_at?: string
           download_expires_at?: string | null
           download_url?: string | null
+          expires_at?: string
           id?: string
+          metadata?: Json | null
+          processing_started_at?: string | null
+          reason?: string | null
           rejection_reason?: string | null
           request_type?: string
+          requested_at?: string
           status?: string
           user_id?: string
         }
         Relationships: []
+      }
+      lgpd_export_artifacts: {
+        Row: {
+          artifact_type: string
+          created_at: string
+          download_count: number
+          file_size_bytes: number
+          id: string
+          last_downloaded_at: string | null
+          request_id: string
+          sha256_hash: string | null
+          storage_path: string
+        }
+        Insert: {
+          artifact_type: string
+          created_at?: string
+          download_count?: number
+          file_size_bytes?: number
+          id?: string
+          last_downloaded_at?: string | null
+          request_id: string
+          sha256_hash?: string | null
+          storage_path: string
+        }
+        Update: {
+          artifact_type?: string
+          created_at?: string
+          download_count?: number
+          file_size_bytes?: number
+          id?: string
+          last_downloaded_at?: string | null
+          request_id?: string
+          sha256_hash?: string | null
+          storage_path?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "lgpd_export_artifacts_request_id_fkey"
+            columns: ["request_id"]
+            isOneToOne: false
+            referencedRelation: "lgpd_data_requests"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       mission_presence: {
         Row: {
@@ -4648,6 +4920,78 @@ export type Database = {
         }
         Relationships: []
       }
+      verifiable_credentials: {
+        Row: {
+          achievement_criteria: string | null
+          achievement_description: string | null
+          achievement_id: string
+          achievement_name: string
+          created_at: string
+          credential_subject: Json
+          credential_type: string
+          evidence_refs: Json | null
+          expires_at: string | null
+          id: string
+          issued_at: string
+          issuer_id: string
+          issuer_name: string
+          open_badge_v3_json: Json | null
+          proof_jwt: string
+          proof_type: string
+          public_share_id: string | null
+          school_id: string | null
+          status: string
+          subject_user_id: string
+          vc_json: Json
+        }
+        Insert: {
+          achievement_criteria?: string | null
+          achievement_description?: string | null
+          achievement_id: string
+          achievement_name: string
+          created_at?: string
+          credential_subject: Json
+          credential_type: string
+          evidence_refs?: Json | null
+          expires_at?: string | null
+          id?: string
+          issued_at?: string
+          issuer_id?: string
+          issuer_name?: string
+          open_badge_v3_json?: Json | null
+          proof_jwt: string
+          proof_type?: string
+          public_share_id?: string | null
+          school_id?: string | null
+          status?: string
+          subject_user_id: string
+          vc_json: Json
+        }
+        Update: {
+          achievement_criteria?: string | null
+          achievement_description?: string | null
+          achievement_id?: string
+          achievement_name?: string
+          created_at?: string
+          credential_subject?: Json
+          credential_type?: string
+          evidence_refs?: Json | null
+          expires_at?: string | null
+          id?: string
+          issued_at?: string
+          issuer_id?: string
+          issuer_name?: string
+          open_badge_v3_json?: Json | null
+          proof_jwt?: string
+          proof_type?: string
+          public_share_id?: string | null
+          school_id?: string | null
+          status?: string
+          subject_user_id?: string
+          vc_json?: Json
+        }
+        Relationships: []
+      }
       weekly_rewards: {
         Row: {
           coins_awarded: number
@@ -5005,6 +5349,10 @@ export type Database = {
       }
       redeem_invite_token: { Args: { p_token: string }; Returns: Json }
       repair_streak: { Args: { p_user_id: string }; Returns: Json }
+      request_lgpd_export: {
+        Args: { p_reason?: string; p_request_type: string }
+        Returns: Json
+      }
       search_evidence_semantic: {
         Args: {
           match_count?: number
