@@ -325,25 +325,68 @@ const DiagnosticResultsDashboard: React.FC<DiagnosticResultsDashboardProps> = ({
             </div>
           </motion.div>
 
-          {/* ====== TABS: Gráficos | Detalhes | IA ====== */}
+          {/* ====== TABS: Gráficos | Detalhes | IA — Premium CTAs ====== */}
           <Tabs defaultValue="charts" className="w-full">
-            <TabsList className="w-full grid grid-cols-3 bg-secondary/50">
-              <TabsTrigger value="charts" className="gap-1.5 text-xs">
-                <BarChart3 className="h-3.5 w-3.5" />
-                <span className="hidden sm:inline">Gráficos</span>
-              </TabsTrigger>
-              <TabsTrigger value="details" className="gap-1.5 text-xs">
-                <Activity className="h-3.5 w-3.5" />
-                <span className="hidden sm:inline">Detalhes</span>
-              </TabsTrigger>
-              <TabsTrigger value="ai" className="gap-1.5 text-xs">
-                <Brain className="h-3.5 w-3.5" />
-                <span className="hidden sm:inline">Relatório IA</span>
-              </TabsTrigger>
-            </TabsList>
+            <div className="sticky top-0 z-10 -mx-1 px-1 pb-1 pt-1 backdrop-blur-md bg-background/70 rounded-2xl">
+              <TabsList
+                className="w-full grid grid-cols-3 gap-1.5 h-auto p-1.5 rounded-2xl border border-border/60 bg-card/70 shadow-sm"
+                aria-label="Visualizações do diagnóstico"
+              >
+                <TabsTrigger
+                  value="charts"
+                  className="group relative flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 px-2 py-2.5 rounded-xl text-xs font-semibold text-muted-foreground transition-all data-[state=active]:bg-gradient-to-br data-[state=active]:from-primary/15 data-[state=active]:to-accent/10 data-[state=active]:text-foreground data-[state=active]:shadow-[0_4px_18px_-6px_hsl(var(--primary)/0.35)] data-[state=active]:ring-1 data-[state=active]:ring-primary/25 hover:text-foreground hover:bg-secondary/60"
+                >
+                  <span className="inline-flex items-center justify-center h-6 w-6 rounded-lg bg-primary/10 text-primary transition-colors group-data-[state=active]:bg-primary/25">
+                    <BarChart3 className="h-3.5 w-3.5" />
+                  </span>
+                  <span className="leading-none">Gráficos</span>
+                </TabsTrigger>
+                <TabsTrigger
+                  value="details"
+                  className="group relative flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 px-2 py-2.5 rounded-xl text-xs font-semibold text-muted-foreground transition-all data-[state=active]:bg-gradient-to-br data-[state=active]:from-emerald-500/15 data-[state=active]:to-teal-500/10 data-[state=active]:text-foreground data-[state=active]:shadow-[0_4px_18px_-6px_hsl(160_84%_40%/0.35)] data-[state=active]:ring-1 data-[state=active]:ring-emerald-500/25 hover:text-foreground hover:bg-secondary/60"
+                >
+                  <span className="inline-flex items-center justify-center h-6 w-6 rounded-lg bg-emerald-500/10 text-emerald-500 transition-colors group-data-[state=active]:bg-emerald-500/25">
+                    <Compass className="h-3.5 w-3.5" />
+                  </span>
+                  <span className="leading-none">Detalhes</span>
+                </TabsTrigger>
+                <TabsTrigger
+                  value="ai"
+                  className="group relative flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 px-2 py-2.5 rounded-xl text-xs font-semibold text-muted-foreground transition-all data-[state=active]:bg-gradient-to-br data-[state=active]:from-violet-500/15 data-[state=active]:to-fuchsia-500/10 data-[state=active]:text-foreground data-[state=active]:shadow-[0_4px_18px_-6px_hsl(270_65%_60%/0.35)] data-[state=active]:ring-1 data-[state=active]:ring-violet-500/25 hover:text-foreground hover:bg-secondary/60"
+                >
+                  <span className="inline-flex items-center justify-center h-6 w-6 rounded-lg bg-violet-500/10 text-violet-500 transition-colors group-data-[state=active]:bg-violet-500/25">
+                    <Sparkles className="h-3.5 w-3.5" />
+                  </span>
+                  <span className="leading-none">Relatório IA</span>
+                </TabsTrigger>
+              </TabsList>
+            </div>
 
             {/* ====== TAB: CHARTS ====== */}
-            <TabsContent value="charts" className="space-y-6 mt-4">
+            <TabsContent value="charts" className="space-y-5 mt-4 focus-visible:outline-none">
+              {/* Pedagogical guide — empático e científico */}
+              <motion.div
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.4 }}
+                className="relative overflow-hidden rounded-2xl border border-primary/20 bg-gradient-to-br from-primary/5 via-card to-accent/5 p-4 sm:p-5"
+              >
+                <div className="absolute -top-8 -right-8 w-32 h-32 rounded-full bg-primary/10 blur-3xl pointer-events-none" />
+                <div className="relative flex items-start gap-3">
+                  <div className="shrink-0 w-10 h-10 rounded-xl bg-primary/15 text-primary flex items-center justify-center">
+                    <Lightbulb className="h-5 w-5" />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-primary/80 mb-1">
+                      Como ler seus gráficos
+                    </p>
+                    <p className="text-sm text-foreground/90 leading-relaxed">
+                      Cada visualização revela um <strong className="text-foreground">ângulo diferente</strong> do seu florescimento. O <strong className="text-foreground">radar</strong> mostra equilíbrio entre dimensões, as <strong className="text-foreground">barras</strong> comparam intensidades e a <strong className="text-foreground">distribuição</strong> revela onde está sua energia. Não existe pontuação certa ou errada — apenas pistas sobre o que cuidar.
+                    </p>
+                  </div>
+                </div>
+              </motion.div>
+
               {/* Radar */}
               <Card className="bg-card border-border overflow-hidden">
                 <CardHeader className="pb-2">
