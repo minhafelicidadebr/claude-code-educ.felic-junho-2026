@@ -13,6 +13,8 @@ import {
 import { canAccessSurvey } from '@/lib/diagnostic-access';
 import DiagnosticChatbot, { DIAGNOSTIC_AVATARS } from '@/components/diagnostics/DiagnosticChatbot';
 import DiagnosticAvatarCards from '@/components/diagnostics/DiagnosticAvatarCards';
+import DiagnosticAvatarCardsPremium from '@/components/diagnostics/DiagnosticAvatarCardsPremium';
+import DiagnosticHero from '@/components/diagnostics/DiagnosticHero';
 import {
   COPSOQ_SURVEY,
   COPSOQ_FACTORS,
