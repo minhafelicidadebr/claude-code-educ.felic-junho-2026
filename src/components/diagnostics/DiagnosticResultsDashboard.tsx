@@ -743,25 +743,65 @@ const DiagnosticResultsDashboard: React.FC<DiagnosticResultsDashboardProps> = ({
             </TabsContent>
 
             {/* ====== TAB: AI REPORT ====== */}
-            <TabsContent value="ai" className="space-y-4 mt-4">
-              <Card className="bg-card border-border">
-                <CardHeader className="pb-2">
-                  <CardTitle className="text-sm flex items-center gap-2">
-                    <Brain className="h-4 w-4 text-primary" />
-                    Relatório Personalizado — {avatar.name}
+            <TabsContent value="ai" className="space-y-5 mt-4 focus-visible:outline-none">
+              {/* Empathic intro */}
+              <motion.div
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.4 }}
+                className="relative overflow-hidden rounded-2xl border border-violet-500/20 bg-gradient-to-br from-violet-500/5 via-card to-fuchsia-500/5 p-4 sm:p-5"
+              >
+                <div className="absolute -top-8 -right-8 w-32 h-32 rounded-full bg-violet-500/10 blur-3xl pointer-events-none" />
+                <div className="relative flex items-start gap-3">
+                  <div className="shrink-0 w-10 h-10 rounded-xl bg-violet-500/15 text-violet-500 flex items-center justify-center">
+                    <MessageCircleHeart className="h-5 w-5" />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-violet-600 dark:text-violet-400 mb-1">
+                      Uma carta de {avatar.name}
+                    </p>
+                    <p className="text-sm text-foreground/90 leading-relaxed">
+                      Esta leitura foi escrita <strong className="text-foreground">especialmente para você</strong>, com base nas suas respostas e em décadas de pesquisa em ciência do bem-estar. Leia com calma, sublinhe o que ressoar e <strong className="text-foreground">descarte o que não fizer sentido</strong>. Você é o especialista da sua própria vida.
+                    </p>
+                  </div>
+                </div>
+              </motion.div>
+
+              <Card className="relative bg-gradient-to-br from-card via-card to-violet-500/5 border-border/70 overflow-hidden shadow-sm">
+                <div className="absolute -bottom-16 -right-16 w-48 h-48 rounded-full bg-violet-500/10 blur-3xl pointer-events-none" />
+                <CardHeader className="pb-1 relative">
+                  <CardTitle className="text-sm flex items-center gap-3">
+                    <div className="w-9 h-9 rounded-xl overflow-hidden border-2 border-violet-500/30 shrink-0">
+                      <img src={avatar.image} alt={avatar.name} className="w-full h-full object-cover" />
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <span className="font-bold">Relatório Personalizado</span>
+                      <p className="text-[10px] font-normal text-muted-foreground mt-0.5">
+                        Análise interpretativa de {avatar.name} · IA com guardrails científicos
+                      </p>
+                    </div>
                   </CardTitle>
                 </CardHeader>
-                <CardContent>
-                  <div className="prose prose-sm prose-invert max-w-none [&_p]:mb-3 [&_h2]:text-foreground [&_h3]:text-foreground [&_strong]:text-foreground [&_li]:text-muted-foreground [&_ul]:space-y-1">
+                <CardContent className="relative">
+                  <div className="prose prose-sm dark:prose-invert max-w-none [&_p]:mb-3 [&_p]:text-foreground/85 [&_p]:leading-relaxed [&_h2]:text-foreground [&_h2]:mt-5 [&_h3]:text-foreground [&_h3]:mt-4 [&_strong]:text-foreground [&_li]:text-foreground/85 [&_ul]:space-y-1.5 [&_ul]:my-3 [&_ol]:space-y-1.5">
                     {aiReport ? (
                       <ReactMarkdown>{aiReport}</ReactMarkdown>
                     ) : (
-                      <p className="text-muted-foreground italic">Relatório não disponível.</p>
+                      <div className="flex flex-col items-center justify-center py-10 text-center">
+                        <div className="w-12 h-12 rounded-full bg-violet-500/15 text-violet-500 flex items-center justify-center mb-3">
+                          <Brain className="h-5 w-5" />
+                        </div>
+                        <p className="text-sm font-semibold text-foreground">Relatório em preparação</p>
+                        <p className="text-xs text-muted-foreground mt-1 max-w-xs">
+                          Sua análise personalizada estará disponível em instantes.
+                        </p>
+                      </div>
                     )}
                   </div>
                 </CardContent>
               </Card>
             </TabsContent>
+
           </Tabs>
 
           {/* ====== ACTIONS ====== */}
