@@ -265,6 +265,92 @@ export type Database = {
         }
         Relationships: []
       }
+      api_keys: {
+        Row: {
+          created_at: string
+          created_by: string
+          expires_at: string | null
+          id: string
+          key_hash: string
+          key_prefix: string
+          last_used_at: string | null
+          name: string
+          rate_limit_per_minute: number
+          revoked_at: string | null
+          school_id: string
+          scopes: Json
+        }
+        Insert: {
+          created_at?: string
+          created_by: string
+          expires_at?: string | null
+          id?: string
+          key_hash: string
+          key_prefix: string
+          last_used_at?: string | null
+          name: string
+          rate_limit_per_minute?: number
+          revoked_at?: string | null
+          school_id: string
+          scopes?: Json
+        }
+        Update: {
+          created_at?: string
+          created_by?: string
+          expires_at?: string | null
+          id?: string
+          key_hash?: string
+          key_prefix?: string
+          last_used_at?: string | null
+          name?: string
+          rate_limit_per_minute?: number
+          revoked_at?: string | null
+          school_id?: string
+          scopes?: Json
+        }
+        Relationships: []
+      }
+      api_usage_log: {
+        Row: {
+          api_key_id: string
+          created_at: string
+          endpoint: string
+          id: string
+          ip_hash: string | null
+          method: string
+          response_time_ms: number | null
+          status_code: number
+        }
+        Insert: {
+          api_key_id: string
+          created_at?: string
+          endpoint: string
+          id?: string
+          ip_hash?: string | null
+          method: string
+          response_time_ms?: number | null
+          status_code: number
+        }
+        Update: {
+          api_key_id?: string
+          created_at?: string
+          endpoint?: string
+          id?: string
+          ip_hash?: string | null
+          method?: string
+          response_time_ms?: number | null
+          status_code?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "api_usage_log_api_key_id_fkey"
+            columns: ["api_key_id"]
+            isOneToOne: false
+            referencedRelation: "api_keys"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       audit_log: {
         Row: {
           action: string
@@ -558,6 +644,7 @@ export type Database = {
           check_in_date: string
           created_at: string
           daily_word: string | null
+          emotion_primary: string | null
           energy: number
           id: string
           mood: number
@@ -566,12 +653,15 @@ export type Database = {
           pulse_p: number | null
           pulse_r: number | null
           pulse_v: number | null
+          sentiment_analyzed_at: string | null
+          sentiment_score: number | null
           user_id: string
         }
         Insert: {
           check_in_date?: string
           created_at?: string
           daily_word?: string | null
+          emotion_primary?: string | null
           energy: number
           id?: string
           mood: number
@@ -580,12 +670,15 @@ export type Database = {
           pulse_p?: number | null
           pulse_r?: number | null
           pulse_v?: number | null
+          sentiment_analyzed_at?: string | null
+          sentiment_score?: number | null
           user_id: string
         }
         Update: {
           check_in_date?: string
           created_at?: string
           daily_word?: string | null
+          emotion_primary?: string | null
           energy?: number
           id?: string
           mood?: number
@@ -594,6 +687,8 @@ export type Database = {
           pulse_p?: number | null
           pulse_r?: number | null
           pulse_v?: number | null
+          sentiment_analyzed_at?: string | null
+          sentiment_score?: number | null
           user_id?: string
         }
         Relationships: []
@@ -917,6 +1012,33 @@ export type Database = {
         }
         Relationships: []
       }
+      domain_provisioning: {
+        Row: {
+          auto_create_user: boolean
+          created_at: string
+          default_role: string
+          email_domain: string
+          id: string
+          school_id: string
+        }
+        Insert: {
+          auto_create_user?: boolean
+          created_at?: string
+          default_role?: string
+          email_domain: string
+          id?: string
+          school_id: string
+        }
+        Update: {
+          auto_create_user?: boolean
+          created_at?: string
+          default_role?: string
+          email_domain?: string
+          id?: string
+          school_id?: string
+        }
+        Relationships: []
+      }
       embaixadoria_assignments: {
         Row: {
           approved_at: string | null
@@ -1181,6 +1303,41 @@ export type Database = {
             columns: ["team_id"]
             isOneToOne: false
             referencedRelation: "class_teams"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      evidence_embeddings: {
+        Row: {
+          content_excerpt: string
+          created_at: string
+          embedding: string | null
+          evidence_id: string
+          id: string
+          model_version: string
+        }
+        Insert: {
+          content_excerpt: string
+          created_at?: string
+          embedding?: string | null
+          evidence_id: string
+          id?: string
+          model_version?: string
+        }
+        Update: {
+          content_excerpt?: string
+          created_at?: string
+          embedding?: string | null
+          evidence_id?: string
+          id?: string
+          model_version?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "evidence_embeddings_evidence_id_fkey"
+            columns: ["evidence_id"]
+            isOneToOne: false
+            referencedRelation: "evidence_items"
             referencedColumns: ["id"]
           },
         ]
@@ -1789,6 +1946,51 @@ export type Database = {
         }
         Relationships: []
       }
+      mission_presence: {
+        Row: {
+          created_at: string
+          id: string
+          last_seen: string
+          mission_id: string
+          status: string
+          team_id: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          last_seen?: string
+          mission_id: string
+          status?: string
+          team_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          last_seen?: string
+          mission_id?: string
+          status?: string
+          team_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "mission_presence_mission_id_fkey"
+            columns: ["mission_id"]
+            isOneToOne: false
+            referencedRelation: "collective_missions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "mission_presence_team_id_fkey"
+            columns: ["team_id"]
+            isOneToOne: false
+            referencedRelation: "class_teams"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       missions_completed: {
         Row: {
           completed_at: string
@@ -2182,6 +2384,35 @@ export type Database = {
           },
         ]
       }
+      practice_likes: {
+        Row: {
+          created_at: string
+          id: string
+          remix_id: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          remix_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          remix_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "practice_likes_remix_id_fkey"
+            columns: ["remix_id"]
+            isOneToOne: false
+            referencedRelation: "practice_remixes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       practice_progress: {
         Row: {
           completed_at: string | null
@@ -2223,6 +2454,83 @@ export type Database = {
           xp_earned?: number
         }
         Relationships: []
+      }
+      practice_remixes: {
+        Row: {
+          ai_safety_score: number | null
+          author_id: string
+          created_at: string
+          description: string
+          duration_minutes: number | null
+          forks_count: number
+          id: string
+          likes_count: number
+          moderated_at: string | null
+          moderated_by: string | null
+          moderation_notes: string | null
+          moderation_status: string
+          original_practice_id: string
+          parent_remix_id: string | null
+          published_at: string | null
+          school_id: string | null
+          steps: Json
+          tags: string[] | null
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          ai_safety_score?: number | null
+          author_id: string
+          created_at?: string
+          description: string
+          duration_minutes?: number | null
+          forks_count?: number
+          id?: string
+          likes_count?: number
+          moderated_at?: string | null
+          moderated_by?: string | null
+          moderation_notes?: string | null
+          moderation_status?: string
+          original_practice_id: string
+          parent_remix_id?: string | null
+          published_at?: string | null
+          school_id?: string | null
+          steps?: Json
+          tags?: string[] | null
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          ai_safety_score?: number | null
+          author_id?: string
+          created_at?: string
+          description?: string
+          duration_minutes?: number | null
+          forks_count?: number
+          id?: string
+          likes_count?: number
+          moderated_at?: string | null
+          moderated_by?: string | null
+          moderation_notes?: string | null
+          moderation_status?: string
+          original_practice_id?: string
+          parent_remix_id?: string | null
+          published_at?: string | null
+          school_id?: string | null
+          steps?: Json
+          tags?: string[] | null
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "practice_remixes_parent_remix_id_fkey"
+            columns: ["parent_remix_id"]
+            isOneToOne: false
+            referencedRelation: "practice_remixes"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       practice_replications: {
         Row: {
@@ -2709,6 +3017,48 @@ export type Database = {
         }
         Relationships: []
       }
+      saml_configurations: {
+        Row: {
+          attribute_mapping: Json
+          certificate: string
+          created_at: string
+          created_by: string
+          enabled: boolean
+          entity_id: string
+          id: string
+          provider: string
+          school_id: string
+          sso_url: string
+          updated_at: string
+        }
+        Insert: {
+          attribute_mapping?: Json
+          certificate: string
+          created_at?: string
+          created_by: string
+          enabled?: boolean
+          entity_id: string
+          id?: string
+          provider: string
+          school_id: string
+          sso_url: string
+          updated_at?: string
+        }
+        Update: {
+          attribute_mapping?: Json
+          certificate?: string
+          created_at?: string
+          created_by?: string
+          enabled?: boolean
+          entity_id?: string
+          id?: string
+          provider?: string
+          school_id?: string
+          sso_url?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       school_health_scores: {
         Row: {
           activation_pct: number | null
@@ -3073,6 +3423,50 @@ export type Database = {
         }
         Relationships: []
       }
+      sentiment_analysis_log: {
+        Row: {
+          check_in_id: string
+          emotion_distribution: Json | null
+          emotion_primary: string | null
+          id: string
+          model_used: string
+          processed_at: string
+          raw_text: string | null
+          sentiment_score: number | null
+          user_id: string
+        }
+        Insert: {
+          check_in_id: string
+          emotion_distribution?: Json | null
+          emotion_primary?: string | null
+          id?: string
+          model_used?: string
+          processed_at?: string
+          raw_text?: string | null
+          sentiment_score?: number | null
+          user_id: string
+        }
+        Update: {
+          check_in_id?: string
+          emotion_distribution?: Json | null
+          emotion_primary?: string | null
+          id?: string
+          model_used?: string
+          processed_at?: string
+          raw_text?: string | null
+          sentiment_score?: number | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sentiment_analysis_log_check_in_id_fkey"
+            columns: ["check_in_id"]
+            isOneToOne: false
+            referencedRelation: "check_ins"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       sm2_cards: {
         Row: {
           accumulated_off_days: number
@@ -3394,6 +3788,209 @@ export type Database = {
           school_id?: string
           status?: string | null
           updated_at?: string
+        }
+        Relationships: []
+      }
+      tournament_brackets: {
+        Row: {
+          completed_at: string | null
+          id: string
+          match_number: number
+          participant_a: string | null
+          participant_b: string | null
+          round: number
+          scheduled_at: string | null
+          score_a: number | null
+          score_b: number | null
+          tournament_id: string
+          winner_id: string | null
+        }
+        Insert: {
+          completed_at?: string | null
+          id?: string
+          match_number: number
+          participant_a?: string | null
+          participant_b?: string | null
+          round: number
+          scheduled_at?: string | null
+          score_a?: number | null
+          score_b?: number | null
+          tournament_id: string
+          winner_id?: string | null
+        }
+        Update: {
+          completed_at?: string | null
+          id?: string
+          match_number?: number
+          participant_a?: string | null
+          participant_b?: string | null
+          round?: number
+          scheduled_at?: string | null
+          score_a?: number | null
+          score_b?: number | null
+          tournament_id?: string
+          winner_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tournament_brackets_participant_a_fkey"
+            columns: ["participant_a"]
+            isOneToOne: false
+            referencedRelation: "tournament_participants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "tournament_brackets_participant_b_fkey"
+            columns: ["participant_b"]
+            isOneToOne: false
+            referencedRelation: "tournament_participants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "tournament_brackets_tournament_id_fkey"
+            columns: ["tournament_id"]
+            isOneToOne: false
+            referencedRelation: "tournaments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "tournament_brackets_winner_id_fkey"
+            columns: ["winner_id"]
+            isOneToOne: false
+            referencedRelation: "tournament_participants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      tournament_participants: {
+        Row: {
+          id: string
+          registered_at: string
+          school_id: string
+          seed: number | null
+          team_id: string | null
+          tournament_id: string
+        }
+        Insert: {
+          id?: string
+          registered_at?: string
+          school_id: string
+          seed?: number | null
+          team_id?: string | null
+          tournament_id: string
+        }
+        Update: {
+          id?: string
+          registered_at?: string
+          school_id?: string
+          seed?: number | null
+          team_id?: string | null
+          tournament_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tournament_participants_team_id_fkey"
+            columns: ["team_id"]
+            isOneToOne: false
+            referencedRelation: "class_teams"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "tournament_participants_tournament_id_fkey"
+            columns: ["tournament_id"]
+            isOneToOne: false
+            referencedRelation: "tournaments"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      tournament_results: {
+        Row: {
+          awarded_at: string
+          badges_earned: string[] | null
+          final_rank: number
+          id: string
+          participant_id: string
+          total_xp_earned: number
+          tournament_id: string
+        }
+        Insert: {
+          awarded_at?: string
+          badges_earned?: string[] | null
+          final_rank: number
+          id?: string
+          participant_id: string
+          total_xp_earned?: number
+          tournament_id: string
+        }
+        Update: {
+          awarded_at?: string
+          badges_earned?: string[] | null
+          final_rank?: number
+          id?: string
+          participant_id?: string
+          total_xp_earned?: number
+          tournament_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tournament_results_participant_id_fkey"
+            columns: ["participant_id"]
+            isOneToOne: false
+            referencedRelation: "tournament_participants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "tournament_results_tournament_id_fkey"
+            columns: ["tournament_id"]
+            isOneToOne: false
+            referencedRelation: "tournaments"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      tournaments: {
+        Row: {
+          created_at: string
+          created_by: string
+          description: string | null
+          ends_at: string
+          format: string
+          id: string
+          max_participants: number
+          name: string
+          prize_pool: Json
+          registration_closes_at: string
+          starts_at: string
+          status: string
+        }
+        Insert: {
+          created_at?: string
+          created_by: string
+          description?: string | null
+          ends_at: string
+          format?: string
+          id?: string
+          max_participants?: number
+          name: string
+          prize_pool?: Json
+          registration_closes_at: string
+          starts_at: string
+          status?: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string
+          description?: string | null
+          ends_at?: string
+          format?: string
+          id?: string
+          max_participants?: number
+          name?: string
+          prize_pool?: Json
+          registration_closes_at?: string
+          starts_at?: string
+          status?: string
         }
         Relationships: []
       }
@@ -3834,6 +4431,10 @@ export type Database = {
         }
         Returns: boolean
       }
+      heartbeat_mission_presence: {
+        Args: { p_mission_id: string; p_status?: string }
+        Returns: undefined
+      }
       is_admin: { Args: { _user_id: string }; Returns: boolean }
       lgpd_anonymize_user: { Args: { p_user_id: string }; Returns: Json }
       map_app_role_to_team_member_role: {
@@ -3847,6 +4448,18 @@ export type Database = {
       }
       redeem_invite_token: { Args: { p_token: string }; Returns: Json }
       repair_streak: { Args: { p_user_id: string }; Returns: Json }
+      search_evidence_semantic: {
+        Args: {
+          match_count?: number
+          match_threshold?: number
+          query_embedding: string
+        }
+        Returns: {
+          evidence_id: string
+          excerpt: string
+          similarity: number
+        }[]
+      }
       send_social_gift: {
         Args: {
           p_gift_type?: string
@@ -3881,6 +4494,15 @@ export type Database = {
           p_session_id: string
         }
         Returns: Json
+      }
+      validate_api_key: {
+        Args: { p_endpoint: string; p_key_hash: string }
+        Returns: {
+          api_key_id: string
+          rate_limit_ok: boolean
+          school_id: string
+          scopes: Json
+        }[]
       }
     }
     Enums: {
