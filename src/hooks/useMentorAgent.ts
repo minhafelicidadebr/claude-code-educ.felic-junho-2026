@@ -30,11 +30,15 @@ export function useMentorAgent() {
       const ms = performance.now() - t0;
       metrics.histogram("mentor_agent.latency_ms", ms);
       metrics.increment("mentor_agent.actions_executed", undefined, data?.executed?.length ?? 0);
-      logger.info(`mentor_agent.success actions=${data?.executed?.length} risk=${data?.context?.riskTier} ms=${Math.round(ms)}`);
+      logger.info("mentor_agent", "success", {
+        actions: data?.executed?.length,
+        risk_tier: data?.context?.riskTier,
+        latency_ms: Math.round(ms),
+      });
       setLastResult(data ?? null);
       return data ?? null;
     } catch (e) {
-      logger.error(`mentor_agent.failed ${String(e)}`);
+      logger.error("mentor_agent", "failed", { error: String(e) });
       metrics.increment("mentor_agent.failures");
       return null;
     } finally {
