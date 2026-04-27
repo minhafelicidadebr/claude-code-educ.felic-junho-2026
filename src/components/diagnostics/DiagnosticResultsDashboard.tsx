@@ -238,6 +238,76 @@ const DiagnosticResultsDashboard: React.FC<DiagnosticResultsDashboardProps> = ({
 
   const topStrengths = useMemo(() => isVia ? getTopStrengths(answers, 5) : [], [answers, isVia]);
 
+  // ────────────── PDF EXPORT (master prompt: docs/ai/diagnostic-pdf-master-prompt.md) ──────────────
+  const { user } = useSupabaseAuth();
+  const [isExporting, setIsExporting] = React.useState(false);
+
+  const handleDownloadPdf = React.useCallback(async () => {
+    if (isExporting) return;
+    setIsExporting(true);
+    try {
+      const factorsForPdf = isFib
+        ? fibData.map(f => ({ key: f.factor, name: f.fullName, description: f.description, score: f.score, tips: f.tips }))
+        : isVia
+        ? viaData.map(v => ({ key: v.virtue, name: v.fullName, description: v.description, score: v.score, tips: [] as string[] }))
+        : permaData.map(p => ({ key: p.factor, name: p.fullName, description: FACTOR_DETAILS[p.factor as PermaFactor]?.description ?? '', score: p.score, tips: p.tips }));
+
+      const references = isVia
+        ? [{ author: 'Peterson, C. & Seligman, M. E. P.', year: 2004, title: 'Character Strengths and Virtues — VIA Classification' }]
+        : isFib
+        ? [{ author: 'Furtado, S.', year: 2020, title: 'Felicidade Interna Bruta adaptada (FIB-T)' }, { author: 'Centre for Bhutan Studies', year: 2012, title: 'Gross National Happiness Index' }]
+        : [{ author: 'Butler, J. & Kern, M. L.', year: 2016, title: 'The PERMA-Profiler: A brief multidimensional measure of flourishing' }, { author: 'Seligman, M. E. P.', year: 2011, title: 'Flourish: A visionary new understanding of happiness and well-being' }];
+
+      const input: DiagnosticPdfInput = {
+        user: {
+          fullName: user?.name || 'Você',
+          email: user?.email || undefined,
+          schoolId: user?.schoolId || undefined,
+          userId: user?.id || 'anon',
+        } as any,
+        avatar: {
+          name: avatar.name,
+          surveyId: avatar.surveyId,
+          surveyTitle,
+          methodology: isVia ? 'Peterson & Seligman (2004)' : isFib ? 'Furtado FIB-T (2020)' : 'Butler & Kern (2016)',
+        },
+        scores,
+        overallScore,
+        maxScore,
+        factors: factorsForPdf,
+        aiReport: aiReport || undefined,
+        references,
+        generatedAt: new Date(),
+      };
+
+      const filename = downloadDiagnosticPdf(input);
+
+      // Audit trail (fire-and-forget)
+      if (user?.id) {
+        supabase.from('audit_log').insert({
+          user_id: user.id,
+          action: 'export_diagnostic_pdf',
+          resource: avatar.surveyId,
+          metadata: {
+            filename,
+            survey_id: avatar.surveyId,
+            avatar: avatar.name,
+            overall_score: overallScore,
+            generated_at: new Date().toISOString(),
+            engine_version: 'diagnostic-pdf@1.0.0',
+          } as any,
+        }).then(() => {});
+      }
+
+      toast.success('Relatório PDF gerado com sucesso! 🌻');
+    } catch (err) {
+      console.error('[diagnostic-pdf] export failed', err);
+      toast.error('Não foi possível gerar o PDF. Tente novamente.');
+    } finally {
+      setIsExporting(false);
+    }
+  }, [isExporting, isFib, isVia, fibData, viaData, permaData, user, avatar, surveyTitle, scores, overallScore, maxScore, aiReport]);
+
   // Determine which data to use for charts
   const chartData = isFib ? fibData : isVia ? viaData : permaData;
   const maxScore = isFib ? 4 : 5;
