@@ -358,6 +358,17 @@ const DiagnosticResultsDashboard: React.FC<DiagnosticResultsDashboardProps> = ({
               <Badge variant="outline" className="gap-1 text-xp border-xp/30">
                 <Sparkles className="h-3 w-3" />+{xpReward} XP
               </Badge>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={handleDownloadPdf}
+                disabled={isExporting}
+                className="gap-1 text-xs border-primary/40 hover:bg-primary/10"
+                aria-label="Baixar relatório PDF"
+              >
+                <Download className={cn('h-3 w-3', isExporting && 'animate-pulse')} />
+                <span className="hidden sm:inline">{isExporting ? 'Gerando…' : 'Baixar PDF'}</span>
+              </Button>
               <Button variant="ghost" size="sm" onClick={onRestart} className="gap-1 text-xs">
                 <RefreshCw className="h-3 w-3" /> Refazer
               </Button>
