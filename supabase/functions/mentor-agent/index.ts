@@ -89,7 +89,8 @@ interface UserContext {
   activeGoals: Array<{ goal_type: string; current_value: number; target_value: number }>;
 }
 
-async function gatherContext(supabase: ReturnType<typeof createClient>, userId: string): Promise<UserContext> {
+// deno-lint-ignore no-explicit-any
+async function gatherContext(supabase: any, userId: string): Promise<UserContext> {
   const { data: lastCheckin } = await supabase
     .from("check_ins")
     .select("created_at, mood")
@@ -119,16 +120,16 @@ async function gatherContext(supabase: ReturnType<typeof createClient>, userId: 
     .eq("status", "active");
 
   const daysNoCheckin = lastCheckin
-    ? Math.floor((Date.now() - new Date(lastCheckin.created_at).getTime()) / 86400000)
+    ? Math.floor((Date.now() - new Date(lastCheckin.created_at as string).getTime()) / 86400000)
     : 14;
 
   return {
     userId,
     daysNoCheckin,
-    streak: stats?.streak ?? 0,
-    riskTier: risk?.risk_tier ?? "low",
-    recentMood: lastCheckin?.mood ?? null,
-    activeGoals: goals ?? [],
+    streak: (stats?.streak as number) ?? 0,
+    riskTier: (risk?.risk_tier as string) ?? "low",
+    recentMood: (lastCheckin?.mood as number | undefined) ?? null,
+    activeGoals: (goals ?? []) as UserContext["activeGoals"],
   };
 }
 
