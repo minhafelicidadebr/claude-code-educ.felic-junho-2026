@@ -10,6 +10,7 @@ import {
   ArrowLeft, RefreshCw, Sparkles, Award, TrendingUp, TrendingDown,
   BarChart3, Activity, Info, Star, Brain, BookOpen, Shield, Heart,
   Target, Zap, Sun, Trophy, Download, ChevronRight, School,
+  Lightbulb, Compass, MessageCircleHeart,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
