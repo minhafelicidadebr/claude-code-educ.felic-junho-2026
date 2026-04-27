@@ -45,7 +45,7 @@ export const DiagnosticHero: React.FC<DiagnosticHeroProps> = ({
       <div className="relative z-10 grid grid-cols-1 lg:grid-cols-[1.4fr_1fr] gap-6 p-6 md:p-10">
         {/* Editorial side */}
         <motion.div
-          initial={safeAnimate(reduced, { opacity: 0, y: 12 })}
+          initial={reduced ? false : { opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={safeTransition(reduced, { duration: 0.5 })}
         >
