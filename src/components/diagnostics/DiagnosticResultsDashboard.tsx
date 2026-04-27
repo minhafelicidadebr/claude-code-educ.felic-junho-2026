@@ -25,6 +25,10 @@ import {
 import { FIB_FACTOR_DETAILS, FIB_FACTOR_COLORS, getFibInterpretation, type FibFactor } from '@/lib/fib-escolar-data';
 import { VIA_VIRTUES, VIA_QUESTIONS, getTopStrengths, VIA_REFERENCES } from '@/lib/via-data';
 import type { DiagnosticAvatar } from './DiagnosticChatbot';
+import { downloadDiagnosticPdf, type DiagnosticPdfInput } from '@/lib/diagnosticPdfGenerator';
+import { useSupabaseAuth } from '@/hooks/useAuth';
+import { supabase } from '@/integrations/supabase/client';
+import { toast } from 'sonner';
 
 // ============================================
 // TYPES
