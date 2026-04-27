@@ -134,12 +134,13 @@ async function gatherContext(supabase: any, userId: string): Promise<UserContext
 }
 
 async function executeAction(
-  supabase: ReturnType<typeof createClient>,
+  // deno-lint-ignore no-explicit-any
+  supabase: any,
   userId: string,
   toolName: string,
   args: Record<string, unknown>,
   reasoning: string,
-) {
+): Promise<string | undefined> {
   // 1) Persist agent_actions log
   const { data: action } = await supabase
     .from("agent_actions")
@@ -169,7 +170,6 @@ async function executeAction(
       break;
     }
     case "notify_mentor": {
-      // Find school mentors
       const { data: profile } = await supabase
         .from("profiles")
         .select("school_id")
@@ -184,7 +184,7 @@ async function executeAction(
           .limit(5);
         if (mentors) {
           await supabase.from("notifications").insert(
-            mentors.map((m) => ({
+            mentors.map((m: { user_id: string }) => ({
               user_id: m.user_id,
               type: "WARNING",
               title: "Acompanhamento sugerido",
@@ -198,7 +198,7 @@ async function executeAction(
     }
   }
 
-  return action?.id;
+  return action?.id as string | undefined;
 }
 
 Deno.serve(async (req) => {
