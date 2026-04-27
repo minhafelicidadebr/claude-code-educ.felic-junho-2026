@@ -88,7 +88,7 @@ export const DiagnosticHero: React.FC<DiagnosticHeroProps> = ({
 
         {/* Data side: progress orb */}
         <motion.div
-          initial={safeAnimate(reduced, { opacity: 0, scale: 0.95 })}
+          initial={reduced ? false : { opacity: 0, scale: 0.95 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={safeTransition(reduced, { duration: 0.5, delay: 0.1 })}
           className="flex flex-col items-center justify-center"
