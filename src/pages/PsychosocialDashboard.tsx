@@ -1119,8 +1119,24 @@ export const PsychosocialDashboard = () => {
                  )
                }
              />
-           </TabsContent>
-         </Tabs>
+          </TabsContent>
+
+          <TabsContent value="chatbot" className="space-y-3">
+            <Card className="border-primary/20 bg-gradient-to-br from-primary/[0.03] to-accent/[0.03]">
+              <CardHeader className="pb-2">
+                <CardTitle className="flex items-center gap-2 text-base">
+                  <Sparkles className="h-4 w-4 text-primary" />
+                  FIBia · Conselheira de Gestão Psicossocial
+                </CardTitle>
+                <CardDescription>
+                  Conversa ancorada em <strong>COPSOQ II Manual PT</strong> e no <strong>Guia MTE NR-1 (GRO 2026)</strong>.
+                  A narrativa é adaptada à sua <strong>{lensByRole.label.toLowerCase()}</strong>.
+                </CardDescription>
+              </CardHeader>
+            </Card>
+            <PsychosocialChatbot />
+          </TabsContent>
+        </Tabs>
  
        {/* Scientific Footer */}
        <Card className="border-border bg-muted/50">
