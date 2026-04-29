@@ -38,26 +38,63 @@ export type SignUpFormData = z.infer<typeof signUpSchema>;
 
 // Error message mapping for Supabase auth errors
 export const getAuthErrorMessage = (error: Error): string => {
-  const message = error.message.toLowerCase();
-  
+  const raw = error.message || '';
+  const message = raw.toLowerCase();
+  // Sempre logar o erro original para diagnóstico (visível no console)
+  // Sem isso, o usuário ficava preso em "Ocorreu um erro" sem pista nenhuma.
+  // eslint-disable-next-line no-console
+  console.warn('[Auth] erro original:', raw, error);
+
   if (message.includes('invalid login credentials') || message.includes('invalid_credentials')) {
     return 'Email ou senha incorretos. Verifique seus dados e tente novamente.';
   }
-  if (message.includes('user already registered') || message.includes('already_registered')) {
+  if (message.includes('user already registered') || message.includes('already_registered') || message.includes('already exists')) {
     return 'Este email já está cadastrado. Tente fazer login ou use outro email.';
   }
   if (message.includes('email not confirmed')) {
     return 'Email ainda não confirmado. Verifique sua caixa de entrada.';
   }
-  if (message.includes('too many requests') || message.includes('rate_limit')) {
+  if (message.includes('too many requests') || message.includes('rate_limit') || message.includes('over_email_send_rate_limit')) {
     return 'Muitas tentativas. Aguarde alguns minutos e tente novamente.';
   }
-  if (message.includes('network') || message.includes('fetch')) {
+  if (message.includes('network') || message.includes('fetch') || message.includes('failed to fetch')) {
     return 'Erro de conexão. Verifique sua internet e tente novamente.';
   }
-  if (message.includes('weak password')) {
-    return 'Senha muito fraca. Use uma combinação mais forte.';
+  // 🔐 Senha vazada (HIBP / pwned)
+  if (
+    message.includes('pwned') ||
+    message.includes('compromised') ||
+    message.includes('has appeared in a data breach') ||
+    message.includes('leaked')
+  ) {
+    return 'Esta senha já vazou em incidentes públicos de segurança. Por sua proteção, escolha outra senha — combine letras, números e símbolos únicos.';
   }
-  
+  // 🔐 Política de força de senha do Supabase
+  if (
+    message.includes('weak password') ||
+    message.includes('weak_password') ||
+    message.includes('password should be') ||
+    message.includes('password is too short') ||
+    message.includes('password must be')
+  ) {
+    return 'Senha muito fraca para os padrões de segurança. Use no mínimo 8 caracteres com letras maiúsculas, minúsculas, números e um símbolo.';
+  }
+  // Email inválido (422)
+  if (message.includes('email_address_invalid') || message.includes('invalid format') || message.includes('invalid email')) {
+    return 'Formato de email inválido. Confirme o endereço (ex.: nome@dominio.com).';
+  }
+  // Signup desabilitado
+  if (message.includes('signup is disabled') || message.includes('signup_disabled')) {
+    return 'Cadastros estão temporariamente desabilitados. Tente novamente em instantes.';
+  }
+  // Trigger / database error no signup
+  if (message.includes('database error') || message.includes('unexpected_failure') || message.includes('500')) {
+    return 'Erro ao criar seu perfil. Tente novamente — se persistir, contate o suporte.';
+  }
+
+  // Fallback — exibe a mensagem original truncada para dar pista ao usuário
+  if (raw && raw.length < 140) {
+    return `Não foi possível concluir: ${raw}`;
+  }
   return 'Ocorreu um erro. Tente novamente mais tarde.';
 };
