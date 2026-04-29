@@ -13,6 +13,7 @@ import {
   NR1_MOTORS, TRANSPARENCY_NOTE, JOURNEY_ACTORS, JOURNEY_PHASES,
   NR1_FUNDAMENTATION, type NR1Motor, type JourneyPhase,
 } from '@/lib/nr1-compliance-data';
+import { PsychosocialChatbot } from '@/components/diagnostics/PsychosocialChatbot';
 
 const Icon = ({ name, className }: { name: string; className?: string }) => {
   const C = (LucideIcons as any)[name];
@@ -461,7 +462,7 @@ const NR1Compliance = () => {
         <QuickStats />
 
         <Tabs value={activeTab} onValueChange={setActiveTab}>
-          <TabsList className="bg-secondary/50 border border-border">
+          <TabsList className="bg-secondary/50 border border-border flex-wrap h-auto gap-1">
             <TabsTrigger value="overview" className="text-xs">
               <LucideIcons.Shield className="h-3.5 w-3.5 mr-1.5" />
               5 Motores
@@ -477,6 +478,10 @@ const NR1Compliance = () => {
             <TabsTrigger value="readiness" className="text-xs">
               <LucideIcons.ClipboardCheck className="h-3.5 w-3.5 mr-1.5" />
               Prontidão
+            </TabsTrigger>
+            <TabsTrigger value="fibia" className="text-xs">
+              <LucideIcons.Sparkles className="h-3.5 w-3.5 mr-1.5" />
+              FIBia
             </TabsTrigger>
           </TabsList>
 
