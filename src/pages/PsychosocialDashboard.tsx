@@ -849,30 +849,118 @@ export const PsychosocialDashboard = () => {
      );
    }
  
-   if (!data || data.totalResponses === 0) {
-     return (
-       <div className="space-y-6 animate-fade-in">
-         <div>
-           <h1 className="text-2xl font-bold text-foreground font-display">
-             Dashboard de Gestão Psicossocial
-           </h1>
-           <p className="text-muted-foreground">
-             Visão agregada dos riscos psicossociais COPSOQ III
-           </p>
-         </div>
-         <Card className="border-border">
-           <CardContent className="flex flex-col items-center justify-center py-16">
-             <BarChart3 className="h-16 w-16 text-muted-foreground mb-4" />
-             <h3 className="text-lg font-bold text-foreground mb-2">Nenhum Dado Disponível</h3>
-             <p className="text-muted-foreground text-center max-w-md">
-               Ainda não há avaliações COPSOQ III realizadas.
-               Os dados aparecerão aqui conforme os colaboradores completarem o questionário.
-             </p>
-           </CardContent>
-         </Card>
-       </div>
-     );
-   }
+    if (!data || data.totalResponses === 0) {
+      // Lente do papel também no estado vazio
+      const emptyLens = (() => {
+        switch (user?.role) {
+          case Role.ADMIN_REDE: return { label: 'Lente CEO / Rede', Icon: Crown, badge: 'bg-amber-500/15 text-amber-600 border-amber-500/30' };
+          case Role.GESTOR_ESCOLAR: return { label: 'Lente Gestor RH / SST', Icon: Briefcase, badge: 'bg-cyan-500/15 text-cyan-600 border-cyan-500/30' };
+          case Role.PROFESSOR_MENTOR: return { label: 'Lente Líder de Equipe', Icon: UserCog, badge: 'bg-violet-500/15 text-violet-600 border-violet-500/30' };
+          default: return { label: 'Lente Trabalhador', Icon: HardHat, badge: 'bg-emerald-500/15 text-emerald-600 border-emerald-500/30' };
+        }
+      })();
+      const EmptyLensIcon = emptyLens.Icon;
+
+      return (
+        <div className="space-y-6 animate-fade-in pb-20 md:pb-0">
+          {/* Header premium mesmo sem dados */}
+          <div className="rounded-2xl border border-border bg-gradient-to-br from-primary/[0.04] via-background to-accent/[0.04] p-5 md:p-6 shadow-sm">
+            <div className="flex flex-col xl:flex-row xl:items-start xl:justify-between gap-4">
+              <div className="flex items-start gap-3 min-w-0">
+                <div className="h-11 w-11 rounded-xl bg-gradient-to-br from-primary to-accent grid place-items-center text-white shadow-md flex-shrink-0">
+                  <ShieldCheck className="h-5 w-5" />
+                </div>
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h1 className="text-xl md:text-2xl font-bold text-foreground font-display">
+                      Relatório de Gestão Psicossocial
+                    </h1>
+                    <Badge className="bg-primary/15 text-primary border-primary/30 gap-1">
+                      <Sparkles className="h-3 w-3" /> COPSOQ II + NR-1
+                    </Badge>
+                  </div>
+                  <p className="text-sm text-muted-foreground mt-0.5">
+                    Visão agregada com base científica (COPSOQ II / Manual PT) e legal (Guia MTE NR-1 GRO 2026).
+                  </p>
+                  <div className={`mt-3 inline-flex items-center gap-2 px-3 py-1.5 rounded-full border ${emptyLens.badge}`}>
+                    <EmptyLensIcon className="h-3.5 w-3.5" />
+                    <span className="text-xs font-semibold">{emptyLens.label}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* CTAs visíveis MESMO sem dados */}
+            <div className="mt-5 grid sm:grid-cols-2 gap-3">
+              <Link
+                to="/nr1-compliance"
+                className="group flex items-center justify-between gap-3 rounded-xl border border-primary/30 bg-primary/5 hover:bg-primary/10 transition-colors p-3"
+              >
+                <div className="flex items-center gap-3 min-w-0">
+                  <div className="h-9 w-9 rounded-lg bg-primary/15 grid place-items-center text-primary flex-shrink-0">
+                    <ShieldCheck className="h-4 w-4" />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-sm font-semibold text-foreground truncate">NR-1 · Riscos Psicossociais</p>
+                    <p className="text-xs text-muted-foreground truncate">Inventário, plano de ação e PGR — Capítulo 1.5</p>
+                  </div>
+                </div>
+                <ExternalLink className="h-4 w-4 text-muted-foreground group-hover:text-primary transition-colors" />
+              </Link>
+              <Link
+                to="/diagnosticos"
+                className="group flex items-center justify-between gap-3 rounded-xl border border-accent/30 bg-gradient-to-r from-accent/10 to-primary/10 hover:from-accent/15 hover:to-primary/15 transition-colors p-3"
+              >
+                <div className="flex items-center gap-3 min-w-0">
+                  <div className="h-9 w-9 rounded-lg bg-accent/20 grid place-items-center text-accent flex-shrink-0">
+                    <PlayCircle className="h-4 w-4" />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-sm font-semibold text-foreground truncate">Demo · Framework completo</p>
+                    <p className="text-xs text-muted-foreground truncate">Aplicar COPSOQ II e ativar o ciclo Mensurar→Governar</p>
+                  </div>
+                </div>
+                <ExternalLink className="h-4 w-4 text-muted-foreground group-hover:text-accent transition-colors" />
+              </Link>
+            </div>
+          </div>
+
+          {/* Empty state ilustrativo */}
+          <Card className="border-border">
+            <CardContent className="flex flex-col items-center justify-center py-12 text-center">
+              <BarChart3 className="h-14 w-14 text-muted-foreground mb-4" />
+              <h3 className="text-lg font-bold text-foreground mb-2">Nenhum Dado Disponível Ainda</h3>
+              <p className="text-muted-foreground max-w-md mb-4">
+                Aplique o <strong>COPSOQ II</strong> com sua equipe para liberar o dashboard agregado de riscos psicossociais.
+                Enquanto isso, explore o framework e converse com a <strong>FIBia</strong> abaixo.
+              </p>
+              <div className="flex flex-wrap gap-2 justify-center">
+                <Button asChild className="bg-gradient-to-r from-primary to-accent hover:opacity-90">
+                  <Link to="/diagnosticos"><PlayCircle className="h-4 w-4 mr-2" />Aplicar COPSOQ II</Link>
+                </Button>
+                <Button asChild variant="outline">
+                  <Link to="/nr1-compliance"><ShieldCheck className="h-4 w-4 mr-2" />Ver Framework NR-1</Link>
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Chatbot FIBia disponível mesmo sem dados */}
+          <Card className="border-primary/20 bg-gradient-to-br from-primary/[0.03] to-accent/[0.03]">
+            <CardHeader className="pb-2">
+              <CardTitle className="flex items-center gap-2 text-base">
+                <Sparkles className="h-4 w-4 text-primary" />
+                FIBia · Conselheira de Gestão Psicossocial
+              </CardTitle>
+              <CardDescription>
+                Conversa ancorada em <strong>COPSOQ II Manual PT</strong> e no <strong>Guia MTE NR-1 (GRO 2026)</strong>.
+              </CardDescription>
+            </CardHeader>
+          </Card>
+          <PsychosocialChatbot />
+        </div>
+      );
+    }
  
   // ============================================
   // LENTE POR PAPEL — adapta narrativa do header
