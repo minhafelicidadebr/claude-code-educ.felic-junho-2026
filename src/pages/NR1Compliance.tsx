@@ -563,6 +563,28 @@ const NR1Compliance = () => {
               </Card>
             </div>
           </TabsContent>
+
+          <TabsContent value="fibia" className="mt-4 space-y-3">
+            <Card className="bg-gradient-to-br from-primary/[0.04] via-card to-accent/[0.04] border-primary/20">
+              <CardContent className="p-5">
+                <div className="flex items-start gap-3">
+                  <div className="h-10 w-10 rounded-xl bg-gradient-to-br from-primary to-accent grid place-items-center text-white shadow-md flex-shrink-0">
+                    <LucideIcons.Sparkles className="h-5 w-5" />
+                  </div>
+                  <div>
+                    <h3 className="text-sm font-bold text-foreground mb-1">
+                      FIBia · Conselheira NR-1 / GRO / PGR
+                    </h3>
+                    <p className="text-xs text-muted-foreground leading-relaxed">
+                      Conversa ancorada nos documentos da RAG: <strong>Manual COPSOQ II (Portugal)</strong> + <strong>Guia MTE NR-1 (GRO 2026)</strong>.
+                      Tire dúvidas sobre os 5 motores, planos de ação e estruturação do PGR.
+                    </p>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+            <PsychosocialChatbot />
+          </TabsContent>
         </Tabs>
 
         <MotorDetailModal motor={selectedMotor} open={!!selectedMotor} onClose={() => setSelectedMotor(null)} />
