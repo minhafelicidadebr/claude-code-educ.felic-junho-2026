@@ -8,8 +8,12 @@ export const emailSchema = z
 export const passwordSchema = z
   .string()
   .min(1, 'Senha é obrigatória')
-  .min(6, 'Senha deve ter pelo menos 6 caracteres')
-  .max(72, 'Senha deve ter no máximo 72 caracteres');
+  .min(8, 'A senha precisa ter pelo menos 8 caracteres')
+  .max(72, 'Senha deve ter no máximo 72 caracteres')
+  .regex(/[A-Z]/, 'Inclua pelo menos uma letra maiúscula')
+  .regex(/[a-z]/, 'Inclua pelo menos uma letra minúscula')
+  .regex(/[0-9]/, 'Inclua pelo menos um número')
+  .regex(/[^A-Za-z0-9]/, 'Inclua pelo menos um símbolo (ex.: !@#$%)');
 
 export const nameSchema = z
   .string()
