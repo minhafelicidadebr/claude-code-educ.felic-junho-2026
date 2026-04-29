@@ -13,6 +13,7 @@ import {
   NR1_MOTORS, TRANSPARENCY_NOTE, JOURNEY_ACTORS, JOURNEY_PHASES,
   NR1_FUNDAMENTATION, type NR1Motor, type JourneyPhase,
 } from '@/lib/nr1-compliance-data';
+import { PsychosocialChatbot } from '@/components/diagnostics/PsychosocialChatbot';
 
 const Icon = ({ name, className }: { name: string; className?: string }) => {
   const C = (LucideIcons as any)[name];
@@ -362,7 +363,7 @@ const JourneyPhaseAccordion = () => (
 // ── Compliance Badges ──
 const ComplianceBadges = () => {
   const badges = [
-    { name: 'Identificador', desc: 'Complete o COPSOQ III', icon: 'Radar', rarity: 'COMMON', color: 'text-amber-400', earned: true },
+    { name: 'Identificador', desc: 'Complete o COPSOQ II', icon: 'Radar', rarity: 'COMMON', color: 'text-amber-400', earned: true },
     { name: 'Analista', desc: 'Analise 5+ dimensões', icon: 'BarChart3', rarity: 'RARE', color: 'text-sky-400', earned: true },
     { name: 'Transformador', desc: 'Implemente 3+ intervenções', icon: 'Zap', rarity: 'RARE', color: 'text-emerald-400', earned: false },
     { name: 'Educador', desc: 'Complete 3+ trilhas', icon: 'GraduationCap', rarity: 'EPIC', color: 'text-violet-400', earned: false },
@@ -406,7 +407,7 @@ const ComplianceBadges = () => {
 // ── Checklist de Prontidão ──
 const ReadinessChecklist = () => {
   const items = [
-    { label: 'COPSOQ III aplicado', done: true },
+    { label: 'COPSOQ II aplicado', done: true },
     { label: 'Bandas de risco classificadas', done: true },
     { label: 'Backlog de intervenções criado', done: true },
     { label: 'Responsáveis designados', done: false },
@@ -461,7 +462,7 @@ const NR1Compliance = () => {
         <QuickStats />
 
         <Tabs value={activeTab} onValueChange={setActiveTab}>
-          <TabsList className="bg-secondary/50 border border-border">
+          <TabsList className="bg-secondary/50 border border-border flex-wrap h-auto gap-1">
             <TabsTrigger value="overview" className="text-xs">
               <LucideIcons.Shield className="h-3.5 w-3.5 mr-1.5" />
               5 Motores
@@ -477,6 +478,10 @@ const NR1Compliance = () => {
             <TabsTrigger value="readiness" className="text-xs">
               <LucideIcons.ClipboardCheck className="h-3.5 w-3.5 mr-1.5" />
               Prontidão
+            </TabsTrigger>
+            <TabsTrigger value="fibia" className="text-xs">
+              <LucideIcons.Sparkles className="h-3.5 w-3.5 mr-1.5" />
+              FIBia
             </TabsTrigger>
           </TabsList>
 
@@ -557,6 +562,28 @@ const NR1Compliance = () => {
                 </CardContent>
               </Card>
             </div>
+          </TabsContent>
+
+          <TabsContent value="fibia" className="mt-4 space-y-3">
+            <Card className="bg-gradient-to-br from-primary/[0.04] via-card to-accent/[0.04] border-primary/20">
+              <CardContent className="p-5">
+                <div className="flex items-start gap-3">
+                  <div className="h-10 w-10 rounded-xl bg-gradient-to-br from-primary to-accent grid place-items-center text-white shadow-md flex-shrink-0">
+                    <LucideIcons.Sparkles className="h-5 w-5" />
+                  </div>
+                  <div>
+                    <h3 className="text-sm font-bold text-foreground mb-1">
+                      FIBia · Conselheira NR-1 / GRO / PGR
+                    </h3>
+                    <p className="text-xs text-muted-foreground leading-relaxed">
+                      Conversa ancorada nos documentos da RAG: <strong>Manual COPSOQ II (Portugal)</strong> + <strong>Guia MTE NR-1 (GRO 2026)</strong>.
+                      Tire dúvidas sobre os 5 motores, planos de ação e estruturação do PGR.
+                    </p>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+            <PsychosocialChatbot />
           </TabsContent>
         </Tabs>
 
