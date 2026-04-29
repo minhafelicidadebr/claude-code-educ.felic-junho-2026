@@ -874,70 +874,145 @@ export const PsychosocialDashboard = () => {
      );
    }
  
-   return (
-     <div className="space-y-6 animate-fade-in pb-20 md:pb-0">
-       {/* Header */}
-       <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-         <div>
-           <h1 className="text-2xl font-bold text-foreground font-display">
-             Dashboard de Gestão Psicossocial
-           </h1>
-           <p className="text-muted-foreground">
-             Visão agregada dos riscos psicossociais COPSOQ III
-           </p>
-         </div>
-         <div className="flex items-center gap-2">
-           <Select value={schoolFilter} onValueChange={setSchoolFilter}>
-             <SelectTrigger className="w-40">
-               <Building2 className="h-4 w-4 mr-2" />
-               <SelectValue placeholder="Escola" />
-             </SelectTrigger>
-             <SelectContent>
-               <SelectItem value="all">Todas Escolas</SelectItem>
-               {data.schools?.map((school: string) => (
-                 <SelectItem key={school} value={school}>
-                   {school}
-                 </SelectItem>
-               ))}
-             </SelectContent>
-           </Select>
-           <Select value={classFilter} onValueChange={setClassFilter}>
-             <SelectTrigger className="w-40">
-               <Users className="h-4 w-4 mr-2" />
-               <SelectValue placeholder="Turma" />
-             </SelectTrigger>
-             <SelectContent>
-               <SelectItem value="all">Todas Turmas</SelectItem>
-               {data.classes?.map((cls: string) => (
-                 <SelectItem key={cls} value={cls}>
-                   {cls}
-                 </SelectItem>
-               ))}
-             </SelectContent>
-           </Select>
-            <Button variant="outline" size="icon" onClick={() => refetch()}>
+  // ============================================
+  // LENTE POR PAPEL — adapta narrativa do header
+  // ============================================
+  type Lens = {
+    key: 'ceo' | 'gestor' | 'lider' | 'trabalhador';
+    label: string;
+    sublabel: string;
+    icon: typeof Crown;
+    badgeClass: string;
+  };
+  const lensByRole: Lens = (() => {
+    switch (user?.role) {
+      case Role.ADMIN_REDE:
+        return { key: 'ceo', label: 'Lente CEO / Rede', sublabel: 'Visão estratégica de toda a operação e PGR consolidado.', icon: Crown, badgeClass: 'bg-amber-500/15 text-amber-600 border-amber-500/30' };
+      case Role.GESTOR_ESCOLAR:
+        return { key: 'gestor', label: 'Lente Gestor RH / SST', sublabel: 'Decisões táticas, plano de ação e conformidade NR-1.', icon: Briefcase, badgeClass: 'bg-cyan-500/15 text-cyan-600 border-cyan-500/30' };
+      case Role.PROFESSOR_MENTOR:
+        return { key: 'lider', label: 'Lente Líder de Equipe', sublabel: 'Cuidado com a equipe direta, escuta e clima do dia a dia.', icon: UserCog, badgeClass: 'bg-violet-500/15 text-violet-600 border-violet-500/30' };
+      default:
+        return { key: 'trabalhador', label: 'Lente Trabalhador', sublabel: 'Recursos pessoais e canais de apoio disponíveis.', icon: HardHat, badgeClass: 'bg-emerald-500/15 text-emerald-600 border-emerald-500/30' };
+    }
+  })();
+  const LensIcon = lensByRole.icon;
+
+  return (
+    <div className="space-y-6 animate-fade-in pb-20 md:pb-0">
+      {/* ===== HEADER PREMIUM — Relatório de Gestão Psicossocial ===== */}
+      <div className="rounded-2xl border border-border bg-gradient-to-br from-primary/[0.04] via-background to-accent/[0.04] p-5 md:p-6 shadow-sm">
+        <div className="flex flex-col xl:flex-row xl:items-start xl:justify-between gap-4">
+          <div className="flex items-start gap-3 min-w-0">
+            <div className="h-11 w-11 rounded-xl bg-gradient-to-br from-primary to-accent grid place-items-center text-white shadow-md flex-shrink-0">
+              <ShieldCheck className="h-5 w-5" />
+            </div>
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <h1 className="text-xl md:text-2xl font-bold text-foreground font-display truncate">
+                  Relatório de Gestão Psicossocial
+                </h1>
+                <Badge className="bg-primary/15 text-primary border-primary/30 gap-1">
+                  <Sparkles className="h-3 w-3" /> COPSOQ II + NR-1
+                </Badge>
+              </div>
+              <p className="text-sm text-muted-foreground mt-0.5">
+                Visão agregada com base científica (COPSOQ II / Manual PT) e legal (Guia MTE NR-1 GRO 2026).
+              </p>
+              {/* Lente do papel */}
+              <div className={`mt-3 inline-flex items-center gap-2 px-3 py-1.5 rounded-full border ${lensByRole.badgeClass}`}>
+                <LensIcon className="h-3.5 w-3.5" />
+                <span className="text-xs font-semibold">{lensByRole.label}</span>
+                <span className="text-xs opacity-80 hidden sm:inline">· {lensByRole.sublabel}</span>
+              </div>
+            </div>
+          </div>
+
+          {/* Ações */}
+          <div className="flex flex-wrap items-center gap-2">
+            <Select value={schoolFilter} onValueChange={setSchoolFilter}>
+              <SelectTrigger className="w-36 md:w-40">
+                <Building2 className="h-4 w-4 mr-2" />
+                <SelectValue placeholder="Escola" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">Todas Escolas</SelectItem>
+                {data.schools?.map((school: string) => (
+                  <SelectItem key={school} value={school}>{school}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            <Select value={classFilter} onValueChange={setClassFilter}>
+              <SelectTrigger className="w-36 md:w-40">
+                <Users className="h-4 w-4 mr-2" />
+                <SelectValue placeholder="Turma" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">Todas Turmas</SelectItem>
+                {data.classes?.map((cls: string) => (
+                  <SelectItem key={cls} value={cls}>{cls}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            <Button variant="outline" size="icon" onClick={() => refetch()} aria-label="Atualizar">
               <RefreshCw className="h-4 w-4" />
             </Button>
-            <Button 
-              onClick={handleExportPDF} 
+            <Button
+              onClick={handleExportPDF}
               disabled={isExporting}
               className="bg-gradient-to-r from-primary to-accent hover:opacity-90"
             >
               {isExporting ? (
-                <>
-                  <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                  Gerando...
-                </>
+                <><Loader2 className="h-4 w-4 mr-2 animate-spin" /> Gerando...</>
               ) : (
-                <>
-                  <FileDown className="h-4 w-4 mr-2" />
-                  Exportar PDF
-                </>
+                <><FileDown className="h-4 w-4 mr-2" /> Exportar PDF</>
               )}
             </Button>
           </div>
         </div>
- 
+
+        {/* CTA — Demo do Framework completo + atalho NR-1 */}
+        <div className="mt-5 grid sm:grid-cols-2 gap-3">
+          <Link
+            to="/nr1-compliance"
+            className="group flex items-center justify-between gap-3 rounded-xl border border-primary/30 bg-primary/5 hover:bg-primary/10 transition-colors p-3"
+          >
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="h-9 w-9 rounded-lg bg-primary/15 grid place-items-center text-primary flex-shrink-0">
+                <ShieldCheck className="h-4 w-4" />
+              </div>
+              <div className="min-w-0">
+                <p className="text-sm font-semibold text-foreground truncate">NR-1 · Riscos Psicossociais</p>
+                <p className="text-xs text-muted-foreground truncate">Inventário, plano de ação e PGR — Capítulo 1.5</p>
+              </div>
+            </div>
+            <ExternalLink className="h-4 w-4 text-muted-foreground group-hover:text-primary transition-colors" />
+          </Link>
+          <a
+            href="https://docs.lovable.dev/"
+            target="_blank"
+            rel="noreferrer"
+            className="group flex items-center justify-between gap-3 rounded-xl border border-accent/30 bg-gradient-to-r from-accent/10 to-primary/10 hover:from-accent/15 hover:to-primary/15 transition-colors p-3"
+            onClick={(e) => {
+              // Atalho interno: rolar para a aba "Conversar com FIBia" se existir
+              const el = document.querySelector('[data-tab="chatbot"]') as HTMLElement | null;
+              if (el) { e.preventDefault(); el.click(); el.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+            }}
+          >
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="h-9 w-9 rounded-lg bg-accent/20 grid place-items-center text-accent flex-shrink-0">
+                <PlayCircle className="h-4 w-4" />
+              </div>
+              <div className="min-w-0">
+                <p className="text-sm font-semibold text-foreground truncate">Demo · Framework completo</p>
+                <p className="text-xs text-muted-foreground truncate">Conheça o fluxo COPSOQ II → PGR com a FIBia</p>
+              </div>
+            </div>
+            <ExternalLink className="h-4 w-4 text-muted-foreground group-hover:text-accent transition-colors" />
+          </a>
+        </div>
+      </div>
+
        {/* Key Metrics */}
        <KeyMetricsGrid
          totalResponses={data.totalResponses}
