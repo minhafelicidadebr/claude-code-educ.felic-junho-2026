@@ -1026,15 +1026,18 @@ export const PsychosocialDashboard = () => {
  
        {/* Tabs for different views */}
        <Tabs defaultValue="overview" className="space-y-6">
-         <TabsList className="bg-muted">
-           <TabsTrigger value="overview">Visão Geral</TabsTrigger>
-           <TabsTrigger value="factors">Por Fator</TabsTrigger>
-           <TabsTrigger value="groups">Por Grupo</TabsTrigger>
+        <TabsList className="bg-muted flex-wrap h-auto gap-1">
+          <TabsTrigger value="overview">Visão Geral</TabsTrigger>
+          <TabsTrigger value="factors">Por Fator</TabsTrigger>
+          <TabsTrigger value="groups">Por Grupo</TabsTrigger>
           <TabsTrigger value="actions">Recomendações</TabsTrigger>
-            <TabsTrigger value="risk-bands">Semáforo de Risco</TabsTrigger>
-            <TabsTrigger value="ili-backlog">Backlog ILI</TabsTrigger>
-            <TabsTrigger value="matrix">Matriz COPSOQ × Playbook</TabsTrigger>
-          </TabsList>
+          <TabsTrigger value="risk-bands">Semáforo de Risco</TabsTrigger>
+          <TabsTrigger value="ili-backlog">Backlog ILI</TabsTrigger>
+          <TabsTrigger value="matrix">Matriz COPSOQ × Playbook</TabsTrigger>
+          <TabsTrigger value="chatbot" data-tab="chatbot" className="gap-1.5">
+            <MessageCircle className="h-3.5 w-3.5" /> Conversar com FIBia
+          </TabsTrigger>
+        </TabsList>
  
          <TabsContent value="overview" className="space-y-6">
            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
