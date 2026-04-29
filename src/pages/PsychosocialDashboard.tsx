@@ -816,22 +816,22 @@ export const PsychosocialDashboard = () => {
      );
    }
  
-   if (isLoading) {
-     return (
-       <div className="space-y-6 animate-fade-in">
-         <Skeleton className="h-10 w-64" />
-         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-           {[1, 2, 3, 4].map(i => (
-             <Skeleton key={i} className="h-24" />
-           ))}
-         </div>
-         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-           <Skeleton className="h-96" />
-           <Skeleton className="h-96" />
-         </div>
-       </div>
-     );
-   }
+    if (isLoading) {
+      return (
+        <div className="space-y-6 animate-fade-in">
+          <div><Skeleton className="h-10 w-64" /></div>
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+            {[1, 2, 3, 4].map(i => (
+              <div key={i}><Skeleton className="h-24 w-full" /></div>
+            ))}
+          </div>
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div><Skeleton className="h-96 w-full" /></div>
+            <div><Skeleton className="h-96 w-full" /></div>
+          </div>
+        </div>
+      );
+    }
  
    if (error) {
      return (
