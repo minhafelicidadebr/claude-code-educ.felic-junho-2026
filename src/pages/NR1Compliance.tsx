@@ -362,7 +362,7 @@ const JourneyPhaseAccordion = () => (
 // ── Compliance Badges ──
 const ComplianceBadges = () => {
   const badges = [
-    { name: 'Identificador', desc: 'Complete o COPSOQ III', icon: 'Radar', rarity: 'COMMON', color: 'text-amber-400', earned: true },
+    { name: 'Identificador', desc: 'Complete o COPSOQ II', icon: 'Radar', rarity: 'COMMON', color: 'text-amber-400', earned: true },
     { name: 'Analista', desc: 'Analise 5+ dimensões', icon: 'BarChart3', rarity: 'RARE', color: 'text-sky-400', earned: true },
     { name: 'Transformador', desc: 'Implemente 3+ intervenções', icon: 'Zap', rarity: 'RARE', color: 'text-emerald-400', earned: false },
     { name: 'Educador', desc: 'Complete 3+ trilhas', icon: 'GraduationCap', rarity: 'EPIC', color: 'text-violet-400', earned: false },
@@ -406,7 +406,7 @@ const ComplianceBadges = () => {
 // ── Checklist de Prontidão ──
 const ReadinessChecklist = () => {
   const items = [
-    { label: 'COPSOQ III aplicado', done: true },
+    { label: 'COPSOQ II aplicado', done: true },
     { label: 'Bandas de risco classificadas', done: true },
     { label: 'Backlog de intervenções criado', done: true },
     { label: 'Responsáveis designados', done: false },

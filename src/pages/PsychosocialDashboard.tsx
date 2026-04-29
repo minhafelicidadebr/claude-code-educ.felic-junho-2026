@@ -376,7 +376,7 @@ import { ShieldCheck, Sparkles, Briefcase, UserCog, Crown, HardHat, PlayCircle, 
            Perfil de Risco Psicossocial
          </CardTitle>
          <CardDescription>
-           Média de risco por fator COPSOQ III
+           Média de risco por fator COPSOQ II
          </CardDescription>
        </CardHeader>
        <CardContent>
@@ -1230,8 +1230,8 @@ export const PsychosocialDashboard = () => {
        <Card className="border-border bg-muted/50">
          <CardContent className="p-4">
            <p className="text-xs text-muted-foreground text-center">
-             <strong>Base Científica:</strong> COPSOQ III validado para empresas brasileiras (Bounassar, 2024).
-             Estrutura de 7 fatores com Alpha de Cronbach de .725 a .941.
+             <strong>Base Científica:</strong> COPSOQ II — Versão Portuguesa (Silva et al., 2011) e Guia MTE NR-1 GRO 2026.
+             Estrutura validada com Alpha de Cronbach robusto por subescala.
              Reconhecido pela OMS, OIT e EU-OSHA como exemplo de boas práticas.
            </p>
          </CardContent>
