@@ -74,6 +74,9 @@ import { ptBR } from 'date-fns/locale';
 import { CopsoqRiskBands } from '@/components/diagnostics/CopsoqRiskBands';
 import { ILIBacklog } from '@/components/diagnostics/ILIBacklog';
 import { CopsoqPlaybookMatrix } from '@/components/diagnostics/CopsoqPlaybookMatrix';
+import { PsychosocialChatbot } from '@/components/diagnostics/PsychosocialChatbot';
+import { Link } from 'react-router-dom';
+import { ShieldCheck, Sparkles, Briefcase, UserCog, Crown, HardHat, PlayCircle, ExternalLink, MessageCircle } from 'lucide-react';
  
  // ============================================
  // TYPES
