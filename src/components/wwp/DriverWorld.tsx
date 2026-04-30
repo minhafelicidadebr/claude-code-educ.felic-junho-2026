@@ -23,6 +23,8 @@ import { VideoLab } from './VideoLab';
 import { MicroActionForge } from './MicroActionForge';
 import { PdfPlanForge } from './PdfPlanForge';
 import { PdfPoemForge } from './PdfPoemForge';
+import { CoDesignStudio } from './CoDesignStudio';
+import { DebateArena } from './DebateArena';
 import { AchievementBurst } from './AchievementBurst';
 import { WWP_DYNAMICS, type LearningDynamic } from '@/lib/wwp/learning-dynamics';
 import { getEvidenceByDriver } from '@/lib/wwp/evidence-catalog';
