@@ -21,6 +21,8 @@ import { ScenarioLab } from './ScenarioLab';
 import { FlashcardDeck } from './FlashcardDeck';
 import { VideoLab } from './VideoLab';
 import { MicroActionForge } from './MicroActionForge';
+import { PdfPlanForge } from './PdfPlanForge';
+import { PdfPoemForge } from './PdfPoemForge';
 import { AchievementBurst } from './AchievementBurst';
 import { WWP_DYNAMICS, type LearningDynamic } from '@/lib/wwp/learning-dynamics';
 import { getEvidenceByDriver } from '@/lib/wwp/evidence-catalog';
@@ -143,7 +145,7 @@ export function DriverWorld({
 
   function handlePlay(d: LearningDynamic) {
     // Motores interativos com tela própria
-    const interactive: string[] = ['D1-QUIZ', 'D2-FLASH', 'D3-VIDEOLAB', 'D4-EVIDENCE', 'X1-SCENARIO'];
+    const interactive: string[] = ['D1-QUIZ', 'D2-FLASH', 'D3-VIDEOLAB', 'D4-EVIDENCE', 'D5-PDF-PLAN', 'D6-PDF-POEM', 'X1-SCENARIO'];
     if (interactive.includes(d.id)) {
       setActiveEngine(d);
       return;
