@@ -16,6 +16,9 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/u
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { AlegrIAChat } from './AlegrIAChat';
 import { ExplainWhyModal } from './ExplainWhyModal';
+import { QuizEngineAdaptive } from './QuizEngineAdaptive';
+import { ScenarioLab } from './ScenarioLab';
+import { AchievementBurst } from './AchievementBurst';
 import { WWP_DYNAMICS, type LearningDynamic } from '@/lib/wwp/learning-dynamics';
 import { getEvidenceByDriver } from '@/lib/wwp/evidence-catalog';
 import type { WWPDriver } from '@/lib/wwp/drivers';
@@ -116,17 +119,33 @@ export function DriverWorld({
   const { wallet, award } = useIFTWallet();
   const [completed, setCompleted] = useState<Set<string>>(new Set());
   const [showWhy, setShowWhy] = useState(false);
+  const [activeEngine, setActiveEngine] = useState<LearningDynamic | null>(null);
+  const [burst, setBurst] = useState<{ ift: number; msg: string } | null>(null);
 
   if (!driver) return null;
 
   const evidences = getEvidenceByDriver(driver.slug);
   const masteryPct = (completed.size / WWP_DYNAMICS.length) * 100;
 
-  async function handlePlay(d: LearningDynamic) {
+  async function awardAndCelebrate(d: LearningDynamic, multiplier = 1) {
     const action = DYNAMIC_TO_EARN[d.id];
     if (!action) return;
     const r = await award(action, driver!.slug, { dynamicId: d.id });
-    if (r.ok) setCompleted((prev) => new Set(prev).add(d.id));
+    if (r.ok) {
+      setCompleted((prev) => new Set(prev).add(d.id));
+      const rule = WWP_EARN_RULES[action];
+      setBurst({ ift: Math.round((r.awarded ?? rule.rewardIft) * multiplier), msg: rule.toastPt });
+    }
+  }
+
+  function handlePlay(d: LearningDynamic) {
+    // Motores interativos com tela própria
+    if (d.id === 'D1-QUIZ' || d.id === 'X1-SCENARIO') {
+      setActiveEngine(d);
+      return;
+    }
+    // Demais: award rápido (placeholder até motores específicos)
+    awardAndCelebrate(d);
   }
 
   return (
