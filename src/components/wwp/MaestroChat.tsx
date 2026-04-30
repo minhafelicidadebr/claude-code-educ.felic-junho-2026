@@ -20,12 +20,31 @@ type Msg = { role: 'user' | 'assistant'; content: string };
 
 const CHAT_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/maestro-bem-estar-chat`;
 
-const SUGGESTIONS = [
-  { label: 'Como começo?', prompt: 'Não sei por onde começar minha jornada de bem-estar. Pode me orientar?' },
-  { label: 'Diferença dos 12 caminhos', prompt: 'Quais são os 12 caminhos do bem-estar e quando usar cada um?' },
-  { label: 'O que é NR-1?', prompt: 'Explique a NR-1 e como minha empresa pode estar em conformidade.' },
-  { label: 'Prática para hoje', prompt: 'Recomende uma prática concreta de bem-estar que eu possa fazer hoje.' },
-];
+type ChatMode = 'default' | 'psicossocial' | 'governanca' | 'evidencias';
+
+const SUGGESTIONS_BY_MODE: Record<ChatMode, Array<{ label: string; prompt: string }>> = {
+  default: [
+    { label: 'Como começo?', prompt: 'Não sei por onde começar minha jornada de bem-estar. Pode me orientar?' },
+    { label: 'Diferença dos 12 caminhos', prompt: 'Quais são os 12 caminhos do bem-estar e quando usar cada um?' },
+    { label: 'O que é NR-1?', prompt: 'Explique a NR-1 e como minha empresa pode aumentar a prontidão.' },
+    { label: 'Prática para hoje', prompt: 'Recomende uma prática concreta de bem-estar que eu possa fazer hoje.' },
+  ],
+  psicossocial: [
+    { label: 'Como ler scores', prompt: 'Como interpretar uma subescala COPSOQ II em risco alto sem expor pessoas?' },
+    { label: 'Top 3 ações preventivas', prompt: 'Liste 3 ações de prevenção primária para um grupo com burnout elevado.' },
+    { label: 'Quando escalar', prompt: 'Em que ponto devo envolver SESMT ou psicólogo organizacional?' },
+  ],
+  governanca: [
+    { label: 'Próxima ação prioritária', prompt: 'Qual deve ser minha próxima ação no plano NR-1 e por quê?' },
+    { label: 'Definir owners', prompt: 'Como distribuir owners por papel funcional no plano de ação?' },
+    { label: 'Defender no TST', prompt: 'O que torna um plano NR-1 defensável em fiscalização?' },
+  ],
+  evidencias: [
+    { label: 'Tipos de evidência', prompt: 'Quais evidências comprovam uma roda de escuta com docentes?' },
+    { label: 'Quem deve assinar', prompt: 'Que papéis devem validar evidências de prevenção primária?' },
+    { label: 'Sem PII', prompt: 'Como registrar evidências sem expor dados individuais?' },
+  ],
+};
 
 /** Converte [Ir para: /rota] em React Router <Link> */
 function MaestroMarkdown({ content }: { content: string }) {
@@ -51,14 +70,22 @@ function MaestroMarkdown({ content }: { content: string }) {
   );
 }
 
-export function MaestroChat({ userContext }: { userContext?: string }) {
-  const [messages, setMessages] = useState<Msg[]>([
-    {
-      role: 'assistant',
-      content:
-        'Olá! Eu sou o **MaestrIA do Bem-Estar**. Conduzo você pelos 12 caminhos da felicidade no trabalho — com ciência, leveza e ação concreta.\n\nO que está te trazendo aqui hoje?',
-    },
-  ]);
+export function MaestroChat({
+  userContext,
+  mode = 'default',
+}: {
+  userContext?: string;
+  mode?: ChatMode;
+}) {
+  const greeting =
+    mode === 'psicossocial'
+      ? 'Olá. Estou em **modo Psicossocial** — leio subescalas COPSOQ II como grupo, sem expor pessoas, e proponho prevenção primária. Que score quer interpretar?'
+      : mode === 'governanca'
+      ? 'Olá. Estou em **modo Governança NR-1** — apoio decisões executivas, owners por papel e rastreabilidade auditável. Que ação quer planejar?'
+      : mode === 'evidencias'
+      ? 'Olá. Estou em **modo Evidências** — desenho provas auditáveis sem PII, com quem deve assinar. Sobre qual ação?'
+      : 'Olá! Eu sou o **MaestrIA do Bem-Estar**. Conduzo você pelos 12 caminhos da felicidade no trabalho — com ciência, leveza e ação concreta.\n\nO que está te trazendo aqui hoje?';
+  const [messages, setMessages] = useState<Msg[]>([{ role: 'assistant', content: greeting }]);
   const [input, setInput] = useState('');
   const [streaming, setStreaming] = useState(false);
   const abortRef = useRef<AbortController | null>(null);
@@ -96,6 +123,7 @@ export function MaestroChat({ userContext }: { userContext?: string }) {
         body: JSON.stringify({
           messages: [...messages, userMsg].map((m) => ({ role: m.role, content: m.content })),
           userContext,
+          mode,
         }),
       });
       if (!resp.ok || !resp.body) {
@@ -201,7 +229,7 @@ export function MaestroChat({ userContext }: { userContext?: string }) {
         {/* Pílulas de sugestão (apenas no início) */}
         {messages.length === 1 && !streaming && (
           <div className="mt-4 flex flex-wrap gap-2">
-            {SUGGESTIONS.map((s) => (
+            {SUGGESTIONS_BY_MODE[mode].map((s) => (
               <button
                 key={s.label}
                 onClick={() => send(s.prompt)}

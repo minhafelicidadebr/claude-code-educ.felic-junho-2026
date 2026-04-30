@@ -12,10 +12,12 @@ export function MaestroDialog({
   open,
   onOpenChange,
   userContext,
+  mode = 'default',
 }: {
   open: boolean;
   onOpenChange: (b: boolean) => void;
   userContext?: string;
+  mode?: 'default' | 'psicossocial' | 'governanca' | 'evidencias';
 }) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -24,7 +26,7 @@ export function MaestroDialog({
           <DialogTitle>MaestrIA do Bem-Estar</DialogTitle>
         </DialogHeader>
         <div className="h-[80vh]">
-          <MaestroChat userContext={userContext} />
+          <MaestroChat userContext={userContext} mode={mode} />
         </div>
       </DialogContent>
     </Dialog>
