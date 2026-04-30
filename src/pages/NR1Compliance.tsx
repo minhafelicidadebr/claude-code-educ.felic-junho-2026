@@ -476,11 +476,22 @@ const ReadinessChecklist = () => {
 const NR1Compliance = () => {
   const [selectedMotor, setSelectedMotor] = useState<NR1Motor | null>(null);
   const [activeTab, setActiveTab] = useState('overview');
+  const compliance = useComplianceScore();
+
+  const selectedMotorScore = useMemo(
+    () => (selectedMotor ? compliance.motorScores.find(m => m.motorId === selectedMotor.id) ?? null : null),
+    [selectedMotor, compliance.motorScores]
+  );
 
   return (
     <ScrollArea className="h-[calc(100vh-4rem)]">
       <div className="max-w-6xl mx-auto px-4 py-6 space-y-6">
-        <NR1Hero />
+        <NR1Hero
+          globalScore={compliance.globalScore}
+          motorScores={compliance.motorScores}
+          defensabilidade={compliance.defensabilidade}
+          hasData={compliance.hasData}
+        />
         <QuickStats />
 
         <Tabs value={activeTab} onValueChange={setActiveTab}>
@@ -488,6 +499,10 @@ const NR1Compliance = () => {
             <TabsTrigger value="overview" className="text-xs">
               <LucideIcons.Shield className="h-3.5 w-3.5 mr-1.5" />
               5 Motores
+            </TabsTrigger>
+            <TabsTrigger value="mapa" className="text-xs">
+              <LucideIcons.Network className="h-3.5 w-3.5 mr-1.5" />
+              Mapa & Matriz
             </TabsTrigger>
             <TabsTrigger value="journey" className="text-xs">
               <LucideIcons.Map className="h-3.5 w-3.5 mr-1.5" />
@@ -508,9 +523,41 @@ const NR1Compliance = () => {
           </TabsList>
 
           <TabsContent value="overview" className="mt-4 space-y-3">
-            {NR1_MOTORS.map((motor) => (
-              <MotorCard key={motor.id} motor={motor} onOpen={() => setSelectedMotor(motor)} />
-            ))}
+            {NR1_MOTORS.map((motor) => {
+              const ms = compliance.motorScores.find(m => m.motorId === motor.id);
+              return (
+                <MotorCard
+                  key={motor.id}
+                  motor={motor}
+                  score={ms?.score ?? 0}
+                  onOpen={() => setSelectedMotor(motor)}
+                />
+              );
+            })}
+          </TabsContent>
+
+          <TabsContent value="mapa" className="mt-4 space-y-4">
+            <Card className="bg-gradient-to-br from-primary/[0.04] via-card to-accent/[0.04] border-primary/20">
+              <CardContent className="p-5">
+                <div className="flex items-start gap-3">
+                  <div className="h-10 w-10 rounded-xl bg-gradient-to-br from-primary to-accent grid place-items-center text-white shadow-md flex-shrink-0">
+                    <LucideIcons.Network className="h-5 w-5" />
+                  </div>
+                  <div>
+                    <h3 className="text-sm font-bold text-foreground mb-1">
+                      Tecido Conjuntivo · Drivers ↔ COPSOQ II ↔ NR-1
+                    </h3>
+                    <p className="text-xs text-muted-foreground leading-relaxed">
+                      Mapa interativo do <strong>Comitê v3.0</strong>: navegue dos 12 drivers de bem-estar
+                      às subescalas COPSOQ II e aos fatores de risco psicossocial NR-1 (FRPRT).
+                      Cada conexão é rastreável e auditável.
+                    </p>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+            <MapaConexoesNR1 />
+            <RiskMatrix5x5 />
           </TabsContent>
 
           <TabsContent value="journey" className="mt-4 space-y-5">
