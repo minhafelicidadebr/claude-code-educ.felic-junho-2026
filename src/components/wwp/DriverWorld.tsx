@@ -30,6 +30,7 @@ import { WWP_DYNAMICS, type LearningDynamic } from '@/lib/wwp/learning-dynamics'
 import { getEvidenceByDriver } from '@/lib/wwp/evidence-catalog';
 import type { WWPDriver } from '@/lib/wwp/drivers';
 import { useIFTWallet } from '@/hooks/useIFTWallet';
+import { useWWPProgress } from '@/hooks/useWWPProgress';
 import { WWP_EARN_RULES, type EarnAction } from '@/lib/wwp/gamification-economy';
 
 const Icon = ({ name, className }: { name: string; className?: string }) => {
@@ -124,7 +125,7 @@ export function DriverWorld({
   onClose: () => void;
 }) {
   const { wallet, award } = useIFTWallet();
-  const [completed, setCompleted] = useState<Set<string>>(new Set());
+  const { completedIds, masteryFor, saveProgress, refetch } = useWWPProgress(driver?.slug);
   const [showWhy, setShowWhy] = useState(false);
   const [activeEngine, setActiveEngine] = useState<LearningDynamic | null>(null);
   const [burst, setBurst] = useState<{ ift: number; msg: string } | null>(null);
@@ -132,16 +133,19 @@ export function DriverWorld({
   if (!driver) return null;
 
   const evidences = getEvidenceByDriver(driver.slug);
-  const masteryPct = (completed.size / WWP_DYNAMICS.length) * 100;
+  const masteryPct = masteryFor(driver.slug, WWP_DYNAMICS.length);
+  const completedCount = WWP_DYNAMICS.filter((d) => completedIds.has(d.id)).length;
 
-  async function awardAndCelebrate(d: LearningDynamic, multiplier = 1) {
+  async function awardAndCelebrate(d: LearningDynamic, multiplier = 1, score = 70) {
     const action = DYNAMIC_TO_EARN[d.id];
     if (!action) return;
     const r = await award(action, driver!.slug, { dynamicId: d.id });
+    // persiste mastery (não bloqueia celebração)
+    void saveProgress(d.id, driver!.slug, Math.round(score), 'completed', { multiplier });
     if (r.ok) {
-      setCompleted((prev) => new Set(prev).add(d.id));
       const rule = WWP_EARN_RULES[action];
       setBurst({ ift: Math.round((r.awarded ?? rule.rewardIft) * multiplier), msg: rule.toastPt });
+      setTimeout(() => refetch(), 600);
     }
   }
 
