@@ -3,8 +3,7 @@
  * Usado nos triggers do Tabs do BemEstarTrabalho.
  */
 import { TabsTrigger } from '@/components/ui/tabs';
-import { DriverIcon3D, type } from './DriverIcon3D';
-import * as Lucide from 'lucide-react';
+import { DriverIcon3D } from './DriverIcon3D';
 import { motion } from 'framer-motion';
 
 type Tone = Parameters<typeof DriverIcon3D>[0]['tone'];
