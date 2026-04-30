@@ -116,8 +116,8 @@ import { ShieldCheck, Sparkles, Briefcase, UserCog, Crown, HardHat, PlayCircle, 
            overall_score,
            completed_at
          `)
-         .eq('survey_id', 'copsoq-iii')
-         .order('completed_at', { ascending: false });
+          .in('survey_id', ['copsoq-iii', ...ALL_COPSOQ_SURVEY_IDS] as unknown as string[])
+          .order('completed_at', { ascending: false });
  
        const { data: results, error } = await query;
  
