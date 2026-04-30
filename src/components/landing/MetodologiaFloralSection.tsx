@@ -37,7 +37,7 @@ const metodologiaData = {
         description: 'Identificação das 24 forças de caráter para focar no potencial humano, não apenas no gap.'
       },
       {
-        title: 'COPSOQ III (Riscos)',
+        title: 'COPSOQ II (Riscos)',
         description: 'Padrão ouro para riscos psicossociais, atendendo compliance da NR-1 e Lei 14.831.'
       }
     ],

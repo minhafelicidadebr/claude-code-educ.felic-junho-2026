@@ -56,7 +56,7 @@ export const PRICING_PLANS: PricingPlan[] = [
     features: [
       { label: 'Usuários e turmas ilimitados', included: true },
       { label: 'IA Mentora AlegrIA completa', included: true },
-      { label: 'PERMA+V, VIA e COPSOQ III', included: true },
+      { label: 'PERMA+V, VIA e COPSOQ II', included: true },
       { label: 'Conformidade NR-1/GRO/PGR', included: true },
       { label: 'Relatórios PDF marca IFT', included: true },
       { label: 'Certificação Bronze/Prata/Ouro', included: true },
@@ -74,7 +74,7 @@ export const PRICING_PLANS: PricingPlan[] = [
       { label: 'Multi-escola ilimitado', included: true },
       { label: 'Dashboard consolidado da rede', included: true },
       { label: 'White-label completo', included: true },
-      { label: 'Conformidade NR-1 + COPSOQ III', included: true },
+      { label: 'Conformidade NR-1 + COPSOQ II', included: true },
       { label: 'Certificação e selo IFT', included: true },
       { label: 'API de integração', included: true },
       { label: 'Suporte dedicado', included: true },

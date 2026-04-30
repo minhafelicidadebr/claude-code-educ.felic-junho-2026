@@ -196,7 +196,7 @@ export const generatePsychosocialReport = async (
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(11);
   doc.setTextColor(...BRAND_COLORS.mediumGray);
-  doc.text('Avaliação COPSOQ III - Copenhagen Psychosocial Questionnaire', pageWidth / 2, currentY + 34, { align: 'center' });
+  doc.text('Avaliação COPSOQ II - Copenhagen Psychosocial Questionnaire', pageWidth / 2, currentY + 34, { align: 'center' });
   
   currentY += 55;
   

@@ -1,5 +1,5 @@
 // ============================================
-// COPSOQ III - COPENHAGEN PSYCHOSOCIAL QUESTIONNAIRE
+// COPSOQ II - COPENHAGEN PSYCHOSOCIAL QUESTIONNAIRE
 // Versão Padrão Validada para Empresas Brasileiras
 // Baseado em: Bounassar (2024) & Rodrigues (2020)
 // 
@@ -10,7 +10,7 @@
 /**
  * FUNDAMENTAÇÃO TEÓRICA E METODOLÓGICA
  * 
- * O COPSOQ III é um instrumento internacional desenvolvido pelo 
+ * O COPSOQ II é um instrumento internacional desenvolvido pelo 
  * COPSOQ International Network para avaliação de riscos psicossociais
  * no trabalho. Reconhecido pela OMS, OIT e EU-OSHA como exemplo
  * de boas práticas.
@@ -26,10 +26,10 @@
  * 
  * Referências:
  * - Bounassar, C. (2024). Evidência de Validação do Instrumento 
- *   COPSOQ III Versão Padrão para Trabalhadores de Empresas 
+ *   COPSOQ II Versão Padrão para Trabalhadores de Empresas 
  *   Brasileiras. Universidade Lusófona.
- * - Rodrigues, P. F. (2020). Validação COPSOQ III Brasil.
- * - Burr, H. et al. (2019). COPSOQ III Guidelines.
+ * - Rodrigues, P. F. (2020). Validação COPSOQ II Brasil.
+ * - Burr, H. et al. (2019). COPSOQ II Guidelines.
  */
 
 export type CopsoqFactor = 
@@ -224,7 +224,7 @@ export const COPSOQ_SCALES: Record<CopsoqScaleType, { value: number; label: stri
 };
 
 // ============================================
-// PERGUNTAS COPSOQ III - VERSÃO PADRÃO BRASILEIRA
+// PERGUNTAS COPSOQ II - VERSÃO PADRÃO BRASILEIRA
 // 53 itens com cargas fatoriais >= 0.50
 // ============================================
 export const COPSOQ_QUESTIONS: CopsoqQuestion[] = [
@@ -874,9 +874,9 @@ export const getCopsoqPriorityFactors = (
 // ============================================
 export const COPSOQ_SURVEY = {
   id: 'copsoq-iii',
-  title: 'COPSOQ III Brasil',
+  title: 'COPSOQ II Brasil',
   description: 'Avaliação de Riscos Psicossociais no Trabalho validada para empresas brasileiras.',
-  longDescription: `O Copenhagen Psychosocial Questionnaire (COPSOQ III) é um instrumento internacional desenvolvido pela COPSOQ International Network para avaliação de riscos psicossociais no trabalho. 
+  longDescription: `O Copenhagen Psychosocial Questionnaire (COPSOQ II) é um instrumento internacional desenvolvido pela COPSOQ International Network para avaliação de riscos psicossociais no trabalho. 
 
 Esta versão foi validada para a população de empresas brasileiras por Bounassar (2024) com base no estudo de Rodrigues (2020), apresentando uma estrutura de 7 fatores com excelentes propriedades psicométricas (Alpha de Cronbach de .725 a .941).
 
@@ -891,7 +891,7 @@ O instrumento é reconhecido como exemplo de boas práticas pela OMS, OIT e EU-O
   scientificBasis: `Instrumento validado para empresas brasileiras através de Análise Fatorial Confirmatória (AFC). 
 Estrutura de 7 fatores com índices de ajuste: CFI=.860, TLI=.850, RMSEA=.056, SRMR=.053.
 Alpha de Cronbach variando de .725 (Satisfação) a .941 (Saúde e Bem-estar).`,
-  reference: `Bounassar, C. (2024). Evidência de Validação do Instrumento COPSOQ III Versão Padrão para Trabalhadores de Empresas Brasileiras. Universidade Lusófona.
-Rodrigues, P. F. (2020). Validação COPSOQ III Brasil.
+  reference: `Bounassar, C. (2024). Evidência de Validação do Instrumento COPSOQ II Versão Padrão para Trabalhadores de Empresas Brasileiras. Universidade Lusófona.
+Rodrigues, P. F. (2020). Validação COPSOQ II Brasil.
 Burr, H. et al. (2019). The Third Version of the Copenhagen Psychosocial Questionnaire. Safety and Health at Work.`,
 };

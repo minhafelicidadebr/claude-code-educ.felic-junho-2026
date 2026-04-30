@@ -66,7 +66,7 @@ const SURVEY_META: SurveyMeta[] = [
   },
   {
     id: 'copsoq-iii',
-    title: 'COPSOQ III Brasil',
+    title: 'COPSOQ II Brasil',
     subtitle: 'Eu quero proteger meu bem-estar!',
     description: 'Avaliação internacional de riscos psicossociais validada para o Brasil. Cuide da sua saúde mental!',
     cta: 'Avaliar meu ambiente →',

@@ -64,7 +64,7 @@ export const DiagnosticHero: React.FC<DiagnosticHeroProps> = ({
             em minutos.
           </h1>
           <p className="mt-4 max-w-xl text-base md:text-lg text-muted-foreground leading-relaxed">
-            Quatro instrumentos validados internacionalmente — PERMA+V, FIB Escolar, Forças VIA e COPSOQ III —
+            Quatro instrumentos validados internacionalmente — PERMA+V, FIB Escolar, Forças VIA e COPSOQ II —
             traduzidos em conversas guiadas por IA. Sem alucinação: cada interpretação cita a fonte científica.
           </p>
 

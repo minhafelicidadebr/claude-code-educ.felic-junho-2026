@@ -96,7 +96,7 @@ const SURVEY_META: SurveyMeta[] = [
   },
   {
     id: 'copsoq-iii',
-    title: 'COPSOQ III Brasil',
+    title: 'COPSOQ II Brasil',
     subtitle: 'Riscos psicossociais ocupacionais',
     description:
       'Instrumento internacional de saúde ocupacional validado para o Brasil. Restrito a docentes, gestores e funcionários — protege seu bem-estar no trabalho.',
@@ -105,7 +105,7 @@ const SURVEY_META: SurveyMeta[] = [
     duration: '~5 min',
     questions: 24,
     sciencePillar: 'Saúde Ocupacional',
-    scienceCitation: 'Bounassar (2024) · COPSOQ III',
+    scienceCitation: 'Bounassar (2024) · COPSOQ II',
     accentToken: 'accent',
     accentTokenAlt: 'perma-a',
     tags: ['NR-1', 'Profissional', 'Validado BR'],

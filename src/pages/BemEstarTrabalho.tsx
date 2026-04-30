@@ -338,7 +338,7 @@ const BemEstarTrabalho = () => {
                 12 caminhos · 9 jornadas pedagógicas cada · mentor IA com ciência verificada
               </p>
               <p className="text-xs text-muted-foreground mt-1">
-                Toque em um caminho para entrar na <strong>experiência imersiva</strong>: pratique, converse com a AlegrIA e ganhe IFT por ações reais. Use o ✦ <strong>Maestro</strong> a qualquer momento.
+                Toque em um caminho para entrar na <strong>experiência imersiva</strong>: pratique, converse com a AlegrIA e ganhe IFT por ações reais. Use a ✦ <strong>MaestrIA</strong> a qualquer momento.
               </p>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
@@ -451,7 +451,7 @@ const BemEstarTrabalho = () => {
         <WelcomeDeck open={deckOpen} onClose={() => setDeckOpen(false)} />
       </div>
 
-      {/* FAB persistente do Maestro */}
+      {/* FAB persistente da MaestrIA */}
       <MaestroFAB onOpen={() => setMaestroOpen(true)} />
     </ScrollArea>
   );

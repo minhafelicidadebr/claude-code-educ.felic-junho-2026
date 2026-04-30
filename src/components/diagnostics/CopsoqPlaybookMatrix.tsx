@@ -313,7 +313,7 @@ export const CopsoqPlaybookMatrix: React.FC<CopsoqPlaybookMatrixProps> = ({
                 Matriz COPSOQ × Playbook Drivers
               </CardTitle>
               <CardDescription>
-                Mapeamento científico entre os 7 fatores COPSOQ III e os 12 drivers do Work Wellbeing Playbook 2.0 (Oxford/Indeed).
+                Mapeamento científico entre os 7 fatores COPSOQ II e os 12 drivers do Work Wellbeing Playbook 2.0 (Oxford/Indeed).
                 Clique em uma célula para ver o mecanismo e intervenções relacionadas.
               </CardDescription>
             </CardHeader>
@@ -449,8 +449,8 @@ export const CopsoqPlaybookMatrix: React.FC<CopsoqPlaybookMatrixProps> = ({
               </CardTitle>
               <CardDescription>
                 {copsoqScores && Object.keys(copsoqScores).length > 0
-                  ? '🎯 Priorizadas com base nos resultados COPSOQ III da sua organização.'
-                  : 'Ordenadas por prioridade estática. Aplique o COPSOQ III para priorização dinâmica.'}
+                  ? '🎯 Priorizadas com base nos resultados COPSOQ II da sua organização.'
+                  : 'Ordenadas por prioridade estática. Aplique o COPSOQ II para priorização dinâmica.'}
               </CardDescription>
             </CardHeader>
           </Card>
@@ -552,7 +552,7 @@ export const CopsoqPlaybookMatrix: React.FC<CopsoqPlaybookMatrixProps> = ({
       <Card className="border-border bg-muted/50">
         <CardContent className="p-4">
           <p className="text-[10px] text-muted-foreground text-center leading-relaxed">
-            <strong>Fundamentação:</strong> Matriz construída com base na análise de sobreposição de construtos entre o COPSOQ III 
+            <strong>Fundamentação:</strong> Matriz construída com base na análise de sobreposição de construtos entre o COPSOQ II 
             (Bounassar, 2024; Kristensen et al., 2005) e o Work Wellbeing Playbook 2.0 (Regier et al., 2025 — Oxford/Indeed). 
             Intervenções referenciadas ao Manual MTE 2026 (GRO/NR-1 Cap. 1.5). 
             Modelo teórico: JD-R (Demerouti, 2001), ERI (Siegrist, 1996), Segurança Psicológica (Edmondson, 1999).

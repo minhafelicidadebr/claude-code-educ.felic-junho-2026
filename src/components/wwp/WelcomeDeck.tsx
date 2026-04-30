@@ -189,7 +189,7 @@ function SlideComoFunciona() {
 
       <div className="grid grid-cols-3 gap-12 mb-16">
         {[
-          { n: '01', t: 'Diagnosticar', d: 'COPSOQ III + FIB Escolar mapeiam onde investir. Bandas verde/amarelo/vermelho.', icon: 'Activity' },
+          { n: '01', t: 'Diagnosticar', d: 'COPSOQ II + FIB Escolar mapeiam onde investir. Bandas verde/amarelo/vermelho.', icon: 'Activity' },
           { n: '02', t: 'Aprender', d: '12 caminhos × 9 jornadas pedagógicas com IA mentora. Quizzes, cenários, micro-ações.', icon: 'GraduationCap' },
           { n: '03', t: 'Florescer', d: 'Hábitos sustentados via Loop Semanal + IFT + comunidade. Métricas em dashboards.', icon: 'Sprout' },
         ].map((s) => (
@@ -207,7 +207,7 @@ function SlideComoFunciona() {
       <div className="flex items-center justify-center gap-6 mt-auto pt-8">
         <MaestroAvatar size="xl" pulse online />
         <div>
-          <p className="text-3xl font-bold text-slate-900">Maestro do Bem-Estar</p>
+          <p className="text-3xl font-bold text-slate-900">MaestrIA do Bem-Estar</p>
           <p className="text-xl text-slate-600 max-w-xl mt-1">
             IA orquestradora que conhece todo o ecossistema — sugere o próximo passo certo, no momento certo.
           </p>
