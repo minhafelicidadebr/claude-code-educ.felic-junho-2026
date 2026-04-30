@@ -273,6 +273,13 @@ export function DriverWorld({
           evidenceIds={evidences.slice(0, 5).map((e) => e.id)}
           driverSlug={driver.slug}
         />
+
+        <AchievementBurst
+          show={!!burst}
+          ift={burst?.ift ?? 0}
+          message={burst?.msg ?? ''}
+          onDone={() => setBurst(null)}
+        />
       </DialogContent>
     </Dialog>
   );
