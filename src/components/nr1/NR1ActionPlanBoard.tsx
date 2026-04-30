@@ -418,14 +418,86 @@ export function NR1ActionPlanBoard({ schoolId, highlightedActionId, items: items
                   </div>
                 )}
 
-                <div className="flex gap-2 pt-2">
-                  <Button variant="outline" size="sm" className="flex-1" disabled>
-                    Anexar evidência (em breve)
-                  </Button>
-                  <Button size="sm" className="flex-1" disabled>
-                    Atualizar status (em breve)
-                  </Button>
+                {/* Status updater */}
+                <div className="rounded-lg border border-border bg-card/60 p-3 space-y-2">
+                  <p className="text-[11px] font-bold uppercase tracking-wide text-muted-foreground">
+                    Atualizar status
+                  </p>
+                  <div className="flex flex-wrap gap-2">
+                    {COLUMN_ORDER.map((s) => (
+                      <Button
+                        key={s}
+                        size="sm"
+                        variant={s === openItem.status ? 'default' : 'outline'}
+                        disabled={busy || isMock || s === openItem.status}
+                        onClick={() => handleStatusChange(openItem.id, s)}
+                        className="h-7 text-[10px]"
+                      >
+                        {ACTION_STATUS_META[s].label}
+                      </Button>
+                    ))}
+                  </div>
+                  {isMock && (
+                    <p className="text-[10px] text-amber-600 dark:text-amber-400 italic">
+                      Exemplo somente leitura. Promova uma recomendação no Centro de Comando para
+                      criar a primeira ação real.
+                    </p>
+                  )}
                 </div>
+
+                {/* Add evidence */}
+                {!isMock && (
+                  <div className="rounded-lg border border-border bg-card/60 p-3 space-y-2">
+                    <p className="text-[11px] font-bold uppercase tracking-wide text-muted-foreground">
+                      Anexar nova evidência
+                    </p>
+                    <div className="grid sm:grid-cols-3 gap-2">
+                      <Select
+                        value={evidenceDraft.kind}
+                        onValueChange={(v) =>
+                          setEvidenceDraft((d) => ({ ...d, kind: v as EvidenceKind }))
+                        }
+                      >
+                        <SelectTrigger className="h-8 text-xs">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="documento">Documento</SelectItem>
+                          <SelectItem value="ata">Ata</SelectItem>
+                          <SelectItem value="foto">Foto</SelectItem>
+                          <SelectItem value="metrica">Métrica</SelectItem>
+                          <SelectItem value="observacao_humana">Observação humana</SelectItem>
+                        </SelectContent>
+                      </Select>
+                      <input
+                        type="text"
+                        value={evidenceDraft.description}
+                        onChange={(e) =>
+                          setEvidenceDraft((d) => ({ ...d, description: e.target.value }))
+                        }
+                        placeholder="Descrição (sem dados pessoais)"
+                        className="sm:col-span-2 h-8 px-2 text-xs rounded-md border border-input bg-background"
+                      />
+                      <input
+                        type="text"
+                        value={evidenceDraft.validatedByRole}
+                        onChange={(e) =>
+                          setEvidenceDraft((d) => ({ ...d, validatedByRole: e.target.value }))
+                        }
+                        placeholder="Quem validou (papel)"
+                        className="sm:col-span-2 h-8 px-2 text-xs rounded-md border border-input bg-background"
+                      />
+                      <Button
+                        size="sm"
+                        onClick={() => handleAddEvidence(openItem.id)}
+                        disabled={busy || !evidenceDraft.description.trim()}
+                        className="h-8 text-xs"
+                      >
+                        {busy ? <Loader2 className="h-3 w-3 animate-spin" /> : 'Anexar'}
+                      </Button>
+                    </div>
+                  </div>
+                )}
               </div>
             </>
           )}
