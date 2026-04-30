@@ -729,6 +729,14 @@ const NR1Compliance = () => {
           open={!!selectedMotor}
           onClose={() => setSelectedMotor(null)}
         />
+
+        <PromoteRecommendationDialog
+          open={!!promoteTarget}
+          onOpenChange={(o) => !o && setPromoteTarget(null)}
+          schoolId={schoolId}
+          recommendation={promoteTarget}
+          onCreated={handleCreated}
+        />
       </div>
     </ScrollArea>
   );
