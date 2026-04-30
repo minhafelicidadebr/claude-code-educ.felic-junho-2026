@@ -20,7 +20,7 @@ import { RiskMatrix5x5 } from '@/components/diagnostics/RiskMatrix5x5';
 import { MapaConexoesNR1 } from '@/components/diagnostics/MapaConexoesNR1';
 import { NR1CommandCenter } from '@/components/nr1/NR1CommandCenter';
 import { useCopsoqAggregated } from '@/hooks/useCopsoqAggregated';
-import { useAuth } from '@/hooks/useAuth';
+import { useSupabaseAuth } from '@/hooks/useAuth';
 
 const Icon = ({ name, className }: { name: string; className?: string }) => {
   const C = (LucideIcons as any)[name];
