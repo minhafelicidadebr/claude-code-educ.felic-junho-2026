@@ -10,6 +10,9 @@ import {
   getCopsoqRiskLevel,
   COPSOQ_RISK_LEVELS,
 } from '@/lib/copsoq-data';
+import { ALL_COPSOQ_SURVEY_IDS } from '@/lib/copsoq-constants';
+import { MapaConexoesNR1 } from '@/components/diagnostics/MapaConexoesNR1';
+import { RiskMatrix5x5 } from '@/components/diagnostics/RiskMatrix5x5';
 import { downloadPsychosocialReport } from '@/lib/pdf-report-generator';
 import {
   Card,
@@ -116,8 +119,8 @@ import { ShieldCheck, Sparkles, Briefcase, UserCog, Crown, HardHat, PlayCircle, 
            overall_score,
            completed_at
          `)
-         .eq('survey_id', 'copsoq-iii')
-         .order('completed_at', { ascending: false });
+          .in('survey_id', ['copsoq-iii', ...ALL_COPSOQ_SURVEY_IDS] as unknown as string[])
+          .order('completed_at', { ascending: false });
  
        const { data: results, error } = await query;
  
@@ -925,14 +928,15 @@ export const PsychosocialDashboard = () => {
             </div>
           </div>
 
-          {/* Empty state ilustrativo */}
+          {/* Empty state com FUNCIONALIDADES visíveis (vitrine/demo do framework) */}
           <Card className="border-border">
-            <CardContent className="flex flex-col items-center justify-center py-12 text-center">
-              <BarChart3 className="h-14 w-14 text-muted-foreground mb-4" />
-              <h3 className="text-lg font-bold text-foreground mb-2">Nenhum Dado Disponível Ainda</h3>
-              <p className="text-muted-foreground max-w-md mb-4">
-                Aplique o <strong>COPSOQ II</strong> com sua equipe para liberar o dashboard agregado de riscos psicossociais.
-                Enquanto isso, explore o framework e converse com a <strong>FIBia</strong> abaixo.
+            <CardContent className="flex flex-col items-center justify-center py-10 text-center">
+              <BarChart3 className="h-12 w-12 text-muted-foreground mb-3" />
+              <h3 className="text-lg font-bold text-foreground mb-2">Aguardando primeiras respostas COPSOQ II</h3>
+              <p className="text-muted-foreground max-w-xl mb-4">
+                O dashboard agregado é liberado a partir de <strong>5 respondentes (LGPD)</strong>.
+                Enquanto isso, explore abaixo o <strong>framework completo</strong>: matriz de risco 5×5,
+                mapa de conexões NR-1 e playbook COPSOQ II × 12 Drivers.
               </p>
               <div className="flex flex-wrap gap-2 justify-center">
                 <Button asChild className="bg-gradient-to-r from-primary to-accent hover:opacity-90">
@@ -944,6 +948,14 @@ export const PsychosocialDashboard = () => {
               </div>
             </CardContent>
           </Card>
+
+          {/* FUNCIONALIDADES — visíveis mesmo sem dados, como demo do framework */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <RiskMatrix5x5 />
+            <MapaConexoesNR1 />
+          </div>
+
+          <CopsoqPlaybookMatrix />
 
           {/* Chatbot FIBia disponível mesmo sem dados */}
           <Card className="border-primary/20 bg-gradient-to-br from-primary/[0.03] to-accent/[0.03]">
