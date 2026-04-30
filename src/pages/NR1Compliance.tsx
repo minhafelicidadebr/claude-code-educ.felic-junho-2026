@@ -14,6 +14,10 @@ import {
   NR1_FUNDAMENTATION, type NR1Motor, type JourneyPhase,
 } from '@/lib/nr1-compliance-data';
 import { PsychosocialChatbot } from '@/components/diagnostics/PsychosocialChatbot';
+import { useComplianceScore } from '@/hooks/useComplianceScore';
+import { ComplianceMotorPanel } from '@/components/diagnostics/ComplianceMotorPanel';
+import { RiskMatrix5x5 } from '@/components/diagnostics/RiskMatrix5x5';
+import { MapaConexoesNR1 } from '@/components/diagnostics/MapaConexoesNR1';
 
 const Icon = ({ name, className }: { name: string; className?: string }) => {
   const C = (LucideIcons as any)[name];
@@ -53,8 +57,14 @@ const ComplianceScoreRing = ({ score, label, color }: { score: number; label: st
 };
 
 // ── Hero with Compliance Score ──
-const NR1Hero = () => {
-  const globalScore = 72; // simulated
+const NR1Hero = ({ globalScore, motorScores, defensabilidade, hasData }: {
+  globalScore: number;
+  motorScores: Array<{ motorId: number; motorNome: string; score: number }>;
+  defensabilidade: number;
+  hasData: boolean;
+}) => {
+  const m1 = motorScores.find(m => m.motorId === 1);
+  const m3 = motorScores.find(m => m.motorId === 3);
 
   return (
     <motion.div
@@ -79,23 +89,30 @@ const NR1Hero = () => {
           <p className="text-muted-foreground max-w-2xl text-sm">
             Gerencie riscos psicossociais com rastreabilidade auditável. Cada ação gera evidência, cada motor gera compliance.
           </p>
-          <div className="flex items-center gap-3 mt-4">
-            <Badge className="bg-emerald-500/20 text-emerald-400 border-emerald-500/30 text-xs">
-              <LucideIcons.TrendingUp className="h-3 w-3 mr-1" />
-              +12% vs Q4
-            </Badge>
-            <Badge className="bg-amber-500/20 text-amber-400 border-amber-500/30 text-xs">
-              <LucideIcons.Clock className="h-3 w-3 mr-1" />
-              Próxima re-medição: Q2
+          <div className="flex items-center gap-3 mt-4 flex-wrap">
+            {hasData ? (
+              <Badge className="bg-emerald-500/20 text-emerald-400 border-emerald-500/30 text-xs">
+                <LucideIcons.Database className="h-3 w-3 mr-1" />
+                Dados reais · cálculo dinâmico
+              </Badge>
+            ) : (
+              <Badge className="bg-amber-500/20 text-amber-400 border-amber-500/30 text-xs">
+                <LucideIcons.AlertCircle className="h-3 w-3 mr-1" />
+                Aguardando primeira campanha COPSOQ II
+              </Badge>
+            )}
+            <Badge variant="outline" className="text-xs">
+              <LucideIcons.ShieldCheck className="h-3 w-3 mr-1" />
+              Defensabilidade: {defensabilidade}%
             </Badge>
           </div>
         </div>
 
-        {/* Score Rings */}
+        {/* Score Rings dinâmicos */}
         <div className="flex gap-4 md:gap-6">
           <ComplianceScoreRing score={globalScore} label="Score Global" color="hsl(var(--primary))" />
-          <ComplianceScoreRing score={85} label="Mensurar" color="#f59e0b" />
-          <ComplianceScoreRing score={68} label="Transformar" color="#10b981" />
+          <ComplianceScoreRing score={m1?.score ?? 0} label={m1?.motorNome ?? 'Mensurar'} color="#f59e0b" />
+          <ComplianceScoreRing score={m3?.score ?? 0} label={m3?.motorNome ?? 'Transformar'} color="#10b981" />
         </div>
       </div>
     </motion.div>
@@ -138,8 +155,8 @@ const QuickStats = () => {
 };
 
 // ── Motor Card (Enhanced) ──
-const MotorCard = ({ motor, onOpen }: { motor: NR1Motor; onOpen: () => void }) => {
-  const mockProgress = [85, 68, 55, 72, 60][motor.id - 1];
+const MotorCard = ({ motor, score, onOpen }: { motor: NR1Motor; score: number; onOpen: () => void }) => {
+  const mockProgress = score;
   const xpReward = [150, 120, 200, 180, 100][motor.id - 1];
 
   return (
@@ -184,14 +201,19 @@ const MotorCard = ({ motor, onOpen }: { motor: NR1Motor; onOpen: () => void }) =
   );
 };
 
-// ── Motor Detail Modal (Enhanced) ──
-const MotorDetailModal = ({ motor, open, onClose }: { motor: NR1Motor | null; open: boolean; onClose: () => void }) => {
+// ── Motor Detail Modal (Enhanced — agora com painel de cálculo dinâmico) ──
+const MotorDetailModal = ({ motor, motorScore, open, onClose }: {
+  motor: NR1Motor | null;
+  motorScore: ReturnType<typeof useComplianceScore>['motorScores'][number] | null;
+  open: boolean;
+  onClose: () => void;
+}) => {
   if (!motor) return null;
-  const mockProgress = [85, 68, 55, 72, 60][motor.id - 1];
+  const mockProgress = motorScore?.score ?? 0;
 
   return (
     <Dialog open={open} onOpenChange={onClose}>
-      <DialogContent className="max-w-xl max-h-[85vh] overflow-y-auto bg-card border-border">
+      <DialogContent className="max-w-2xl max-h-[85vh] overflow-y-auto bg-card border-border">
         <DialogHeader>
           <div className="flex items-center gap-3">
             <div className={`p-3 rounded-xl ${motor.bgColor}`}>
