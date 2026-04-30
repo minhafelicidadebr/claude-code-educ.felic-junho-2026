@@ -148,9 +148,15 @@ export function NR1ActionPlanBoard({ schoolId, highlightedActionId, items: items
             <div className="flex-1">
               <div className="flex items-center gap-2 flex-wrap mb-1">
                 <h2 className="text-lg font-bold text-foreground">Plano de Ação NR-1</h2>
-                <Badge variant="outline" className="text-[10px]">
-                  v1 · mock estruturado
-                </Badge>
+                {isMock ? (
+                  <Badge variant="outline" className="text-[10px] border-amber-500/40 text-amber-600 dark:text-amber-400">
+                    <Sparkles className="h-3 w-3 mr-1" /> exemplos · sua escola ainda não tem ações
+                  </Badge>
+                ) : (
+                  <Badge variant="outline" className="text-[10px] border-emerald-500/40 text-emerald-600 dark:text-emerald-400">
+                    persistido · {items.length} ação{items.length === 1 ? '' : 'es'}
+                  </Badge>
+                )}
                 <Badge className="bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border-emerald-500/30 text-[10px]">
                   {CONFIDENTIALITY_LABELS.short}
                 </Badge>
