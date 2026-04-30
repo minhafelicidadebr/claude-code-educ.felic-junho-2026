@@ -9,6 +9,9 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { WELLBEING_DRIVERS, IFT_ECONOMY, LEARNING_DYNAMICS, type WellbeingDriver } from '@/lib/wellbeing-drivers-data';
+import { WWP_DRIVERS, type WWPDriver } from '@/lib/wwp/drivers';
+import { DriverWorld } from '@/components/wwp/DriverWorld';
+import { useIFTWallet } from '@/hooks/useIFTWallet';
 
 const Icon = ({ name, className }: { name: string; className?: string }) => {
   const C = (LucideIcons as any)[name];
@@ -261,24 +264,82 @@ const DynamicsOverview = () => (
   </Card>
 );
 
+// ── WWP Driver Card (novo) ──
+const WWPDriverCard = ({
+  driver, index, onOpen,
+}: { driver: WWPDriver; index: number; onOpen: () => void }) => (
+  <motion.button
+    initial={{ opacity: 0, y: 16 }}
+    animate={{ opacity: 1, y: 0 }}
+    transition={{ delay: index * 0.04 }}
+    whileHover={{ y: -4 }}
+    onClick={onOpen}
+    className={`group text-left rounded-2xl border ${driver.borderColor} bg-gradient-to-br ${driver.gradient} p-4 hover:shadow-lg hover:shadow-primary/5 transition-all`}
+  >
+    <div className="flex items-start justify-between mb-2">
+      <div className={`p-2 rounded-xl bg-card border ${driver.borderColor}`}>
+        <Icon name={driver.iconName} className={`h-4 w-4 ${driver.textAccent}`} />
+      </div>
+      <Badge variant="outline" className="text-[9px]">D{index + 1}</Badge>
+    </div>
+    <p className={`text-[10px] font-bold uppercase tracking-wider ${driver.textAccent}`}>
+      {driver.name.split('·')[0].trim()}
+    </p>
+    <h4 className="text-sm font-bold text-foreground mt-0.5 leading-tight">{driver.shortPt}</h4>
+    <p className="text-[11px] text-muted-foreground mt-2 line-clamp-2">{driver.taglinePt}</p>
+    <div className="flex items-center justify-between mt-3 pt-2 border-t border-border/50">
+      <span className="text-[10px] text-muted-foreground">9 dinâmicas · AlegrIA</span>
+      <LucideIcons.ArrowRight className="h-3.5 w-3.5 text-muted-foreground group-hover:text-primary group-hover:translate-x-0.5 transition" />
+    </div>
+  </motion.button>
+);
+
 // ── Main Page ──
 const BemEstarTrabalho = () => {
   const [selectedDriver, setSelectedDriver] = useState<WellbeingDriver | null>(null);
-  const [activeTab, setActiveTab] = useState('drivers');
+  const [activeTab, setActiveTab] = useState('learning-os');
+  const [wwpDriver, setWwpDriver] = useState<WWPDriver | null>(null);
+  const { wallet } = useIFTWallet();
 
   return (
     <ScrollArea className="h-[calc(100vh-4rem)]">
       <div className="max-w-7xl mx-auto px-4 py-6 space-y-6">
         <HeroSection />
 
+        {/* Wallet strip */}
+        <motion.div
+          initial={{ opacity: 0 }} animate={{ opacity: 1 }}
+          className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-500/20 bg-amber-500/5 px-4 py-3"
+        >
+          <div className="flex items-center gap-3">
+            <div className="p-2 rounded-xl bg-amber-500/15">
+              <LucideIcons.Coins className="h-4 w-4 text-amber-500" />
+            </div>
+            <div>
+              <p className="text-xs text-muted-foreground">Sua carteira IFT</p>
+              <p className="text-lg font-bold text-foreground leading-tight">
+                {wallet.balance} <span className="text-xs font-normal text-muted-foreground">IFT · nível {wallet.level}</span>
+              </p>
+            </div>
+          </div>
+          <div className="flex items-center gap-2 text-[11px] text-muted-foreground">
+            <LucideIcons.Shield className="h-3.5 w-3.5" />
+            sem leaderboards individuais · privacidade primeiro
+          </div>
+        </motion.div>
+
         <Tabs value={activeTab} onValueChange={setActiveTab}>
           <TabsList className="bg-secondary/50 border border-border">
+            <TabsTrigger value="learning-os" className="text-xs">
+              <LucideIcons.Sparkles className="h-3.5 w-3.5 mr-1.5" />
+              Learning OS · WWP 2.0
+            </TabsTrigger>
             <TabsTrigger value="drivers" className="text-xs">
               <LucideIcons.LayoutGrid className="h-3.5 w-3.5 mr-1.5" />
-              12 Drivers
+              12 Drivers (legado)
             </TabsTrigger>
             <TabsTrigger value="dynamics" className="text-xs">
-              <LucideIcons.Sparkles className="h-3.5 w-3.5 mr-1.5" />
+              <LucideIcons.Atom className="h-3.5 w-3.5 mr-1.5" />
               Dinâmicas
             </TabsTrigger>
             <TabsTrigger value="economy" className="text-xs">
@@ -286,6 +347,23 @@ const BemEstarTrabalho = () => {
               Economia IFT
             </TabsTrigger>
           </TabsList>
+
+          <TabsContent value="learning-os" className="mt-4 space-y-3">
+            <div className="rounded-xl border border-primary/20 bg-gradient-to-r from-primary/5 to-transparent px-4 py-3">
+              <p className="text-sm font-semibold text-foreground flex items-center gap-2">
+                <LucideIcons.GraduationCap className="h-4 w-4 text-primary" />
+                12 Drivers · 9 dinâmicas cada · mentora AlegrIA com RAG verificado
+              </p>
+              <p className="text-xs text-muted-foreground mt-0.5">
+                Clique num driver para entrar no <strong>DriverWorld</strong> imersivo: pratique, converse com a AlegrIA e ganhe IFT por ações reais.
+              </p>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">
+              {WWP_DRIVERS.map((d, i) => (
+                <WWPDriverCard key={d.slug} driver={d} index={i} onOpen={() => setWwpDriver(d)} />
+              ))}
+            </div>
+          </TabsContent>
 
           <TabsContent value="drivers" className="mt-4">
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
@@ -372,6 +450,12 @@ const BemEstarTrabalho = () => {
           driver={selectedDriver}
           open={!!selectedDriver}
           onClose={() => setSelectedDriver(null)}
+        />
+
+        <DriverWorld
+          driver={wwpDriver}
+          open={!!wwpDriver}
+          onClose={() => setWwpDriver(null)}
         />
       </div>
     </ScrollArea>
