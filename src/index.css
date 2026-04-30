@@ -487,3 +487,30 @@ button, [role="button"], a[href], input, select, textarea {
   min-height: 44px;
   min-width: 44px;
 }
+
+/* === Aurora background (Hero magistral · WWP recepção) === */
+.aurora-bg {
+  background:
+    radial-gradient(ellipse at 20% 20%, hsl(180 65% 55% / 0.35), transparent 50%),
+    radial-gradient(ellipse at 80% 30%, hsl(45 95% 60% / 0.30), transparent 55%),
+    radial-gradient(ellipse at 50% 80%, hsl(265 60% 60% / 0.25), transparent 60%),
+    linear-gradient(135deg, hsl(180 40% 96%) 0%, hsl(45 50% 97%) 100%);
+  background-size: 200% 200%, 220% 220%, 180% 180%, 100% 100%;
+  animation: auroraDrift 22s ease-in-out infinite;
+}
+.dark .aurora-bg {
+  background:
+    radial-gradient(ellipse at 20% 20%, hsl(180 65% 35% / 0.55), transparent 50%),
+    radial-gradient(ellipse at 80% 30%, hsl(45 80% 45% / 0.40), transparent 55%),
+    radial-gradient(ellipse at 50% 80%, hsl(265 60% 40% / 0.40), transparent 60%),
+    linear-gradient(135deg, hsl(220 30% 8%) 0%, hsl(220 30% 5%) 100%);
+  background-size: 200% 200%, 220% 220%, 180% 180%, 100% 100%;
+  animation: auroraDrift 22s ease-in-out infinite;
+}
+@keyframes auroraDrift {
+  0%, 100% { background-position: 0% 0%, 100% 0%, 50% 100%, 0 0; }
+  50%      { background-position: 100% 50%, 0% 100%, 80% 20%, 0 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .aurora-bg { animation: none; }
+}

@@ -1,189 +1,220 @@
 
-# Plano · Uplift Pedagógico 90% — Bem-Estar no Trabalho × WWP Gamified Learning OS
+# Recepção Magistral · "Felicidade no Trabalho" (antes "WWP")
 
-Objetivo: elevar a **experiência pedagógica** (interatividade, chatbot, design instrucional gráfico, narrativa científica) em 90% sobre o estado atual do módulo **Corporativo › Bem-Estar no Trabalho › Gestão Psicossocial**, aplicando o JSON `WWP_Gamified_Learning_OS v1.1.0` como blueprint e o **Work-Wellbeing-Playbook 2.0** como RAG canônico. Entrega que um comitê pós-doc de ciência da aprendizagem, EdTech unicórnio e IA generativa avalie como **estado da arte**.
-
----
-
-## 1 · Princípios pedagógicos (não negociáveis)
-
-Aplicados em todas as superfícies novas:
-
-- **Multimodal Learning** (Mayer): texto + imagem + vídeo + interação reduzem carga cognitiva
-- **Spaced Repetition + Retrieval Practice** (SM-2 já existe — reusar)
-- **Worked Examples → Fading** (mostra → guia → solta)
-- **Productive Failure** (cenários permitem errar com debrief)
-- **Dual Coding** (cada conceito em verbo + ícone + cor)
-- **Elaborative Interrogation** (botão "Entenda o porquê" em cada afirmação)
-- **Self-Explanation Prompts** (após cada quiz/cena: "explique em 1 frase o que aprendeu")
-- **Anti-toxicity gamification** (sem ranking individual público — JSON gate G4)
-- **WCAG AAA**: contraste 7:1, alvos 44×44, reduced motion, foco visível
+Transformar a página `/bem-estar-trabalho` em uma **recepção visual de nível museu**, com neuromarketing aplicado, hero cinematográfico, avatares hiperrealistas, slide premium 1920×1080 acessível por CTA, cards 3D dos drivers e um **Maestro AlegrIA** — chatbot orquestrador com RAG completo do Playbook + NR-1 + ecossistema.
 
 ---
 
-## 2 · Super Prompt v4.0 (artefato pedagógico)
+## 1 · Renomeações estratégicas (linguagem empática, fim do jargão)
 
-Criar `docs/ai/super-prompt-wwp-gamified-learning-os-v4.md` — comitê pós-doc + Tree-of-Thoughts + Constitutional AI + RAG-grounded. Especifica:
-
-- Persona AlegrIA por driver (12 vozes coerentes com tagline do driver)
-- Estrutura de resposta: claim → evidência (URL completa) → mecanismo → ação → "Entenda o porquê"
-- Bloqueio anti-alucinação: nenhuma URL fora do `content-registry`
-- Safety: redirect CVV 188 em sinais clínicos · não diagnostica indivíduos · N≥5 LGPD
-- Microcopy não-clínica voltada à intervenção organizacional
-
-## 3 · Camada de dados WWP (`src/lib/wwp/`)
-
-Espelha exatamente o JSON em código (catálogo curatorial estável):
-
-```text
-src/lib/wwp/
-├── manifest.ts                # versão + índice
-├── drivers.ts                 # 12 drivers canônicos (slug, name, tagline, color)
-├── content-registry.ts        # SRC-PLAYBOOK, TED-001..003, YT-WWP-001 + link_check
-├── evidence-catalog.ts        # evidências por driver com URLs verificadas
-├── chatbots.ts                # 12 personas + AlegrIA central
-├── driver-worlds.ts           # 12 ambientes imersivos (cenário visual + microcosmo)
-├── learning-dynamics.ts       # D1-D6 + X1-X3 (9 dinâmicas)
-├── gamification-economy.ts    # IFT, badges, streaks, anti-toxicity
-├── pdf-specs.ts               # technical (≥3pg) + poetry (≥2pg)
-├── microcopy-ptbr.ts          # CTAs, a11y, motivation toasts
-└── link-verification.ts       # G1-G5 gates
-```
-
-## 4 · Migrations (progresso vai pro Supabase)
-
-```sql
-wwp_ift_wallet            (user_id, ift_balance, last_updated)
-wwp_ift_transactions      (user_id, action_id, ift_delta, driver_slug, ts)
-wwp_dynamic_progress      (user_id, driver_slug, dynamic_id, status, score, completed_at)
-wwp_badges_earned         (user_id, badge_id, earned_at)
-wwp_action_log            (user_id, driver_slug, action_text, evidence_url, ts)
-wwp_streaks               (user_id, current, longest, grace_left, last_action_date)
-wwp_chatbot_sessions      (user_id, driver_slug | 'global', messages jsonb, ts)
-wwp_pdf_history           (user_id, driver_slug, pdf_type, payload jsonb, ts)
-wwp_explain_why_views     (user_id, concept_id, viewed_at)   -- analytics pedagógicas
-```
-
-Todas com RLS por `user_id`. RPC `award_ift(user_id, action_id, driver_slug)` aplica `caps_per_day` do JSON.
-
-## 5 · Componentes pedagógicos (uplift 90%)
-
-Em `src/components/wwp/`:
-
-| Componente | Inovação pedagógica |
+| Antes (técnico) | Depois (empático/pedagógico) |
 |---|---|
-| **DriverWorldShell** | Hero cinematográfico com gradient temático do driver, parallax leve, gauge de maestria, narrativa de boas-vindas em 3 atos |
-| **AlegrIAAvatar** | Avatar **hiperrealista** gerado via `google/gemini-3-pro-image-preview` (1 global + 12 por driver, multiétnica brasileira). Idle: respiração Lottie. Streaming: pulse no halo. Pensando: shimmer suave |
-| **AlegrIAChatPanel** | Streaming SSE token-a-token · sugestões dinâmicas por contexto · cada parágrafo da IA tem chip "📎 Fonte" abrindo `ExplainWhyModal` · histórico persistido |
-| **ExplainWhyModal** | Mecanismo (neurociência/psico organizacional) + 2-3 evidências com URL completa + autor + ano + tipo de estudo + CTA "abrir fonte" — aprende-se o **porquê**, não só o **quê** |
-| **VideoLab** (D3) | Embed TED + pop-out modal 16:9 · pré-pergunta de ativação · pausa-prompt aos 50% · quiz pós-vídeo · ActionLog real-world · +10 IFT ao fechar com prática |
-| **QuizEngineAdaptive** (D1) | 3 níveis (básico/aplicado/avançado) · feedback instantâneo com mecanismo · self-explanation prompt obrigatório · burst particles em acerto |
-| **FlashcardDeck** (D2) | SM-2 · flip 3D · focus mode (oculta UI lateral) · "lembro / parcial / esqueci" granular |
-| **EvidenceExplorer** (D4) | Filtros (tipo, ano, OA) · badges OPEN/PAYWALL/PENDING · gate por `link_check` · preview-card hover com abstract |
-| **PDFWizard** (D5+D6) | 6 etapas guiadas com preview live · technical PDF (3+pg, jsPDF, template IFT) e poetry PDF (2+pg) |
-| **ScenarioLab** (X1) | Branching nodes SVG · debrief guiado por consequência · evidência por escolha · permite errar e revisitar |
-| **InterventionBuilder** (X2) | Canvas drag-drop de blocos (problema → causa → ação → métrica) · checks de dependência/trade-off em tempo real |
-| **DebateArena** (X3) | Argument mapping claim-evidence-counter · rubrica de qualidade · contraposição da AlegrIA |
-| **IFTWallet** | Saldo + ring de progresso + nível + histórico filtrado por driver |
-| **AchievementBurst** | Confetti + badge toast + chime opcional + haptic mobile (toggleável) |
-| **ProgressMap** | Mapa horizontal dos 12 drivers com estágios (Explorar → Praticar → Aplicar → Multiplicar) |
-| **NarrativeRibbon** | Faixa narrativa em 3 atos por driver: "Por que importa" → "Como funciona" → "O que fazer segunda-feira" |
+| "Learning OS · WWP 2.0" (aba) | **"Universo do Bem-Estar"** |
+| "12 Drivers (legado)" | **"12 Caminhos da Felicidade"** |
+| "Dinâmicas" | **"Jornadas de Aprender"** |
+| "Economia IFT" | **"Carteira de Conquistas"** |
+| "Mapa de Domínio" | **"Mapa do Florescer"** |
+| "WWP Driver" badge | **"Caminho · Oxford & Indeed"** |
+| "WWP Gamified Learning OS" | **"Florescer no Trabalho · método baseado em ciência"** |
 
-**Padrão visual** (todos): Framer Motion `y:20→0`, hover `y:-4`, dark/light tokens semânticos, glassmorphism sutil em hero, `motion-safe:`, alvos 44×44, foco visível 2px.
+A sigla **WWP some da UI** — fica apenas em metadados/atribuições científicas no rodapé do slide e na seção "Por que isto?" (citação acadêmica).
 
-## 6 · Rotas
+---
+
+## 2 · Hero cinematográfico (recepção magistral)
+
+Substitui o `HeroSection` atual por uma composição em 3 camadas com neuromarketing:
 
 ```text
-/bem-estar-trabalho                       → WWPHub (refatora atual)
-/bem-estar-trabalho/driver/:slug          → DriverWorld imersivo
-/bem-estar-trabalho/biblioteca            → EvidenceLibrary global
-/bem-estar-trabalho/planos                → PDFWizard
-/bem-estar-trabalho/perfil                → Wallet IFT + Badges + Streaks
-/bem-estar-trabalho/alegria               → AlegrIA Central
+┌──────────────────────────────────────────────────────────────────┐
+│  [aurora gradient teal→violet, partículas suaves animadas]      │
+│                                                                  │
+│  ▸ EYEBROW (autoridade): Oxford Wellbeing Research × Indeed     │
+│    25M+ trabalhadores · 15 países · evidência peer-reviewed     │
+│                                                                  │
+│  ▸ H1 GRANDE (38–48px): Florescer no Trabalho                    │
+│  ▸ Subtítulo: 12 caminhos que transformam pessoas e organizações│
+│                                                                  │
+│  ▸ Quote rotativa (loop fade): "Pequenos passos, grandes        │
+│    sistemas." — com selo "manifesto"                            │
+│                                                                  │
+│  ▸ CTAs (3 botões premium):                                     │
+│    [▶ Conhecer o Método]  [✦ Falar com o Maestro]               │
+│    [📊 Carteira: 1.240 IFT · Nível 4]                            │
+│                                                                  │
+│  Lado direito: Trio de avatares hiperrealistas (Maestro centro, │
+│  AlegrIA + 2 mentores satélite) com pulso, parallax suave e     │
+│  hover-zoom revelando role + driver-foco.                       │
+└──────────────────────────────────────────────────────────────────┘
 ```
 
-## 7 · AlegrIA com Avatar Hiperrealista + Edge Function
+**Neuromarketing aplicado:**
+- *Autoridade* (Oxford+Indeed, números) → eyebrow no topo
+- *Prova social* (25M+ trabalhadores) → métrica visível
+- *Reciprocidade* (carteira IFT visível) → CTA direita
+- *Escassez/movimento* (quote rotativo, partículas) → atenção dirigida
+- *Storytelling* (manifesto "Pequenos passos…") → memória episódica
+- *Ancoragem visual* (trio de avatares) → personificação confiável
 
-- **Geração de assets**: 13 PNGs 512×512 via `google/gemini-3-pro-image-preview` (script `lovable_ai`), salvos em `src/assets/wwp/avatars/`
-- **Edge function** `supabase/functions/wwp-chatbot/index.ts`:
-  - System prompt = Super Prompt v4.0 + RAG do driver_slug
-  - Streaming SSE token-a-token (pattern do `psychosocial-chat`)
-  - `driver_slug` filtra namespace de RAG
-  - Citação automática com URL completa
-  - Anti-clinical safety + redirect CVV 188
-  - 45s timeout + fallback cacheado
-  - 429/402 tratados com toast amigável
-- Frontend usa hook `useAlegrIAChat` com persistência em `wwp_chatbot_sessions`
+**Efeitos visuais master:**
+- Aurora gradient animado (CSS `@keyframes auroraDrift`, 18s loop)
+- Camada de partículas (`framer-motion` 12 dots flutuando, `mix-blend-screen`)
+- Parallax de 3 níveis no scroll (background, conteúdo, avatares)
+- Avatares com `motion.div` hover scale 1.06 + glow ring pulsante
+- Respeita `prefers-reduced-motion` (degrada para fade simples)
 
-## 8 · Integração com Gestão Psicossocial / NR-1 (resolve dor declarada)
+---
 
-- O `PsychosocialDashboard` ganha aba **"Hub Pedagógico Bem-Estar"** mostrando os 12 drivers + score COPSOQ por subescala correlata + CTA "abrir DriverWorld"
-- Empty state da Gestão Psicossocial recomenda o driver de maior risco (usando `driver-copsoq-nr1-map.ts` já existente)
-- Cada widget de motor GRO (NR-1) tem botão "aprender com AlegrIA" abrindo o chatbot temático correto
+## 3 · Avatar Maestro hiperrealista + 2 satélites
 
-## 9 · Gamificação anti-tóxica
+Gerar via `gemini-3-pro-image-preview` (já documentado no skill `ai-image-generation`):
 
-Earning rules exatamente do JSON com caps respeitados via SQL. Badges: Fundação · Pensamento Sistêmico · Implementador · Cultura Viva · Curador. Streaks opt-in com 2 grace days/mês. Zero leaderboard individual público (gate G4).
+| Asset | Prompt resumido | Path |
+|---|---|---|
+| `maestro-avatar.jpg` (1024²) | Mentor brasileiro hiperrealista 35-40 anos, traje formal moderno azul-petróleo, traços inclusivos, fundo neutro, iluminação Rembrandt cinematográfica, lente 85mm f/1.4 | `src/assets/maestro-avatar.jpg` |
+| `mentor-satelite-1.jpg` | Mulher 30s, jaleco leve, expressão acolhedora, mesma paleta | `src/assets/mentor-vitalidade.jpg` |
+| `mentor-satelite-2.jpg` | Homem 50s, óculos, expressão sábia | `src/assets/mentor-proposito.jpg` |
 
-## 10 · QA Gates G1-G5
+Reusa pattern de `AlegrIAAvatar.tsx` → cria `MaestroAvatar.tsx` com 3 anéis pulsantes em camadas + halo dourado (diferenciação visual do orquestrador).
 
-- **G1** Sem referência inventada (validador join evidências × content-registry)
-- **G2** CTA bloqueado se `link_check ≠ VERIFIED` (badge "Verificando…")
-- **G3** A11y baseline (teclado, foco, ARIA modal, reduced motion)
-- **G4** LGPD/anti-toxicity
-- **G5** Completude — cada driver com D1..D6 + X1..X3
+**Transição entre avatares:** carrossel `framer-motion` (auto-play 5s, `AnimatePresence` cross-fade + scale 0.95→1, pause on hover, dot indicators).
 
-## 11 · Detalhes técnicos (para devs)
+---
 
-```text
-src/
-├── lib/wwp/                           (~12 catálogos)
-├── components/wwp/                    (~17 componentes)
-├── pages/wwp/
-│   ├── WWPHub.tsx
-│   ├── DriverWorld.tsx
-│   ├── EvidenceLibrary.tsx
-│   ├── PDFPlans.tsx
-│   ├── WWPProfile.tsx
-│   └── AlegrIACentral.tsx
-├── hooks/
-│   ├── useIFTWallet.ts
-│   ├── useWWPProgress.ts
-│   ├── useAlegrIAChat.ts             (streaming SSE)
-│   └── useLinkVerification.ts
-├── assets/wwp/avatars/                (13 PNGs)
-└── docs/ai/super-prompt-wwp-gamified-learning-os-v4.md
+## 4 · Maestro do Bem-Estar (chatbot orquestrador com RAG completo)
 
-supabase/
-├── migrations/<ts>_wwp_gamified_os.sql
-└── functions/wwp-chatbot/index.ts
-```
+Novo edge function + componente UI.
 
-**Reuso**: `useSM2Reviews`, `EvidenceUpload`, `pdf-report-generator.ts`, `modelRouter`, `policyEngine`, `entitlementEngine`, `useAIGovernance` (já existe — `dynamicType: 'chatbot'`).
+**Edge function:** `supabase/functions/maestro-bem-estar-chat/index.ts`
+- Modelo padrão: `google/gemini-2.5-pro` (256k contexto = aguenta RAG completo)
+- Streaming SSE (mesmo padrão de `wwp-alegria-chat`)
+- **Super-prompt sistema** combina:
+  - Persona "Maestro" (caloroso, sábio, ponte entre todos os mentores)
+  - Resumo curado dos 12 drivers (de `WWP_DRIVERS`)
+  - Resumo das 9 dinâmicas pedagógicas
+  - Resumo NR-1 (de `docs/rag/nr1-guia-mte-2026.md`, `nr1-maturity-matrix.md`)
+  - Resumo COPSOQ III (`docs/rag/copsoq-ii-manual-pt.md`, `copsoq-playbook-matrix.md`)
+  - Resumo Playbook 2.0 (`docs/rag/work-wellbeing-playbook-2.0.md`)
+  - Lista de **rotas e funcionalidades** do app (Dashboard, Loop Semanal, Diagnósticos, Práticas, Loja, Círculos Restaurativos, Escola de Pais, NR-1 Compliance) → o Maestro sabe **para onde mandar o usuário**
+  - Salvaguardas clínicas (CVV 188, redirecionamento de crise) iguais à AlegrIA
+  - Output: ≤220 palavras, markdown leve, 1 ação concreta + 1 rota sugerida + 1 citação `[Autor, Ano]`
 
-**Anti-regressão**: tudo novo em `src/lib/wwp/` e `src/components/wwp/`. `BemEstarTrabalho.tsx` atual vira `WWPHub.tsx` mantendo `WELLBEING_DRIVERS` legado como fallback de compat.
+**Componente:** `src/components/wwp/MaestroChat.tsx` — variante visual do `AlegrIAChat` com:
+- Header em gradiente dourado/teal (distinção do AlegrIA)
+- `MaestroAvatar size="lg"` no hero do chat
+- Pílulas de "tópicos sugeridos" iniciais ("Como começo?", "Diferença entre os 12 caminhos", "O que é NR-1?", "Recomende uma prática para hoje")
+- Botões inline gerados pela IA quando ela cita uma rota → `<Link to="/loop-semanal">Ir agora</Link>` (parser markdown → React Router)
 
-## 12 · Faseamento
+**Modal de acesso:** `MaestroDialog.tsx` (Radix Dialog, 90vw × 85vh, glassmorphism) acionado pelo CTA "Falar com o Maestro" do hero **e** por um FAB flutuante persistente no canto inferior direito da página.
 
-| Fase | Escopo |
-|---|---|
-| **F0** | Super Prompt v4.0 + camada `src/lib/wwp/*` + migrations + tipos |
-| **F1** | DriverWorld + dinâmicas D1-D6 + IFTWallet + AchievementBurst + ExplainWhyModal + NarrativeRibbon |
-| **F2** | AlegrIA hiperrealista (13 avatares) + edge `wwp-chatbot` + integração com Gestão Psicossocial |
-| **F3** | X1 ScenarioLab + X2 InterventionBuilder + X3 DebateArena |
-| **F4** | PDFWizard (technical+poetry) + EvidenceLibrary + ProgressMap |
-| **F5** | QA gates G1-G5 + a11y final + analytics pedagógicas |
+---
 
-## 13 · Critérios de aceite
+## 5 · Apresentação 1920×1080 (slide de entrada premium)
 
-- [ ] 12 drivers navegáveis com 9 dinâmicas cada
-- [ ] AlegrIA responde com citações verificadas (zero invenção)
-- [ ] Avatar hiperrealista renderizado em todos os chatbots
-- [ ] IFT creditado via RPC com caps respeitados
-- [ ] PDFs (técnico ≥3pg, poético ≥2pg) com template IFT
-- [ ] "Entenda o porquê" disponível em cada afirmação científica
-- [ ] Empty state Gestão Psicossocial linka para driver de maior risco
-- [ ] WCAG AAA: contraste 7:1, foco visível, teclado, reduced motion, alvos 44×44
-- [ ] Modo claro **e** escuro sem regressão em 375/768/1145/1440
-- [ ] Zero `Math.random()` em dados, zero mock em produção
-- [ ] CTAs com `link_check ≠ VERIFIED` mostram badge "Verificando…"
+Acessada via CTA "▶ Conhecer o Método" do hero. Implementação **in-app** (React, escalável) seguindo pattern `slides-app` da knowledge:
+
+**Componente:** `src/components/wwp/WelcomeDeck.tsx` — 5 slides 1920×1080 escalados via `transform: scale()`:
+
+| # | Slide | Conteúdo visual |
+|---|---|---|
+| 1 | **Manifesto** | Tipografia massiva "Florescer no Trabalho", aurora gradient fullbleed, marca Oxford×Indeed em pé de página |
+| 2 | **O Problema** | Stat gigante "1 em 5 trabalhadores em sofrimento" (NR-1), ilustração ícone-3D minimalista |
+| 3 | **Os 12 Caminhos** | Constelação SVG dos 12 drivers em órbita, cada um com seu ícone Lucide + cor canônica do driver |
+| 4 | **Como Funciona** | Diagrama 3 colunas: Diagnosticar → Aprender → Florescer (com avatar Maestro central) |
+| 5 | **Comece Agora** | CTA grande "Entrar no Universo" + carteira IFT teaser |
+
+**Controles:** setas ←/→, Space, ESC fecha, dots indicadores, autoplay opcional (8s/slide). Layout obedece `SlideLayout` com fonts escalonadas (`.slide-content .text-xl { font-size: 32px }` etc.). Container: Dialog fullscreen com `bg-black`.
+
+Botão "Baixar PDF" no footer do deck → usa `jsPDF` (já no projeto) para exportar versão estática 1920×1080.
+
+---
+
+## 6 · Cards 3D premium dos drivers e CTAs
+
+**Cards das abas (`Universo`, `12 Caminhos`, `Jornadas`, `Carteira`, `Mapa do Florescer`):** novo `PremiumTabCard.tsx`:
+- Glassmorphism (`backdrop-blur-xl`, borda 1px com gradiente cônico)
+- Ícone em "moeda 3D": SVG com 3 camadas (sombra projetada, base com gradient radial, ícone Lucide elevado com `drop-shadow`)
+- Hover: tilt 3D real via `framer-motion` `useMotionValue` + `transform-style: preserve-3d` (rotateX/Y baseado em posição do mouse, máx 8°)
+- Glow conditional: `box-shadow: 0 20px 60px -10px {driver.color}/40`
+- Microinteração: ícone faz `rotate: [0, -10, 10, 0]` em hover (0.6s)
+
+**Cards dos 12 drivers (`WWPDriverCard`):** upgrade para versão "art-direction":
+- Background: gradiente do driver + textura SVG sutil (grão de papel, opacity 0.04)
+- Ícone em **orbe 3D** (círculo com 4 stops radial gradient simulando esfera vidro)
+- Badge "D{n}" vira selo lacrado (chip com sombra interior)
+- Linha de progresso vira mini-gauge circular SVG
+- Footer com avatar miniatura do mentor responsável + "9 jornadas · IA mentora"
+- Entrada animada em cascata (`stagger 0.04s`) + `whileHover` com lift 6px + tilt 3°
+
+**Cards das dinâmicas (`DynamicCard` em DriverWorld):** mesma linguagem 3D, ícone em moeda, badge "Core/Ultra" vira fita diagonal no canto.
+
+---
+
+## 7 · Pop-outs informativos (ciência aplicada ao aprendizado)
+
+Novo `DriverInsightPopover.tsx` — disparado por hover/click no ícone de cada driver no hero ou nos cards:
+- `<HoverCard>` (Radix) com 360px:
+  - Imagem hiperrealista contextual (gerada via Gemini, ex: "ambiente de trabalho colaborativo iluminado")
+  - "Por que importa" (já existe em `driver.whyItMatters`)
+  - 1 evidência citada com autor/ano (de `evidence-catalog`)
+  - 1 dado relevante do Playbook (extrair de `docs/rag/work-wellbeing-playbook-2.0.md`)
+  - Mini-CTA "Entrar neste caminho →"
+- Animação entrada: `scale 0.95→1` + fade, 220ms (`ease-out-expo`)
+- Pré-carregamento da imagem via `<link rel="preload">` no primeiro hover
+
+---
+
+## 8 · Estrutura de arquivos (criar/editar)
+
+**Criar:**
+- `src/assets/maestro-avatar.jpg` (geração IA pro)
+- `src/assets/mentor-vitalidade.jpg`, `src/assets/mentor-proposito.jpg`
+- `src/assets/hero-bg-aurora.jpg` (textura sutil opcional)
+- `src/components/wwp/MaestroAvatar.tsx`
+- `src/components/wwp/MaestroChat.tsx`
+- `src/components/wwp/MaestroDialog.tsx` (modal + FAB)
+- `src/components/wwp/HeroCinematic.tsx` (substitui HeroSection)
+- `src/components/wwp/AvatarTrio.tsx` (carrossel do hero)
+- `src/components/wwp/PremiumTabCard.tsx`
+- `src/components/wwp/PremiumDriverCard.tsx` (substitui WWPDriverCard inline)
+- `src/components/wwp/DriverIcon3D.tsx` (orbe SVG reutilizável)
+- `src/components/wwp/DriverInsightPopover.tsx`
+- `src/components/wwp/WelcomeDeck.tsx` (slides 1920×1080)
+- `src/components/wwp/SlideLayout.tsx` (wrapper escalado)
+- `src/lib/wwp/maestro-knowledge.ts` (resumo curado dos docs RAG para system prompt)
+- `src/lib/wwp/playbook-stats.ts` (dados-chave extraídos do Playbook para popovers)
+- `supabase/functions/maestro-bem-estar-chat/index.ts`
+
+**Editar:**
+- `src/pages/BemEstarTrabalho.tsx` — renomeações de tabs, novo HeroCinematic, FAB Maestro, CTA "Conhecer o Método", trocar WWPDriverCard por PremiumDriverCard, trocar tab triggers por PremiumTabCard
+- `src/components/wwp/AlegrIAChat.tsx` — atualizar microcopy ("WWP" → "método")
+- `src/components/wwp/DriverWorld.tsx` — DynamicCard com novo visual 3D, badge "WWP Driver" → "Caminho Oxford & Indeed"
+- `src/index.css` — keyframes `auroraDrift`, `pulseRing3D`, classes `.glass-premium`, `.tilt-3d`
+
+---
+
+## 9 · Detalhes técnicos
+
+- **3D tilt:** `framer-motion` `useMotionValue` + `useTransform`; `perspective: 1000px` no parent; sem libs extras
+- **Avatares hiperrealistas:** geração one-shot via skill ai-gateway (`google/gemini-3-pro-image-preview`) salvos em `src/assets/`
+- **Maestro RAG:** **não** carrega documentos inteiros (custo) — usa `maestro-knowledge.ts` com resumos densos curados (~6k tokens) injetados no system prompt; modelo Gemini 2.5 Pro tem 256k tokens disponíveis
+- **Roteamento dentro do chat:** parser leve em `MaestroChat.tsx` que detecta `[Ir para: /rota]` e renderiza `<Link>` do React Router
+- **Performance:** todos os novos componentes via `React.lazy` no `lazy-pages.ts` se aplicável; imagens com `loading="lazy"` + `width/height` explícitos
+- **Acessibilidade (WCAG AAA, regra Core):** alvos ≥44×44, contraste ≥7:1, `aria-label` em todos os botões icônicos, `prefers-reduced-motion` respeitado em aurora/parallax/avatares, ESC fecha decks/modais, foco visível
+- **Memória/identidade:** mantém paleta teal + Inter/SF, segue `mem://style/identidade-e-tema` e `mem://style/acessibilidade-avancada`
+
+---
+
+## 10 · Ordem de execução (1 sessão build)
+
+1. Gerar 3 avatares hiperrealistas (IA pro) → salvar em `src/assets/`
+2. `MaestroAvatar`, `AvatarTrio`, `DriverIcon3D` (primitivos visuais)
+3. `HeroCinematic` + integração na página + renomeação das tabs
+4. `PremiumTabCard` + `PremiumDriverCard` + atualizar `DynamicCard`
+5. `DriverInsightPopover` + `playbook-stats.ts`
+6. `maestro-knowledge.ts` + edge function `maestro-bem-estar-chat`
+7. `MaestroChat` + `MaestroDialog` + FAB
+8. `SlideLayout` + `WelcomeDeck` (5 slides) + integração com CTA "Conhecer o Método"
+9. Polimentos: keyframes em `index.css`, `prefers-reduced-motion`, microcopy final, QA visual
+
+Resultado: recepção de **estado da arte** que comunica autoridade científica em 3s, convida ao toque em 8s, e oferece um Maestro IA que orquestra todo o ecossistema de bem-estar — sem jargão técnico, com narrativa pedagógica empática.
