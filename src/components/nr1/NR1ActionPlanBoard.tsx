@@ -24,6 +24,14 @@ import {
   DialogDescription,
 } from '@/components/ui/dialog';
 import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import { useToast } from '@/hooks/use-toast';
+import {
   ClipboardList,
   Calendar,
   ShieldAlert,
@@ -34,18 +42,22 @@ import {
   Target,
   Info,
   ArrowRight,
+  Sparkles,
+  Loader2,
 } from 'lucide-react';
 import {
-  MOCK_NR1_ACTIONS,
   ACTION_STATUS_META,
   PRIORITY_META,
   summarizeActionPlan,
   type NR1ActionItem,
   type ActionStatus,
+  type EvidenceKind,
 } from '@/lib/nr1/actionPlanMock';
 import { CONFIDENTIALITY_LABELS } from '@/lib/nr1/confidentialityCopy';
+import { useNR1ActionPlans } from '@/hooks/useNR1ActionPlans';
 
 interface Props {
+  schoolId?: string | null;
   /** Quando informado, destaca esse cartão (vindo do "Abrir no Plano de Ação") */
   highlightedActionId?: string;
   /** Override opcional — em testes ou quando dados reais existirem */
@@ -60,8 +72,19 @@ const COLUMN_ORDER: ActionStatus[] = [
   'concluida',
 ];
 
-export function NR1ActionPlanBoard({ highlightedActionId, items = MOCK_NR1_ACTIONS }: Props) {
+export function NR1ActionPlanBoard({ schoolId, highlightedActionId, items: itemsOverride }: Props) {
+  const { toast } = useToast();
+  const hook = useNR1ActionPlans(schoolId);
+  const items = itemsOverride ?? hook.items;
+  const isMock = itemsOverride ? true : hook.isMock;
   const [openItem, setOpenItem] = useState<NR1ActionItem | null>(null);
+  const [pendingStatus, setPendingStatus] = useState<ActionStatus | null>(null);
+  const [evidenceDraft, setEvidenceDraft] = useState<{
+    kind: EvidenceKind;
+    description: string;
+    validatedByRole: string;
+  }>({ kind: 'documento', description: '', validatedByRole: '' });
+  const [busy, setBusy] = useState(false);
 
   const summary = useMemo(() => summarizeActionPlan(items), [items]);
   const grouped = useMemo(() => {
@@ -73,6 +96,41 @@ export function NR1ActionPlanBoard({ highlightedActionId, items = MOCK_NR1_ACTIO
 
   const isOverdue = (it: NR1ActionItem) =>
     it.status !== 'concluida' && new Date(it.dueAt).getTime() < Date.now();
+
+  async function handleStatusChange(id: string, status: ActionStatus) {
+    setBusy(true);
+    try {
+      await hook.updateStatus(id, status);
+      toast({ title: 'Status atualizado', description: ACTION_STATUS_META[status].label });
+      setOpenItem((prev) => (prev ? { ...prev, status } : prev));
+    } catch (e: any) {
+      toast({ title: 'Não foi possível atualizar', description: e.message, variant: 'destructive' });
+    } finally {
+      setBusy(false);
+      setPendingStatus(null);
+    }
+  }
+
+  async function handleAddEvidence(actionId: string) {
+    if (!evidenceDraft.description.trim()) {
+      toast({ title: 'Descreva a evidência', variant: 'destructive' });
+      return;
+    }
+    setBusy(true);
+    try {
+      await hook.addEvidence(actionId, {
+        kind: evidenceDraft.kind,
+        description: evidenceDraft.description.trim(),
+        validatedByRole: evidenceDraft.validatedByRole.trim() || undefined,
+      });
+      toast({ title: 'Evidência anexada' });
+      setEvidenceDraft({ kind: 'documento', description: '', validatedByRole: '' });
+    } catch (e: any) {
+      toast({ title: 'Falha ao anexar', description: e.message, variant: 'destructive' });
+    } finally {
+      setBusy(false);
+    }
+  }
 
   return (
     <motion.div
