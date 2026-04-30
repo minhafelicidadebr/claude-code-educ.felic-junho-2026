@@ -346,7 +346,15 @@ const BemEstarTrabalho = () => {
               <LucideIcons.Coins className="h-3.5 w-3.5 mr-1.5" />
               Economia IFT
             </TabsTrigger>
+            <TabsTrigger value="analytics" className="text-xs">
+              <LucideIcons.LineChart className="h-3.5 w-3.5 mr-1.5" />
+              Mapa de Domínio
+            </TabsTrigger>
           </TabsList>
+
+          <TabsContent value="analytics" className="mt-4">
+            <WWPAnalyticsDashboard />
+          </TabsContent>
 
           <TabsContent value="learning-os" className="mt-4 space-y-3">
             <div className="rounded-xl border border-primary/20 bg-gradient-to-r from-primary/5 to-transparent px-4 py-3">
