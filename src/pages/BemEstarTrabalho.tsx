@@ -9,6 +9,9 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { WELLBEING_DRIVERS, IFT_ECONOMY, LEARNING_DYNAMICS, type WellbeingDriver } from '@/lib/wellbeing-drivers-data';
+import { WWP_DRIVERS, type WWPDriver } from '@/lib/wwp/drivers';
+import { DriverWorld } from '@/components/wwp/DriverWorld';
+import { useIFTWallet } from '@/hooks/useIFTWallet';
 
 const Icon = ({ name, className }: { name: string; className?: string }) => {
   const C = (LucideIcons as any)[name];
