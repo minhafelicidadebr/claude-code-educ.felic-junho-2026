@@ -581,6 +581,7 @@ const NR1Compliance = () => {
               role="gestor_escolar"
               aggregatedScores={aggregatedScores}
               onOpenAction={handleOpenAction}
+              onPromoteAction={handlePromoteAction}
             />
           </TabsContent>
 
