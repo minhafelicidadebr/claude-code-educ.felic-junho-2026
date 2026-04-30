@@ -58,24 +58,24 @@ export function AvatarTrio() {
 
   return (
     <div
-      className="relative w-full max-w-[340px]"
+      className="relative w-[320px]"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
     >
-      {/* Halo gradient externo */}
+      {/* Halo gradient externo (dimensão fixa, não escala com conteúdo) */}
       <div
-        className="absolute -inset-5 rounded-[2.5rem] opacity-70 blur-2xl pointer-events-none"
+        className="absolute -inset-5 rounded-[2.5rem] opacity-60 blur-2xl pointer-events-none"
         style={{
           background:
-            'radial-gradient(ellipse at center, hsl(45 95% 55% / 0.32), hsl(180 60% 45% / 0.22) 45%, transparent 72%)',
+            'radial-gradient(ellipse at center, hsl(45 95% 55% / 0.30), hsl(180 60% 45% / 0.20) 45%, transparent 72%)',
         }}
         aria-hidden
       />
 
-      {/* Card */}
+      {/* Card · ALTURA TOTAL FIXA (zero CLS entre trocas) */}
       <div className="relative rounded-3xl overflow-hidden border border-amber-300/30 bg-card shadow-2xl">
-        {/* === Retrato (sem texto sobreposto) === */}
-        <div className="relative aspect-[4/5] bg-slate-900">
+        {/* === Retrato · dimensão fixa em px (não aspect-ratio) === */}
+        <div className="relative w-full h-[400px] bg-slate-900">
           <AnimatePresence mode="wait">
             <motion.img
               key={active}
@@ -119,8 +119,8 @@ export function AvatarTrio() {
           </span>
         </div>
 
-        {/* === Painel de identidade SÓLIDO (resolve overlay-texto) === */}
-        <div className="relative bg-card border-t border-border/60 px-4 py-3.5">
+        {/* === Painel de identidade · ALTURA FIXA (zero CLS) === */}
+        <div className="relative bg-card border-t border-border/60 px-4 py-3.5 h-[96px] overflow-hidden">
           <AnimatePresence mode="wait">
             <motion.div
               key={`label-${active}`}
@@ -128,8 +128,9 @@ export function AvatarTrio() {
               animate={{ opacity: 1, y: 0 }}
               exit={reduce ? { opacity: 0 } : { opacity: 0, y: -6 }}
               transition={{ duration: 0.35 }}
+              className="absolute inset-0 px-4 py-3.5"
             >
-              <p className="text-[10px] uppercase tracking-[0.16em] text-muted-foreground leading-none">
+              <p className="text-[10px] uppercase tracking-[0.16em] text-muted-foreground leading-none font-semibold">
                 {m.role}
               </p>
               <h3 className="text-xl font-bold text-foreground leading-tight mt-1">
