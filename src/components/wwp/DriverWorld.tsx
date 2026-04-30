@@ -264,6 +264,20 @@ export function DriverWorld({
                       onCancel={() => setActiveEngine(null)}
                     />
                   )}
+                  {activeEngine.id === 'X2-BUILDER' && (
+                    <CoDesignStudio
+                      driver={driver}
+                      onComplete={(quality) => { if (quality >= 60) awardAndCelebrate(activeEngine, Math.max(0.8, quality / 100)); }}
+                      onCancel={() => setActiveEngine(null)}
+                    />
+                  )}
+                  {activeEngine.id === 'X3-DEBATE' && (
+                    <DebateArena
+                      driver={driver}
+                      onComplete={(quality) => { if (quality >= 50) awardAndCelebrate(activeEngine, Math.max(0.7, quality / 100)); }}
+                      onCancel={() => setActiveEngine(null)}
+                    />
+                  )}
                 </div>
               ) : (
                 <>
