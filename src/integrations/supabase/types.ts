@@ -2638,6 +2638,110 @@ export type Database = {
         }
         Relationships: []
       }
+      nr1_action_evidences: {
+        Row: {
+          action_id: string
+          attached_at: string
+          attached_by: string
+          description: string
+          id: string
+          kind: Database["public"]["Enums"]["nr1_evidence_kind"]
+          validated_by_role: string | null
+        }
+        Insert: {
+          action_id: string
+          attached_at?: string
+          attached_by?: string
+          description: string
+          id?: string
+          kind: Database["public"]["Enums"]["nr1_evidence_kind"]
+          validated_by_role?: string | null
+        }
+        Update: {
+          action_id?: string
+          attached_at?: string
+          attached_by?: string
+          description?: string
+          id?: string
+          kind?: Database["public"]["Enums"]["nr1_evidence_kind"]
+          validated_by_role?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "nr1_action_evidences_action_id_fkey"
+            columns: ["action_id"]
+            isOneToOne: false
+            referencedRelation: "nr1_action_plans"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      nr1_action_plans: {
+        Row: {
+          copsoq_subscale: string
+          created_at: string
+          created_by: string
+          description: string
+          driver_id: number
+          driver_name: string
+          due_at: string
+          expected_evidence: string
+          id: string
+          owner_role: string
+          owner_scope: string
+          priority: Database["public"]["Enums"]["nr1_action_priority"]
+          requires_human_validation: boolean
+          school_id: string
+          source_recommendation_id: string | null
+          status: Database["public"]["Enums"]["nr1_action_status"]
+          title: string
+          updated_at: string
+          validation_role: string | null
+        }
+        Insert: {
+          copsoq_subscale: string
+          created_at?: string
+          created_by?: string
+          description: string
+          driver_id: number
+          driver_name: string
+          due_at: string
+          expected_evidence: string
+          id?: string
+          owner_role: string
+          owner_scope: string
+          priority?: Database["public"]["Enums"]["nr1_action_priority"]
+          requires_human_validation?: boolean
+          school_id: string
+          source_recommendation_id?: string | null
+          status?: Database["public"]["Enums"]["nr1_action_status"]
+          title: string
+          updated_at?: string
+          validation_role?: string | null
+        }
+        Update: {
+          copsoq_subscale?: string
+          created_at?: string
+          created_by?: string
+          description?: string
+          driver_id?: number
+          driver_name?: string
+          due_at?: string
+          expected_evidence?: string
+          id?: string
+          owner_role?: string
+          owner_scope?: string
+          priority?: Database["public"]["Enums"]["nr1_action_priority"]
+          requires_human_validation?: boolean
+          school_id?: string
+          source_recommendation_id?: string | null
+          status?: Database["public"]["Enums"]["nr1_action_status"]
+          title?: string
+          updated_at?: string
+          validation_role?: string | null
+        }
+        Relationships: []
+      }
       ods_projects: {
         Row: {
           actions: Json | null
@@ -5684,6 +5788,8 @@ export type Database = {
         }
         Returns: Json
       }
+      user_belongs_to_school: { Args: { _school_id: string }; Returns: boolean }
+      user_is_school_manager: { Args: { _school_id: string }; Returns: boolean }
       validate_api_key: {
         Args: { p_endpoint: string; p_key_hash: string }
         Returns: {
@@ -5710,6 +5816,19 @@ export type Database = {
       league_type: "A" | "B"
       mission_category: "DAILY" | "WEEKLY" | "SPECIAL"
       notification_type: "SUCCESS" | "INFO" | "WARNING" | "MENTOR"
+      nr1_action_priority: "P1" | "P2" | "P3"
+      nr1_action_status:
+        | "backlog"
+        | "planejada"
+        | "em_andamento"
+        | "evidenciada"
+        | "concluida"
+      nr1_evidence_kind:
+        | "documento"
+        | "foto"
+        | "ata"
+        | "metrica"
+        | "observacao_humana"
       perma_factor: "P" | "E" | "R" | "M" | "A" | "V"
       season_phase: "mensurar" | "educar" | "transformar" | "evoluir"
       subscription_plan: "free" | "starter" | "pro" | "rede" | "enterprise"
@@ -5856,6 +5975,21 @@ export const Constants = {
       league_type: ["A", "B"],
       mission_category: ["DAILY", "WEEKLY", "SPECIAL"],
       notification_type: ["SUCCESS", "INFO", "WARNING", "MENTOR"],
+      nr1_action_priority: ["P1", "P2", "P3"],
+      nr1_action_status: [
+        "backlog",
+        "planejada",
+        "em_andamento",
+        "evidenciada",
+        "concluida",
+      ],
+      nr1_evidence_kind: [
+        "documento",
+        "foto",
+        "ata",
+        "metrica",
+        "observacao_humana",
+      ],
       perma_factor: ["P", "E", "R", "M", "A", "V"],
       season_phase: ["mensurar", "educar", "transformar", "evoluir"],
       subscription_plan: ["free", "starter", "pro", "rede", "enterprise"],
