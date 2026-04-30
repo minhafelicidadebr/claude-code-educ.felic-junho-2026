@@ -559,7 +559,7 @@ const NR1Compliance = () => {
           <TabsContent value="command" className="mt-4">
             <NR1CommandCenter
               schoolId={schoolId ?? ''}
-              role={(profile?.role as any) ?? 'gestor_escolar'}
+              role="gestor_escolar"
               aggregatedScores={aggregatedScores}
             />
           </TabsContent>
