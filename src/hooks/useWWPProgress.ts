@@ -79,7 +79,7 @@ export function useWWPProgress(driverSlug?: DriverSlug) {
             score: newScore,
             status,
             attempts: (existing.attempts ?? 1) + 1,
-            metadata,
+            metadata: metadata as never,
             completed_at: status === 'completed' || status === 'mastered' ? new Date().toISOString() : null,
           })
           .eq('id', existing.id);
@@ -94,9 +94,9 @@ export function useWWPProgress(driverSlug?: DriverSlug) {
             score,
             status,
             attempts: 1,
-            metadata,
+            metadata: metadata as never,
             completed_at: status === 'completed' || status === 'mastered' ? new Date().toISOString() : null,
-          });
+          } as never);
         if (error) return { ok: false, error: error.message };
       }
       await fetchProgress();
