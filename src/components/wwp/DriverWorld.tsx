@@ -147,7 +147,7 @@ export function DriverWorld({
 
   function handlePlay(d: LearningDynamic) {
     // Motores interativos com tela própria
-    const interactive: string[] = ['D1-QUIZ', 'D2-FLASH', 'D3-VIDEOLAB', 'D4-EVIDENCE', 'D5-PDF-PLAN', 'D6-PDF-POEM', 'X1-SCENARIO'];
+    const interactive: string[] = ['D1-QUIZ', 'D2-FLASH', 'D3-VIDEOLAB', 'D4-EVIDENCE', 'D5-PDF-PLAN', 'D6-PDF-POEM', 'X1-SCENARIO', 'X2-BUILDER', 'X3-DEBATE'];
     if (interactive.includes(d.id)) {
       setActiveEngine(d);
       return;
