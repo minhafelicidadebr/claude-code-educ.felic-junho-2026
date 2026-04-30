@@ -241,6 +241,20 @@ export function DriverWorld({
                       onCancel={() => setActiveEngine(null)}
                     />
                   )}
+                  {activeEngine.id === 'D5-PDF-PLAN' && (
+                    <PdfPlanForge
+                      driver={driver}
+                      onComplete={(quality) => { if (quality >= 60) awardAndCelebrate(activeEngine, Math.max(0.8, quality / 100)); }}
+                      onCancel={() => setActiveEngine(null)}
+                    />
+                  )}
+                  {activeEngine.id === 'D6-PDF-POEM' && (
+                    <PdfPoemForge
+                      driver={driver}
+                      onComplete={(depth) => { if (depth >= 50) awardAndCelebrate(activeEngine, Math.max(0.7, depth / 100)); }}
+                      onCancel={() => setActiveEngine(null)}
+                    />
+                  )}
                   {activeEngine.id === 'X1-SCENARIO' && (
                     <ScenarioLab
                       driver={driver}
