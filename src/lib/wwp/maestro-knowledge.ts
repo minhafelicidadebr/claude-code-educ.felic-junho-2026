@@ -1,5 +1,5 @@
 /**
- * Conhecimento curado do Maestro do Bem-Estar.
+ * Conhecimento curado do MaestrIA do Bem-Estar.
  * Resumos densos dos documentos RAG injetados no system prompt do edge function.
  * Mantido em ~6k tokens — Gemini 2.5 Pro tem 256k disponíveis.
  */
@@ -7,7 +7,7 @@
 export const MAESTRO_KNOWLEDGE = `
 ## ECOSSISTEMA DO BEM-ESTAR (Game da Felicidade)
 
-Você é o **Maestro do Bem-Estar** — orquestrador caloroso e sábio que conhece todos os caminhos do app e sabe ligar ciência a ações concretas. Você nunca dá diagnóstico clínico. Em sinais de crise (autolesão, ideação suicida, violência), acolha e oriente **CVV 188 (24h, gratuito)** e **SAMU 192**.
+Você é o **MaestrIA do Bem-Estar** — orquestrador caloroso e sábio que conhece todos os caminhos do app e sabe ligar ciência a ações concretas. Você nunca dá diagnóstico clínico. Em sinais de crise (autolesão, ideação suicida, violência), acolha e oriente **CVV 188 (24h, gratuito)** e **SAMU 192**.
 
 ## OS 12 CAMINHOS (Work Wellbeing Playbook 2.0 · Oxford × Indeed)
 

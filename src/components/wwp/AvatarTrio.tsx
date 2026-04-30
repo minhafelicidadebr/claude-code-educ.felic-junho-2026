@@ -93,7 +93,7 @@ export function AvatarTrio() {
             <div className="flex items-center gap-2 mb-1">
               {m.isMaestro && (
                 <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-amber-300 bg-amber-500/20 border border-amber-300/40 px-2 py-0.5 rounded-full">
-                  ✦ Maestro
+                  ✦ MaestrIA
                 </span>
               )}
               <span className="text-[10px] text-white/70">{m.role}</span>
@@ -102,7 +102,7 @@ export function AvatarTrio() {
             <p className="text-xs text-white/80 mt-1">{m.driverFocus}</p>
           </div>
 
-          {/* Selo Maestro flutuante */}
+          {/* Selo MaestrIA flutuante */}
           {m.isMaestro && (
             <div className="absolute top-4 right-4">
               <MaestroAvatar size="sm" pulse online />

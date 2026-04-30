@@ -162,7 +162,7 @@ export function HeroCinematic({
               className="border-amber-400/60 hover:border-amber-400 hover:bg-amber-500/10 h-12 px-5 group"
             >
               <Sparkles className="h-4 w-4 mr-2 text-amber-500 group-hover:rotate-12 transition" />
-              Falar com o Maestro
+              Falar com a MaestrIA
             </Button>
             <div className="flex items-center gap-2 px-4 h-12 rounded-md border border-amber-500/30 bg-amber-500/5">
               <Coins className="h-4 w-4 text-amber-500" />

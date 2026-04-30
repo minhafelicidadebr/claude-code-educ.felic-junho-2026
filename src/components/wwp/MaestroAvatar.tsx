@@ -54,7 +54,7 @@ export function MaestroAvatar({
       >
         <img
           src={maestroImg}
-          alt="Maestro do Bem-Estar"
+          alt="MaestrIA do Bem-Estar"
           className="w-full h-full object-cover"
           loading="lazy"
           width={1024}

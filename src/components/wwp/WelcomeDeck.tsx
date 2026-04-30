@@ -207,7 +207,7 @@ function SlideComoFunciona() {
       <div className="flex items-center justify-center gap-6 mt-auto pt-8">
         <MaestroAvatar size="xl" pulse online />
         <div>
-          <p className="text-3xl font-bold text-slate-900">Maestro do Bem-Estar</p>
+          <p className="text-3xl font-bold text-slate-900">MaestrIA do Bem-Estar</p>
           <p className="text-xl text-slate-600 max-w-xl mt-1">
             IA orquestradora que conhece todo o ecossistema — sugere o próximo passo certo, no momento certo.
           </p>

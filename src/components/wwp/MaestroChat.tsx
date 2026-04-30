@@ -56,7 +56,7 @@ export function MaestroChat({ userContext }: { userContext?: string }) {
     {
       role: 'assistant',
       content:
-        'Olá! Eu sou o **Maestro do Bem-Estar**. Conduzo você pelos 12 caminhos da felicidade no trabalho — com ciência, leveza e ação concreta.\n\nO que está te trazendo aqui hoje?',
+        'Olá! Eu sou o **MaestrIA do Bem-Estar**. Conduzo você pelos 12 caminhos da felicidade no trabalho — com ciência, leveza e ação concreta.\n\nO que está te trazendo aqui hoje?',
     },
   ]);
   const [input, setInput] = useState('');
@@ -152,7 +152,7 @@ export function MaestroChat({ userContext }: { userContext?: string }) {
         <MaestroAvatar size="lg" pulse online />
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2">
-            <h3 className="text-lg font-bold text-foreground">Maestro do Bem-Estar</h3>
+            <h3 className="text-lg font-bold text-foreground">MaestrIA do Bem-Estar</h3>
             <Badge className="bg-amber-500/20 text-amber-700 dark:text-amber-300 border-amber-500/40 text-[10px]">
               ✦ orquestrador
             </Badge>
@@ -221,7 +221,7 @@ export function MaestroChat({ userContext }: { userContext?: string }) {
           <Textarea
             value={input}
             onChange={(e) => setInput(e.target.value)}
-            placeholder="Pergunte ao Maestro · ele conhece todo o ecossistema…"
+            placeholder="Pergunte à MaestrIA · ele conhece todo o ecossistema…"
             className="min-h-[48px] max-h-32 resize-none text-sm"
             onKeyDown={(e) => {
               if (e.key === 'Enter' && !e.shiftKey) {
@@ -230,7 +230,7 @@ export function MaestroChat({ userContext }: { userContext?: string }) {
               }
             }}
             disabled={streaming}
-            aria-label="Mensagem para o Maestro"
+            aria-label="Mensagem para a MaestrIA"
           />
           <Button
             onClick={() => send()}

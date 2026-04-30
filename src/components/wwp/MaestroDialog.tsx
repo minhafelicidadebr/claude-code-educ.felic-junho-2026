@@ -21,7 +21,7 @@ export function MaestroDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-3xl w-[95vw] max-h-[88vh] p-0 overflow-hidden bg-background border-amber-300/30">
         <DialogHeader className="sr-only">
-          <DialogTitle>Maestro do Bem-Estar</DialogTitle>
+          <DialogTitle>MaestrIA do Bem-Estar</DialogTitle>
         </DialogHeader>
         <div className="h-[80vh]">
           <MaestroChat userContext={userContext} />
@@ -43,7 +43,7 @@ export function MaestroFAB({ onOpen }: { onOpen: () => void }) {
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
       className="fixed bottom-6 right-6 z-50 group"
-      aria-label="Abrir conversa com o Maestro do Bem-Estar"
+      aria-label="Abrir conversa com o MaestrIA do Bem-Estar"
     >
       {/* Halo pulsante */}
       <span
@@ -62,7 +62,7 @@ export function MaestroFAB({ onOpen }: { onOpen: () => void }) {
               className="text-sm font-bold text-white whitespace-nowrap flex items-center gap-1.5"
             >
               <Sparkles className="h-3.5 w-3.5" />
-              Falar com o Maestro
+              Falar com a MaestrIA
             </motion.span>
           )}
         </AnimatePresence>
