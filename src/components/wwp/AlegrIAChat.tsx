@@ -7,7 +7,8 @@
 import { useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import ReactMarkdown from 'react-markdown';
-import { Send, Sparkles, Loader2, BookOpen } from 'lucide-react';
+import { Send, Loader2, BookOpen } from 'lucide-react';
+import { AlegrIAAvatar } from './AlegrIAAvatar';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
@@ -123,16 +124,12 @@ export function AlegrIAChat({ driver }: { driver: WWPDriver }) {
     <div className="flex flex-col h-[480px] rounded-2xl border border-border bg-gradient-to-br from-card to-card/60 overflow-hidden">
       {/* Header */}
       <div className="flex items-center justify-between gap-3 px-4 py-3 border-b border-border/60 bg-gradient-to-r from-primary/10 to-transparent">
-        <div className="flex items-center gap-2.5">
-          <div className="relative">
-            <div className="w-9 h-9 rounded-full bg-gradient-to-br from-primary to-primary/40 flex items-center justify-center">
-              <Sparkles className="h-4 w-4 text-primary-foreground" />
-            </div>
-            <span className="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full bg-emerald-500 border-2 border-card" />
-          </div>
+        <div className="flex items-center gap-3">
+          <AlegrIAAvatar size="md" pulse online />
           <div>
             <p className="text-sm font-semibold text-foreground leading-tight">AlegrIA</p>
-            <p className="text-[10px] text-muted-foreground">mentora · {driver.name.split('·')[0].trim()}</p>
+            <p className="text-[10px] text-muted-foreground">mentora pedagógica · {driver.name.split('·')[0].trim()}</p>
+            <p className="text-[9px] text-emerald-600 mt-0.5 font-medium">● online · responde com evidência</p>
           </div>
         </div>
         <Button

@@ -11,6 +11,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/u
 import { WELLBEING_DRIVERS, IFT_ECONOMY, LEARNING_DYNAMICS, type WellbeingDriver } from '@/lib/wellbeing-drivers-data';
 import { WWP_DRIVERS, type WWPDriver } from '@/lib/wwp/drivers';
 import { DriverWorld } from '@/components/wwp/DriverWorld';
+import { WWPAnalyticsDashboard } from '@/components/wwp/WWPAnalyticsDashboard';
 import { useIFTWallet } from '@/hooks/useIFTWallet';
 
 const Icon = ({ name, className }: { name: string; className?: string }) => {
@@ -346,7 +347,15 @@ const BemEstarTrabalho = () => {
               <LucideIcons.Coins className="h-3.5 w-3.5 mr-1.5" />
               Economia IFT
             </TabsTrigger>
+            <TabsTrigger value="analytics" className="text-xs">
+              <LucideIcons.LineChart className="h-3.5 w-3.5 mr-1.5" />
+              Mapa de Domínio
+            </TabsTrigger>
           </TabsList>
+
+          <TabsContent value="analytics" className="mt-4">
+            <WWPAnalyticsDashboard />
+          </TabsContent>
 
           <TabsContent value="learning-os" className="mt-4 space-y-3">
             <div className="rounded-xl border border-primary/20 bg-gradient-to-r from-primary/5 to-transparent px-4 py-3">
