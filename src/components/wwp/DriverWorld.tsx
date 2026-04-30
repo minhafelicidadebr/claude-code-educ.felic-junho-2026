@@ -193,32 +193,69 @@ export function DriverWorld({
         <ScrollArea className="max-h-[calc(92vh-160px)]">
           <div className="grid lg:grid-cols-[1fr_400px] gap-5 p-5">
             <div>
-              <div className="flex items-center justify-between mb-3">
-                <h3 className="text-sm font-bold text-foreground flex items-center gap-2">
-                  <Lucide.Sparkles className="h-4 w-4 text-primary" />
-                  9 Dinâmicas Pedagógicas
-                </h3>
-                <div className="flex items-center gap-2 text-[11px] text-muted-foreground">
-                  <Progress value={masteryPct} className="w-24 h-1.5" />
-                  {completed.size}/{WWP_DYNAMICS.length}
+              {activeEngine ? (
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between">
+                    <Button
+                      variant="ghost" size="sm"
+                      onClick={() => setActiveEngine(null)}
+                      className="text-xs -ml-2"
+                    >
+                      <Lucide.ArrowLeft className="h-3.5 w-3.5 mr-1" /> Voltar às dinâmicas
+                    </Button>
+                    <Badge variant="outline" className="text-[10px]">
+                      {activeEngine.id} · {activeEngine.namePt}
+                    </Badge>
+                  </div>
+                  {activeEngine.id === 'D1-QUIZ' && (
+                    <QuizEngineAdaptive
+                      driver={driver}
+                      onComplete={(passed) => {
+                        if (passed) awardAndCelebrate(activeEngine);
+                      }}
+                      onCancel={() => setActiveEngine(null)}
+                    />
+                  )}
+                  {activeEngine.id === 'X1-SCENARIO' && (
+                    <ScenarioLab
+                      driver={driver}
+                      onComplete={(score) => {
+                        if (score >= 60) awardAndCelebrate(activeEngine, score / 100);
+                      }}
+                      onCancel={() => setActiveEngine(null)}
+                    />
+                  )}
                 </div>
-              </div>
-              <div className="grid sm:grid-cols-2 gap-3">
-                {WWP_DYNAMICS.map((d) => (
-                  <DynamicCard key={d.id} d={d} done={completed.has(d.id)} onPlay={() => handlePlay(d)} />
-                ))}
-              </div>
+              ) : (
+                <>
+                  <div className="flex items-center justify-between mb-3">
+                    <h3 className="text-sm font-bold text-foreground flex items-center gap-2">
+                      <Lucide.Sparkles className="h-4 w-4 text-primary" />
+                      9 Dinâmicas Pedagógicas
+                    </h3>
+                    <div className="flex items-center gap-2 text-[11px] text-muted-foreground">
+                      <Progress value={masteryPct} className="w-24 h-1.5" />
+                      {completed.size}/{WWP_DYNAMICS.length}
+                    </div>
+                  </div>
+                  <div className="grid sm:grid-cols-2 gap-3">
+                    {WWP_DYNAMICS.map((d) => (
+                      <DynamicCard key={d.id} d={d} done={completed.has(d.id)} onPlay={() => handlePlay(d)} />
+                    ))}
+                  </div>
 
-              {/* Práticas / mecanismo */}
-              <Card className="mt-5 bg-gradient-to-br from-primary/5 to-card border-primary/20">
-                <CardContent className="p-4">
-                  <h4 className="text-sm font-bold text-foreground mb-2 flex items-center gap-2">
-                    <Lucide.Lightbulb className="h-4 w-4 text-primary" />
-                    Mecanismo psicossocial
-                  </h4>
-                  <p className="text-sm text-muted-foreground">{driver.whyItMatters}</p>
-                </CardContent>
-              </Card>
+                  {/* Práticas / mecanismo */}
+                  <Card className="mt-5 bg-gradient-to-br from-primary/5 to-card border-primary/20">
+                    <CardContent className="p-4">
+                      <h4 className="text-sm font-bold text-foreground mb-2 flex items-center gap-2">
+                        <Lucide.Lightbulb className="h-4 w-4 text-primary" />
+                        Mecanismo psicossocial
+                      </h4>
+                      <p className="text-sm text-muted-foreground">{driver.whyItMatters}</p>
+                    </CardContent>
+                  </Card>
+                </>
+              )}
             </div>
 
             {/* AlegrIA chat */}
