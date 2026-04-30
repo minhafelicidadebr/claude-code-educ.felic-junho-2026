@@ -13,6 +13,12 @@ import { WWP_DRIVERS, type WWPDriver } from '@/lib/wwp/drivers';
 import { DriverWorld } from '@/components/wwp/DriverWorld';
 import { WWPAnalyticsDashboard } from '@/components/wwp/WWPAnalyticsDashboard';
 import { useIFTWallet } from '@/hooks/useIFTWallet';
+import { HeroCinematic } from '@/components/wwp/HeroCinematic';
+import { PremiumDriverCard } from '@/components/wwp/PremiumDriverCard';
+import { PremiumTabCard } from '@/components/wwp/PremiumTabCard';
+import { MaestroDialog, MaestroFAB } from '@/components/wwp/MaestroDialog';
+import { WelcomeDeck } from '@/components/wwp/WelcomeDeck';
+import { useWWPProgress } from '@/hooks/useWWPProgress';
 
 const Icon = ({ name, className }: { name: string; className?: string }) => {
   const C = (LucideIcons as any)[name];
@@ -300,57 +306,25 @@ const BemEstarTrabalho = () => {
   const [selectedDriver, setSelectedDriver] = useState<WellbeingDriver | null>(null);
   const [activeTab, setActiveTab] = useState('learning-os');
   const [wwpDriver, setWwpDriver] = useState<WWPDriver | null>(null);
-  const { wallet } = useIFTWallet();
+  const [maestroOpen, setMaestroOpen] = useState(false);
+  const [deckOpen, setDeckOpen] = useState(false);
+  const { masteryFor } = useWWPProgress();
 
   return (
     <ScrollArea className="h-[calc(100vh-4rem)]">
       <div className="max-w-7xl mx-auto px-4 py-6 space-y-6">
-        <HeroSection />
-
-        {/* Wallet strip */}
-        <motion.div
-          initial={{ opacity: 0 }} animate={{ opacity: 1 }}
-          className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-500/20 bg-amber-500/5 px-4 py-3"
-        >
-          <div className="flex items-center gap-3">
-            <div className="p-2 rounded-xl bg-amber-500/15">
-              <LucideIcons.Coins className="h-4 w-4 text-amber-500" />
-            </div>
-            <div>
-              <p className="text-xs text-muted-foreground">Sua carteira IFT</p>
-              <p className="text-lg font-bold text-foreground leading-tight">
-                {wallet.balance} <span className="text-xs font-normal text-muted-foreground">IFT · nível {wallet.level}</span>
-              </p>
-            </div>
-          </div>
-          <div className="flex items-center gap-2 text-[11px] text-muted-foreground">
-            <LucideIcons.Shield className="h-3.5 w-3.5" />
-            sem leaderboards individuais · privacidade primeiro
-          </div>
-        </motion.div>
+        <HeroCinematic
+          onOpenDeck={() => setDeckOpen(true)}
+          onOpenMaestro={() => setMaestroOpen(true)}
+        />
 
         <Tabs value={activeTab} onValueChange={setActiveTab}>
-          <TabsList className="bg-secondary/50 border border-border">
-            <TabsTrigger value="learning-os" className="text-xs">
-              <LucideIcons.Sparkles className="h-3.5 w-3.5 mr-1.5" />
-              Learning OS · WWP 2.0
-            </TabsTrigger>
-            <TabsTrigger value="drivers" className="text-xs">
-              <LucideIcons.LayoutGrid className="h-3.5 w-3.5 mr-1.5" />
-              12 Drivers (legado)
-            </TabsTrigger>
-            <TabsTrigger value="dynamics" className="text-xs">
-              <LucideIcons.Atom className="h-3.5 w-3.5 mr-1.5" />
-              Dinâmicas
-            </TabsTrigger>
-            <TabsTrigger value="economy" className="text-xs">
-              <LucideIcons.Coins className="h-3.5 w-3.5 mr-1.5" />
-              Economia IFT
-            </TabsTrigger>
-            <TabsTrigger value="analytics" className="text-xs">
-              <LucideIcons.LineChart className="h-3.5 w-3.5 mr-1.5" />
-              Mapa de Domínio
-            </TabsTrigger>
+          <TabsList className="bg-secondary/50 border border-border h-auto flex-wrap gap-1 p-1.5">
+            <PremiumTabCard value="learning-os" label="Universo do Bem-Estar" iconName="Sparkles" tone="teal" />
+            <PremiumTabCard value="drivers" label="12 Caminhos da Felicidade" iconName="LayoutGrid" tone="amber" />
+            <PremiumTabCard value="dynamics" label="Jornadas de Aprender" iconName="Atom" tone="violet" />
+            <PremiumTabCard value="economy" label="Carteira de Conquistas" iconName="Coins" tone="amber" />
+            <PremiumTabCard value="analytics" label="Mapa do Florescer" iconName="LineChart" tone="emerald" />
           </TabsList>
 
           <TabsContent value="analytics" className="mt-4">
@@ -358,18 +332,24 @@ const BemEstarTrabalho = () => {
           </TabsContent>
 
           <TabsContent value="learning-os" className="mt-4 space-y-3">
-            <div className="rounded-xl border border-primary/20 bg-gradient-to-r from-primary/5 to-transparent px-4 py-3">
+            <div className="rounded-2xl border border-primary/20 bg-gradient-to-r from-primary/5 via-amber-500/5 to-transparent px-5 py-4">
               <p className="text-sm font-semibold text-foreground flex items-center gap-2">
                 <LucideIcons.GraduationCap className="h-4 w-4 text-primary" />
-                12 Drivers · 9 dinâmicas cada · mentora AlegrIA com RAG verificado
+                12 caminhos · 9 jornadas pedagógicas cada · mentor IA com ciência verificada
               </p>
-              <p className="text-xs text-muted-foreground mt-0.5">
-                Clique num driver para entrar no <strong>DriverWorld</strong> imersivo: pratique, converse com a AlegrIA e ganhe IFT por ações reais.
+              <p className="text-xs text-muted-foreground mt-1">
+                Toque em um caminho para entrar na <strong>experiência imersiva</strong>: pratique, converse com a AlegrIA e ganhe IFT por ações reais. Use o ✦ <strong>Maestro</strong> a qualquer momento.
               </p>
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
               {WWP_DRIVERS.map((d, i) => (
-                <WWPDriverCard key={d.slug} driver={d} index={i} onOpen={() => setWwpDriver(d)} />
+                <PremiumDriverCard
+                  key={d.slug}
+                  driver={d}
+                  index={i}
+                  mastery={masteryFor(d.slug, 9)}
+                  onOpen={() => setWwpDriver(d)}
+                />
               ))}
             </div>
           </TabsContent>
@@ -466,7 +446,13 @@ const BemEstarTrabalho = () => {
           open={!!wwpDriver}
           onClose={() => setWwpDriver(null)}
         />
+
+        <MaestroDialog open={maestroOpen} onOpenChange={setMaestroOpen} />
+        <WelcomeDeck open={deckOpen} onClose={() => setDeckOpen(false)} />
       </div>
+
+      {/* FAB persistente do Maestro */}
+      <MaestroFAB onOpen={() => setMaestroOpen(true)} />
     </ScrollArea>
   );
 };
