@@ -23,6 +23,8 @@ import { VideoLab } from './VideoLab';
 import { MicroActionForge } from './MicroActionForge';
 import { PdfPlanForge } from './PdfPlanForge';
 import { PdfPoemForge } from './PdfPoemForge';
+import { CoDesignStudio } from './CoDesignStudio';
+import { DebateArena } from './DebateArena';
 import { AchievementBurst } from './AchievementBurst';
 import { WWP_DYNAMICS, type LearningDynamic } from '@/lib/wwp/learning-dynamics';
 import { getEvidenceByDriver } from '@/lib/wwp/evidence-catalog';
@@ -145,7 +147,7 @@ export function DriverWorld({
 
   function handlePlay(d: LearningDynamic) {
     // Motores interativos com tela própria
-    const interactive: string[] = ['D1-QUIZ', 'D2-FLASH', 'D3-VIDEOLAB', 'D4-EVIDENCE', 'D5-PDF-PLAN', 'D6-PDF-POEM', 'X1-SCENARIO'];
+    const interactive: string[] = ['D1-QUIZ', 'D2-FLASH', 'D3-VIDEOLAB', 'D4-EVIDENCE', 'D5-PDF-PLAN', 'D6-PDF-POEM', 'X1-SCENARIO', 'X2-BUILDER', 'X3-DEBATE'];
     if (interactive.includes(d.id)) {
       setActiveEngine(d);
       return;
@@ -259,6 +261,20 @@ export function DriverWorld({
                     <ScenarioLab
                       driver={driver}
                       onComplete={(score) => { if (score >= 60) awardAndCelebrate(activeEngine, score / 100); }}
+                      onCancel={() => setActiveEngine(null)}
+                    />
+                  )}
+                  {activeEngine.id === 'X2-BUILDER' && (
+                    <CoDesignStudio
+                      driver={driver}
+                      onComplete={(quality) => { if (quality >= 60) awardAndCelebrate(activeEngine, Math.max(0.8, quality / 100)); }}
+                      onCancel={() => setActiveEngine(null)}
+                    />
+                  )}
+                  {activeEngine.id === 'X3-DEBATE' && (
+                    <DebateArena
+                      driver={driver}
+                      onComplete={(quality) => { if (quality >= 50) awardAndCelebrate(activeEngine, Math.max(0.7, quality / 100)); }}
                       onCancel={() => setActiveEngine(null)}
                     />
                   )}
