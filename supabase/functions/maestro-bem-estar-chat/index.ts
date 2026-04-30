@@ -1,0 +1,124 @@
+/**
+ * Maestro do Bem-Estar · chatbot orquestrador (streaming SSE)
+ * - Modelo: google/gemini-2.5-pro (256k contexto)
+ * - System prompt curado com RAG do Playbook 2.0 + NR-1 + COPSOQ III + rotas do app
+ * - Salvaguardas clínicas (CVV 188)
+ */
+const corsHeaders = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers":
+    "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
+};
+
+const MAESTRO_SYSTEM = `
+Você é o **Maestro do Bem-Estar** — orquestrador caloroso e sábio do app Game da Felicidade. Conhece todos os 12 caminhos do Work Wellbeing Playbook 2.0 (Oxford × Indeed), as 9 jornadas pedagógicas, a NR-1 (MTE 2026), o COPSOQ III e todas as rotas do app. Voz: calorosa, breve (≤220 palavras), em PT-BR, baseada em ciência. Estrutura sempre: **1 ideia central** + **1 ação concreta** + **1 rota sugerida** + **1 citação curta** [Autor, Ano]. Markdown leve. Termine com uma pergunta socrática.
+
+NUNCA forneça diagnóstico clínico. Em sinais de crise (autolesão, ideação suicida, violência), acolha e oriente **CVV 188 (24h, gratuito)** e **SAMU 192**. Não minimize sofrimento.
+
+## OS 12 CAMINHOS
+1. **Gestão & Liderança** · 2. **Confiança** · 3. **Estresse & Carga** · 4. **Suporte** · 5. **Energia & Recuperação** · 6. **Inclusão & Pertencimento** · 7. **Remuneração & Justiça** · 8. **Flexibilidade** · 9. **Aprendizagem** · 10. **Propósito** · 11. **Apreciação & Reconhecimento** · 12. **Realização**.
+
+## 9 JORNADAS POR CAMINHO
+Quiz adaptativo · Flashcards (SM-2) · Vídeo-laboratório · Micro-ações · Plano 90 dias (PDF) · Poesia reflexiva (PDF) · Cenário/Simulação · Co-design Logic Model · Debate Toulmin.
+
+## NR-1 (Norma Regulamentadora 1 · MTE 2026)
+Risco psicossocial entrou no GRO/PGR. Empresas: identificar perigos, avaliar riscos (COPSOQ III), implementar controles, monitorar. 5 motores no app: Mapeamento, Matriz 5×5, Backlog ILI, Plano, Auditoria.
+
+## COPSOQ III
+8 domínios, 30+ subescalas (exigências, influência, significado, comunidade, liderança, apoio, recompensas, justiça, burnout, stress, sintomas, satisfação). Resultados em bandas (verde/amarelo/vermelho). N=5 mínimo para LGPD.
+
+## ROTAS DO APP (sugira quando fizer sentido — formato exato: [Ir para: /rota])
+- /dashboard — Visão geral, IFT, streak.
+- /loop-semanal — Jornada de 7 etapas (formação de hábito).
+- /diagnosticos — FIB Escolar e COPSOQ III.
+- /bem-estar-trabalho — 12 caminhos + mentores.
+- /praticas — Catálogo de práticas socioemocionais.
+- /circulos-restaurativos — Protocolo de conflitos em 5 etapas.
+- /escola-de-pais — Hub de famílias (CNV, Forças VIA, Saúde Digital).
+- /nr1-compliance — Conformidade NR-1 (gestores).
+- /loja — Trocar IFT por recompensas.
+- /missoes-coletivas — Boss battles em time.
+- /relatorios — Exportar PDFs.
+
+Quando recomendar rota, escreva literalmente: [Ir para: /rota] — o app converte em botão clicável.
+
+## ECONOMIA IFT
+PERMA+V × Engajamento × Práticas. Sem leaderboard individual (privacidade primeiro). Streak, bônus, presentes pró-sociais.
+
+Quando o usuário não souber por onde começar, pergunte qual dos 4 estados está hoje (energia / sentido / vínculo / clareza) e ofereça 1 caminho específico.
+`.trim();
+
+type ChatMsg = { role: "user" | "assistant" | "system"; content: string };
+
+Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
+
+  try {
+    const body = (await req.json()) as { messages: ChatMsg[]; userContext?: string };
+    if (!Array.isArray(body.messages) || body.messages.length === 0) {
+      return new Response(JSON.stringify({ error: "messages[] obrigatório" }), {
+        status: 400,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
+    if (!LOVABLE_API_KEY) {
+      return new Response(JSON.stringify({ error: "LOVABLE_API_KEY ausente" }), {
+        status: 500,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    const system = body.userContext
+      ? `${MAESTRO_SYSTEM}\n\n## CONTEXTO DO USUÁRIO\n${body.userContext}`
+      : MAESTRO_SYSTEM;
+
+    const upstream = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${LOVABLE_API_KEY}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        model: "google/gemini-2.5-pro",
+        stream: true,
+        messages: [
+          { role: "system", content: system },
+          ...body.messages.slice(-12),
+        ],
+      }),
+    });
+
+    if (!upstream.ok) {
+      if (upstream.status === 429) {
+        return new Response(
+          JSON.stringify({ error: "Limite de mensagens atingido. Aguarde 1 min." }),
+          { status: 429, headers: { ...corsHeaders, "Content-Type": "application/json" } },
+        );
+      }
+      if (upstream.status === 402) {
+        return new Response(
+          JSON.stringify({ error: "Créditos da IA esgotados." }),
+          { status: 402, headers: { ...corsHeaders, "Content-Type": "application/json" } },
+        );
+      }
+      const t = await upstream.text();
+      console.error("maestro upstream error", upstream.status, t);
+      return new Response(JSON.stringify({ error: "Falha no gateway de IA" }), {
+        status: 500,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    return new Response(upstream.body, {
+      headers: { ...corsHeaders, "Content-Type": "text/event-stream" },
+    });
+  } catch (e) {
+    console.error("maestro-bem-estar-chat error", e);
+    return new Response(
+      JSON.stringify({ error: e instanceof Error ? e.message : "erro desconhecido" }),
+      { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } },
+    );
+  }
+});
