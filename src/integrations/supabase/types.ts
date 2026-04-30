@@ -5463,6 +5463,19 @@ export type Database = {
           xp_earned: number
         }[]
       }
+      get_copsoq_aggregated_scores: {
+        Args: { p_min_n?: number; p_school_id: string }
+        Returns: {
+          avg_score: number
+          factor: string
+          max_score: number
+          meets_min_n: boolean
+          min_score: number
+          respondents: number
+          risk_level: string
+          std_dev: number
+        }[]
+      }
       get_copsoq_school_scores: {
         Args: { p_school_id: string }
         Returns: {
