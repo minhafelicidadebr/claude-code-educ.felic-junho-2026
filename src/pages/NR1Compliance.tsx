@@ -18,6 +18,9 @@ import { useComplianceScore } from '@/hooks/useComplianceScore';
 import { ComplianceMotorPanel } from '@/components/diagnostics/ComplianceMotorPanel';
 import { RiskMatrix5x5 } from '@/components/diagnostics/RiskMatrix5x5';
 import { MapaConexoesNR1 } from '@/components/diagnostics/MapaConexoesNR1';
+import { NR1CommandCenter } from '@/components/nr1/NR1CommandCenter';
+import { useCopsoqAggregated } from '@/hooks/useCopsoqAggregated';
+import { useAuth } from '@/hooks/useAuth';
 
 const Icon = ({ name, className }: { name: string; className?: string }) => {
   const C = (LucideIcons as any)[name];
@@ -84,10 +87,10 @@ const NR1Hero = ({ globalScore, motorScores, defensabilidade, hasData }: {
             </Badge>
           </div>
           <h1 className="text-2xl md:text-3xl font-bold text-foreground mb-2">
-            Conformidade NR-1 — Riscos Psicossociais
+            Prontidão NR-1 — Riscos Psicossociais
           </h1>
           <p className="text-muted-foreground max-w-2xl text-sm">
-            Gerencie riscos psicossociais com rastreabilidade auditável. Cada ação gera evidência, cada motor gera compliance.
+            Centro de governança de riscos psicossociais com rastreabilidade auditável. Cada ação gera evidência; cada motor alimenta seu nível de prontidão. Não substitui revisão humana qualificada.
           </p>
           <div className="flex items-center gap-3 mt-4 flex-wrap">
             {hasData ? (
