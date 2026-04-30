@@ -19,6 +19,7 @@ import { ComplianceMotorPanel } from '@/components/diagnostics/ComplianceMotorPa
 import { RiskMatrix5x5 } from '@/components/diagnostics/RiskMatrix5x5';
 import { MapaConexoesNR1 } from '@/components/diagnostics/MapaConexoesNR1';
 import { NR1CommandCenter } from '@/components/nr1/NR1CommandCenter';
+import { NR1ActionPlanBoard } from '@/components/nr1/NR1ActionPlanBoard';
 import { useCopsoqAggregated } from '@/hooks/useCopsoqAggregated';
 import { useSupabaseAuth } from '@/hooks/useAuth';
 
@@ -491,6 +492,12 @@ const ReadinessChecklist = () => {
 const NR1Compliance = () => {
   const [selectedMotor, setSelectedMotor] = useState<NR1Motor | null>(null);
   const [activeTab, setActiveTab] = useState('command');
+  const [highlightedActionId, setHighlightedActionId] = useState<string | undefined>(undefined);
+
+  const handleOpenAction = (actionId: string) => {
+    setHighlightedActionId(actionId);
+    setActiveTab('action-plan');
+  };
   const compliance = useComplianceScore();
   const { profile } = useSupabaseAuth();
   const schoolId = profile?.school_id ?? null;
@@ -530,6 +537,10 @@ const NR1Compliance = () => {
               <LucideIcons.Compass className="h-3.5 w-3.5 mr-1.5" />
               Centro de Comando
             </TabsTrigger>
+            <TabsTrigger value="action-plan" className="text-xs">
+              <LucideIcons.ClipboardList className="h-3.5 w-3.5 mr-1.5" />
+              Plano de Ação
+            </TabsTrigger>
             <TabsTrigger value="overview" className="text-xs">
               <LucideIcons.Shield className="h-3.5 w-3.5 mr-1.5" />
               5 Motores
@@ -561,7 +572,12 @@ const NR1Compliance = () => {
               schoolId={schoolId ?? ''}
               role="gestor_escolar"
               aggregatedScores={aggregatedScores}
+              onOpenAction={handleOpenAction}
             />
+          </TabsContent>
+
+          <TabsContent value="action-plan" className="mt-4">
+            <NR1ActionPlanBoard highlightedActionId={highlightedActionId} />
           </TabsContent>
 
           <TabsContent value="overview" className="mt-4 space-y-3">
