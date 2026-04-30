@@ -18,6 +18,9 @@ import { useComplianceScore } from '@/hooks/useComplianceScore';
 import { ComplianceMotorPanel } from '@/components/diagnostics/ComplianceMotorPanel';
 import { RiskMatrix5x5 } from '@/components/diagnostics/RiskMatrix5x5';
 import { MapaConexoesNR1 } from '@/components/diagnostics/MapaConexoesNR1';
+import { NR1CommandCenter } from '@/components/nr1/NR1CommandCenter';
+import { useCopsoqAggregated } from '@/hooks/useCopsoqAggregated';
+import { useSupabaseAuth } from '@/hooks/useAuth';
 
 const Icon = ({ name, className }: { name: string; className?: string }) => {
   const C = (LucideIcons as any)[name];
@@ -84,10 +87,10 @@ const NR1Hero = ({ globalScore, motorScores, defensabilidade, hasData }: {
             </Badge>
           </div>
           <h1 className="text-2xl md:text-3xl font-bold text-foreground mb-2">
-            Conformidade NR-1 — Riscos Psicossociais
+            Prontidão NR-1 — Riscos Psicossociais
           </h1>
           <p className="text-muted-foreground max-w-2xl text-sm">
-            Gerencie riscos psicossociais com rastreabilidade auditável. Cada ação gera evidência, cada motor gera compliance.
+            Centro de governança de riscos psicossociais com rastreabilidade auditável. Cada ação gera evidência; cada motor alimenta seu nível de prontidão. Não substitui revisão humana qualificada.
           </p>
           <div className="flex items-center gap-3 mt-4 flex-wrap">
             {hasData ? (
@@ -487,8 +490,23 @@ const ReadinessChecklist = () => {
 // ── Main Page ──
 const NR1Compliance = () => {
   const [selectedMotor, setSelectedMotor] = useState<NR1Motor | null>(null);
-  const [activeTab, setActiveTab] = useState('overview');
+  const [activeTab, setActiveTab] = useState('command');
   const compliance = useComplianceScore();
+  const { profile } = useSupabaseAuth();
+  const schoolId = profile?.school_id ?? null;
+  const { rows: copsoqRows } = useCopsoqAggregated(schoolId, 5);
+
+  const aggregatedScores = useMemo(
+    () =>
+      copsoqRows
+        .filter((r) => r.meets_min_n && r.avg_score != null)
+        .map((r) => ({
+          subscale: r.factor,
+          avgScore: Number(r.avg_score),
+          respondents: Number(r.respondents),
+        })),
+    [copsoqRows],
+  );
 
   const selectedMotorScore = useMemo(
     () => (selectedMotor ? compliance.motorScores.find(m => m.motorId === selectedMotor.id) ?? null : null),
@@ -508,6 +526,10 @@ const NR1Compliance = () => {
 
         <Tabs value={activeTab} onValueChange={setActiveTab}>
           <TabsList className="bg-secondary/50 border border-border flex-wrap h-auto gap-1">
+            <TabsTrigger value="command" className="text-xs">
+              <LucideIcons.Compass className="h-3.5 w-3.5 mr-1.5" />
+              Centro de Comando
+            </TabsTrigger>
             <TabsTrigger value="overview" className="text-xs">
               <LucideIcons.Shield className="h-3.5 w-3.5 mr-1.5" />
               5 Motores
@@ -533,6 +555,14 @@ const NR1Compliance = () => {
               FIBia
             </TabsTrigger>
           </TabsList>
+
+          <TabsContent value="command" className="mt-4">
+            <NR1CommandCenter
+              schoolId={schoolId ?? ''}
+              role="gestor_escolar"
+              aggregatedScores={aggregatedScores}
+            />
+          </TabsContent>
 
           <TabsContent value="overview" className="mt-4 space-y-3">
             {NR1_MOTORS.map((motor) => {

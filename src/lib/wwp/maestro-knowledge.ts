@@ -34,7 +34,7 @@ Risco psicossocial entrou no GRO/PGR. Empresas precisam: identificar perigos, av
 
 ## COPSOQ II (Copenhagen Psychosocial Questionnaire)
 
-Instrumento internacional de 8 domínios + 30+ subescalas: exigências quantitativas, ritmo, exigências cognitivas/emocionais, influência, possibilidades de desenvolvimento, significado, comunidade, qualidade de liderança, apoio social, recompensas, insegurança, conflito trabalho-família, confiança vertical/horizontal, justiça, burnout, stress, sintomas depressivos, satisfação. Resultados em bandas (verde/amarelo/vermelho). N=5 mínimo para LGPD.
+Instrumento internacional de 8 domínios + 30+ subescalas: exigências quantitativas, ritmo, exigências cognitivas/emocionais, influência, possibilidades de desenvolvimento, significado, comunidade, qualidade de liderança, apoio social, recompensas, insegurança, conflito trabalho-família, confiança vertical/horizontal, justiça, burnout, stress, sintomas depressivos, satisfação. Resultados em bandas (verde/amarelo/vermelho). **Tratamento confidencial com agregação estatística e célula mínima N=5 (LGPD) — não use a palavra "anônimo" como promessa absoluta; o correto é "confidencial, agregado e protegido contra reidentificação".**
 
 ## ROTAS DO APP (sugira quando fizer sentido)
 
