@@ -2,7 +2,7 @@
  * MaestroAvatar · Hero do orquestrador (3 anéis pulsantes + halo dourado)
  */
 import { motion } from 'framer-motion';
-import maestroImg from '@/assets/maestro-avatar.jpg';
+import maestroImg from '@/assets/maestria-avatar.jpg';
 
 const SIZES = {
   sm: { box: 'h-12 w-12', ring: 'h-14 w-14', dot: 'h-2.5 w-2.5' },
@@ -54,7 +54,7 @@ export function MaestroAvatar({
       >
         <img
           src={maestroImg}
-          alt="MaestrIA do Bem-Estar"
+          alt="MaestrIA do Bem-Estar — mentora pedagógica"
           className="w-full h-full object-cover"
           loading="lazy"
           width={1024}
