@@ -133,9 +133,9 @@ export function HeroCinematic({
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -12 }}
               transition={{ duration: 0.6 }}
-              className="text-sm italic text-primary font-medium absolute"
+              className="text-sm italic font-medium absolute text-amber-700 dark:text-amber-200"
             >
-              <span className="text-amber-500 mr-1">✦</span>
+              <span className="text-amber-500 dark:text-amber-300 mr-1">✦</span>
               {QUOTES[quoteIdx]}
             </motion.p>
           </div>
