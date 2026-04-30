@@ -85,8 +85,8 @@ export function MicroActionForge({
                     : 'border-border hover:border-primary/40'
                 }`}
               >
-                <div className="font-medium line-clamp-1">{e.title}</div>
-                <div className="text-[10px] text-muted-foreground">{e.author}, {e.year}</div>
+                <div className="font-medium line-clamp-1">{e.titlePt}</div>
+                <div className="text-[10px] text-muted-foreground">{e.authors}, {e.year}</div>
               </button>
             ))}
           </div>
