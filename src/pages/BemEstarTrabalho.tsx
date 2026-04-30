@@ -11,6 +11,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/u
 import { WELLBEING_DRIVERS, IFT_ECONOMY, LEARNING_DYNAMICS, type WellbeingDriver } from '@/lib/wellbeing-drivers-data';
 import { WWP_DRIVERS, type WWPDriver } from '@/lib/wwp/drivers';
 import { DriverWorld } from '@/components/wwp/DriverWorld';
+import { WWPAnalyticsDashboard } from '@/components/wwp/WWPAnalyticsDashboard';
 import { useIFTWallet } from '@/hooks/useIFTWallet';
 
 const Icon = ({ name, className }: { name: string; className?: string }) => {
