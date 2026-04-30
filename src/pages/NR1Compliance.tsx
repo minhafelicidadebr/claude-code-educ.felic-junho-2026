@@ -656,7 +656,12 @@ const NR1Compliance = () => {
           </TabsContent>
         </Tabs>
 
-        <MotorDetailModal motor={selectedMotor} open={!!selectedMotor} onClose={() => setSelectedMotor(null)} />
+        <MotorDetailModal
+          motor={selectedMotor}
+          motorScore={selectedMotorScore}
+          open={!!selectedMotor}
+          onClose={() => setSelectedMotor(null)}
+        />
       </div>
     </ScrollArea>
   );
