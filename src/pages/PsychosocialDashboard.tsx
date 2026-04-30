@@ -10,6 +10,9 @@ import {
   getCopsoqRiskLevel,
   COPSOQ_RISK_LEVELS,
 } from '@/lib/copsoq-data';
+import { ALL_COPSOQ_SURVEY_IDS } from '@/lib/copsoq-constants';
+import { MapaConexoesNR1 } from '@/components/diagnostics/MapaConexoesNR1';
+import { RiskMatrix5x5 } from '@/components/diagnostics/RiskMatrix5x5';
 import { downloadPsychosocialReport } from '@/lib/pdf-report-generator';
 import {
   Card,
