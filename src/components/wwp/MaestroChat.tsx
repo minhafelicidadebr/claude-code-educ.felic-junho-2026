@@ -229,7 +229,7 @@ export function MaestroChat({
         {/* Pílulas de sugestão (apenas no início) */}
         {messages.length === 1 && !streaming && (
           <div className="mt-4 flex flex-wrap gap-2">
-            {SUGGESTIONS.map((s) => (
+            {SUGGESTIONS_BY_MODE[mode].map((s) => (
               <button
                 key={s.label}
                 onClick={() => send(s.prompt)}
