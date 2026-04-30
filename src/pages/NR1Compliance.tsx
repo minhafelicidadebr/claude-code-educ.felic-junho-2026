@@ -230,6 +230,18 @@ const MotorDetailModal = ({ motor, motorScore, open, onClose }: {
         </DialogHeader>
 
         <div className="space-y-5 mt-3">
+          {motorScore && (
+            <div className="rounded-xl bg-card border border-border p-4">
+              <div className="flex items-center gap-2 mb-3">
+                <LucideIcons.Activity className="h-4 w-4 text-primary" />
+                <span className="text-xs font-bold text-primary uppercase tracking-wider">
+                  Cálculo Dinâmico (Comitê v3.0)
+                </span>
+              </div>
+              <ComplianceMotorPanel motor={motorScore} />
+            </div>
+          )}
+
           <div className="rounded-xl bg-amber-500/5 border border-amber-500/20 p-4">
             <div className="flex items-center gap-2 mb-2">
               <LucideIcons.Lock className="h-4 w-4 text-amber-400" />
