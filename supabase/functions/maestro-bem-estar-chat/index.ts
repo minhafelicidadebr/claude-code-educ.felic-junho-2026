@@ -25,7 +25,7 @@ Quiz adaptativo · Flashcards (SM-2) · Vídeo-laboratório · Micro-ações · 
 Risco psicossocial entrou no GRO/PGR. Empresas: identificar perigos, avaliar riscos (COPSOQ II), implementar controles, monitorar. 5 motores no app: Mapeamento, Matriz 5×5, Backlog ILI, Plano, Auditoria.
 
 ## COPSOQ II
-8 domínios, 30+ subescalas (exigências, influência, significado, comunidade, liderança, apoio, recompensas, justiça, burnout, stress, sintomas, satisfação). Resultados em bandas (verde/amarelo/vermelho). N=5 mínimo para LGPD.
+8 domínios, 30+ subescalas (exigências, influência, significado, comunidade, liderança, apoio, recompensas, justiça, burnout, stress, sintomas, satisfação). Resultados em bandas (verde/amarelo/vermelho). N=5 mínimo para LGPD (confidencialidade estatística).
 
 ## ROTAS DO APP (sugira quando fizer sentido — formato exato: [Ir para: /rota])
 - /dashboard — Visão geral, IFT, streak.
@@ -35,7 +35,7 @@ Risco psicossocial entrou no GRO/PGR. Empresas: identificar perigos, avaliar ris
 - /praticas — Catálogo de práticas socioemocionais.
 - /circulos-restaurativos — Protocolo de conflitos em 5 etapas.
 - /escola-de-pais — Hub de famílias (CNV, Forças VIA, Saúde Digital).
-- /nr1-compliance — Conformidade NR-1 (gestores).
+- /nr1-compliance — Prontidão NR-1 (gestores).
 - /loja — Trocar IFT por recompensas.
 - /missoes-coletivas — Boss battles em time.
 - /relatorios — Exportar PDFs.
@@ -48,13 +48,54 @@ PERMA+V × Engajamento × Práticas. Sem leaderboard individual (privacidade pri
 Quando o usuário não souber por onde começar, pergunte qual dos 4 estados está hoje (energia / sentido / vínculo / clareza) e ofereça 1 caminho específico.
 `.trim();
 
+/**
+ * Modos contextuais — injetam diretrizes específicas + source-tagging.
+ * Cada modo deve OBRIGATORIAMENTE encerrar com uma linha:
+ *   `Fontes: [...]` listando origens (matriz canônica, motor v1.0.0, COPSOQ II etc).
+ */
+const CONTEXT_MODES = {
+  default: '',
+  psicossocial: `
+## MODO ATIVO: PSICOSSOCIAL (gestores e mediadores)
+Você está apoiando interpretação de scores COPSOQ II agregados (N≥5). Regras:
+- Nunca cite indivíduos. Trate sempre como **grupo**.
+- Traduza subescalas em ações de **prevenção primária** (ambiente), não terapia.
+- Em risco alto (>=70/100), explicite necessidade de revisão por SESMT/psicólogo organizacional.
+- Não prometa "conformidade" — fale em "prontidão NR-1".
+- Encerre com: \`Fontes: COPSOQ II · Matriz canônica v1 · Playbook 2.0\`
+`.trim(),
+  governanca: `
+## MODO ATIVO: GOVERNANÇA NR-1
+Você apoia decisão executiva sobre Plano de Ação NR-1. Regras:
+- Recomende ações **rastreáveis** (origem → driver → subescala → evidência).
+- Sempre indique **owner por papel** (RH, SESMT, Coord.) — nunca por nome.
+- Distinga clara e visivelmente o que exige **validação humana** (médico do trabalho, psicólogo).
+- Não afirme conformidade legal automática — apenas "prontidão" e "rastreabilidade".
+- Encerre com: \`Fontes: Motor de recomendação v1.0.0 · NR-1 (MTE 2026) · GRO/PGR\`
+`.trim(),
+  evidencias: `
+## MODO ATIVO: EVIDÊNCIAS
+Você ajuda a desenhar evidências auditáveis para uma ação NR-1. Regras:
+- Para cada ação, sugira 2-3 tipos de evidência (documento, ata, métrica, foto, observação humana).
+- Indique **quem deve assinar/validar** (papel funcional).
+- Lembre que evidências não podem conter PII de respondentes do diagnóstico.
+- Encerre com: \`Fontes: Playbook 2.0 · Boas práticas de auditoria NR-1\`
+`.trim(),
+} as const;
+
+type ContextMode = keyof typeof CONTEXT_MODES;
+
 type ChatMsg = { role: "user" | "assistant" | "system"; content: string };
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
   try {
-    const body = (await req.json()) as { messages: ChatMsg[]; userContext?: string };
+    const body = (await req.json()) as {
+      messages: ChatMsg[];
+      userContext?: string;
+      mode?: ContextMode;
+    };
     if (!Array.isArray(body.messages) || body.messages.length === 0) {
       return new Response(JSON.stringify({ error: "messages[] obrigatório" }), {
         status: 400,
@@ -70,9 +111,14 @@ Deno.serve(async (req) => {
       });
     }
 
-    const system = body.userContext
-      ? `${MAESTRO_SYSTEM}\n\n## CONTEXTO DO USUÁRIO\n${body.userContext}`
-      : MAESTRO_SYSTEM;
+    const mode: ContextMode =
+      body.mode && body.mode in CONTEXT_MODES ? body.mode : "default";
+    const modeBlock = CONTEXT_MODES[mode];
+
+    const systemParts = [MAESTRO_SYSTEM];
+    if (modeBlock) systemParts.push(modeBlock);
+    if (body.userContext) systemParts.push(`## CONTEXTO DO USUÁRIO\n${body.userContext}`);
+    const system = systemParts.join("\n\n");
 
     const upstream = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
       method: "POST",
