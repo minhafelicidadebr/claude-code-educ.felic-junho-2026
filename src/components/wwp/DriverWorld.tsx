@@ -18,6 +18,9 @@ import { AlegrIAChat } from './AlegrIAChat';
 import { ExplainWhyModal } from './ExplainWhyModal';
 import { QuizEngineAdaptive } from './QuizEngineAdaptive';
 import { ScenarioLab } from './ScenarioLab';
+import { FlashcardDeck } from './FlashcardDeck';
+import { VideoLab } from './VideoLab';
+import { MicroActionForge } from './MicroActionForge';
 import { AchievementBurst } from './AchievementBurst';
 import { WWP_DYNAMICS, type LearningDynamic } from '@/lib/wwp/learning-dynamics';
 import { getEvidenceByDriver } from '@/lib/wwp/evidence-catalog';
@@ -140,7 +143,8 @@ export function DriverWorld({
 
   function handlePlay(d: LearningDynamic) {
     // Motores interativos com tela própria
-    if (d.id === 'D1-QUIZ' || d.id === 'X1-SCENARIO') {
+    const interactive: string[] = ['D1-QUIZ', 'D2-FLASH', 'D3-VIDEOLAB', 'D4-EVIDENCE', 'X1-SCENARIO'];
+    if (interactive.includes(d.id)) {
       setActiveEngine(d);
       return;
     }
@@ -210,18 +214,35 @@ export function DriverWorld({
                   {activeEngine.id === 'D1-QUIZ' && (
                     <QuizEngineAdaptive
                       driver={driver}
-                      onComplete={(passed) => {
-                        if (passed) awardAndCelebrate(activeEngine);
-                      }}
+                      onComplete={(passed) => { if (passed) awardAndCelebrate(activeEngine); }}
+                      onCancel={() => setActiveEngine(null)}
+                    />
+                  )}
+                  {activeEngine.id === 'D2-FLASH' && (
+                    <FlashcardDeck
+                      driver={driver}
+                      onComplete={(mastery) => { if (mastery >= 50) awardAndCelebrate(activeEngine, Math.max(0.6, mastery / 100)); }}
+                      onCancel={() => setActiveEngine(null)}
+                    />
+                  )}
+                  {activeEngine.id === 'D3-VIDEOLAB' && (
+                    <VideoLab
+                      driver={driver}
+                      onComplete={(depth) => { if (depth >= 50) awardAndCelebrate(activeEngine, Math.max(0.7, depth / 100)); }}
+                      onCancel={() => setActiveEngine(null)}
+                    />
+                  )}
+                  {activeEngine.id === 'D4-EVIDENCE' && (
+                    <MicroActionForge
+                      driver={driver}
+                      onComplete={(quality) => { if (quality >= 60) awardAndCelebrate(activeEngine, Math.max(0.7, quality / 100)); }}
                       onCancel={() => setActiveEngine(null)}
                     />
                   )}
                   {activeEngine.id === 'X1-SCENARIO' && (
                     <ScenarioLab
                       driver={driver}
-                      onComplete={(score) => {
-                        if (score >= 60) awardAndCelebrate(activeEngine, score / 100);
-                      }}
+                      onComplete={(score) => { if (score >= 60) awardAndCelebrate(activeEngine, score / 100); }}
                       onCancel={() => setActiveEngine(null)}
                     />
                   )}
