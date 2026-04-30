@@ -14,7 +14,7 @@ import { Badge } from '@/components/ui/badge';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { ExplainWhyModal } from './ExplainWhyModal';
 import type { WWPDriver } from '@/lib/wwp/drivers';
-import { getEvidenceForDriver } from '@/lib/wwp/evidence-catalog';
+import { getEvidenceByDriver } from '@/lib/wwp/evidence-catalog';
 
 type Msg = { role: 'user' | 'assistant'; content: string };
 
@@ -33,7 +33,7 @@ export function AlegrIAChat({ driver }: { driver: WWPDriver }) {
   const abortRef = useRef<AbortController | null>(null);
 
   const evidencesForDriver = (() => {
-    try { return getEvidenceForDriver?.(driver.slug) ?? []; } catch { return []; }
+    try { return getEvidenceByDriver(driver.slug) ?? []; } catch { return []; }
   })();
 
   async function send() {
@@ -59,8 +59,8 @@ export function AlegrIAChat({ driver }: { driver: WWPDriver }) {
     };
 
     try {
-      const evidencesPayload = evidencesForDriver.slice(0, 3).map((e: any) => ({
-        title: e.title, author: e.author, year: e.year, url: e.url,
+      const evidencesPayload = evidencesForDriver.slice(0, 3).map((e) => ({
+        title: e.titlePt, author: e.authors, year: e.year, url: e.url,
       }));
       const resp = await fetch(CHAT_URL, {
         method: 'POST',
@@ -216,7 +216,7 @@ export function AlegrIAChat({ driver }: { driver: WWPDriver }) {
         onOpenChange={setShowWhy}
         conceptTitle={driver.name}
         mechanism={driver.whyItMatters}
-        evidenceIds={evidencesForDriver.slice(0, 3).map((e: any) => e.id).filter(Boolean)}
+        evidenceIds={evidencesForDriver.slice(0, 3).map((e) => e.id).filter(Boolean)}
         driverSlug={driver.slug}
       />
     </div>
