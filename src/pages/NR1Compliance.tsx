@@ -490,8 +490,23 @@ const ReadinessChecklist = () => {
 // ── Main Page ──
 const NR1Compliance = () => {
   const [selectedMotor, setSelectedMotor] = useState<NR1Motor | null>(null);
-  const [activeTab, setActiveTab] = useState('overview');
+  const [activeTab, setActiveTab] = useState('command');
   const compliance = useComplianceScore();
+  const { profile } = useSupabaseAuth();
+  const schoolId = profile?.school_id ?? null;
+  const { rows: copsoqRows } = useCopsoqAggregated(schoolId, 5);
+
+  const aggregatedScores = useMemo(
+    () =>
+      copsoqRows
+        .filter((r) => r.meets_min_n && r.avg_score != null)
+        .map((r) => ({
+          subscale: r.factor,
+          avgScore: Number(r.avg_score),
+          respondents: Number(r.respondents),
+        })),
+    [copsoqRows],
+  );
 
   const selectedMotorScore = useMemo(
     () => (selectedMotor ? compliance.motorScores.find(m => m.motorId === selectedMotor.id) ?? null : null),
@@ -511,6 +526,10 @@ const NR1Compliance = () => {
 
         <Tabs value={activeTab} onValueChange={setActiveTab}>
           <TabsList className="bg-secondary/50 border border-border flex-wrap h-auto gap-1">
+            <TabsTrigger value="command" className="text-xs">
+              <LucideIcons.Compass className="h-3.5 w-3.5 mr-1.5" />
+              Centro de Comando
+            </TabsTrigger>
             <TabsTrigger value="overview" className="text-xs">
               <LucideIcons.Shield className="h-3.5 w-3.5 mr-1.5" />
               5 Motores
@@ -536,6 +555,14 @@ const NR1Compliance = () => {
               FIBia
             </TabsTrigger>
           </TabsList>
+
+          <TabsContent value="command" className="mt-4">
+            <NR1CommandCenter
+              schoolId={schoolId ?? ''}
+              role={(profile?.role as any) ?? 'gestor_escolar'}
+              aggregatedScores={aggregatedScores}
+            />
+          </TabsContent>
 
           <TabsContent value="overview" className="mt-4 space-y-3">
             {NR1_MOTORS.map((motor) => {
