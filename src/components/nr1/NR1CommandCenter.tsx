@@ -29,6 +29,9 @@ interface Props {
   completedTrails?: string[];
   existingActionIds?: string[];
   onOpenAction?: (actionId: string) => void;
+  onPromoteAction?: (
+    action: ReturnType<typeof computeNR1Recommendation>['recommendedActions'][number],
+  ) => void;
 }
 
 export function NR1CommandCenter({
@@ -38,6 +41,7 @@ export function NR1CommandCenter({
   completedTrails,
   existingActionIds,
   onOpenAction,
+  onPromoteAction,
 }: Props) {
   const recommendation = useMemo(
     () =>
@@ -83,7 +87,11 @@ export function NR1CommandCenter({
 
       <NR1JourneyConnector currentStage="nr1" />
 
-      <NR1NextBestActions recommendation={recommendation} onOpenAction={onOpenAction} />
+      <NR1NextBestActions
+        recommendation={recommendation}
+        onOpenAction={onOpenAction}
+        onPromoteAction={onPromoteAction}
+      />
 
       {/* Transparency footer */}
       <Card className="border-dashed border-border bg-card/60">

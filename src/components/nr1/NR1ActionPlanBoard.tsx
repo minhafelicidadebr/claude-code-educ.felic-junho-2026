@@ -24,6 +24,14 @@ import {
   DialogDescription,
 } from '@/components/ui/dialog';
 import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import { useToast } from '@/hooks/use-toast';
+import {
   ClipboardList,
   Calendar,
   ShieldAlert,
@@ -34,18 +42,22 @@ import {
   Target,
   Info,
   ArrowRight,
+  Sparkles,
+  Loader2,
 } from 'lucide-react';
 import {
-  MOCK_NR1_ACTIONS,
   ACTION_STATUS_META,
   PRIORITY_META,
   summarizeActionPlan,
   type NR1ActionItem,
   type ActionStatus,
+  type EvidenceKind,
 } from '@/lib/nr1/actionPlanMock';
 import { CONFIDENTIALITY_LABELS } from '@/lib/nr1/confidentialityCopy';
+import { useNR1ActionPlans } from '@/hooks/useNR1ActionPlans';
 
 interface Props {
+  schoolId?: string | null;
   /** Quando informado, destaca esse cartão (vindo do "Abrir no Plano de Ação") */
   highlightedActionId?: string;
   /** Override opcional — em testes ou quando dados reais existirem */
@@ -60,8 +72,19 @@ const COLUMN_ORDER: ActionStatus[] = [
   'concluida',
 ];
 
-export function NR1ActionPlanBoard({ highlightedActionId, items = MOCK_NR1_ACTIONS }: Props) {
+export function NR1ActionPlanBoard({ schoolId, highlightedActionId, items: itemsOverride }: Props) {
+  const { toast } = useToast();
+  const hook = useNR1ActionPlans(schoolId);
+  const items = itemsOverride ?? hook.items;
+  const isMock = itemsOverride ? true : hook.isMock;
   const [openItem, setOpenItem] = useState<NR1ActionItem | null>(null);
+  const [pendingStatus, setPendingStatus] = useState<ActionStatus | null>(null);
+  const [evidenceDraft, setEvidenceDraft] = useState<{
+    kind: EvidenceKind;
+    description: string;
+    validatedByRole: string;
+  }>({ kind: 'documento', description: '', validatedByRole: '' });
+  const [busy, setBusy] = useState(false);
 
   const summary = useMemo(() => summarizeActionPlan(items), [items]);
   const grouped = useMemo(() => {
@@ -73,6 +96,41 @@ export function NR1ActionPlanBoard({ highlightedActionId, items = MOCK_NR1_ACTIO
 
   const isOverdue = (it: NR1ActionItem) =>
     it.status !== 'concluida' && new Date(it.dueAt).getTime() < Date.now();
+
+  async function handleStatusChange(id: string, status: ActionStatus) {
+    setBusy(true);
+    try {
+      await hook.updateStatus(id, status);
+      toast({ title: 'Status atualizado', description: ACTION_STATUS_META[status].label });
+      setOpenItem((prev) => (prev ? { ...prev, status } : prev));
+    } catch (e: any) {
+      toast({ title: 'Não foi possível atualizar', description: e.message, variant: 'destructive' });
+    } finally {
+      setBusy(false);
+      setPendingStatus(null);
+    }
+  }
+
+  async function handleAddEvidence(actionId: string) {
+    if (!evidenceDraft.description.trim()) {
+      toast({ title: 'Descreva a evidência', variant: 'destructive' });
+      return;
+    }
+    setBusy(true);
+    try {
+      await hook.addEvidence(actionId, {
+        kind: evidenceDraft.kind,
+        description: evidenceDraft.description.trim(),
+        validatedByRole: evidenceDraft.validatedByRole.trim() || undefined,
+      });
+      toast({ title: 'Evidência anexada' });
+      setEvidenceDraft({ kind: 'documento', description: '', validatedByRole: '' });
+    } catch (e: any) {
+      toast({ title: 'Falha ao anexar', description: e.message, variant: 'destructive' });
+    } finally {
+      setBusy(false);
+    }
+  }
 
   return (
     <motion.div
@@ -90,9 +148,15 @@ export function NR1ActionPlanBoard({ highlightedActionId, items = MOCK_NR1_ACTIO
             <div className="flex-1">
               <div className="flex items-center gap-2 flex-wrap mb-1">
                 <h2 className="text-lg font-bold text-foreground">Plano de Ação NR-1</h2>
-                <Badge variant="outline" className="text-[10px]">
-                  v1 · mock estruturado
-                </Badge>
+                {isMock ? (
+                  <Badge variant="outline" className="text-[10px] border-amber-500/40 text-amber-600 dark:text-amber-400">
+                    <Sparkles className="h-3 w-3 mr-1" /> exemplos · sua escola ainda não tem ações
+                  </Badge>
+                ) : (
+                  <Badge variant="outline" className="text-[10px] border-emerald-500/40 text-emerald-600 dark:text-emerald-400">
+                    persistido · {items.length} ação{items.length === 1 ? '' : 'es'}
+                  </Badge>
+                )}
                 <Badge className="bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border-emerald-500/30 text-[10px]">
                   {CONFIDENTIALITY_LABELS.short}
                 </Badge>
@@ -245,8 +309,16 @@ export function NR1ActionPlanBoard({ highlightedActionId, items = MOCK_NR1_ACTIO
           <p className="text-[11px] text-muted-foreground leading-relaxed">
             <strong className="text-foreground">Próximos passos:</strong> ações marcadas como
             "Aguarda validação" precisam de revisão por papel habilitado (SESMT, médico do trabalho
-            ou psicólogo organizacional) antes de avançarem. Persistência em banco virá após
-            validação do schema com gestores reais — hoje os cartões são exemplos estruturados.
+            ou psicólogo organizacional) antes de avançarem.{' '}
+            {isMock ? (
+              <>
+                Você está vendo <strong>exemplos didáticos</strong> — abra o Centro de Comando e
+                clique em "Abrir no Plano de Ação" para promover uma recomendação a uma ação real
+                desta escola.
+              </>
+            ) : (
+              <>Persistência ativa: cada mudança é gravada com rastreabilidade no banco.</>
+            )}
           </p>
         </CardContent>
       </Card>
@@ -346,14 +418,86 @@ export function NR1ActionPlanBoard({ highlightedActionId, items = MOCK_NR1_ACTIO
                   </div>
                 )}
 
-                <div className="flex gap-2 pt-2">
-                  <Button variant="outline" size="sm" className="flex-1" disabled>
-                    Anexar evidência (em breve)
-                  </Button>
-                  <Button size="sm" className="flex-1" disabled>
-                    Atualizar status (em breve)
-                  </Button>
+                {/* Status updater */}
+                <div className="rounded-lg border border-border bg-card/60 p-3 space-y-2">
+                  <p className="text-[11px] font-bold uppercase tracking-wide text-muted-foreground">
+                    Atualizar status
+                  </p>
+                  <div className="flex flex-wrap gap-2">
+                    {COLUMN_ORDER.map((s) => (
+                      <Button
+                        key={s}
+                        size="sm"
+                        variant={s === openItem.status ? 'default' : 'outline'}
+                        disabled={busy || isMock || s === openItem.status}
+                        onClick={() => handleStatusChange(openItem.id, s)}
+                        className="h-7 text-[10px]"
+                      >
+                        {ACTION_STATUS_META[s].label}
+                      </Button>
+                    ))}
+                  </div>
+                  {isMock && (
+                    <p className="text-[10px] text-amber-600 dark:text-amber-400 italic">
+                      Exemplo somente leitura. Promova uma recomendação no Centro de Comando para
+                      criar a primeira ação real.
+                    </p>
+                  )}
                 </div>
+
+                {/* Add evidence */}
+                {!isMock && (
+                  <div className="rounded-lg border border-border bg-card/60 p-3 space-y-2">
+                    <p className="text-[11px] font-bold uppercase tracking-wide text-muted-foreground">
+                      Anexar nova evidência
+                    </p>
+                    <div className="grid sm:grid-cols-3 gap-2">
+                      <Select
+                        value={evidenceDraft.kind}
+                        onValueChange={(v) =>
+                          setEvidenceDraft((d) => ({ ...d, kind: v as EvidenceKind }))
+                        }
+                      >
+                        <SelectTrigger className="h-8 text-xs">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="documento">Documento</SelectItem>
+                          <SelectItem value="ata">Ata</SelectItem>
+                          <SelectItem value="foto">Foto</SelectItem>
+                          <SelectItem value="metrica">Métrica</SelectItem>
+                          <SelectItem value="observacao_humana">Observação humana</SelectItem>
+                        </SelectContent>
+                      </Select>
+                      <input
+                        type="text"
+                        value={evidenceDraft.description}
+                        onChange={(e) =>
+                          setEvidenceDraft((d) => ({ ...d, description: e.target.value }))
+                        }
+                        placeholder="Descrição (sem dados pessoais)"
+                        className="sm:col-span-2 h-8 px-2 text-xs rounded-md border border-input bg-background"
+                      />
+                      <input
+                        type="text"
+                        value={evidenceDraft.validatedByRole}
+                        onChange={(e) =>
+                          setEvidenceDraft((d) => ({ ...d, validatedByRole: e.target.value }))
+                        }
+                        placeholder="Quem validou (papel)"
+                        className="sm:col-span-2 h-8 px-2 text-xs rounded-md border border-input bg-background"
+                      />
+                      <Button
+                        size="sm"
+                        onClick={() => handleAddEvidence(openItem.id)}
+                        disabled={busy || !evidenceDraft.description.trim()}
+                        className="h-8 text-xs"
+                      >
+                        {busy ? <Loader2 className="h-3 w-3 animate-spin" /> : 'Anexar'}
+                      </Button>
+                    </div>
+                  </div>
+                )}
               </div>
             </>
           )}

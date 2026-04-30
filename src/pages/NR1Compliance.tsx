@@ -20,6 +20,7 @@ import { RiskMatrix5x5 } from '@/components/diagnostics/RiskMatrix5x5';
 import { MapaConexoesNR1 } from '@/components/diagnostics/MapaConexoesNR1';
 import { NR1CommandCenter } from '@/components/nr1/NR1CommandCenter';
 import { NR1ActionPlanBoard } from '@/components/nr1/NR1ActionPlanBoard';
+import { PromoteRecommendationDialog } from '@/components/nr1/PromoteRecommendationDialog';
 import { useCopsoqAggregated } from '@/hooks/useCopsoqAggregated';
 import { useSupabaseAuth } from '@/hooks/useAuth';
 
@@ -493,9 +494,16 @@ const NR1Compliance = () => {
   const [selectedMotor, setSelectedMotor] = useState<NR1Motor | null>(null);
   const [activeTab, setActiveTab] = useState('command');
   const [highlightedActionId, setHighlightedActionId] = useState<string | undefined>(undefined);
+  const [promoteTarget, setPromoteTarget] = useState<any | null>(null);
 
   const handleOpenAction = (actionId: string) => {
     setHighlightedActionId(actionId);
+    setActiveTab('action-plan');
+  };
+
+  const handlePromoteAction = (action: any) => setPromoteTarget(action);
+  const handleCreated = (newId: string) => {
+    setHighlightedActionId(newId);
     setActiveTab('action-plan');
   };
   const compliance = useComplianceScore();
@@ -573,11 +581,12 @@ const NR1Compliance = () => {
               role="gestor_escolar"
               aggregatedScores={aggregatedScores}
               onOpenAction={handleOpenAction}
+              onPromoteAction={handlePromoteAction}
             />
           </TabsContent>
 
           <TabsContent value="action-plan" className="mt-4">
-            <NR1ActionPlanBoard highlightedActionId={highlightedActionId} />
+            <NR1ActionPlanBoard schoolId={schoolId} highlightedActionId={highlightedActionId} />
           </TabsContent>
 
           <TabsContent value="overview" className="mt-4 space-y-3">
@@ -719,6 +728,14 @@ const NR1Compliance = () => {
           motorScore={selectedMotorScore}
           open={!!selectedMotor}
           onClose={() => setSelectedMotor(null)}
+        />
+
+        <PromoteRecommendationDialog
+          open={!!promoteTarget}
+          onOpenChange={(o) => !o && setPromoteTarget(null)}
+          schoolId={schoolId}
+          recommendation={promoteTarget}
+          onCreated={handleCreated}
         />
       </div>
     </ScrollArea>

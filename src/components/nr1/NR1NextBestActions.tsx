@@ -16,10 +16,13 @@ import type { NR1Recommendation } from '@/lib/recommendation/nr1PlaybookRecommen
 
 interface Props {
   recommendation: NR1Recommendation;
+  /** Abrir o cartão correspondente no board (após promovido) */
   onOpenAction?: (actionId: string) => void;
+  /** Abrir diálogo para promover a recomendação a uma ação real persistida */
+  onPromoteAction?: (action: NR1Recommendation['recommendedActions'][number]) => void;
 }
 
-export function NR1NextBestActions({ recommendation, onOpenAction }: Props) {
+export function NR1NextBestActions({ recommendation, onOpenAction, onPromoteAction }: Props) {
   const { topDrivers, recommendedActions, humanValidationFlags, engineVersion } = recommendation;
 
   if (recommendedActions.length === 0) {
@@ -121,15 +124,25 @@ export function NR1NextBestActions({ recommendation, onOpenAction }: Props) {
                       requer revisão humana
                     </Badge>
                   )}
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    className="w-full justify-between text-xs"
-                    onClick={() => onOpenAction?.(a.id)}
-                  >
-                    Abrir no Plano de Ação
-                    <ArrowRight className="h-3 w-3" />
-                  </Button>
+                  <div className="flex gap-2">
+                    {onPromoteAction && (
+                      <Button
+                        size="sm"
+                        className="flex-1 text-xs"
+                        onClick={() => onPromoteAction(a)}
+                      >
+                        Promover ao Plano
+                      </Button>
+                    )}
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className="flex-1 justify-between text-xs"
+                      onClick={() => onOpenAction?.(a.id)}
+                    >
+                      Ver no Plano <ArrowRight className="h-3 w-3" />
+                    </Button>
+                  </div>
                 </CardContent>
               </Card>
             </motion.div>
