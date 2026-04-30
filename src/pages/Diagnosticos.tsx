@@ -711,7 +711,7 @@ const CopsoqReport = ({
               <ClipboardList className="h-5 w-5 text-blue-500" />
             </div>
             <span className="text-xs font-bold text-blue-500 uppercase tracking-widest">
-              COPSOQ III BRASIL
+              COPSOQ II BRASIL
             </span>
           </div>
           <h2 className="text-2xl font-bold text-foreground font-display mb-1">

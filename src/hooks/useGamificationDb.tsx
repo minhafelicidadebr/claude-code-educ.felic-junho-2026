@@ -203,7 +203,7 @@ export const useGamificationDb = () => {
     // Add XP for completing diagnostic (COPSOQ gives more XP due to length)
     const xpAmount = result.surveyId === 'copsoq-iii' ? 600 : 400;
     const description = result.surveyId === 'copsoq-iii' 
-      ? 'Avaliação COPSOQ III completada' 
+      ? 'Avaliação COPSOQ II completada' 
       : 'Diagnóstico PERMA completado';
     await addXp(userId, xpAmount, 'diagnostic', description);
 

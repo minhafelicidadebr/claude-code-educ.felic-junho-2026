@@ -1,10 +1,10 @@
 // ============================================
 // COPSOQ × PLAYBOOK DRIVERS — INTERSECTION MATRIX
-// Scientific cross-reference between COPSOQ III factors
+// Scientific cross-reference between COPSOQ II factors
 // and Oxford/Indeed Work Wellbeing Playbook 2.0 drivers
 // 
 // References:
-// - Bounassar (2024) COPSOQ III validation for Brazil
+// - Bounassar (2024) COPSOQ II validation for Brazil
 // - Regier et al. (2025) Work Wellbeing Playbook 2.0
 // - Manual MTE 2026 — GRO / NR-1 Psychosocial Risks
 // - COPSOQ Manual Portugal (2013) — Portuguese validation

@@ -189,7 +189,7 @@ function SlideComoFunciona() {
 
       <div className="grid grid-cols-3 gap-12 mb-16">
         {[
-          { n: '01', t: 'Diagnosticar', d: 'COPSOQ III + FIB Escolar mapeiam onde investir. Bandas verde/amarelo/vermelho.', icon: 'Activity' },
+          { n: '01', t: 'Diagnosticar', d: 'COPSOQ II + FIB Escolar mapeiam onde investir. Bandas verde/amarelo/vermelho.', icon: 'Activity' },
           { n: '02', t: 'Aprender', d: '12 caminhos × 9 jornadas pedagógicas com IA mentora. Quizzes, cenários, micro-ações.', icon: 'GraduationCap' },
           { n: '03', t: 'Florescer', d: 'Hábitos sustentados via Loop Semanal + IFT + comunidade. Métricas em dashboards.', icon: 'Sprout' },
         ].map((s) => (

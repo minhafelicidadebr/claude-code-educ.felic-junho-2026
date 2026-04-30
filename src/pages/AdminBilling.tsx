@@ -29,7 +29,7 @@ const FEATURES_MATRIX = [
   { key: 'max_users', label: 'Usuários', free: '50', starter: '150', pro: '∞', rede: '∞' },
   { key: 'max_classes', label: 'Turmas', free: '2', starter: '5', pro: '∞', rede: '∞' },
   { key: 'ia_mentora', label: 'IA Mentora', free: '✓', starter: '✓', pro: '✓', rede: '✓' },
-  { key: 'diagnostics_copsoq', label: 'COPSOQ III', free: '—', starter: '—', pro: '✓', rede: '✓' },
+  { key: 'diagnostics_copsoq', label: 'COPSOQ II', free: '—', starter: '—', pro: '✓', rede: '✓' },
   { key: 'nr1_compliance', label: 'NR-1 Compliance', free: '—', starter: '—', pro: '✓', rede: '✓' },
   { key: 'pdf_reports', label: 'Relatórios PDF', free: '—', starter: '✓', pro: '✓', rede: '✓' },
   { key: 'api_access', label: 'API Access', free: '—', starter: '—', pro: '—', rede: '✓' },
@@ -179,7 +179,7 @@ const AdminBilling = () => {
             <CardContent className="p-6 flex flex-col md:flex-row items-center justify-between gap-4">
               <div>
                 <h3 className="text-lg font-bold text-foreground">Desbloqueie todo o potencial</h3>
-                <p className="text-sm text-muted-foreground">NR-1 Compliance, COPSOQ III, Relatórios PDF e muito mais.</p>
+                <p className="text-sm text-muted-foreground">NR-1 Compliance, COPSOQ II, Relatórios PDF e muito mais.</p>
               </div>
               <Button className="gap-2" onClick={() => window.open('https://wa.me/5561999999999?text=Quero%20upgrade%20do%20plano', '_blank')}>
                 <ExternalLink className="h-4 w-4" /> Falar sobre Upgrade

@@ -244,7 +244,7 @@ export function MaestroChat({ userContext }: { userContext?: string }) {
         </div>
         <div className="flex items-center gap-2 mt-2">
           <Badge variant="outline" className="text-[9px] border-emerald-500/30 text-emerald-600 dark:text-emerald-400">
-            Playbook 2.0 · NR-1 · COPSOQ III
+            Playbook 2.0 · NR-1 · COPSOQ II
           </Badge>
           <Badge variant="outline" className="text-[9px]">CVV 188 · suporte 24h</Badge>
         </div>

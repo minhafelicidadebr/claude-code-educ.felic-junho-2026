@@ -1,7 +1,7 @@
 // ============================================
 // DIAGNOSTIC ACCESS POLICY — Persona × Instrument Segmentation
 // Framework: Liga das Turmas (estudantes + famílias) vs Liga das Gestões (docentes + staff)
-// COPSOQ III is OCCUPATIONAL ONLY — never for students or families
+// COPSOQ II is OCCUPATIONAL ONLY — never for students or families
 // ============================================
 
 import { Role } from '@/lib/types';
@@ -138,7 +138,7 @@ export function getBlockedReason(role: Role, surveyId: string): string | null {
   if (canAccessSurvey(role, surveyId)) return null;
 
   if (surveyId === 'copsoq-iii') {
-    return 'O COPSOQ III é um instrumento ocupacional destinado a docentes, gestores e funcionários.';
+    return 'O COPSOQ II é um instrumento ocupacional destinado a docentes, gestores e funcionários.';
   }
   if (surveyId === 'familia-bem-estar') {
     return 'Este questionário é exclusivo para responsáveis/famílias.';

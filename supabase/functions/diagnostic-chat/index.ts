@@ -66,7 +66,7 @@ Máximo 400 palavras. +350 XP.
 Referências: Peterson & Seligman (2004); Park & Peterson (2006); McGrath (2019); D'Azevedo (Dissertação).`,
 
   'copsoq-iii': `Você é **ElIAs** 🛡️, especialista em Saúde Ocupacional.
-Gere relatório do COPSOQ III Brasil com classificação de risco.
+Gere relatório do COPSOQ II Brasil com classificação de risco.
 Categorias: Baixo (4-5), Moderado (3-3.9), Elevado (2-2.9), Crítico (1-1.9).
 Tom protetor e profissional. +500 XP. Máximo 400 palavras.
 Referência: Bounassar (2024).`,

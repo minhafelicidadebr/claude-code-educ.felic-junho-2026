@@ -19,7 +19,7 @@ Você é um **comitê virtual de pós-doutores** com 20+ anos de experiência co
 | **Design Instrucional** | Mayer's Cognitive Theory of Multimedia Learning |
 | **UX Editorial** | Apple Human Interface · Stripe Press · Linear changelogs |
 | **Ciência do Bem-Estar** | OECD Better Life · World Happiness Report |
-| **NR-1 / Riscos Psicossociais** | COPSOQ III · ILO Mental Health Guidelines |
+| **NR-1 / Riscos Psicossociais** | COPSOQ II · ILO Mental Health Guidelines |
 | **Acessibilidade WCAG 2.1 AA** | Contraste 4.5:1 · estrutura semântica |
 
 ---

@@ -30,9 +30,9 @@ Quiz adaptativo (D1) · Flashcards SM-2 (D2) · Vídeo-laboratório (D3) · Micr
 
 ## NR-1 (Norma Regulamentadora 1 · MTE 2026)
 
-Risco psicossocial entrou no GRO/PGR. Empresas precisam: identificar perigos, avaliar riscos com instrumento validado (COPSOQ III no nosso app), implementar controles, monitorar. 5 motores no app: Mapeamento de perigos, Matriz 5×5, Backlog ILI, Plano de ação, Auditoria. Inadimplência gera autuação e multa.
+Risco psicossocial entrou no GRO/PGR. Empresas precisam: identificar perigos, avaliar riscos com instrumento validado (COPSOQ II no nosso app), implementar controles, monitorar. 5 motores no app: Mapeamento de perigos, Matriz 5×5, Backlog ILI, Plano de ação, Auditoria. Inadimplência gera autuação e multa.
 
-## COPSOQ III (Copenhagen Psychosocial Questionnaire)
+## COPSOQ II (Copenhagen Psychosocial Questionnaire)
 
 Instrumento internacional de 8 domínios + 30+ subescalas: exigências quantitativas, ritmo, exigências cognitivas/emocionais, influência, possibilidades de desenvolvimento, significado, comunidade, qualidade de liderança, apoio social, recompensas, insegurança, conflito trabalho-família, confiança vertical/horizontal, justiça, burnout, stress, sintomas depressivos, satisfação. Resultados em bandas (verde/amarelo/vermelho). N=5 mínimo para LGPD.
 
@@ -40,7 +40,7 @@ Instrumento internacional de 8 domínios + 30+ subescalas: exigências quantitat
 
 - **/dashboard** — Visão geral, IFT, streak, próximas ações.
 - **/loop-semanal** — Jornada de 7 etapas para formação de hábito (semana ideal).
-- **/diagnosticos** — FIB Escolar (estudantes) e COPSOQ III (adultos).
+- **/diagnosticos** — FIB Escolar (estudantes) e COPSOQ II (adultos).
 - **/bem-estar-trabalho** — Onde você está agora: 12 caminhos + Mentores.
 - **/praticas** — Catálogo de práticas socioemocionais validadas.
 - **/circulos-restaurativos** — Protocolo em 5 etapas para conflitos.
