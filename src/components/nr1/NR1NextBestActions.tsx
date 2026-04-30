@@ -124,15 +124,25 @@ export function NR1NextBestActions({ recommendation, onOpenAction, onPromoteActi
                       requer revisão humana
                     </Badge>
                   )}
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    className="w-full justify-between text-xs"
-                    onClick={() => onOpenAction?.(a.id)}
-                  >
-                    Abrir no Plano de Ação
-                    <ArrowRight className="h-3 w-3" />
-                  </Button>
+                  <div className="flex gap-2">
+                    {onPromoteAction && (
+                      <Button
+                        size="sm"
+                        className="flex-1 text-xs"
+                        onClick={() => onPromoteAction(a)}
+                      >
+                        Promover ao Plano
+                      </Button>
+                    )}
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className="flex-1 justify-between text-xs"
+                      onClick={() => onOpenAction?.(a.id)}
+                    >
+                      Ver no Plano <ArrowRight className="h-3 w-3" />
+                    </Button>
+                  </div>
                 </CardContent>
               </Card>
             </motion.div>
