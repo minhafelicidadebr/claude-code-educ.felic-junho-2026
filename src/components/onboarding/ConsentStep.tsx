@@ -93,8 +93,8 @@ export const ConsentStep: React.FC<Props> = ({ role, consents, onChange }) => {
           label="Coleta de dados de bem-estar"
           description={
             isStudent
-              ? "Concordo com a coleta de dados de bem-estar PERMA+V, anônimos e agregados por turma. Meus dados individuais nunca serão expostos."
-              : "Concordo com a coleta de dados de bem-estar para fins educativos e institucionais."
+              ? "Concordo com a coleta de dados de bem-estar PERMA+V tratados de forma confidencial e apresentados apenas em visões agregadas (mínimo de 5 respondentes por grupo) protegidas contra reidentificação individual."
+              : "Concordo com a coleta de dados de bem-estar para fins educativos e institucionais, com tratamento confidencial e apresentação agregada (N≥5)."
           }
           required
         />
@@ -118,7 +118,7 @@ export const ConsentStep: React.FC<Props> = ({ role, consents, onChange }) => {
             onChange={(v) => update('copsoq', v)}
             icon={<Shield className="h-4 w-4 text-blue-400" />}
             label="Avaliação COPSOQ (Riscos Psicossociais)"
-            description="Seus dados de bem-estar docente são coletados anonimamente e nunca serão visíveis individualmente para a gestão. A NR-1 exige este mapeamento."
+            description="Seus dados de bem-estar docente são tratados com confidencialidade rigorosa, agregados estatisticamente (mínimo N≥5 por segmento) e protegidos contra reidentificação individual perante a gestão. A NR-1 exige este mapeamento psicossocial."
             required
           />
         )}
@@ -139,8 +139,8 @@ export const ConsentStep: React.FC<Props> = ({ role, consents, onChange }) => {
           checked={consents.research}
           onChange={(v) => update('research', v)}
           icon={<FlaskConical className="h-4 w-4 text-perma-m" />}
-          label="Pesquisas anônimas"
-          description="Aceito participar de pesquisas anônimas para melhoria contínua do sistema."
+          label="Pesquisas confidenciais agregadas"
+          description="Aceito participar de pesquisas confidenciais (resultados sempre apresentados de forma agregada e protegidos contra reidentificação) para melhoria contínua do sistema."
         />
       </div>
 
