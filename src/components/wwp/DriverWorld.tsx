@@ -292,12 +292,12 @@ export function DriverWorld({
                     </h3>
                     <div className="flex items-center gap-2 text-[11px] text-muted-foreground">
                       <Progress value={masteryPct} className="w-24 h-1.5" />
-                      {completed.size}/{WWP_DYNAMICS.length}
+                      {completedCount}/{WWP_DYNAMICS.length}
                     </div>
                   </div>
                   <div className="grid sm:grid-cols-2 gap-3">
                     {WWP_DYNAMICS.map((d) => (
-                      <DynamicCard key={d.id} d={d} done={completed.has(d.id)} onPlay={() => handlePlay(d)} />
+                      <DynamicCard key={d.id} d={d} done={completedIds.has(d.id)} onPlay={() => handlePlay(d)} />
                     ))}
                   </div>
 
