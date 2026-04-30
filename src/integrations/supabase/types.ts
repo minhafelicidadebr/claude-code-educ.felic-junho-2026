@@ -5043,6 +5043,258 @@ export type Database = {
         }
         Relationships: []
       }
+      wwp_action_log: {
+        Row: {
+          action_text: string
+          created_at: string
+          driver_slug: string
+          evidence_url: string | null
+          id: string
+          reflection: string | null
+          user_id: string
+        }
+        Insert: {
+          action_text: string
+          created_at?: string
+          driver_slug: string
+          evidence_url?: string | null
+          id?: string
+          reflection?: string | null
+          user_id: string
+        }
+        Update: {
+          action_text?: string
+          created_at?: string
+          driver_slug?: string
+          evidence_url?: string | null
+          id?: string
+          reflection?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
+      wwp_badges_earned: {
+        Row: {
+          badge_id: string
+          earned_at: string
+          id: string
+          user_id: string
+        }
+        Insert: {
+          badge_id: string
+          earned_at?: string
+          id?: string
+          user_id: string
+        }
+        Update: {
+          badge_id?: string
+          earned_at?: string
+          id?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      wwp_chatbot_sessions: {
+        Row: {
+          created_at: string
+          driver_slug: string
+          id: string
+          messages: Json
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          driver_slug?: string
+          id?: string
+          messages?: Json
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          driver_slug?: string
+          id?: string
+          messages?: Json
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      wwp_dynamic_progress: {
+        Row: {
+          attempts: number
+          completed_at: string | null
+          driver_slug: string
+          dynamic_id: string
+          id: string
+          metadata: Json | null
+          score: number | null
+          started_at: string
+          status: string
+          user_id: string
+        }
+        Insert: {
+          attempts?: number
+          completed_at?: string | null
+          driver_slug: string
+          dynamic_id: string
+          id?: string
+          metadata?: Json | null
+          score?: number | null
+          started_at?: string
+          status?: string
+          user_id: string
+        }
+        Update: {
+          attempts?: number
+          completed_at?: string | null
+          driver_slug?: string
+          dynamic_id?: string
+          id?: string
+          metadata?: Json | null
+          score?: number | null
+          started_at?: string
+          status?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      wwp_explain_why_views: {
+        Row: {
+          concept_id: string
+          driver_slug: string | null
+          id: string
+          user_id: string
+          viewed_at: string
+        }
+        Insert: {
+          concept_id: string
+          driver_slug?: string | null
+          id?: string
+          user_id: string
+          viewed_at?: string
+        }
+        Update: {
+          concept_id?: string
+          driver_slug?: string | null
+          id?: string
+          user_id?: string
+          viewed_at?: string
+        }
+        Relationships: []
+      }
+      wwp_ift_transactions: {
+        Row: {
+          action_id: string
+          created_at: string
+          driver_slug: string | null
+          id: string
+          ift_delta: number
+          metadata: Json | null
+          user_id: string
+        }
+        Insert: {
+          action_id: string
+          created_at?: string
+          driver_slug?: string | null
+          id?: string
+          ift_delta: number
+          metadata?: Json | null
+          user_id: string
+        }
+        Update: {
+          action_id?: string
+          created_at?: string
+          driver_slug?: string | null
+          id?: string
+          ift_delta?: number
+          metadata?: Json | null
+          user_id?: string
+        }
+        Relationships: []
+      }
+      wwp_ift_wallet: {
+        Row: {
+          ift_balance: number
+          level: number
+          total_xp: number
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          ift_balance?: number
+          level?: number
+          total_xp?: number
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          ift_balance?: number
+          level?: number
+          total_xp?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      wwp_pdf_history: {
+        Row: {
+          created_at: string
+          driver_slug: string
+          id: string
+          payload: Json
+          pdf_type: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          driver_slug: string
+          id?: string
+          payload?: Json
+          pdf_type: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          driver_slug?: string
+          id?: string
+          payload?: Json
+          pdf_type?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      wwp_streaks: {
+        Row: {
+          current_streak: number
+          grace_days_left: number
+          last_action_date: string | null
+          longest_streak: number
+          opt_in: boolean
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          current_streak?: number
+          grace_days_left?: number
+          last_action_date?: string | null
+          longest_streak?: number
+          opt_in?: boolean
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          current_streak?: number
+          grace_days_left?: number
+          last_action_date?: string | null
+          longest_streak?: number
+          opt_in?: boolean
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       xp_history: {
         Row: {
           amount: number
@@ -5092,6 +5344,16 @@ export type Database = {
       award_badge_if_not_exists: {
         Args: { p_badge_id: string; p_user_id: string }
         Returns: undefined
+      }
+      award_wwp_ift: {
+        Args: {
+          p_action_id: string
+          p_daily_cap: number
+          p_driver_slug: string
+          p_ift_delta: number
+          p_metadata?: Json
+        }
+        Returns: Json
       }
       calculate_completion_rates: {
         Args: { p_school_id: string; p_season_id: string }
