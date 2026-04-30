@@ -309,8 +309,16 @@ export function NR1ActionPlanBoard({ schoolId, highlightedActionId, items: items
           <p className="text-[11px] text-muted-foreground leading-relaxed">
             <strong className="text-foreground">Próximos passos:</strong> ações marcadas como
             "Aguarda validação" precisam de revisão por papel habilitado (SESMT, médico do trabalho
-            ou psicólogo organizacional) antes de avançarem. Persistência em banco virá após
-            validação do schema com gestores reais — hoje os cartões são exemplos estruturados.
+            ou psicólogo organizacional) antes de avançarem.{' '}
+            {isMock ? (
+              <>
+                Você está vendo <strong>exemplos didáticos</strong> — abra o Centro de Comando e
+                clique em "Abrir no Plano de Ação" para promover uma recomendação a uma ação real
+                desta escola.
+              </>
+            ) : (
+              <>Persistência ativa: cada mudança é gravada com rastreabilidade no banco.</>
+            )}
           </p>
         </CardContent>
       </Card>
