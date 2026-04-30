@@ -577,7 +577,7 @@ const NR1Compliance = () => {
           </TabsContent>
 
           <TabsContent value="action-plan" className="mt-4">
-            <NR1ActionPlanBoard highlightedActionId={highlightedActionId} />
+            <NR1ActionPlanBoard schoolId={schoolId} highlightedActionId={highlightedActionId} />
           </TabsContent>
 
           <TabsContent value="overview" className="mt-4 space-y-3">
