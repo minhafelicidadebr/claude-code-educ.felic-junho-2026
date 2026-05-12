@@ -21,7 +21,9 @@ import { MapaConexoesNR1 } from '@/components/diagnostics/MapaConexoesNR1';
 import { NR1CommandCenter } from '@/components/nr1/NR1CommandCenter';
 import { NR1ActionPlanBoard } from '@/components/nr1/NR1ActionPlanBoard';
 import { PromoteRecommendationDialog } from '@/components/nr1/PromoteRecommendationDialog';
+import { NR1ReadinessExportCard } from '@/components/nr1/NR1ReadinessExportCard';
 import { useCopsoqAggregated } from '@/hooks/useCopsoqAggregated';
+import { useNR1ActionPlans } from '@/hooks/useNR1ActionPlans';
 import { useSupabaseAuth } from '@/hooks/useAuth';
 
 const Icon = ({ name, className }: { name: string; className?: string }) => {
