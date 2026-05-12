@@ -291,10 +291,14 @@ export async function generateNR1ReadinessPdf(
 
   // log de auditoria (best-effort, não bloqueia download)
   try {
-    await supabase.from('audit_log').insert({
-      action: 'nr1_readiness_export',
-      resource: 'nr1_readiness',
-      metadata: {
+    const { data: userData } = await supabase.auth.getUser();
+    const userId = userData?.user?.id;
+    if (userId) {
+      await supabase.from('audit_log').insert({
+        user_id: userId,
+        action: 'nr1_readiness_export',
+        resource: 'nr1_readiness',
+        metadata: {
         school_id: input.schoolId,
         hash,
         generated_at: generatedAt,
