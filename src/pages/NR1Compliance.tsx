@@ -512,6 +512,7 @@ const NR1Compliance = () => {
   const { profile } = useSupabaseAuth();
   const schoolId = profile?.school_id ?? null;
   const { rows: copsoqRows } = useCopsoqAggregated(schoolId, 5);
+  const { items: actionItems } = useNR1ActionPlans(schoolId);
 
   const aggregatedScores = useMemo(
     () =>
