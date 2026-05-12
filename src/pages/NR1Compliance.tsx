@@ -21,7 +21,9 @@ import { MapaConexoesNR1 } from '@/components/diagnostics/MapaConexoesNR1';
 import { NR1CommandCenter } from '@/components/nr1/NR1CommandCenter';
 import { NR1ActionPlanBoard } from '@/components/nr1/NR1ActionPlanBoard';
 import { PromoteRecommendationDialog } from '@/components/nr1/PromoteRecommendationDialog';
+import { NR1ReadinessExportCard } from '@/components/nr1/NR1ReadinessExportCard';
 import { useCopsoqAggregated } from '@/hooks/useCopsoqAggregated';
+import { useNR1ActionPlans } from '@/hooks/useNR1ActionPlans';
 import { useSupabaseAuth } from '@/hooks/useAuth';
 
 const Icon = ({ name, className }: { name: string; className?: string }) => {
@@ -510,6 +512,7 @@ const NR1Compliance = () => {
   const { profile } = useSupabaseAuth();
   const schoolId = profile?.school_id ?? null;
   const { rows: copsoqRows } = useCopsoqAggregated(schoolId, 5);
+  const { items: actionItems } = useNR1ActionPlans(schoolId);
 
   const aggregatedScores = useMemo(
     () =>
@@ -667,7 +670,19 @@ const NR1Compliance = () => {
             </div>
           </TabsContent>
 
-          <TabsContent value="readiness" className="mt-4">
+          <TabsContent value="readiness" className="mt-4 space-y-4">
+            <NR1ReadinessExportCard
+              input={{
+                schoolId,
+                schoolName: profile?.name ? `Organização de ${profile.name}` : undefined,
+                globalScore: compliance.globalScore,
+                defensabilidade: compliance.defensabilidade,
+                motorScores: compliance.motorScores,
+                aggregatedScores,
+                actions: actionItems,
+                role: 'gestor_escolar',
+              }}
+            />
             <div className="grid md:grid-cols-2 gap-4">
               <ReadinessChecklist />
               <Card className="bg-card border-border">
