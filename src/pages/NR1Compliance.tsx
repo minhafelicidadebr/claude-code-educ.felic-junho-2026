@@ -670,7 +670,19 @@ const NR1Compliance = () => {
             </div>
           </TabsContent>
 
-          <TabsContent value="readiness" className="mt-4">
+          <TabsContent value="readiness" className="mt-4 space-y-4">
+            <NR1ReadinessExportCard
+              input={{
+                schoolId,
+                schoolName: profile?.full_name ? `Organização de ${profile.full_name}` : undefined,
+                globalScore: compliance.globalScore,
+                defensabilidade: compliance.defensabilidade,
+                motorScores: compliance.motorScores,
+                aggregatedScores,
+                actions: actionItems,
+                role: 'gestor_escolar',
+              }}
+            />
             <div className="grid md:grid-cols-2 gap-4">
               <ReadinessChecklist />
               <Card className="bg-card border-border">
