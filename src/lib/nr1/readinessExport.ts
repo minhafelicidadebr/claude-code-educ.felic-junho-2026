@@ -299,16 +299,17 @@ export async function generateNR1ReadinessPdf(
         action: 'nr1_readiness_export',
         resource: 'nr1_readiness',
         metadata: {
-        school_id: input.schoolId,
-        hash,
-        generated_at: generatedAt,
-        global_score: input.globalScore,
-        defensabilidade: input.defensabilidade,
-        actions_count: input.actions.length,
-        subscales_count: input.aggregatedScores.length,
-        generated_by_role: input.generatedByRole,
-      },
-    });
+          school_id: input.schoolId,
+          hash,
+          generated_at: generatedAt,
+          global_score: input.globalScore,
+          defensabilidade: input.defensabilidade,
+          actions_count: input.actions.length,
+          subscales_count: input.aggregatedScores.length,
+          generated_by_role: input.generatedByRole,
+        },
+      });
+    }
   } catch (e) {
     console.warn('audit_log insert failed (non-blocking)', e);
   }
