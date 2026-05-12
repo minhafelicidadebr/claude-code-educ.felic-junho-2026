@@ -674,7 +674,7 @@ const NR1Compliance = () => {
             <NR1ReadinessExportCard
               input={{
                 schoolId,
-                schoolName: profile?.full_name ? `Organização de ${profile.full_name}` : undefined,
+                schoolName: profile?.name ? `Organização de ${profile.name}` : undefined,
                 globalScore: compliance.globalScore,
                 defensabilidade: compliance.defensabilidade,
                 motorScores: compliance.motorScores,
