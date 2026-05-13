@@ -5721,6 +5721,22 @@ export type Database = {
           sampled_value: number
         }[]
       }
+      nr1_benchmark_anonymous: {
+        Args: { _school_id: string }
+        Returns: {
+          anonymized: boolean
+          computed_at: string
+          n_schools: number
+          network_avg: number
+          network_max: number
+          network_min: number
+          network_p25: number
+          network_p50: number
+          network_p75: number
+          own_score: number
+          percentile_rank: number
+        }[]
+      }
       predict_user_risk: { Args: { p_user_id: string }; Returns: Json }
       purchase_store_item: {
         Args: { p_item_category: string; p_item_id: string; p_price: number }
