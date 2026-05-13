@@ -55,6 +55,8 @@ import {
 } from '@/lib/nr1/actionPlanMock';
 import { CONFIDENTIALITY_LABELS } from '@/lib/nr1/confidentialityCopy';
 import { useNR1ActionPlans } from '@/hooks/useNR1ActionPlans';
+import { useNR1ActionPlanPresence } from '@/hooks/useNR1ActionPlanPresence';
+import { NR1PresenceBar } from './NR1PresenceBar';
 
 interface Props {
   schoolId?: string | null;
@@ -85,6 +87,12 @@ export function NR1ActionPlanBoard({ schoolId, highlightedActionId, items: items
     validatedByRole: string;
   }>({ kind: 'documento', description: '', validatedByRole: '' });
   const [busy, setBusy] = useState(false);
+
+  const { editors, isMe } = useNR1ActionPlanPresence({
+    schoolId: schoolId ?? null,
+    enabled: !itemsOverride && !isMock && !!schoolId,
+    onRemoteChange: () => hook.refresh(),
+  });
 
   const summary = useMemo(() => summarizeActionPlan(items), [items]);
   const grouped = useMemo(() => {
@@ -207,6 +215,10 @@ export function NR1ActionPlanBoard({ schoolId, highlightedActionId, items: items
             </div>
             <Progress value={summary.completion} className="h-2" />
           </div>
+
+          {!isMock && editors.length > 0 && (
+            <NR1PresenceBar editors={editors} isMe={isMe} />
+          )}
         </CardContent>
       </Card>
 
