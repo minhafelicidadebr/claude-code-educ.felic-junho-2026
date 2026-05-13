@@ -22,6 +22,7 @@ import { NR1CommandCenter } from '@/components/nr1/NR1CommandCenter';
 import { NR1ActionPlanBoard } from '@/components/nr1/NR1ActionPlanBoard';
 import { PromoteRecommendationDialog } from '@/components/nr1/PromoteRecommendationDialog';
 import { NR1ReadinessExportCard } from '@/components/nr1/NR1ReadinessExportCard';
+import { NR1BenchmarkCard } from '@/components/nr1/NR1BenchmarkCard';
 import { useCopsoqAggregated } from '@/hooks/useCopsoqAggregated';
 import { useNR1ActionPlans } from '@/hooks/useNR1ActionPlans';
 import { useSupabaseAuth } from '@/hooks/useAuth';
@@ -683,6 +684,7 @@ const NR1Compliance = () => {
                 role: 'gestor_escolar',
               }}
             />
+            <NR1BenchmarkCard schoolId={schoolId ?? null} />
             <div className="grid md:grid-cols-2 gap-4">
               <ReadinessChecklist />
               <Card className="bg-card border-border">
