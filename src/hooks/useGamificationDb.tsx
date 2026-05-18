@@ -161,7 +161,7 @@ export const useGamificationDb = () => {
       return { error: null, alreadyCheckedIn: true };
     }
 
-    const { error } = await supabase
+    const { data: inserted, error } = await supabase
       .from('check_ins')
       .insert({
         user_id: userId,
@@ -169,11 +169,22 @@ export const useGamificationDb = () => {
         energy,
         note,
         check_in_date: today
-      });
+      })
+      .select('id')
+      .single();
 
     if (error) {
       console.error('Error recording check-in:', error);
       return { error, alreadyCheckedIn: false };
+    }
+
+    // Sprint 7 — Sentiment Analysis (fire-and-forget, alimenta Predictive Risk Engine)
+    if (inserted?.id && note && note.trim().length >= 3) {
+      supabase.functions
+        .invoke('sentiment-analyze', {
+          body: { check_in_id: inserted.id, text: note.trim() },
+        })
+        .catch((e) => console.warn('[sentiment] background analysis failed', e));
     }
 
     return { error: null, alreadyCheckedIn: false };
