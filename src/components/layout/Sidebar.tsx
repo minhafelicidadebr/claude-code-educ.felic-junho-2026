@@ -7,7 +7,7 @@ import { useNotifications } from '@/hooks/useNotifications';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
-import appFlowerIcon from '@/assets/app-flower-icon.png';
+import appFlowerIcon from '@/assets/logo-ift-flor.png';
 import AcolhimentoModal from './AcolhimentoModal';
 
 const Icon = ({ name, className }: { name: string; className?: string }) => {
