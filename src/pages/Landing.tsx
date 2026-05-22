@@ -17,6 +17,8 @@ import { MetodologiaFloralSection } from '@/components/landing/MetodologiaFloral
 import { PricingSection } from '@/components/landing/PricingSection';
 import { SilentCrisisSection } from '@/components/landing/SilentCrisisSection';
 import { Nr1OxfordSection } from '@/components/landing/Nr1OxfordSection';
+import { BaseCientificaSection } from '@/components/landing/BaseCientificaSection';
+import { AlegrIAChatWidget } from '@/components/landing/AlegrIAChatWidget';
 import institutoFlowerLogo from '@/assets/instituto-felicidade-flower.png';
 
 // ============================================
@@ -2386,6 +2388,7 @@ const Landing = () => {
       <DemoSection />
       <MethodologySection />
       <Nr1OxfordSection />
+      <BaseCientificaSection />
       <LeaguesSection />
       <PermaSection />
       <RegistrationSection />
@@ -2394,6 +2397,7 @@ const Landing = () => {
       <CTASection />
       <Footer />
       <StickyCTA />
+      <AlegrIAChatWidget />
     </div>
   );
 };
