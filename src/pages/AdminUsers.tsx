@@ -568,7 +568,7 @@ const AdminUsers: React.FC = () => {
 
   const handleEnterDemo = async (targetRole: AppRole, targetLabel: string) => {
     if (!user) return;
-    if (user.role === targetRole && !getDemoOriginalRole()) {
+    if ((user.role as unknown as string) === targetRole && !getDemoOriginalRole()) {
       toast({ title: 'Você já está nesse perfil', description: `Já está visualizando como ${targetLabel}.` });
       navigate('/dashboard');
       return;
