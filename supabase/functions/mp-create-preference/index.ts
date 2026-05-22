@@ -8,11 +8,33 @@ const corsHeaders = {
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
 
-const PLANS: Record<string, { price: number; title: string }> = {
-  starter: { price: 199.0, title: "Rede do Bem-Estar — Plano Starter" },
-  pro: { price: 599.0, title: "Rede do Bem-Estar — Plano Pro" },
-  rede: { price: 1499.0, title: "Rede do Bem-Estar — Plano Rede" },
+// Catálogo per-seat (preços em centavos, mesmo de src/lib/pricing-data.ts)
+const PLAN_CATALOG: Record<string, {
+  name: string; price_per_student: number; price_per_staff: number; min_seats: number;
+}> = {
+  starter: { name: "Broto",    price_per_student:  900, price_per_staff: 1900, min_seats:   50 },
+  pro:     { name: "Floresta", price_per_student: 1400, price_per_staff: 2400, min_seats:  150 },
+  rede:    { name: "Bosque",   price_per_student: 1100, price_per_staff: 2100, min_seats: 1000 },
 };
+
+function volumeDiscount(seats: number): number {
+  if (seats <= 50) return 0;
+  return Math.min(0.4, 0.1 * Math.log10(seats / 50));
+}
+
+function computeMonthlyBRL(plan: string, students: number, staff: number) {
+  const p = PLAN_CATALOG[plan];
+  if (!p) return null;
+  const totalSeats = students + staff;
+  if (totalSeats < p.min_seats) return null;
+  const rawCents = students * p.price_per_student + staff * p.price_per_staff;
+  const discountedCents = Math.round(rawCents * (1 - volumeDiscount(totalSeats)));
+  return {
+    price: Math.round(discountedCents) / 100,
+    title: `Rede do Bem-Estar — Plano ${p.name} (${totalSeats} usuários)`,
+    totalSeats,
+  };
+}
 
 function jsonResponse(payload: unknown, status = 200) {
   return new Response(JSON.stringify(payload), {
