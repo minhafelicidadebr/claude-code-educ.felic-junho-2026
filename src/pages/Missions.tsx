@@ -13,6 +13,10 @@ import * as LucideIcons from 'lucide-react';
 import { toast } from 'sonner';
 import { MissionRunner } from '@/components/missions/MissionRunner';
 import { PermaRadar } from '@/components/missions/PermaRadar';
+import {
+  MoodDeltaCheckIn, HabitStacker, MysteryBox, PermaComboTracker,
+  YearHeatmap, SkillTreeFlower, AccountabilityBuddy, ReflectionJournal, BossCollabBar,
+} from '@/components/missions/MissionsExtras';
 
 const Icon = ({ name, className }: { name: string; className?: string }) => {
   // @ts-ignore
