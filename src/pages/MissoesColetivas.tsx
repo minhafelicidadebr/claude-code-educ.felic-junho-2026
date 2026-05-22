@@ -17,6 +17,7 @@ import {
   TrendingUp, Award, Activity
 } from 'lucide-react';
 import { SEASON_CHAPTERS, PHASE_CONFIG, TEAM_LEVELS, calculateTeamLevel } from '@/lib/season-data';
+import { FeatureShowcase } from '@/components/showcase/FeatureShowcase';
 
 // ============================================
 // HERO BANNER - Team Mission Command Center
