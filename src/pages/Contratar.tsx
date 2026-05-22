@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -6,52 +6,38 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
-import { CheckCircle2, ShieldCheck, ArrowRight, Loader2 } from "lucide-react";
+import { Slider } from "@/components/ui/slider";
+import {
+  CheckCircle2, ShieldCheck, ArrowRight, Loader2, Sparkles, TrendingDown,
+  Users, GraduationCap, Award, Lock, Clock, Percent, ShieldAlert,
+} from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
+import { PRICING_PLANS, volumeDiscount, formatSeatPrice, type PricingPlan } from "@/lib/pricing-data";
 import logo from "@/assets/logo-rede-bem-estar.png";
 
-type PlanId = "starter" | "pro" | "rede";
+type PaidPlanId = "starter" | "pro" | "rede";
+const PAID_PLAN_IDS: PaidPlanId[] = ["starter", "pro", "rede"];
 
-const PLANS: Record<PlanId, {
-  name: string; price: number; tag?: string; seats: string;
-  highlights: string[]; popular?: boolean;
-}> = {
-  starter: {
-    name: "Starter", price: 199, seats: "Até 100 usuários",
-    highlights: [
-      "Diagnóstico FIB Escolar + COPSOQ II",
-      "Gamificação IFT e Loop Semanal",
-      "Dashboard básico de bem-estar",
-      "Suporte por e-mail",
-    ],
-  },
-  pro: {
-    name: "Pro", price: 599, tag: "Mais escolhido", popular: true,
-    seats: "Até 500 usuários",
-    highlights: [
-      "Tudo do Starter",
-      "IA Mentora AlegrIA (Gemini Pro)",
-      "Conformidade NR-1 completa + Action Plan",
-      "Relatórios PDF executivos",
-      "Branding personalizado da escola",
-      "Suporte prioritário",
-    ],
-  },
-  rede: {
-    name: "Rede", price: 1499, seats: "Até 2.000 usuários",
-    highlights: [
-      "Tudo do Pro",
-      "Multi-escola e benchmarks de rede",
-      "API Enterprise + Webhooks",
-      "Customer Success dedicado",
-      "SLA 99.9% e SSO SAML",
-    ],
-  },
-};
+const PAID_PLANS = PRICING_PLANS.filter((p) => PAID_PLAN_IDS.includes(p.id as PaidPlanId)) as Array<
+  PricingPlan & { price_per_student: number; price_per_staff: number; min_seats: number }
+>;
+
+const BRL = (cents: number) =>
+  new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL", minimumFractionDigits: 0 }).format(cents / 100);
+
+function computeMonthly(plan: typeof PAID_PLANS[number], students: number, staff: number) {
+  const totalSeats = students + staff;
+  const discount = volumeDiscount(totalSeats);
+  const rawCents = students * plan.price_per_student + staff * plan.price_per_staff;
+  const discountedCents = Math.round(rawCents * (1 - discount));
+  return { totalSeats, discount, rawCents, discountedCents };
+}
 
 export default function Contratar() {
-  const [selected, setSelected] = useState<PlanId>("pro");
+  const [selectedId, setSelectedId] = useState<PaidPlanId>("pro");
+  const [students, setStudents] = useState(180);
+  const [staff, setStaff] = useState(20);
   const [submitting, setSubmitting] = useState(false);
   const [form, setForm] = useState({
     school_name: "", admin_name: "", admin_email: "",
@@ -59,17 +45,37 @@ export default function Contratar() {
   });
   const { toast } = useToast();
 
+  const selectedPlan = useMemo(
+    () => PAID_PLANS.find((p) => p.id === selectedId) ?? PAID_PLANS[1],
+    [selectedId],
+  );
+
+  const calc = useMemo(
+    () => computeMonthly(selectedPlan, students, staff),
+    [selectedPlan, students, staff],
+  );
+
+  const meetsMin = calc.totalSeats >= selectedPlan.min_seats;
+
   const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!form.school_name || !form.admin_email || !form.admin_name) {
+    if (!form.school_name.trim() || !form.admin_email.trim() || !form.admin_name.trim()) {
       toast({ title: "Preencha todos os campos obrigatórios", variant: "destructive" });
+      return;
+    }
+    if (!meetsMin) {
+      toast({
+        title: `Plano ${selectedPlan.name} requer mínimo de ${selectedPlan.min_seats} usuários`,
+        description: "Ajuste os controles ou escolha outro plano.",
+        variant: "destructive",
+      });
       return;
     }
     setSubmitting(true);
     try {
       const sandbox = new URLSearchParams(window.location.search).get("test") === "1";
       const { data, error } = await supabase.functions.invoke("mp-create-preference", {
-        body: { plan: selected, ...form, sandbox },
+        body: { plan: selectedId, students, staff, ...form, sandbox },
       });
       const checkoutUrl = data?.checkout_url || data?.sandbox_init_point || data?.init_point;
       if (error || !checkoutUrl) {
@@ -95,72 +101,215 @@ export default function Contratar() {
             <img src={logo} alt="Rede do Bem-Estar" className="h-9 w-9" />
             <span className="font-bold font-display tracking-tight">Rede do Bem-Estar</span>
           </Link>
-          <Link to="/auth" className="text-sm text-muted-foreground hover:text-foreground">
-            Já tenho conta →
-          </Link>
+          <div className="flex items-center gap-3 text-xs">
+            <a
+              href="https://wa.me/5561999999999?text=Quero%20agendar%20uma%20apresenta%C3%A7%C3%A3o%20da%20Rede%20do%20Bem-Estar"
+              target="_blank" rel="noopener noreferrer"
+              className="text-muted-foreground hover:text-foreground hidden sm:inline">
+              Agendar apresentação
+            </a>
+            <Link to="/auth" className="text-muted-foreground hover:text-foreground">
+              Já tenho conta →
+            </Link>
+          </div>
         </div>
       </header>
 
       <main className="container max-w-6xl mx-auto px-4 py-10 space-y-10">
+        {/* Hero com gatilhos de conversão */}
         <motion.div
           initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}
-          className="text-center space-y-3 max-w-2xl mx-auto">
-          <Badge variant="secondary" className="gap-1.5">
-            <ShieldCheck className="h-3 w-3" /> Pagamento seguro Mercado Pago
-          </Badge>
+          className="text-center space-y-4 max-w-3xl mx-auto">
+          <div className="flex flex-wrap justify-center gap-2">
+            <Badge variant="secondary" className="gap-1.5">
+              <ShieldCheck className="h-3 w-3" /> Pagamento seguro Mercado Pago
+            </Badge>
+            <Badge className="gap-1.5 bg-orange-500/15 text-orange-700 dark:text-orange-300 border-orange-500/30">
+              <ShieldAlert className="h-3 w-3" /> NR-1 obrigatória desde 2026
+            </Badge>
+            <Badge variant="outline" className="gap-1.5">
+              <Clock className="h-3 w-3" /> 30 dias grátis · Sem cartão
+            </Badge>
+          </div>
           <h1 className="text-3xl sm:text-4xl font-bold font-display tracking-tight">
             Contrate a <span className="gradient-text-primary">Rede do Bem-Estar</span> para sua escola
           </h1>
-          <p className="text-muted-foreground">
-            Após o pagamento, o e-mail do administrador recebe acesso imediato para configurar
-            a escola e convidar os perfis (gestores, professores, estudantes, famílias e funcionários).
+          <p className="text-muted-foreground text-base leading-relaxed">
+            Modelo justo <strong>por usuário ativo</strong>: você paga só pelo que usa, com desconto progressivo
+            por volume. Após o pagamento, o administrador recebe acesso imediato para configurar a escola e
+            convidar gestores, professores, estudantes, famílias e funcionários.
           </p>
+          {/* Faixa de prova social */}
+          <div className="flex flex-wrap justify-center gap-x-6 gap-y-2 text-xs text-muted-foreground pt-2">
+            <span className="flex items-center gap-1.5"><Lock className="h-3.5 w-3.5 text-emerald-500" /> LGPD · dados no Brasil</span>
+            <span className="flex items-center gap-1.5"><Award className="h-3.5 w-3.5 text-violet-500" /> COPSOQ II validado</span>
+            <span className="flex items-center gap-1.5"><Sparkles className="h-3.5 w-3.5 text-primary" /> IA AlegrIA com Gemini Pro</span>
+            <span className="flex items-center gap-1.5"><ShieldCheck className="h-3.5 w-3.5 text-orange-500" /> Trilha NR-1 / GRO / PGR</span>
+          </div>
         </motion.div>
 
-        {/* Planos */}
+        {/* Cards de plano (per-seat) */}
         <div className="grid md:grid-cols-3 gap-4">
-          {(Object.keys(PLANS) as PlanId[]).map(id => {
-            const p = PLANS[id];
-            const active = selected === id;
+          {PAID_PLANS.map((p) => {
+            const active = selectedId === p.id;
+            const cardCalc = computeMonthly(p, students, staff);
             return (
-              <Card
-                key={id}
-                onClick={() => setSelected(id)}
-                className={`cursor-pointer transition-all relative ${
-                  active ? "border-primary ring-2 ring-primary/30 shadow-lg" : "hover:border-primary/40"
-                }`}>
-                {p.tag && (
-                  <Badge className="absolute -top-2 left-1/2 -translate-x-1/2 bg-primary">
-                    {p.tag}
-                  </Badge>
-                )}
-                <CardHeader>
-                  <CardTitle className="flex items-center justify-between">
-                    <span>{p.name}</span>
-                    {active && <CheckCircle2 className="h-5 w-5 text-primary" />}
-                  </CardTitle>
-                  <div className="flex items-baseline gap-1">
-                    <span className="text-3xl font-bold">R$ {p.price}</span>
-                    <span className="text-sm text-muted-foreground">/mês</span>
-                  </div>
-                  <p className="text-xs text-muted-foreground">{p.seats}</p>
-                </CardHeader>
-                <CardContent>
-                  <ul className="space-y-1.5">
-                    {p.highlights.map((h, i) => (
-                      <li key={i} className="flex items-start gap-2 text-sm">
-                        <CheckCircle2 className="h-4 w-4 text-primary mt-0.5 shrink-0" />
-                        <span>{h}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </CardContent>
-              </Card>
+              <motion.div
+                key={p.id}
+                whileHover={{ y: -3 }}
+                onClick={() => setSelectedId(p.id as PaidPlanId)}
+                className="cursor-pointer">
+                <Card className={`relative h-full transition-all ${
+                  active
+                    ? "border-primary ring-2 ring-primary/30 shadow-xl"
+                    : "hover:border-primary/40"
+                } ${p.highlight ? "border-primary/50" : ""}`}>
+                  {p.badge && (
+                    <Badge className={`absolute -top-2.5 left-1/2 -translate-x-1/2 ${
+                      p.highlight ? "bg-primary text-primary-foreground" : "bg-secondary text-secondary-foreground"
+                    }`}>
+                      {p.badge}
+                    </Badge>
+                  )}
+                  <CardHeader>
+                    <CardTitle className="flex items-center justify-between">
+                      <span className="flex items-center gap-2">
+                        {p.name}
+                        {p.nr1_compliant && (
+                          <Badge variant="outline" className="text-[9px] border-orange-500/40 text-orange-600 dark:text-orange-400">
+                            NR-1
+                          </Badge>
+                        )}
+                      </span>
+                      {active && <CheckCircle2 className="h-5 w-5 text-primary" />}
+                    </CardTitle>
+                    <p className="text-xs text-muted-foreground">{p.tagline}</p>
+                    {/* Anchor preço per-seat */}
+                    <div className="pt-2 space-y-1">
+                      <div className="flex items-baseline gap-1.5">
+                        <span className="text-3xl font-bold">{formatSeatPrice(p.price_per_student)}</span>
+                        <span className="text-xs text-muted-foreground">/aluno</span>
+                        <span className="text-xs text-muted-foreground">+</span>
+                        <span className="text-lg font-bold">{formatSeatPrice(p.price_per_staff)}</span>
+                        <span className="text-xs text-muted-foreground">/colab.</span>
+                      </div>
+                      <p className="text-[11px] text-muted-foreground">
+                        Mín. {p.min_seats} usuários · Estimativa atual:{" "}
+                        <strong className="text-foreground">{BRL(cardCalc.discountedCents)}/mês</strong>
+                      </p>
+                    </div>
+                  </CardHeader>
+                  <CardContent>
+                    <ul className="space-y-1.5">
+                      {p.features.filter((f) => f.included).slice(0, 6).map((f, i) => (
+                        <li key={i} className={`flex items-start gap-2 text-sm ${f.highlight ? "font-medium" : ""}`}>
+                          <CheckCircle2 className={`h-4 w-4 mt-0.5 shrink-0 ${
+                            f.highlight ? "text-orange-500" : "text-primary"
+                          }`} />
+                          <span>{f.label}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </CardContent>
+                </Card>
+              </motion.div>
             );
           })}
         </div>
 
-        {/* Form */}
+        {/* Calculadora interativa */}
+        <Card className="max-w-3xl mx-auto border-primary/30 bg-gradient-to-br from-primary/[0.04] via-card to-accent/[0.04]">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2 text-lg">
+              <Sparkles className="h-5 w-5 text-primary" /> Calculadora — dimensione seu plano {selectedPlan.name}
+            </CardTitle>
+            <p className="text-xs text-muted-foreground">
+              Ajuste os controles abaixo. O desconto por volume é aplicado automaticamente.
+            </p>
+          </CardHeader>
+          <CardContent className="space-y-6">
+            <div className="grid md:grid-cols-2 gap-6">
+              {/* Alunos */}
+              <div className="space-y-3">
+                <div className="flex items-center justify-between">
+                  <Label className="flex items-center gap-2 text-sm">
+                    <GraduationCap className="h-4 w-4 text-primary" /> Alunos
+                  </Label>
+                  <span className="text-lg font-bold tabular-nums">{students}</span>
+                </div>
+                <Slider
+                  min={0} max={3000} step={10}
+                  value={[students]}
+                  onValueChange={(v) => setStudents(v[0])}
+                />
+                <p className="text-[10px] text-muted-foreground">
+                  × {formatSeatPrice(selectedPlan.price_per_student)} = {BRL(students * selectedPlan.price_per_student)}/mês
+                </p>
+              </div>
+              {/* Colaboradores */}
+              <div className="space-y-3">
+                <div className="flex items-center justify-between">
+                  <Label className="flex items-center gap-2 text-sm">
+                    <Users className="h-4 w-4 text-primary" /> Colaboradores
+                  </Label>
+                  <span className="text-lg font-bold tabular-nums">{staff}</span>
+                </div>
+                <Slider
+                  min={0} max={500} step={1}
+                  value={[staff]}
+                  onValueChange={(v) => setStaff(v[0])}
+                />
+                <p className="text-[10px] text-muted-foreground">
+                  × {formatSeatPrice(selectedPlan.price_per_staff)} = {BRL(staff * selectedPlan.price_per_staff)}/mês
+                  · NR-1 obriga avaliação psicossocial deste grupo
+                </p>
+              </div>
+            </div>
+
+            {/* Resumo */}
+            <div className="rounded-xl border border-border bg-card/70 p-4 space-y-3">
+              <div className="flex items-center justify-between">
+                <span className="text-xs text-muted-foreground">Total de usuários</span>
+                <span className="text-sm font-bold tabular-nums">{calc.totalSeats}</span>
+              </div>
+              {calc.discount > 0 && (
+                <div className="flex items-center justify-between">
+                  <span className="text-xs text-muted-foreground flex items-center gap-1">
+                    <Percent className="h-3 w-3 text-emerald-500" /> Desconto por volume
+                  </span>
+                  <span className="text-sm font-bold text-emerald-600 tabular-nums">
+                    −{(calc.discount * 100).toFixed(0)}%
+                  </span>
+                </div>
+              )}
+              <div className="border-t border-border pt-3 flex items-end justify-between">
+                <span className="text-xs text-muted-foreground">Investimento mensal estimado</span>
+                <div className="text-right">
+                  {calc.discount > 0 && (
+                    <p className="text-xs text-muted-foreground line-through">{BRL(calc.rawCents)}</p>
+                  )}
+                  <p className="text-3xl font-bold gradient-text-primary tabular-nums">{BRL(calc.discountedCents)}</p>
+                  <p className="text-[10px] text-muted-foreground">/mês · sem fidelidade</p>
+                </div>
+              </div>
+              {!meetsMin && (
+                <div className="rounded-md border border-amber-500/30 bg-amber-500/5 px-3 py-2 text-[11px] text-amber-700 dark:text-amber-300 flex items-start gap-2">
+                  <ShieldAlert className="h-3.5 w-3.5 mt-0.5 shrink-0" />
+                  Plano {selectedPlan.name} requer mínimo de <strong>{selectedPlan.min_seats}</strong> usuários.
+                  Reduza ou escolha outro plano.
+                </div>
+              )}
+              {calc.discount > 0 && meetsMin && (
+                <div className="rounded-md border border-emerald-500/30 bg-emerald-500/5 px-3 py-2 text-[11px] text-emerald-700 dark:text-emerald-300 flex items-start gap-2">
+                  <TrendingDown className="h-3.5 w-3.5 mt-0.5 shrink-0" />
+                  Você economiza <strong>{BRL(calc.rawCents - calc.discountedCents)}/mês</strong> com o desconto progressivo.
+                </div>
+              )}
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Form de contratação */}
         <Card className="max-w-2xl mx-auto">
           <CardHeader>
             <CardTitle>Dados da escola e administrador</CardTitle>
@@ -174,25 +323,25 @@ export default function Contratar() {
                 <div className="sm:col-span-2">
                   <Label>Nome da escola *</Label>
                   <Input
-                    required value={form.school_name}
+                    required maxLength={120} value={form.school_name}
                     onChange={e => setForm(f => ({ ...f, school_name: e.target.value }))}
                     placeholder="Ex: Colégio Florescer" />
                 </div>
                 <div>
                   <Label>Nome do administrador *</Label>
                   <Input
-                    required value={form.admin_name}
+                    required maxLength={120} value={form.admin_name}
                     onChange={e => setForm(f => ({ ...f, admin_name: e.target.value }))} />
                 </div>
                 <div>
                   <Label>E-mail do administrador *</Label>
                   <Input
-                    required type="email" value={form.admin_email}
+                    required type="email" maxLength={255} value={form.admin_email}
                     onChange={e => setForm(f => ({ ...f, admin_email: e.target.value }))} />
                 </div>
                 <div>
                   <Label>Cidade</Label>
-                  <Input value={form.city}
+                  <Input maxLength={80} value={form.city}
                     onChange={e => setForm(f => ({ ...f, city: e.target.value }))} />
                 </div>
                 <div>
@@ -202,19 +351,19 @@ export default function Contratar() {
                 </div>
                 <div className="sm:col-span-2">
                   <Label>Código INEP (opcional)</Label>
-                  <Input value={form.inep_code}
+                  <Input maxLength={20} value={form.inep_code}
                     onChange={e => setForm(f => ({ ...f, inep_code: e.target.value }))} />
                 </div>
               </div>
 
-              <div className="border-t border-border pt-4 flex items-center justify-between">
+              <div className="border-t border-border pt-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
                   <p className="text-xs text-muted-foreground">Plano selecionado</p>
                   <p className="font-bold">
-                    {PLANS[selected].name} — R$ {PLANS[selected].price}/mês
+                    {selectedPlan.name} · {calc.totalSeats} usuários · <span className="text-primary">{BRL(calc.discountedCents)}/mês</span>
                   </p>
                 </div>
-                <Button type="submit" size="lg" disabled={submitting} className="gap-2">
+                <Button type="submit" size="lg" disabled={submitting || !meetsMin} className="gap-2">
                   {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : <ArrowRight className="h-4 w-4" />}
                   Pagar com Mercado Pago
                 </Button>
@@ -227,6 +376,21 @@ export default function Contratar() {
             </form>
           </CardContent>
         </Card>
+
+        {/* Garantia / Risk reversal */}
+        <div className="max-w-3xl mx-auto grid sm:grid-cols-3 gap-3 text-center">
+          {[
+            { icon: Clock, title: "30 dias para testar", desc: "Sem fidelidade. Cancele com 1 clique." },
+            { icon: ShieldCheck, title: "NR-1 sem riscos", desc: "Evite multas e processos psicossociais." },
+            { icon: Lock, title: "LGPD by design", desc: "Dados no Brasil · agregação N≥5." },
+          ].map((g, i) => (
+            <div key={i} className="rounded-xl border border-border bg-card/40 p-4">
+              <g.icon className="h-5 w-5 text-primary mx-auto mb-2" />
+              <p className="text-sm font-bold text-foreground">{g.title}</p>
+              <p className="text-[11px] text-muted-foreground mt-1">{g.desc}</p>
+            </div>
+          ))}
+        </div>
       </main>
     </div>
   );
