@@ -171,6 +171,13 @@ const VideoModal: React.FC<VideoModalProps> = ({ video, isOpen, onClose }) => {
                   <Target className="w-4 h-4" />
                   PRÁTICA
                 </TabsTrigger>
+                <TabsTrigger 
+                  value="learn" 
+                  className="flex-1 h-full rounded-none data-[state=active]:bg-secondary/50 data-[state=active]:border-b-2 data-[state=active]:border-primary gap-2"
+                >
+                  <GraduationCap className="w-4 h-4" />
+                  APRENDER
+                </TabsTrigger>
               </TabsList>
 
               {/* Tab Content */}
