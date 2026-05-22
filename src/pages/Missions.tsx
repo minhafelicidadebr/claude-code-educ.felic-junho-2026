@@ -536,6 +536,34 @@ export const Missions = () => {
 
       <AdaptiveSuggestion mission={suggestedMission} onStart={(m) => setRunningMission(m)} />
 
+      {/* ───── Boss Coletivo (full width) ───── */}
+      <BossCollabBar myXp={totalXpEarned} />
+
+      {/* ───── Linha 1: Caixa Misteriosa · Combo · Check-in Emocional ───── */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <MysteryBox
+          pool={[...dailyMissions, ...weeklyMissions, ...specialMissions].filter(
+            (m) => !completedMissions.includes(m.id)
+          )}
+          onPick={(m) => setRunningMission(m)}
+        />
+        <PermaComboTracker todayCompleted={todayCompletedMissions} />
+        <MoodDeltaCheckIn />
+      </div>
+
+      {/* ───── Linha 2: Flor de Florescimento · Mapa de Consistência ───── */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <SkillTreeFlower breakdown={permaBreakdown} />
+        <YearHeatmap activeDates={activeDates} />
+      </div>
+
+      {/* ───── Linha 3: Hábito · Parceiro · Diário ───── */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <HabitStacker missions={[...dailyMissions, ...weeklyMissions, ...specialMissions]} />
+        <AccountabilityBuddy />
+        <ReflectionJournal />
+      </div>
+
       <PermaFilterChips selected={permaFilter} onSelect={setPermaFilter} />
 
       {/* Daily Missions */}
