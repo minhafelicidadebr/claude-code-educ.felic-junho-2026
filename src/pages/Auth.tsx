@@ -59,8 +59,9 @@ export const Auth = () => {
   const preselectedRole = searchParams.get('role') || '';
   const planFromUrl = searchParams.get('plan') || 'free';
   const trialFromUrl = searchParams.get('trial') === 'true';
+  const inviteToken = searchParams.get('invite') || '';
 
-  const [mode, setMode] = useState<AuthMode>(initialMode);
+  const [mode, setMode] = useState<AuthMode>(inviteToken ? 'signup' : initialMode);
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -72,6 +73,7 @@ export const Auth = () => {
   const [loadingSchools, setLoadingSchools] = useState(false);
   const [isCreatingSchool, setIsCreatingSchool] = useState(false);
   const [newSchoolName, setNewSchoolName] = useState('');
+  const [inviteInfo, setInviteInfo] = useState<{ school_name?: string; role?: string; email?: string } | null>(null);
 
   const { signIn, signUp, user, isLoading } = useSupabaseAuth();
 
