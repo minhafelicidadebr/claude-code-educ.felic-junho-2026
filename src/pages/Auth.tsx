@@ -149,12 +149,12 @@ export const Auth = () => {
       role: selectedRole,
       school_id: (!isCreatingSchool && needsSchool) ? selectedSchool : null,
     };
-
     if (isCreatingSchool && newSchoolName.trim()) {
       metadata.new_school_name = newSchoolName.trim();
     }
+    if (inviteToken) metadata.invite_token = inviteToken;
 
-    const { error: authError } = await signUp(data.email, data.password, data.name, metadata);
+    const { error: authError, data: authData } = await signUp(data.email, data.password, data.name, metadata) as any;
 
     if (authError) {
       setError(getAuthErrorMessage(authError));
@@ -162,11 +162,21 @@ export const Auth = () => {
       return;
     }
 
+    // Consome o invite token (gera vínculo escola+role no servidor)
+    if (inviteToken && authData?.user?.id) {
+      try {
+        await (supabase as any).rpc('consume_invite_token', {
+          p_token: inviteToken, p_user_id: authData.user.id,
+        });
+      } catch (e) {
+        console.warn('consume_invite_token failed', e);
+      }
+    }
+
     if (trialFromUrl && planFromUrl !== 'free') {
       try {
         localStorage.setItem('pending_plan_upgrade', JSON.stringify({
-          plan: planFromUrl,
-          trial: true,
+          plan: planFromUrl, trial: true,
           trial_ends_at: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(),
         }));
       } catch {}
