@@ -319,14 +319,17 @@ export const SilentCrisisSection: React.FC = () => {
               <Sparkles className="h-3 w-3" />
               A boa notícia que a ciência confirma
             </div>
-            <p className="mt-5 text-base md:text-lg opacity-95">Os dados doem.</p>
+            <p className="mt-5 text-base md:text-lg opacity-95">Os dados doem. Mas o cérebro aprende.</p>
             <h3 className="mt-2 font-display text-3xl md:text-5xl lg:text-6xl font-bold leading-[1.05]">
-              Mas <span className="underline decoration-white/40 decoration-[3px] underline-offset-8">40% da felicidade</span> é treinável.
+              <span className="underline decoration-white/40 decoration-[3px] underline-offset-8">40% da felicidade</span> é treinável.
             </h3>
             <p className="mt-5 text-sm md:text-base opacity-90 leading-relaxed max-w-2xl mx-auto">
-              É exatamente isso que <strong>Yale</strong> ensinou para <strong>3,3 milhões de pessoas</strong>.
-              Agora, é <strong>gratuito, em português, gamificado</strong> — e desenhado para a realidade do adolescente brasileiro
-              e do educador que cuida dele.
+              É o que mostra a <strong>Ciência da Felicidade</strong> — neurociência afetiva, psicologia positiva e
+              economia comportamental convergem: cerca de <strong>50% vem da genética, 10% das circunstâncias</strong> e
+              <strong> 40% dos hábitos, pensamentos e relações</strong> que cultivamos todos os dias (Lyubomirsky, 2008).
+              Nossa metodologia floral <strong>Mensurar → Educar → Transformar → Evoluir</strong> traduz essa evidência em
+              <strong> microaprendizagens, rituais semanais e diagnósticos validados</strong>, em português,
+              gamificados e desenhados para a realidade do adolescente brasileiro e do educador que cuida dele.
             </p>
 
             <div className="mt-7 flex flex-col sm:flex-row gap-3 justify-center items-center">
@@ -347,9 +350,9 @@ export const SilentCrisisSection: React.FC = () => {
             <div className="mt-6 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-[11px] uppercase tracking-wider font-bold opacity-80">
               <span className="inline-flex items-center gap-1"><ShieldCheck className="h-3 w-3" /> Sem cartão de crédito</span>
               <span>·</span>
-              <span>+3,3 milhões já começaram</span>
+              <span>Metodologia própria · FIB + PERMA+V + VIA + COPSOQ II</span>
               <span>·</span>
-              <span>Baseado na ciência de Yale</span>
+              <span>Ciência aplicada · LGPD-ready</span>
             </div>
           </div>
         </motion.div>
