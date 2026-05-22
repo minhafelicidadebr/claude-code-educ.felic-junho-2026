@@ -541,6 +541,14 @@ const BemEstarTV: React.FC = () => {
   const [activeFilter, setActiveFilter] = useState('Todos');
   const [selectedVideo, setSelectedVideo] = useState<TEDVideo | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [pendingRecall, setPendingRecall] = useState<number>(0);
+
+  useEffect(() => {
+    const refresh = () => setPendingRecall(getPendingRecallCount());
+    refresh();
+    window.addEventListener('tv:recall-updated', refresh);
+    return () => window.removeEventListener('tv:recall-updated', refresh);
+  }, []);
 
   const featuredVideo = TED_VIDEOS[0];
 
@@ -589,6 +597,22 @@ const BemEstarTV: React.FC = () => {
           </div>
         </div>
       </div>
+
+      {/* Recall banner */}
+      {pendingRecall > 0 && (
+        <motion.div
+          initial={{ opacity: 0, y: -6 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="mb-4 flex items-center gap-3 rounded-xl border border-primary/30 bg-primary/[0.06] px-4 py-3"
+          role="status"
+        >
+          <Brain className="w-4 h-4 text-primary shrink-0" />
+          <p className="text-sm text-foreground flex-1">
+            Você tem <strong>{pendingRecall} insight{pendingRecall > 1 ? 's' : ''}</strong> agendado{pendingRecall > 1 ? 's' : ''} para revisão hoje (SM-2).
+          </p>
+          <Badge variant="outline" className="text-[10px]">Recall espaçado</Badge>
+        </motion.div>
+      )}
 
       {/* Hero Section */}
       <HeroSection 
