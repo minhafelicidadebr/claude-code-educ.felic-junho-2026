@@ -41,6 +41,8 @@ const AppRoutes = () => (
     <Route path="/onboarding" element={<LazyRoute><OnboardingRoute><Onboarding /></OnboardingRoute></LazyRoute>} />
     <Route path="/privacidade" element={<LazyRoute><Privacidade /></LazyRoute>} />
     <Route path="/convite/:token" element={<LazyRoute><AcceptInvite /></LazyRoute>} />
+    <Route path="/contratar" element={<LazyRoute><Contratar /></LazyRoute>} />
+    <Route path="/contratar/sucesso" element={<LazyRoute><ContratarSucesso /></LazyRoute>} />
 
     {/* ── Principal ── */}
     <Route path="/dashboard" element={<P><Dashboard /></P>} />
