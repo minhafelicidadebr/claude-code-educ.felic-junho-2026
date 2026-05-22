@@ -248,21 +248,72 @@ const Embaixadoria: React.FC = () => {
 
   if (!team) {
     return (
-      <div className="flex flex-col items-center justify-center py-20 animate-fade-in">
-        <motion.div
-          initial={{ scale: 0.8, opacity: 0 }}
-          animate={{ scale: 1, opacity: 1 }}
-          className="w-20 h-20 rounded-3xl bg-primary/10 flex items-center justify-center mb-6 border border-primary/20"
-        >
-          <Network className="h-10 w-10 text-primary" />
-        </motion.div>
-        <h2 className="text-xl font-bold text-foreground mb-2 font-display">Sem turma vinculada</h2>
-        <p className="text-sm text-muted-foreground text-center max-w-sm mb-6">
-          Embaixadorias requerem que você participe de uma turma.
-        </p>
-        <Button variant="outline" onClick={() => navigate('/turma')}>
-          Ver Minha Turma
-        </Button>
+      <div className="pb-20 md:pb-0">
+        <FeatureShowcase
+          icon={Megaphone}
+          eyebrow="Sem turma vinculada · Modo Showcase"
+          title="Embaixadoria PERMA+V"
+          pitch="Cada turma vira especialista em um pilar PERMA+V (P-Emoção positiva, E-Engajamento, R-Relações, M-Significado, A-Realização, V-Vitalidade) e produz conteúdo que circula por toda a Rede. Veja a simulação completa."
+          accentClass="text-primary"
+          features={[
+            { icon: Shuffle, title: 'Sorteio do módulo', description: 'A turma recebe 1 dos 6 pilares PERMA+V, evitando duplicidade dentro da escola.' },
+            { icon: BookOpen, title: 'Produção curada', description: 'Crie artigos, podcasts, vídeos curtos ou microaulas guiados por templates pedagógicos.' },
+            { icon: Award, title: 'Revisão por mentor', description: 'Conteúdos passam por draft → revisão → publicação, com XP definido pelo mentor.' },
+            { icon: Globe, title: 'Distribuição na Rede', description: 'Publicados aparecem na aba “Explorar” de todas as turmas, gerando visualizações e curtidas.' },
+          ]}
+          steps={[
+            {
+              label: 'Sorteio',
+              description: 'A turma realiza o sorteio único do módulo PERMA+V da temporada.',
+              demoTitle: 'Resultado do sorteio',
+              demoBody: (
+                <p className="text-sm">🎲 Sua turma agora é embaixadora de <strong className="text-primary">R — Relações Positivas</strong>. Missão: produzir 5 conteúdos sobre vínculos saudáveis até o fim da temporada.</p>
+              ),
+            },
+            {
+              label: 'Briefing',
+              description: 'A IA sugere 3 ângulos de produção baseados no módulo + dados PERMA da escola.',
+              demoTitle: 'Sugestões da MaestrIA',
+              demoBody: (
+                <ul className="space-y-1 text-xs">
+                  <li>• Podcast: “Como pedir desculpas sem se diminuir”</li>
+                  <li>• Microaula: “3 sinais de amizades que drenam energia”</li>
+                  <li>• Reels: “Ritual de gratidão entre colegas”</li>
+                </ul>
+              ),
+            },
+            {
+              label: 'Produção',
+              description: 'Estudantes escrevem em rascunho colaborativo, com checklist de qualidade.',
+              demoTitle: 'Rascunho em andamento',
+              demoBody: (
+                <p className="text-xs">📝 “Como pedir desculpas...” — 320 palavras · ✅ Tem evidência · ✅ Tem CTA · ⚠️ Faltam fontes</p>
+              ),
+            },
+            {
+              label: 'Publicação',
+              description: 'Mentor aprova, define XP, e o conteúdo vai para a vitrine da Rede.',
+              demoTitle: '✅ Publicado',
+              demoBody: (
+                <div>
+                  <p className="font-bold text-primary">+150 XP para a turma</p>
+                  <p className="text-xs text-muted-foreground">128 visualizações · 34 curtidas em 48h</p>
+                </div>
+              ),
+            },
+          ]}
+          methodology={{
+            title: 'Por que embaixadoria?',
+            body: 'Aprender ensinando é o nível mais alto da pirâmide de retenção (Glasser/Cone of Learning). Ao explicar um pilar PERMA+V para a Rede, a turma consolida o conhecimento e gera reputação social — fortalecendo identidade coletiva (Tajfel).',
+            sources: ['Seligman PERMA 2011', 'Glasser Learning Pyramid', 'Tajfel Social Identity'],
+          }}
+          shortcuts={[
+            { label: 'Ver Minha Turma', to: '/turma', icon: Users },
+            { label: 'Explorar Vitrine', to: '/vitrine-praticas', variant: 'outline', icon: Globe },
+          ]}
+          onPrimary={() => navigate('/turma')}
+          primaryLabel="Ver Minha Turma"
+        />
       </div>
     );
   }
