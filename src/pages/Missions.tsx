@@ -6,12 +6,13 @@ import { Mission } from '@/lib/types';
 import {
   Flame, Trophy, Calendar, CheckSquare, Target,
   ChevronRight, Sparkles, Clock, Star, Play, Check,
-  Filter, Zap, ArrowRight, RefreshCw, Award, Lock, Heart
+  Filter, Zap, ArrowRight, Lightbulb,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Progress } from '@/components/ui/progress';
 import * as LucideIcons from 'lucide-react';
 import { toast } from 'sonner';
+import { MissionRunner } from '@/components/missions/MissionRunner';
+import { PermaRadar } from '@/components/missions/PermaRadar';
 
 const Icon = ({ name, className }: { name: string; className?: string }) => {
   // @ts-ignore
