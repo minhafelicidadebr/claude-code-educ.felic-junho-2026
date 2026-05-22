@@ -161,7 +161,7 @@ export const Nr1OxfordSection: React.FC = () => {
             <span className="bg-gradient-to-r from-primary via-accent to-primary bg-clip-text text-transparent">
               compliance da NR-1
             </span>{' '}
-            ao <span className="underline decoration-primary/40 decoration-[3px] underline-offset-8">estado-da-arte de Oxford</span> em bem-estar no trabalho.
+            à <span className="underline decoration-primary/40 decoration-[3px] underline-offset-8">ciência aplicada da Universidade de Oxford</span> em bem-estar no trabalho.
           </h2>
           <p className="mt-5 text-base md:text-lg text-muted-foreground leading-relaxed">
             Você não precisa escolher entre cumprir a norma e cuidar de verdade das pessoas. O mesmo diagnóstico que satisfaz o
