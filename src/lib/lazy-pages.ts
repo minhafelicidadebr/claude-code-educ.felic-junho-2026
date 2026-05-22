@@ -79,3 +79,4 @@ export const MinhasCredenciais = lazy(() => import("@/pages/MinhasCredenciais"))
 // SaaS contracting (público)
 export const Contratar = lazy(() => import("@/pages/Contratar"));
 export const ContratarSucesso = lazy(() => import("@/pages/ContratarSucesso"));
+export const GestorConvites = lazy(() => import("@/pages/GestorConvites"));
