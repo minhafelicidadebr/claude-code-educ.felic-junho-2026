@@ -436,6 +436,27 @@ export const Missions = () => {
     return days;
   }, [stats.checkInHistory]);
 
+  // Set de datas ativas (ISO YYYY-MM-DD) para heatmap
+  const activeDates = useMemo(() => {
+    const set = new Set<string>();
+    (stats.checkInHistory || []).forEach((c: any) => {
+      const d = new Date(c.date || c.createdAt || c.timestamp || Date.now());
+      set.add(d.toISOString().slice(0, 10));
+    });
+    return set;
+  }, [stats.checkInHistory]);
+
+  // Missões completas no dia de hoje (combo)
+  const todayCompletedMissions = useMemo(() => {
+    const todayKey = new Date().toISOString().slice(0, 10);
+    return MISSIONS_DB.filter((m) => {
+      const ts = (stats as any).missionCompletionDates?.[m.id];
+      if (!ts) return false;
+      return new Date(ts).toISOString().slice(0, 10) === todayKey;
+    });
+  }, [stats]);
+
+
   const filterMissions = (missions: Mission[]) => {
     if (!permaFilter) return missions;
     return missions.filter(m => m.permaFactor === permaFilter);
