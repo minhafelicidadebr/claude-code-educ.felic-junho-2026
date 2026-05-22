@@ -562,7 +562,46 @@ const TeamManagement = ({ schools, teams, onRefresh }: { schools: SchoolNode[]; 
 
 // ─── Main Page ───
 const AdminUsers: React.FC = () => {
-  const { user } = useSupabaseAuth();
+  const { user, refreshProfile } = useSupabaseAuth();
+  const navigate = useNavigate();
+  const [switchingRole, setSwitchingRole] = useState<AppRole | null>(null);
+
+  const handleEnterDemo = async (targetRole: AppRole, targetLabel: string) => {
+    if (!user) return;
+    if (user.role === targetRole && !getDemoOriginalRole()) {
+      toast({ title: 'Você já está nesse perfil', description: `Já está visualizando como ${targetLabel}.` });
+      navigate('/dashboard');
+      return;
+    }
+    setSwitchingRole(targetRole);
+    try {
+      // Preserve original role only the first time we enter demo mode
+      if (!getDemoOriginalRole()) {
+        const { data: currentRoleRow } = await supabase
+          .from('user_roles').select('role').eq('user_id', user.id).single();
+        if (currentRoleRow?.role) setDemoOriginalRole(currentRoleRow.role);
+      }
+      const { error } = await supabase
+        .from('user_roles').update({ role: targetRole }).eq('user_id', user.id);
+      if (error) throw error;
+      // Ensure onboarding skip so the demo lands directly on the dashboard
+      await supabase
+        .from('profiles')
+        .update({ has_completed_onboarding: true })
+        .eq('user_id', user.id);
+      await refreshProfile();
+      toast({
+        title: `Entrando como ${targetLabel}`,
+        description: 'Você pode voltar ao perfil original a qualquer momento pela barra superior.'
+      });
+      // Smart routing: admin_rede → /admin/usuarios, todos os outros → /dashboard
+      navigate(targetRole === 'admin_rede' ? '/admin/usuarios' : '/dashboard');
+    } catch (e: any) {
+      toast({ title: 'Erro ao entrar em modo demo', description: e.message, variant: 'destructive' });
+    } finally {
+      setSwitchingRole(null);
+    }
+  };
   const [users, setUsers] = useState<UserRecord[]>([]);
   const [schools, setSchools] = useState<SchoolNode[]>([]);
   const [teams, setTeams] = useState<ClassTeam[]>([]);
