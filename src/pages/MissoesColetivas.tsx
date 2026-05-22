@@ -212,21 +212,74 @@ const MissoesColetivas: React.FC = () => {
 
   if (!team) {
     return (
-      <div className="flex flex-col items-center justify-center py-20 animate-fade-in">
-        <motion.div
-          initial={{ scale: 0.8, opacity: 0 }}
-          animate={{ scale: 1, opacity: 1 }}
-          className="w-20 h-20 rounded-3xl bg-primary/10 flex items-center justify-center mb-6 border border-primary/20"
-        >
-          <Network className="h-10 w-10 text-primary" />
-        </motion.div>
-        <h2 className="text-xl font-bold text-foreground mb-2">Sem turma vinculada</h2>
-        <p className="text-sm text-muted-foreground text-center max-w-sm mb-6">
-          Missões coletivas requerem que você participe de uma turma. Junte-se a uma para desbloquear missões em grupo!
-        </p>
-        <Button onClick={() => navigate('/turma')} className="gap-2">
-          <Users className="h-4 w-4" /> Ver Minha Turma
-        </Button>
+      <div className="pb-20 md:pb-0">
+        <FeatureShowcase
+          icon={Target}
+          eyebrow="Sem turma vinculada · Modo Showcase"
+          title="Missões Coletivas"
+          pitch="Quando uma turma encara desafios em conjunto, o aprendizado vira identidade. Veja como sua turma derrota antagonistas semanais e acumula XP coletivo — antes mesmo de você estar vinculado."
+          features={[
+            { icon: Swords, title: 'Antagonistas por capítulo', description: 'Cada capítulo da temporada tem um “vilão” socioemocional que a turma vence em equipe.' },
+            { icon: Shield, title: 'XP coletivo + Nível da turma', description: 'Toda missão validada soma para um nível compartilhado, com marcos visuais.' },
+            { icon: Users, title: 'Evidência colaborativa', description: 'Estudantes enviam fotos, textos ou áudios; mentor valida em 1 clique.' },
+            { icon: Trophy, title: 'Marcos e leaderboards', description: 'Trio de Vitórias, Esquadrão Elite e ranking semanal por turma.' },
+          ]}
+          steps={[
+            {
+              label: 'Ativar missão',
+              description: 'Mentor ou IA sugere uma missão alinhada ao capítulo atual.',
+              demoTitle: 'Capítulo 3 · Antagonista “Ansiedade do Recreio”',
+              demoBody: (
+                <div>
+                  <p className="font-bold">🎯 Roda de respiração 4-4-6 antes da prova</p>
+                  <p className="mt-1 text-xs text-muted-foreground">3 participantes mínimos · +225 XP coletivo</p>
+                </div>
+              ),
+            },
+            {
+              label: 'Executar em grupo',
+              description: 'A turma combina o momento; presença é registrada em tempo real.',
+              demoTitle: 'Live Presence',
+              demoBody: (
+                <div className="flex flex-wrap gap-1.5">
+                  {['Ana', 'João', 'Pri', 'Léo', 'Bia'].map((n) => (
+                    <Badge key={n} variant="secondary" className="text-[10px]">● {n} presente</Badge>
+                  ))}
+                </div>
+              ),
+            },
+            {
+              label: 'Enviar evidência',
+              description: 'Um líder envia foto + nota descrevendo o que aconteceu.',
+              demoTitle: 'Evidência enviada',
+              demoBody: (
+                <p className="text-xs">“Fizemos a roda no pátio. Todo mundo participou e a Bia comentou que sentiu o coração desacelerar.”<br/><span className="text-muted-foreground">📎 foto-roda.jpg · aguardando mentor</span></p>
+              ),
+            },
+            {
+              label: 'Validar e celebrar',
+              description: 'Mentor aprova ou devolve. Aprovação dispara confetes + XP.',
+              demoTitle: '✅ Missão Validada',
+              demoBody: (
+                <div>
+                  <p className="font-bold text-primary">+225 XP coletivo</p>
+                  <p className="text-xs text-muted-foreground">Turma sobe para Nível 4 · Esquadrão Confiável</p>
+                </div>
+              ),
+            },
+          ]}
+          methodology={{
+            title: 'Base científica',
+            body: 'Aprendizagem cooperativa (Johnson & Johnson) + Behavior Design (Fogg) + Self-Determination Theory: pertencimento, competência e autonomia em ciclos curtos de evidência.',
+            sources: ['Johnson & Johnson 2009', 'Fogg Behavior Model', 'Deci & Ryan SDT'],
+          }}
+          shortcuts={[
+            { label: 'Ver Minha Turma', to: '/turma', icon: Users },
+            { label: 'Onboarding', to: '/onboarding', variant: 'outline' },
+          ]}
+          onPrimary={() => navigate('/turma')}
+          primaryLabel="Ver Minha Turma"
+        />
       </div>
     );
   }
