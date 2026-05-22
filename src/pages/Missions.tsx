@@ -6,12 +6,13 @@ import { Mission } from '@/lib/types';
 import {
   Flame, Trophy, Calendar, CheckSquare, Target,
   ChevronRight, Sparkles, Clock, Star, Play, Check,
-  Filter, Zap, ArrowRight, RefreshCw, Award, Lock, Heart
+  Filter, Zap, ArrowRight, Lightbulb,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Progress } from '@/components/ui/progress';
 import * as LucideIcons from 'lucide-react';
 import { toast } from 'sonner';
+import { MissionRunner } from '@/components/missions/MissionRunner';
+import { PermaRadar } from '@/components/missions/PermaRadar';
 
 const Icon = ({ name, className }: { name: string; className?: string }) => {
   // @ts-ignore
@@ -281,9 +282,13 @@ const SectionHeader = ({ icon, title, count, color }: { icon: React.ReactNode; t
 );
 
 // ─── Stats Header ───
-const MissionsHeader = ({ streak, completedCount, totalXp, permaBreakdown }: {
+const MissionsHeader = ({
+  streak, completedCount, totalXp, permaBreakdown, onPillarClick, weeklyDots,
+}: {
   streak: number; completedCount: number; totalXp: number;
   permaBreakdown: Record<string, number>;
+  onPillarClick: (k: string) => void;
+  weeklyDots: boolean[];
 }) => (
   <motion.div
     initial={{ opacity: 0, y: 20 }}
@@ -292,72 +297,113 @@ const MissionsHeader = ({ streak, completedCount, totalXp, permaBreakdown }: {
   >
     <div className="absolute top-0 right-0 w-64 h-64 bg-primary/10 rounded-full blur-[80px] pointer-events-none" />
 
-    <div className="relative z-10">
-      <div className="flex items-center gap-2 mb-2">
-        <Target className="h-5 w-5 text-primary" />
-        <span className="text-xs font-bold text-primary uppercase tracking-widest">Missões da Semana</span>
-      </div>
-      <h1 className="text-3xl font-bold text-foreground mb-2 font-display">
-        Jornada de <span className="gradient-text-primary">Florescimento</span>
-      </h1>
-      <p className="text-muted-foreground">
-        Complete missões para fortalecer cada pilar do PERMA+V e ganhar XP.
-      </p>
+    <div className="relative z-10 grid grid-cols-1 lg:grid-cols-[1.1fr,1fr] gap-6">
+      <div>
+        <div className="flex items-center gap-2 mb-2">
+          <Target className="h-5 w-5 text-primary" />
+          <span className="text-xs font-bold text-primary uppercase tracking-widest">Missões da Semana</span>
+        </div>
+        <h1 className="text-3xl font-bold text-foreground mb-2 font-display">
+          Jornada de <span className="gradient-text-primary">Florescimento</span>
+        </h1>
+        <p className="text-muted-foreground">
+          Cada missão é um ciclo curto de <strong>intenção → ação → reflexão</strong>, baseado em ciência da aprendizagem.
+        </p>
 
-      <div className="flex flex-wrap items-center gap-3 mt-5">
-        <div className="flex items-center gap-2 px-3 py-1.5 bg-streak/10 rounded-full border border-streak/30">
-          <Flame className="h-4 w-4 text-streak" />
-          <span className="font-bold text-streak text-sm">{streak} dias</span>
+        <div className="flex flex-wrap items-center gap-3 mt-5">
+          <div className="flex items-center gap-2 px-3 py-1.5 bg-streak/10 rounded-full border border-streak/30">
+            <Flame className="h-4 w-4 text-streak" />
+            <span className="font-bold text-streak text-sm">{streak} dias</span>
+          </div>
+          <div className="flex items-center gap-2 px-3 py-1.5 bg-perma-m/10 rounded-full border border-perma-m/30">
+            <CheckSquare className="h-4 w-4 text-perma-m" />
+            <span className="font-bold text-perma-m text-sm">{completedCount} feitas</span>
+          </div>
+          <div className="flex items-center gap-2 px-3 py-1.5 bg-xp/10 rounded-full border border-xp/30">
+            <Zap className="h-4 w-4 text-xp" />
+            <span className="font-bold text-xp text-sm">{totalXp} XP</span>
+          </div>
         </div>
-        <div className="flex items-center gap-2 px-3 py-1.5 bg-perma-m/10 rounded-full border border-perma-m/30">
-          <CheckSquare className="h-4 w-4 text-perma-m" />
-          <span className="font-bold text-perma-m text-sm">{completedCount} feitas</span>
-        </div>
-        <div className="flex items-center gap-2 px-3 py-1.5 bg-xp/10 rounded-full border border-xp/30">
-          <Zap className="h-4 w-4 text-xp" />
-          <span className="font-bold text-xp text-sm">{totalXp} XP</span>
+
+        {/* Weekly streak dots */}
+        <div className="mt-5">
+          <div className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground mb-2">Últimos 7 dias</div>
+          <div className="flex gap-1.5">
+            {weeklyDots.map((on, i) => (
+              <div
+                key={i}
+                className={`h-8 flex-1 rounded-md border ${
+                  on
+                    ? 'bg-gradient-to-b from-streak/40 to-streak/10 border-streak/60'
+                    : 'bg-muted/40 border-border'
+                }`}
+                aria-label={on ? 'Dia ativo' : 'Dia inativo'}
+              />
+            ))}
+          </div>
         </div>
       </div>
 
-      {/* PERMA Progress Mini */}
-      <div className="grid grid-cols-6 gap-2 mt-5">
-        {Object.entries(PERMA_CONFIG).map(([key, config]) => {
-          const count = permaBreakdown[key] || 0;
-          return (
-            <div key={key} className="text-center">
-              <div className={`text-[10px] font-bold ${config.color}`}>{key}</div>
-              <div className="h-1.5 bg-muted rounded-full mt-1 overflow-hidden">
-                <div
-                  className="h-full rounded-full transition-all duration-500"
-                  style={{
-                    width: `${Math.min(100, count * 33)}%`,
-                    background: `hsl(var(--${key === 'P' ? 'perma-p' : key === 'E' ? 'perma-e' : key === 'R' ? 'perma-r' : key === 'M' ? 'perma-m' : key === 'A' ? 'perma-a' : 'perma-v'}))`,
-                  }}
-                />
-              </div>
-              <div className="text-[9px] text-muted-foreground mt-0.5">{count}</div>
-            </div>
-          );
-        })}
-      </div>
+      {/* Radar adaptativo */}
+      <PermaRadar breakdown={permaBreakdown} onPillarClick={onPillarClick} />
     </div>
   </motion.div>
 );
+
+// ─── Adaptive suggestion (weakest pillar)
+const findWeakestPillar = (breakdown: Record<string, number>): Mission['permaFactor'] => {
+  const keys: Mission['permaFactor'][] = ['P', 'E', 'R', 'M', 'A', 'V'];
+  let min = Infinity, key: Mission['permaFactor'] = 'M';
+  keys.forEach((k) => {
+    const v = breakdown[k] || 0;
+    if (v < min) { min = v; key = k; }
+  });
+  return key;
+};
+
+const AdaptiveSuggestion = ({ mission, onStart }: { mission: Mission | null; onStart: (m: Mission) => void }) => {
+  if (!mission) return null;
+  const perma = PERMA_CONFIG[mission.permaFactor];
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      className="relative overflow-hidden rounded-2xl border border-primary/30 bg-gradient-to-br from-primary/10 via-card to-perma-m/5 p-5"
+    >
+      <div className="absolute -top-12 -right-12 w-40 h-40 bg-primary/15 blur-3xl rounded-full pointer-events-none" />
+      <div className="relative flex items-start gap-4">
+        <div className={`hidden sm:flex h-12 w-12 rounded-xl items-center justify-center ${perma.bgColor} ${perma.color}`}>
+          <Lightbulb className="h-6 w-6" />
+        </div>
+        <div className="flex-1 min-w-0">
+          <div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-wider text-primary mb-1">
+            <Sparkles className="h-3 w-3" /> Recomendação AlegrIA
+          </div>
+          <h3 className="text-base sm:text-lg font-bold text-foreground font-display leading-tight">
+            Comece por <span className={perma.color}>{perma.label}</span>: {mission.title}
+          </h3>
+          <p className="text-xs text-muted-foreground mt-1 line-clamp-2">{mission.description}</p>
+        </div>
+        <Button size="sm" onClick={() => onStart(mission)} className="gap-1 flex-shrink-0 min-h-11">
+          <Play className="h-3.5 w-3.5" /> Praticar
+        </Button>
+      </div>
+    </motion.div>
+  );
+};
 
 // ─── Main Missions Page ───
 export const Missions = () => {
   const { stats, completeMission } = useGamification();
   const [permaFilter, setPermaFilter] = useState<string | null>(null);
-  const [activeMissions, setActiveMissions] = useState<string[]>([]);
   const [celebratingMission, setCelebratingMission] = useState<Mission | null>(null);
+  const [runningMission, setRunningMission] = useState<Mission | null>(null);
 
   const completedMissions = stats.completedMissions;
 
   const dailyMissions = useMemo(() => getDailyMissions(), []);
   const weeklyMissions = getWeeklyMissions();
   const specialMissions = getSpecialMissions();
-
-  const allMissions = [...dailyMissions, ...weeklyMissions, ...specialMissions];
 
   // PERMA breakdown of completed missions
   const permaBreakdown = useMemo(() => {
@@ -368,6 +414,24 @@ export const Missions = () => {
     return breakdown;
   }, [completedMissions]);
 
+  // Weekly streak dots (last 7 days from checkInHistory)
+  const weeklyDots = useMemo(() => {
+    const today = new Date();
+    const days: boolean[] = [];
+    const checkInDates = new Set(
+      (stats.checkInHistory || []).map((c: any) => {
+        const d = new Date(c.date || c.createdAt || c.timestamp || Date.now());
+        return d.toDateString();
+      })
+    );
+    for (let i = 6; i >= 0; i--) {
+      const d = new Date(today);
+      d.setDate(today.getDate() - i);
+      days.push(checkInDates.has(d.toDateString()));
+    }
+    return days;
+  }, [stats.checkInHistory]);
+
   const filterMissions = (missions: Mission[]) => {
     if (!permaFilter) return missions;
     return missions.filter(m => m.permaFactor === permaFilter);
@@ -375,23 +439,33 @@ export const Missions = () => {
 
   const getMissionStatus = (mission: Mission): 'available' | 'active' | 'completed' => {
     if (completedMissions.includes(mission.id)) return 'completed';
-    if (activeMissions.includes(mission.id)) return 'active';
+    if (runningMission?.id === mission.id) return 'active';
     return 'available';
   };
 
-  const handleMissionAction = async (mission: Mission) => {
-    const status = getMissionStatus(mission);
-    if (status === 'completed') return;
-
-    if (status === 'available') {
-      setActiveMissions(prev => [...prev, mission.id]);
-      toast.success('Missão iniciada!', { description: mission.title });
-    } else if (status === 'active') {
-      await completeMission(mission.id, mission.xp);
-      setActiveMissions(prev => prev.filter(id => id !== mission.id));
-      setCelebratingMission(mission);
-    }
+  const handleMissionAction = (mission: Mission) => {
+    if (completedMissions.includes(mission.id)) return;
+    setRunningMission(mission);
   };
+
+  const handleRunnerComplete = async (
+    mission: Mission,
+    _payload: { reflection: string; evidence: string; confidence: number; feltDifficulty: 'easier' | 'right' | 'harder' }
+  ) => {
+    await completeMission(mission.id, mission.xp);
+    setRunningMission(null);
+    setCelebratingMission(mission);
+    toast.success('Reflexão registrada', { description: 'AlegrIA usará esses sinais para calibrar próximas missões.' });
+  };
+
+  // Adaptive suggestion: pick first non-completed daily mission from weakest pillar
+  const suggestedMission = useMemo(() => {
+    const weak = findWeakestPillar(permaBreakdown);
+    const pool = [...dailyMissions, ...weeklyMissions, ...specialMissions].filter(
+      (m) => !completedMissions.includes(m.id)
+    );
+    return pool.find((m) => m.permaFactor === weak) || pool[0] || null;
+  }, [permaBreakdown, dailyMissions, weeklyMissions, specialMissions, completedMissions]);
 
   const totalXpEarned = MISSIONS_DB
     .filter(m => completedMissions.includes(m.id))
@@ -426,7 +500,11 @@ export const Missions = () => {
         completedCount={completedMissions.length}
         totalXp={totalXpEarned}
         permaBreakdown={permaBreakdown}
+        onPillarClick={(k) => setPermaFilter((prev) => (prev === k ? null : k))}
+        weeklyDots={weeklyDots}
       />
+
+      <AdaptiveSuggestion mission={suggestedMission} onStart={(m) => setRunningMission(m)} />
 
       <PermaFilterChips selected={permaFilter} onSelect={setPermaFilter} />
 
@@ -466,6 +544,17 @@ export const Missions = () => {
           {renderMissionGrid(specialMissions)}
         </section>
       )}
+
+      {/* Immersive Runner */}
+      <AnimatePresence>
+        {runningMission && (
+          <MissionRunner
+            mission={runningMission}
+            onClose={() => setRunningMission(null)}
+            onComplete={(payload) => handleRunnerComplete(runningMission, payload)}
+          />
+        )}
+      </AnimatePresence>
 
       {/* Celebration Overlay */}
       <AnimatePresence>
