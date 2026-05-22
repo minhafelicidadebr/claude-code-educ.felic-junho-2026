@@ -15,6 +15,7 @@ import { DailyInsightCard } from '@/components/dashboard/DailyInsightCard';
 import { AnimatedCounter } from '@/components/dashboard/AnimatedCounter';
 import { IFTScoreCard } from '@/components/dashboard/IFTScoreCard';
 import { SeasonChapterHero } from '@/components/season/SeasonChapterHero';
+import { VIACharacterStrengthsSection } from '@/components/dashboard/VIACharacterStrengthsSection';
 import {
   Flame, Trophy, BookOpen, Heart, TrendingUp,
   PlayCircle, CheckCircle2, ClipboardList, ChevronRight,
@@ -595,6 +596,9 @@ export const Dashboard = () => {
 
       {/* Daily Insight */}
       <DailyInsightCard wellbeingState={wellbeingState} streak={stats.streak} />
+
+      {/* Aprendizagem · VIA Caráter e Virtudes */}
+      <VIACharacterStrengthsSection />
 
       {/* Insights Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
