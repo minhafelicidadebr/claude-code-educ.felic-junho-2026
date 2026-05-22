@@ -5,6 +5,7 @@ import { BottomNav } from './BottomNav';
 import { AppFooter } from './AppFooter';
 import { AccessibilityProvider } from '@/contexts/AccessibilityContext';
 import { AccessibilityPanel } from '@/components/accessibility/AccessibilityPanel';
+import { DemoRoleBanner } from './DemoRoleBanner';
 import { Accessibility } from 'lucide-react';
 
 interface AppShellProps {
@@ -26,6 +27,7 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
           <Sidebar />
           <div className="flex-1 flex flex-col md:pl-64 transition-all duration-200">
             <Topbar />
+            <DemoRoleBanner />
             <main id="main-content" role="main" className="flex-1 p-4 md:p-6 overflow-x-hidden mb-20 md:mb-0">
               <div className="max-w-7xl mx-auto w-full">
                 {children}
