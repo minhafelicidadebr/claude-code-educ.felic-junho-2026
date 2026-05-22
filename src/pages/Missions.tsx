@@ -479,6 +479,10 @@ export const Missions = () => {
     _payload: { reflection: string; evidence: string; confidence: number; feltDifficulty: 'easier' | 'right' | 'harder' }
   ) => {
     await completeMission(mission.id, mission.xp);
+    // Persistir no dia para Combo PERMA + Mapa de consistência
+    const nextDone = Array.from(new Set([...todayDoneIds, mission.id]));
+    setTodayDoneIds(nextDone);
+    try { localStorage.setItem(`missions:done:${todayKey}`, JSON.stringify(nextDone)); } catch {}
     setRunningMission(null);
     setCelebratingMission(mission);
     toast.success('Reflexão registrada', { description: 'AlegrIA usará esses sinais para calibrar próximas missões.' });
