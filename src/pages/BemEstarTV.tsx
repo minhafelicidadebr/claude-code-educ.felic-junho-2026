@@ -401,11 +401,9 @@ const VideoCard: React.FC<VideoCardProps> = ({ video, onClick }) => {
       className="group cursor-pointer"
     >
       <div className="relative aspect-video rounded-xl overflow-hidden mb-3">
-        <img 
-          src={video.thumbnail} 
-          alt={video.title}
-          className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
-        />
+        <div className="absolute inset-0 transition-transform duration-500 group-hover:scale-110">
+          <VideoThumbnail src={video.thumbnail} title={video.title} speaker={video.speaker} />
+        </div>
         <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent opacity-80 group-hover:opacity-90 transition-opacity" />
         
         {/* Duration badge */}
@@ -447,10 +445,9 @@ const HeroSection: React.FC<{ video: TEDVideo; onWatch: () => void }> = ({ video
   return (
     <div className="relative h-[400px] md:h-[500px] rounded-2xl overflow-hidden mb-8">
       {/* Background */}
-      <div 
-        className="absolute inset-0 bg-cover bg-center"
-        style={{ backgroundImage: `url(${video.thumbnail})` }}
-      />
+      <div className="absolute inset-0">
+        <VideoThumbnail src={video.thumbnail} title={video.title} speaker={video.speaker} />
+      </div>
       <div className="absolute inset-0 bg-gradient-to-r from-background via-background/80 to-transparent" />
       <div className="absolute inset-0 bg-gradient-to-t from-background via-transparent to-transparent" />
 
