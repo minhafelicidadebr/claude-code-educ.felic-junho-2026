@@ -22,6 +22,7 @@ import {
   Users, Building2, TrendingUp, Sparkles, Globe, Award, Loader2,
   Calendar, DollarSign, BarChart3, Zap, ArrowRight, Eye
 } from 'lucide-react';
+import { FeatureShowcase } from '@/components/showcase/FeatureShowcase';
 
 // ODS data with colors and icons
 const ODS_DATA = [
@@ -340,14 +341,86 @@ const ProjetosODS: React.FC = () => {
 
   if (!team) {
     return (
-      <div className="p-6">
-        <Card className="border-dashed">
-          <CardContent className="flex flex-col items-center justify-center py-12 text-center">
-            <Users className="w-12 h-12 text-muted-foreground mb-4" />
-            <h3 className="text-lg font-semibold mb-2">Você ainda não faz parte de uma turma</h3>
-            <p className="text-muted-foreground">Entre em contato com seu gestor para ser adicionado a uma turma.</p>
-          </CardContent>
-        </Card>
+      <div className="p-4 md:p-6 pb-20 md:pb-0 max-w-7xl mx-auto">
+        <FeatureShowcase
+          icon={Target}
+          eyebrow="Sem turma vinculada · Modo Showcase"
+          title="Projetos ODS"
+          pitch="É aqui que dados viram impacto real. Sua turma escolhe um problema do diagnóstico, conecta a um Objetivo de Desenvolvimento Sustentável e executa um projeto SMART em 2-10 semanas. Veja a jornada completa."
+          accentClass="text-green-500"
+          features={[
+            { icon: BarChart3, title: 'Diagnóstico → problema', description: 'O sistema sugere problemas prioritários a partir do Mapa de Vitalidade da escola.' },
+            { icon: Globe, title: '17 ODS da ONU', description: 'Cada projeto se conecta a um Objetivo, com paleta visual oficial da ONU.' },
+            { icon: Target, title: 'Ficha SMART', description: 'Formulário guiado: objetivo Específico, Mensurável, Alcançável, Relevante, Temporal.' },
+            { icon: TrendingUp, title: 'Baseline vs Meta', description: 'Você define indicador, valor inicial e meta — e mede impacto ao final.' },
+            { icon: Award, title: 'XP + Certificação', description: 'Projetos concluídos geram XP coletivo e contam para certificação da escola.' },
+            { icon: Eye, title: 'Vitrine pública', description: 'Casos validados aparecem na Vitrine de Práticas para outras escolas se inspirarem.' },
+          ]}
+          steps={[
+            {
+              label: 'Escolher problema',
+              description: 'A turma analisa o diagnóstico e seleciona o problema mais urgente.',
+              demoTitle: 'Insight do Mapa de Vitalidade',
+              demoBody: (
+                <p className="text-sm">📉 <strong>Pilar M (Significado)</strong> caiu 18% entre professores nas últimas 4 semanas. Recomendação: projeto ligado ao <strong>ODS 3 — Saúde e Bem-Estar</strong>.</p>
+              ),
+            },
+            {
+              label: 'Definir SMART',
+              description: 'Preencher a ficha do projeto com objetivo mensurável e prazo.',
+              demoTitle: 'Cantinho do Descanso',
+              demoBody: (
+                <ul className="space-y-1 text-xs">
+                  <li>🎯 <strong>Objetivo:</strong> Criar 1 espaço silencioso na sala dos professores em 3 semanas.</li>
+                  <li>👥 <strong>Público:</strong> 28 professores do EF II.</li>
+                  <li>📊 <strong>Indicador:</strong> % de professores que usam o espaço pelo menos 1x/semana.</li>
+                  <li>📍 <strong>Baseline:</strong> 0% · <strong>Meta:</strong> 60%.</li>
+                </ul>
+              ),
+            },
+            {
+              label: 'Executar',
+              description: 'Equipe registra ações semanais, fotos e percepções.',
+              demoTitle: 'Semana 2/3',
+              demoBody: (
+                <div>
+                  <Progress value={66} className="h-2 mb-2" />
+                  <p className="text-xs text-muted-foreground">✅ Móveis arrecadados · ✅ Plantas instaladas · ⏳ Aguardando cortina blackout</p>
+                </div>
+              ),
+            },
+            {
+              label: 'Medir impacto',
+              description: 'Coleta o valor final do indicador e compara com a meta.',
+              demoTitle: 'Resultado final',
+              demoBody: (
+                <div>
+                  <p className="text-sm font-bold text-green-500">72% dos professores usaram o espaço · meta superada 🎉</p>
+                  <p className="text-xs text-muted-foreground mt-1">+ Pilar M subiu 11% no check-in seguinte · +400 XP coletivo</p>
+                </div>
+              ),
+            },
+            {
+              label: 'Publicar caso',
+              description: 'Projeto vira case na Vitrine de Práticas com fotos e narrativa.',
+              demoTitle: '🏆 Publicado',
+              demoBody: (
+                <p className="text-xs">“Cantinho do Descanso” agora está disponível para 47 escolas da Rede replicarem.</p>
+              ),
+            },
+          ]}
+          methodology={{
+            title: 'Aprendizagem baseada em problemas (PBL) + ODS',
+            body: 'PBL (Barrows) combinado com Theory of Change e indicadores SMART (Doran). Projetos ODS transformam diagnóstico abstrato em ação concreta com aprendizagem profunda, agência cívica e impacto mensurável.',
+            sources: ['Barrows PBL 1980', 'Doran SMART 1981', 'UN Agenda 2030', 'Theory of Change'],
+          }}
+          shortcuts={[
+            { label: 'Ver Minha Turma', to: '/turma', icon: Users },
+            { label: 'Vitrine de Práticas', to: '/vitrine-praticas', variant: 'outline', icon: Eye },
+          ]}
+          primaryLabel="Ver Minha Turma"
+          onPrimary={() => (window.location.href = '/turma')}
+        />
       </div>
     );
   }
