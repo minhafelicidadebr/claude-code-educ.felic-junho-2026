@@ -282,9 +282,13 @@ const SectionHeader = ({ icon, title, count, color }: { icon: React.ReactNode; t
 );
 
 // ─── Stats Header ───
-const MissionsHeader = ({ streak, completedCount, totalXp, permaBreakdown }: {
+const MissionsHeader = ({
+  streak, completedCount, totalXp, permaBreakdown, onPillarClick, weeklyDots,
+}: {
   streak: number; completedCount: number; totalXp: number;
   permaBreakdown: Record<string, number>;
+  onPillarClick: (k: string) => void;
+  weeklyDots: boolean[];
 }) => (
   <motion.div
     initial={{ opacity: 0, y: 20 }}
@@ -293,54 +297,55 @@ const MissionsHeader = ({ streak, completedCount, totalXp, permaBreakdown }: {
   >
     <div className="absolute top-0 right-0 w-64 h-64 bg-primary/10 rounded-full blur-[80px] pointer-events-none" />
 
-    <div className="relative z-10">
-      <div className="flex items-center gap-2 mb-2">
-        <Target className="h-5 w-5 text-primary" />
-        <span className="text-xs font-bold text-primary uppercase tracking-widest">Missões da Semana</span>
-      </div>
-      <h1 className="text-3xl font-bold text-foreground mb-2 font-display">
-        Jornada de <span className="gradient-text-primary">Florescimento</span>
-      </h1>
-      <p className="text-muted-foreground">
-        Complete missões para fortalecer cada pilar do PERMA+V e ganhar XP.
-      </p>
+    <div className="relative z-10 grid grid-cols-1 lg:grid-cols-[1.1fr,1fr] gap-6">
+      <div>
+        <div className="flex items-center gap-2 mb-2">
+          <Target className="h-5 w-5 text-primary" />
+          <span className="text-xs font-bold text-primary uppercase tracking-widest">Missões da Semana</span>
+        </div>
+        <h1 className="text-3xl font-bold text-foreground mb-2 font-display">
+          Jornada de <span className="gradient-text-primary">Florescimento</span>
+        </h1>
+        <p className="text-muted-foreground">
+          Cada missão é um ciclo curto de <strong>intenção → ação → reflexão</strong>, baseado em ciência da aprendizagem.
+        </p>
 
-      <div className="flex flex-wrap items-center gap-3 mt-5">
-        <div className="flex items-center gap-2 px-3 py-1.5 bg-streak/10 rounded-full border border-streak/30">
-          <Flame className="h-4 w-4 text-streak" />
-          <span className="font-bold text-streak text-sm">{streak} dias</span>
+        <div className="flex flex-wrap items-center gap-3 mt-5">
+          <div className="flex items-center gap-2 px-3 py-1.5 bg-streak/10 rounded-full border border-streak/30">
+            <Flame className="h-4 w-4 text-streak" />
+            <span className="font-bold text-streak text-sm">{streak} dias</span>
+          </div>
+          <div className="flex items-center gap-2 px-3 py-1.5 bg-perma-m/10 rounded-full border border-perma-m/30">
+            <CheckSquare className="h-4 w-4 text-perma-m" />
+            <span className="font-bold text-perma-m text-sm">{completedCount} feitas</span>
+          </div>
+          <div className="flex items-center gap-2 px-3 py-1.5 bg-xp/10 rounded-full border border-xp/30">
+            <Zap className="h-4 w-4 text-xp" />
+            <span className="font-bold text-xp text-sm">{totalXp} XP</span>
+          </div>
         </div>
-        <div className="flex items-center gap-2 px-3 py-1.5 bg-perma-m/10 rounded-full border border-perma-m/30">
-          <CheckSquare className="h-4 w-4 text-perma-m" />
-          <span className="font-bold text-perma-m text-sm">{completedCount} feitas</span>
-        </div>
-        <div className="flex items-center gap-2 px-3 py-1.5 bg-xp/10 rounded-full border border-xp/30">
-          <Zap className="h-4 w-4 text-xp" />
-          <span className="font-bold text-xp text-sm">{totalXp} XP</span>
+
+        {/* Weekly streak dots */}
+        <div className="mt-5">
+          <div className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground mb-2">Últimos 7 dias</div>
+          <div className="flex gap-1.5">
+            {weeklyDots.map((on, i) => (
+              <div
+                key={i}
+                className={`h-8 flex-1 rounded-md border ${
+                  on
+                    ? 'bg-gradient-to-b from-streak/40 to-streak/10 border-streak/60'
+                    : 'bg-muted/40 border-border'
+                }`}
+                aria-label={on ? 'Dia ativo' : 'Dia inativo'}
+              />
+            ))}
+          </div>
         </div>
       </div>
 
-      {/* PERMA Progress Mini */}
-      <div className="grid grid-cols-6 gap-2 mt-5">
-        {Object.entries(PERMA_CONFIG).map(([key, config]) => {
-          const count = permaBreakdown[key] || 0;
-          return (
-            <div key={key} className="text-center">
-              <div className={`text-[10px] font-bold ${config.color}`}>{key}</div>
-              <div className="h-1.5 bg-muted rounded-full mt-1 overflow-hidden">
-                <div
-                  className="h-full rounded-full transition-all duration-500"
-                  style={{
-                    width: `${Math.min(100, count * 33)}%`,
-                    background: `hsl(var(--${key === 'P' ? 'perma-p' : key === 'E' ? 'perma-e' : key === 'R' ? 'perma-r' : key === 'M' ? 'perma-m' : key === 'A' ? 'perma-a' : 'perma-v'}))`,
-                  }}
-                />
-              </div>
-              <div className="text-[9px] text-muted-foreground mt-0.5">{count}</div>
-            </div>
-          );
-        })}
-      </div>
+      {/* Radar adaptativo */}
+      <PermaRadar breakdown={permaBreakdown} onPillarClick={onPillarClick} />
     </div>
   </motion.div>
 );
