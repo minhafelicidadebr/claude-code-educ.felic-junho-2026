@@ -15,6 +15,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } f
 import { cn } from '@/lib/utils';
 import { MetodologiaFloralSection } from '@/components/landing/MetodologiaFloralSection';
 import { PricingSection } from '@/components/landing/PricingSection';
+import { SilentCrisisSection } from '@/components/landing/SilentCrisisSection';
 import institutoFlowerLogo from '@/assets/instituto-felicidade-flower.png';
 
 // ============================================
@@ -2377,6 +2378,7 @@ const Landing = () => {
     <div className="min-h-screen bg-background text-foreground overflow-x-hidden">
       <Navigation />
       <HeroSection />
+      <SilentCrisisSection />
       <HowItWorksSection />
       <ProfilesSection />
       <CycleSection />
