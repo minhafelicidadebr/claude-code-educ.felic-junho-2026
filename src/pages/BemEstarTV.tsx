@@ -1,9 +1,9 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
   Play, X, Tv, Search, Plus, CheckCircle, Trophy, Sparkles, 
   Lightbulb, HelpCircle, Target, Clock, Star, Zap, ChevronRight,
-  Award, Brain
+  Award, Brain, GraduationCap
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -14,6 +14,8 @@ import { Progress } from '@/components/ui/progress';
 import { cn } from '@/lib/utils';
 import { useGamification } from '@/contexts/GamificationContext';
 import { TED_VIDEOS, TEDVideo, TV_LABELS, getTotalXP } from '@/lib/bemestartv-data';
+import { VideoThumbnail } from '@/components/tv/VideoThumbnail';
+import { VideoLearningTools, scheduleRecall, getPendingRecallCount } from '@/components/tv/VideoLearningTools';
 
 // ============================================
 // VIDEO MODAL COMPONENT - Premium Interactive
