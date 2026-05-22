@@ -54,10 +54,24 @@ Deno.serve(async (req) => {
 
   try {
     const body = await req.json();
-    const { school_name, admin_email, admin_name, plan, city, state, inep_code, sandbox } = body ?? {};
+    const {
+      school_name, admin_email, admin_name, plan,
+      students, staff,
+      city, state, inep_code, sandbox,
+    } = body ?? {};
 
-    if (!school_name || !admin_email || !admin_name || !PLANS[plan]) {
+    const studentsN = Math.max(0, Math.min(50000, Number(students) || 0));
+    const staffN = Math.max(0, Math.min(5000, Number(staff) || 0));
+
+    if (!school_name || !admin_email || !admin_name || !PLAN_CATALOG[plan]) {
       return jsonResponse({ error: "invalid_payload" }, 400);
+    }
+    const pricing = computeMonthlyBRL(plan, studentsN, staffN);
+    if (!pricing) {
+      return jsonResponse({
+        error: "invalid_seats",
+        message: `Plano ${plan} requer mínimo de ${PLAN_CATALOG[plan].min_seats} usuários.`,
+      }, 400);
     }
 
     const MP_TOKEN = Deno.env.get("MERCADO_PAGO_ACCESS_TOKEN")?.trim();
@@ -82,7 +96,7 @@ Deno.serve(async (req) => {
       .from("purchase_intents")
       .insert({
         school_name, admin_email, admin_name, plan,
-        amount_brl: PLANS[plan].price,
+        amount_brl: pricing.price,
         city: city ?? "Brasília", state: state ?? "DF", inep_code: inep_code ?? null,
       })
       .select("id, external_reference")
@@ -103,10 +117,10 @@ Deno.serve(async (req) => {
       body: JSON.stringify({
         items: [{
           id: `plan_${plan}`,
-          title: PLANS[plan].title,
-          description: `Escola: ${school_name}`,
+          title: pricing.title,
+          description: `Escola: ${school_name} · ${pricing.totalSeats} usuários`,
           quantity: 1,
-          unit_price: PLANS[plan].price,
+          unit_price: pricing.price,
           currency_id: "BRL",
         }],
         payer: { email: admin_email, name: admin_name },
