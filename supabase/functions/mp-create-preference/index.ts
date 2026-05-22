@@ -14,6 +14,19 @@ const PLANS: Record<string, { price: number; title: string }> = {
   rede: { price: 1499.0, title: "Rede do Bem-Estar — Plano Rede" },
 };
 
+function jsonResponse(payload: unknown, status = 200) {
+  return new Response(JSON.stringify(payload), {
+    status,
+    headers: { ...corsHeaders, "Content-Type": "application/json" },
+  });
+}
+
+function getTokenKind(token: string) {
+  if (token.startsWith("TEST-")) return "test";
+  if (token.startsWith("APP_USR-")) return "production";
+  return "unknown";
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
 
@@ -22,13 +35,20 @@ Deno.serve(async (req) => {
     const { school_name, admin_email, admin_name, plan, city, state, inep_code } = body ?? {};
 
     if (!school_name || !admin_email || !admin_name || !PLANS[plan]) {
-      return new Response(JSON.stringify({ error: "invalid_payload" }), {
-        status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
+      return jsonResponse({ error: "invalid_payload" }, 400);
     }
 
-    const MP_TOKEN = Deno.env.get("MERCADO_PAGO_ACCESS_TOKEN");
+    const MP_TOKEN = Deno.env.get("MERCADO_PAGO_ACCESS_TOKEN")?.trim();
     if (!MP_TOKEN) throw new Error("MERCADO_PAGO_ACCESS_TOKEN not set");
+
+    const tokenKind = getTokenKind(MP_TOKEN);
+    if (tokenKind === "unknown") {
+      return jsonResponse({
+        error: "invalid_mp_token_format",
+        message: "A credencial do Mercado Pago salva no backend não tem formato de Access Token.",
+        hint: "Use o Access Token do backend em Testing > Test credentials ou Production > Production credentials. Não use a Public Key.",
+      }, 500);
+    }
 
     const supabase = createClient(
       Deno.env.get("SUPABASE_URL")!,
@@ -82,25 +102,39 @@ Deno.serve(async (req) => {
 
     const pref = await prefRes.json();
     if (!prefRes.ok) {
-      console.error("MP preference error", pref);
-      return new Response(JSON.stringify({ error: "mp_error", details: pref }), {
-        status: 502, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      console.error("MP preference error", {
+        tokenKind,
+        hasWhitespace: MP_TOKEN !== MP_TOKEN.trim(),
+        ...pref,
       });
+
+      const isPolicyError = pref?.code === "PA_UNAUTHORIZED_RESULT_FROM_POLICIES";
+      return jsonResponse({
+        error: "mp_error",
+        details: pref,
+        message: isPolicyError
+          ? "O Mercado Pago recusou a credencial usada para criar a preferência. Normalmente isso acontece quando foi salva a chave errada (ex.: Public Key) ou um Access Token de outra seção/aplicação."
+          : "Não foi possível criar o checkout no Mercado Pago.",
+        hint: isPolicyError
+          ? "Atualize MERCADO_PAGO_ACCESS_TOKEN com o Access Token do backend. Em teste, ele deve vir de Testing > Test credentials > Access Token."
+          : undefined,
+        token_kind: tokenKind,
+      }, 502);
     }
 
     await supabase.from("purchase_intents")
       .update({ mp_preference_id: pref.id }).eq("id", intent.id);
 
-    return new Response(JSON.stringify({
+    return jsonResponse({
       ok: true,
       external_reference: intent.external_reference,
       init_point: pref.init_point,
       sandbox_init_point: pref.sandbox_init_point,
-    }), { headers: { ...corsHeaders, "Content-Type": "application/json" } });
+      checkout_url: tokenKind === "test" ? (pref.sandbox_init_point ?? pref.init_point) : pref.init_point,
+      token_kind: tokenKind,
+    });
   } catch (e) {
     console.error(e);
-    return new Response(JSON.stringify({ error: (e as Error).message }), {
-      status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" },
-    });
+    return jsonResponse({ error: (e as Error).message }, 500);
   }
 });
