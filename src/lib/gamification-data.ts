@@ -133,6 +133,67 @@ export const MISSIONS_DB: Mission[] = [
     difficulty: 'HARD',
     icon: 'Mail'
   },
+  // ── 6 novas ações de aprendizagem (ciência da aprendizagem aplicada)
+  {
+    id: 'm9',
+    title: 'Mapa de Forças VIA',
+    description: 'Identifique uma das suas 5 forças VIA e use-a 3x hoje em situações diferentes.',
+    xp: 90,
+    category: 'DAILY',
+    permaFactor: 'A',
+    difficulty: 'MEDIUM',
+    icon: 'Compass'
+  },
+  {
+    id: 'm10',
+    title: 'Savoring em 5 Sentidos',
+    description: 'Saboreie uma refeição com plena atenção: visão, olfato, paladar, tato e audição.',
+    xp: 55,
+    category: 'DAILY',
+    permaFactor: 'P',
+    difficulty: 'EASY',
+    icon: 'Sparkles'
+  },
+  {
+    id: 'm11',
+    title: 'Conversa Apreciativa',
+    description: 'Pergunte a alguém: "Qual foi o melhor momento do seu dia?" e escute com plena presença.',
+    xp: 70,
+    category: 'DAILY',
+    permaFactor: 'R',
+    difficulty: 'EASY',
+    icon: 'MessageCircle'
+  },
+  {
+    id: 'm12',
+    title: 'Desafio Deep Work',
+    description: 'Realize 50 minutos ininterruptos de trabalho focado num tema desafiador (Newport).',
+    xp: 120,
+    category: 'WEEKLY',
+    permaFactor: 'E',
+    difficulty: 'HARD',
+    icon: 'BrainCircuit'
+  },
+  {
+    id: 'm13',
+    title: 'Microvoluntariado',
+    description: 'Dedique 20 minutos a uma causa coletiva ou ajude alguém da sua comunidade.',
+    xp: 110,
+    category: 'WEEKLY',
+    permaFactor: 'M',
+    difficulty: 'MEDIUM',
+    icon: 'HeartHandshake'
+  },
+  {
+    id: 'm14',
+    title: 'Ritual de Sono Restaurador',
+    description: 'Desligue telas 60 min antes de dormir e faça 5 min de respiração 4-7-8.',
+    xp: 85,
+    category: 'DAILY',
+    permaFactor: 'V',
+    difficulty: 'MEDIUM',
+    icon: 'Moon'
+  },
 ];
 
 // ============================================
