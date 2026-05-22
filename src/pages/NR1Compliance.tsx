@@ -24,6 +24,9 @@ import { PromoteRecommendationDialog } from '@/components/nr1/PromoteRecommendat
 import { NR1ReadinessExportCard } from '@/components/nr1/NR1ReadinessExportCard';
 import { NR1BenchmarkCard } from '@/components/nr1/NR1BenchmarkCard';
 import { NR1AISuggestionsCard } from '@/components/nr1/NR1AISuggestionsCard';
+import { NR1PulseSentinel } from '@/components/nr1/NR1PulseSentinel';
+import { NR1EvidenceChain } from '@/components/nr1/NR1EvidenceChain';
+import { NR1DigitalTwin } from '@/components/nr1/NR1DigitalTwin';
 import { useCopsoqAggregated } from '@/hooks/useCopsoqAggregated';
 import { useNR1ActionPlans } from '@/hooks/useNR1ActionPlans';
 import { useSupabaseAuth } from '@/hooks/useAuth';
