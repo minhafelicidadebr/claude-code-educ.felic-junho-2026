@@ -16,7 +16,7 @@ import {
   AdminBilling, OrgDashboard, SetupEscola, AcceptInvite,
   AdminAnalytics, AdminAIObservatory, AdminAuditLog,
   AdminFairness, AdminApiKeys, MeusDados, MinhasCredenciais,
-  Contratar, ContratarSucesso,
+  Contratar, ContratarSucesso, GestorConvites,
 } from "@/lib/lazy-pages";
 
 // Helper to reduce boilerplate
@@ -111,6 +111,8 @@ const AppRoutes = () => (
     {/* ── SaaS / Rede ── */}
     <Route path="/org/dashboard" element={<G roles={[...ADMIN_ONLY]}><OrgDashboard /></G>} />
     <Route path="/setup/escola" element={<G roles={[Role.GESTOR_ESCOLAR]}><SetupEscola /></G>} />
+    <Route path="/gestor/convites" element={<G roles={[Role.GESTOR_ESCOLAR, Role.ADMIN_REDE]}><GestorConvites /></G>} />
+
 
     {/* ── 404 ── */}
     <Route path="*" element={<LazyRoute><NotFound /></LazyRoute>} />
