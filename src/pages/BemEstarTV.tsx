@@ -27,7 +27,7 @@ interface VideoModalProps {
 }
 
 const VideoModal: React.FC<VideoModalProps> = ({ video, isOpen, onClose }) => {
-  const [activeTab, setActiveTab] = useState<'watch' | 'quiz' | 'practice'>('watch');
+  const [activeTab, setActiveTab] = useState<'watch' | 'quiz' | 'practice' | 'learn'>('watch');
   const [showCaptionsTip, setShowCaptionsTip] = useState(true);
   const [quizAnswers, setQuizAnswers] = useState<Record<number, number>>({});
   const [quizSubmitted, setQuizSubmitted] = useState(false);
@@ -49,6 +49,10 @@ const VideoModal: React.FC<VideoModalProps> = ({ video, isOpen, onClose }) => {
     const isPerfect = correctCount === video.quiz.length;
     const xpEarned = isPerfect ? video.xpReward.quiz + 50 : video.xpReward.quiz;
     await addXp(xpEarned, `Quiz: ${video.title}`);
+    // Agenda recall espaçado (SM-2) — qualidade proporcional ao acerto
+    const ratio = correctCount / Math.max(1, video.quiz.length);
+    const quality: 0 | 3 | 4 | 5 = ratio === 1 ? 5 : ratio >= 0.66 ? 4 : ratio >= 0.33 ? 3 : 0;
+    scheduleRecall(video, quality);
   };
 
   const handleAcceptPractice = async () => {
