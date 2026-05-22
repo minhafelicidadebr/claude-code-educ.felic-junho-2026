@@ -59,8 +59,9 @@ export const Auth = () => {
   const preselectedRole = searchParams.get('role') || '';
   const planFromUrl = searchParams.get('plan') || 'free';
   const trialFromUrl = searchParams.get('trial') === 'true';
+  const inviteToken = searchParams.get('invite') || '';
 
-  const [mode, setMode] = useState<AuthMode>(initialMode);
+  const [mode, setMode] = useState<AuthMode>(inviteToken ? 'signup' : initialMode);
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -72,6 +73,7 @@ export const Auth = () => {
   const [loadingSchools, setLoadingSchools] = useState(false);
   const [isCreatingSchool, setIsCreatingSchool] = useState(false);
   const [newSchoolName, setNewSchoolName] = useState('');
+  const [inviteInfo, setInviteInfo] = useState<{ school_name?: string; role?: string; email?: string } | null>(null);
 
   const { signIn, signUp, user, isLoading } = useSupabaseAuth();
 
@@ -147,12 +149,12 @@ export const Auth = () => {
       role: selectedRole,
       school_id: (!isCreatingSchool && needsSchool) ? selectedSchool : null,
     };
-
     if (isCreatingSchool && newSchoolName.trim()) {
       metadata.new_school_name = newSchoolName.trim();
     }
+    if (inviteToken) metadata.invite_token = inviteToken;
 
-    const { error: authError } = await signUp(data.email, data.password, data.name, metadata);
+    const { error: authError, data: authData } = await signUp(data.email, data.password, data.name, metadata) as any;
 
     if (authError) {
       setError(getAuthErrorMessage(authError));
@@ -160,11 +162,21 @@ export const Auth = () => {
       return;
     }
 
+    // Consome o invite token (gera vínculo escola+role no servidor)
+    if (inviteToken && authData?.user?.id) {
+      try {
+        await (supabase as any).rpc('consume_invite_token', {
+          p_token: inviteToken, p_user_id: authData.user.id,
+        });
+      } catch (e) {
+        console.warn('consume_invite_token failed', e);
+      }
+    }
+
     if (trialFromUrl && planFromUrl !== 'free') {
       try {
         localStorage.setItem('pending_plan_upgrade', JSON.stringify({
-          plan: planFromUrl,
-          trial: true,
+          plan: planFromUrl, trial: true,
           trial_ends_at: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(),
         }));
       } catch {}
@@ -293,6 +305,27 @@ export const Auth = () => {
               </motion.div>
             ) : (
               <motion.div key="signup" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} transition={{ duration: 0.3 }}>
+                {inviteToken ? (
+                  <div className="mb-4 p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30 flex items-start gap-2">
+                    <CheckCircle className="h-4 w-4 text-emerald-400 mt-0.5 shrink-0" />
+                    <div className="text-xs">
+                      <p className="font-bold text-emerald-300">Convite válido detectado</p>
+                      <p className="text-emerald-200/80">Você foi convidado para integrar uma escola. Complete o cadastro abaixo.</p>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="mb-4 p-3 rounded-xl bg-amber-500/10 border border-amber-500/30">
+                    <p className="text-xs font-bold text-amber-300 mb-1">⚠ Acesso restrito a escolas contratantes</p>
+                    <p className="text-[11px] text-amber-200/80 mb-2">
+                      A Rede do Bem-Estar é um SaaS B2B. Só é possível criar perfis (estudantes, professores, famílias, funcionários) dentro de uma escola que já contratou a plataforma. Se você é um <strong>gestor</strong>, contrate o plano da sua escola. Se foi convidado, peça ao gestor um link de convite.
+                    </p>
+                    <div className="flex gap-2">
+                      <a href="/contratar" className="flex-1 text-center text-xs font-bold bg-primary text-primary-foreground py-2 px-3 rounded-lg hover:bg-primary/90 transition">
+                        Contratar para minha escola
+                      </a>
+                    </div>
+                  </div>
+                )}
                 <Form {...signUpForm}>
                   <form onSubmit={signUpForm.handleSubmit(handleSignUp)} className="space-y-4">
                     {/* ===== ROLE SELECTOR ===== */}

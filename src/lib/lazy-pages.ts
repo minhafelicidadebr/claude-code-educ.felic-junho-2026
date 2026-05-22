@@ -75,3 +75,7 @@ export const AdminFairness = lazy(() => import("@/pages/AdminFairness"));
 export const AdminApiKeys = lazy(() => import("@/pages/AdminApiKeys"));
 export const MeusDados = lazy(() => import("@/pages/MeusDados"));
 export const MinhasCredenciais = lazy(() => import("@/pages/MinhasCredenciais"));
+
+// SaaS contracting (público)
+export const Contratar = lazy(() => import("@/pages/Contratar"));
+export const ContratarSucesso = lazy(() => import("@/pages/ContratarSucesso"));
