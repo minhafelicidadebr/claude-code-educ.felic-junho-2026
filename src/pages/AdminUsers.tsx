@@ -844,24 +844,44 @@ const AdminUsers: React.FC = () => {
           </div>
 
           <div className="space-y-4">
-            {ROLE_OPTIONS.map((role, i) => (
-              <motion.div
+            <div className="bg-primary/5 border border-primary/20 rounded-xl p-4 flex items-start gap-3">
+              <Sparkles className="h-5 w-5 text-primary mt-0.5 shrink-0" />
+              <div className="text-xs text-foreground/80">
+                <strong className="text-primary">Modo Demo Interativo:</strong> clique em qualquer perfil abaixo para entrar no dashboard daquele papel. Seu perfil original é preservado e pode ser restaurado a qualquer momento pela barra superior.
+              </div>
+            </div>
+
+            {ROLE_OPTIONS.map((role, i) => {
+              const isCurrent = (user?.role as unknown as string) === role.value;
+              const isLoading = switchingRole === role.value;
+              return (
+              <motion.button
                 key={role.value}
+                type="button"
+                onClick={() => handleEnterDemo(role.value, role.label)}
+                disabled={!!switchingRole}
                 initial={{ opacity: 0, x: -10 }}
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ delay: i * 0.05 }}
-                className="bg-card rounded-xl border border-border p-5"
+                whileHover={{ scale: 1.005, y: -1 }}
+                className={`w-full text-left bg-card rounded-xl border p-5 transition-all hover:border-primary/50 hover:shadow-lg focus:outline-none focus:ring-2 focus:ring-primary disabled:opacity-60 disabled:cursor-wait ${isCurrent ? 'border-primary/60 ring-1 ring-primary/30' : 'border-border'}`}
+                aria-label={`Entrar como ${role.label}`}
               >
                 <div className="flex items-start gap-4">
                   <div className={`h-12 w-12 rounded-xl flex items-center justify-center shrink-0 border ${role.color}`}>
                     {React.cloneElement(role.icon as React.ReactElement, { className: 'h-6 w-6' })}
                   </div>
-                  <div className="flex-1">
-                    <div className="flex items-center gap-2 mb-1">
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center gap-2 mb-1 flex-wrap">
                       <h3 className="font-bold text-foreground">{role.label}</h3>
                       <span className="text-[10px] px-2 py-0.5 rounded-full bg-muted text-muted-foreground font-bold">
                         {users.filter(u => u.role === role.value).length} usuários
                       </span>
+                      {isCurrent && (
+                        <span className="text-[10px] px-2 py-0.5 rounded-full bg-primary/15 text-primary font-bold border border-primary/30">
+                          Perfil atual
+                        </span>
+                      )}
                     </div>
                     <p className="text-xs text-muted-foreground mb-3">{role.description}</p>
                     <div className="flex flex-wrap gap-1.5">
@@ -872,9 +892,16 @@ const AdminUsers: React.FC = () => {
                       ))}
                     </div>
                   </div>
+                  <div className="shrink-0 self-center">
+                    <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-primary text-primary-foreground text-xs font-bold shadow-sm">
+                      {isLoading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <LogIn className="h-3.5 w-3.5" />}
+                      {isLoading ? 'Entrando...' : 'Entrar como'}
+                    </span>
+                  </div>
                 </div>
-              </motion.div>
-            ))}
+              </motion.button>
+              );
+            })}
           </div>
         </TabsContent>
       </Tabs>
