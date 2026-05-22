@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
 import { useSupabaseAuth } from '@/hooks/useAuth';
 import { Role } from '@/lib/types';
+import { getDemoActiveRole, getDemoOriginalRole, setDemoActiveRole, setDemoOriginalRole } from '@/lib/demo-role';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -13,7 +14,6 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter, DialogClose } from '@/components/ui/dialog';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { toast } from '@/hooks/use-toast';
-import { setDemoOriginalRole, getDemoOriginalRole } from '@/components/layout/DemoRoleBanner';
 import {
   Users, Search, Shield, GraduationCap, BookOpen, Building2,
   HeartHandshake, Briefcase, Globe, Star, ChevronDown, Check,
