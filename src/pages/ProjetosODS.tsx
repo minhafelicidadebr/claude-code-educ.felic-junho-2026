@@ -22,6 +22,7 @@ import {
   Users, Building2, TrendingUp, Sparkles, Globe, Award, Loader2,
   Calendar, DollarSign, BarChart3, Zap, ArrowRight, Eye
 } from 'lucide-react';
+import { FeatureShowcase } from '@/components/showcase/FeatureShowcase';
 
 // ODS data with colors and icons
 const ODS_DATA = [
