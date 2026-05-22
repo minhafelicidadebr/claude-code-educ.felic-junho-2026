@@ -90,6 +90,7 @@ export const SIDEBAR_SECTIONS: NavSection[] = [
       { label: "Plano & Billing", to: "/admin/billing", icon: "CreditCard", roles: [Role.GESTOR_ESCOLAR, Role.ADMIN_REDE] },
       { label: "Dashboard da Rede", to: "/org/dashboard", icon: "Network", roles: [Role.ADMIN_REDE] },
       { label: "Setup da Escola", to: "/setup/escola", icon: "Settings2", roles: [Role.GESTOR_ESCOLAR] },
+      { label: "Convites & Assentos", to: "/gestor/convites", icon: "MailPlus", roles: [Role.GESTOR_ESCOLAR, Role.ADMIN_REDE] },
     ],
   },
 ];
