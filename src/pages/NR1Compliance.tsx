@@ -577,6 +577,10 @@ const NR1Compliance = () => {
               <LucideIcons.ClipboardCheck className="h-3.5 w-3.5 mr-1.5" />
               Prontidão
             </TabsTrigger>
+            <TabsTrigger value="inovacoes" className="text-xs">
+              <LucideIcons.Atom className="h-3.5 w-3.5 mr-1.5" />
+              Inovações
+            </TabsTrigger>
             <TabsTrigger value="fibia" className="text-xs">
               <LucideIcons.Sparkles className="h-3.5 w-3.5 mr-1.5" />
               FIBia
