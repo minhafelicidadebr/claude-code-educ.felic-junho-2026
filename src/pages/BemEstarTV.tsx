@@ -363,6 +363,10 @@ const VideoModal: React.FC<VideoModalProps> = ({ video, isOpen, onClose }) => {
                     </motion.div>
                   )}
                 </TabsContent>
+
+                <TabsContent value="learn" className="p-6 m-0">
+                  <VideoLearningTools video={video} allVideos={TED_VIDEOS} />
+                </TabsContent>
               </div>
             </Tabs>
           </div>
