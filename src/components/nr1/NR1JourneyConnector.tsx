@@ -68,8 +68,40 @@ export function NR1JourneyConnector({ currentStage = 'nr1', stageHasData }: Prop
 
   return (
     <>
-      <Card className="border-primary/20 bg-gradient-to-br from-primary/[0.03] via-card to-accent/[0.03]">
-        <CardContent className="p-5 space-y-4">
+      <Card className="relative overflow-hidden border-primary/25 bg-card">
+        {/* Aurora mesh — três radiais sobrepostos remetem aos 3 estágios da jornada */}
+        <div
+          aria-hidden
+          className="absolute inset-0 pointer-events-none opacity-90"
+          style={{
+            background: `
+              radial-gradient(60% 80% at 8% 20%, hsl(var(--primary) / 0.10) 0%, transparent 60%),
+              radial-gradient(55% 75% at 50% 110%, hsl(262 70% 60% / 0.10) 0%, transparent 65%),
+              radial-gradient(55% 70% at 95% 15%, hsl(38 92% 58% / 0.10) 0%, transparent 60%),
+              linear-gradient(135deg, hsl(var(--card)) 0%, hsl(var(--muted) / 0.35) 100%)
+            `,
+          }}
+        />
+        {/* Dot grid sutil — sensação de "tecido" de dados */}
+        <div
+          aria-hidden
+          className="absolute inset-0 pointer-events-none opacity-[0.10] mix-blend-overlay"
+          style={{
+            backgroundImage:
+              'radial-gradient(circle at 1px 1px, hsl(var(--foreground)) 1px, transparent 0)',
+            backgroundSize: '18px 18px',
+          }}
+        />
+        {/* Orbe pulsante — ponto luminoso na junção dos 3 estágios */}
+        <div
+          aria-hidden
+          className="absolute -top-12 left-1/2 -translate-x-1/2 w-64 h-64 rounded-full pointer-events-none animate-pulse"
+          style={{
+            background: 'radial-gradient(circle, hsl(var(--primary) / 0.18) 0%, transparent 70%)',
+            filter: 'blur(8px)',
+          }}
+        />
+        <CardContent className="relative p-5 space-y-4">
           <div className="flex items-center justify-between gap-2 flex-wrap">
             <div className="flex items-center gap-2">
               <Compass className="h-4 w-4 text-primary" />
