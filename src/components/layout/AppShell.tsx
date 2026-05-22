@@ -5,6 +5,7 @@ import { BottomNav } from './BottomNav';
 import { AppFooter } from './AppFooter';
 import { AccessibilityProvider } from '@/contexts/AccessibilityContext';
 import { AccessibilityPanel } from '@/components/accessibility/AccessibilityPanel';
+import { DemoRoleBanner } from './DemoRoleBanner';
 import { Accessibility } from 'lucide-react';
 
 interface AppShellProps {
