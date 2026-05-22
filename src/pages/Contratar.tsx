@@ -70,8 +70,12 @@ export default function Contratar() {
       const { data, error } = await supabase.functions.invoke("mp-create-preference", {
         body: { plan: selected, ...form },
       });
-      if (error || !data?.init_point) throw error || new Error("Falha ao iniciar pagamento");
-      window.location.href = data.init_point;
+      const checkoutUrl = data?.checkout_url || data?.sandbox_init_point || data?.init_point;
+      if (error || !checkoutUrl) {
+        const backendMessage = data?.message || data?.details?.message;
+        throw error || new Error(backendMessage || "Falha ao iniciar pagamento");
+      }
+      window.location.href = checkoutUrl;
     } catch (err) {
       toast({
         title: "Erro ao iniciar pagamento",
