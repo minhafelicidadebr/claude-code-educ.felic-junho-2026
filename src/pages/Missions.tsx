@@ -13,6 +13,10 @@ import * as LucideIcons from 'lucide-react';
 import { toast } from 'sonner';
 import { MissionRunner } from '@/components/missions/MissionRunner';
 import { PermaRadar } from '@/components/missions/PermaRadar';
+import {
+  MoodDeltaCheckIn, HabitStacker, MysteryBox, PermaComboTracker,
+  YearHeatmap, SkillTreeFlower, AccountabilityBuddy, ReflectionJournal, BossCollabBar,
+} from '@/components/missions/MissionsExtras';
 
 const Icon = ({ name, className }: { name: string; className?: string }) => {
   // @ts-ignore
@@ -432,6 +436,28 @@ export const Missions = () => {
     return days;
   }, [stats.checkInHistory]);
 
+  // Set de datas ativas (ISO YYYY-MM-DD) para heatmap
+  const activeDates = useMemo(() => {
+    const set = new Set<string>();
+    (stats.checkInHistory || []).forEach((c: any) => {
+      const d = new Date(c.date || c.createdAt || c.timestamp || Date.now());
+      set.add(d.toISOString().slice(0, 10));
+    });
+    return set;
+  }, [stats.checkInHistory]);
+
+  // Missões completas no dia de hoje (combo) — via localStorage para zero custo
+  const todayKey = new Date().toISOString().slice(0, 10);
+  const [todayDoneIds, setTodayDoneIds] = useState<string[]>(() => {
+    try { return JSON.parse(localStorage.getItem(`missions:done:${todayKey}`) || '[]'); }
+    catch { return []; }
+  });
+  const todayCompletedMissions = useMemo(
+    () => MISSIONS_DB.filter((m) => todayDoneIds.includes(m.id)),
+    [todayDoneIds]
+  );
+
+
   const filterMissions = (missions: Mission[]) => {
     if (!permaFilter) return missions;
     return missions.filter(m => m.permaFactor === permaFilter);
@@ -453,6 +479,10 @@ export const Missions = () => {
     _payload: { reflection: string; evidence: string; confidence: number; feltDifficulty: 'easier' | 'right' | 'harder' }
   ) => {
     await completeMission(mission.id, mission.xp);
+    // Persistir no dia para Combo PERMA + Mapa de consistência
+    const nextDone = Array.from(new Set([...todayDoneIds, mission.id]));
+    setTodayDoneIds(nextDone);
+    try { localStorage.setItem(`missions:done:${todayKey}`, JSON.stringify(nextDone)); } catch {}
     setRunningMission(null);
     setCelebratingMission(mission);
     toast.success('Reflexão registrada', { description: 'AlegrIA usará esses sinais para calibrar próximas missões.' });
@@ -505,6 +535,34 @@ export const Missions = () => {
       />
 
       <AdaptiveSuggestion mission={suggestedMission} onStart={(m) => setRunningMission(m)} />
+
+      {/* ───── Boss Coletivo (full width) ───── */}
+      <BossCollabBar myXp={totalXpEarned} />
+
+      {/* ───── Linha 1: Caixa Misteriosa · Combo · Check-in Emocional ───── */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <MysteryBox
+          pool={[...dailyMissions, ...weeklyMissions, ...specialMissions].filter(
+            (m) => !completedMissions.includes(m.id)
+          )}
+          onPick={(m) => setRunningMission(m)}
+        />
+        <PermaComboTracker todayCompleted={todayCompletedMissions} />
+        <MoodDeltaCheckIn />
+      </div>
+
+      {/* ───── Linha 2: Flor de Florescimento · Mapa de Consistência ───── */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <SkillTreeFlower breakdown={permaBreakdown} />
+        <YearHeatmap activeDates={activeDates} />
+      </div>
+
+      {/* ───── Linha 3: Hábito · Parceiro · Diário ───── */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <HabitStacker missions={[...dailyMissions, ...weeklyMissions, ...specialMissions]} />
+        <AccountabilityBuddy />
+        <ReflectionJournal />
+      </div>
 
       <PermaFilterChips selected={permaFilter} onSelect={setPermaFilter} />
 
