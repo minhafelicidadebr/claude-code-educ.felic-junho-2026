@@ -1,45 +1,28 @@
 import React, { useState } from 'react';
-import { supabase } from '@/integrations/supabase/client';
 import { useSupabaseAuth } from '@/hooks/useAuth';
 import { Loader2, ShieldCheck, X } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { toast } from '@/hooks/use-toast';
-
-const STORAGE_KEY = 'demoOriginalRole';
-
-export const setDemoOriginalRole = (role: string) => {
-  try { sessionStorage.setItem(STORAGE_KEY, role); } catch {}
-};
-export const getDemoOriginalRole = (): string | null => {
-  try { return sessionStorage.getItem(STORAGE_KEY); } catch { return null; }
-};
-export const clearDemoOriginalRole = () => {
-  try { sessionStorage.removeItem(STORAGE_KEY); } catch {}
-};
+import {
+  clearDemoSession,
+  getDemoOriginalRole,
+} from '@/lib/demo-role';
 
 export const DemoRoleBanner: React.FC = () => {
   const { user, refreshProfile } = useSupabaseAuth();
   const [restoring, setRestoring] = useState(false);
-  const [tick, setTick] = useState(0);
   const navigate = useNavigate();
 
-  // Re-read on each render
   const original = getDemoOriginalRole();
   if (!user || !original) return null;
 
   const handleRestore = async () => {
     setRestoring(true);
     try {
-      const { error } = await supabase
-        .from('user_roles')
-        .update({ role: original as any })
-        .eq('user_id', user.id);
-      if (error) throw error;
-      clearDemoOriginalRole();
+      clearDemoSession();
       await refreshProfile();
       toast({ title: 'Modo demo encerrado', description: 'Você voltou ao seu perfil original.' });
       navigate('/admin/usuarios');
-      setTick(t => t + 1);
     } catch (e: any) {
       toast({ title: 'Erro ao restaurar', description: e.message, variant: 'destructive' });
     } finally {

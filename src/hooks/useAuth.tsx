@@ -3,6 +3,11 @@ import { User, Session } from '@supabase/supabase-js';
 import { supabase } from '@/integrations/supabase/client';
 import { Role } from '@/lib/types';
 import type { Database } from '@/integrations/supabase/types';
+import {
+  clearDemoSession,
+  getDemoActiveRole,
+  mapDbRoleToRole,
+} from '@/lib/demo-role';
 
 type AppRole = Database['public']['Enums']['app_role'];
 type Profile = Database['public']['Tables']['profiles']['Row'];
@@ -35,21 +40,6 @@ interface AuthContextType {
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
-
-// Map database role to frontend Role enum
-const mapDbRoleToRole = (dbRole: AppRole): Role => {
-  const roleMap: Record<AppRole, Role> = {
-    'admin_rede': Role.ADMIN_REDE,
-    'gestor_escolar': Role.GESTOR_ESCOLAR,
-    'professor_mentor': Role.PROFESSOR_MENTOR,
-    'lider_estudantil': Role.LIDER_ESTUDANTIL,
-    'estudante': Role.ESTUDANTE,
-    'familia': Role.FAMILIA,
-    'parceiro': Role.PARCEIRO,
-    'funcionario': Role.FUNCIONARIO
-  };
-  return roleMap[dbRole] || Role.ESTUDANTE;
-};
 
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [user, setUser] = useState<AuthUser | null>(null);
@@ -94,12 +84,13 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       }
 
       if (profileData) {
+        const effectiveDbRole = getDemoActiveRole() || roleData?.role || 'estudante';
         setProfile(profileData);
         setUser({
           id: userId,
           email: profileData.email,
           name: profileData.name,
-          role: roleData ? mapDbRoleToRole(roleData.role) : Role.ESTUDANTE,
+          role: mapDbRoleToRole(effectiveDbRole),
           schoolId: profileData.school_id,
           classId: profileData.class_id,
           league: profileData.league,
@@ -194,6 +185,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   };
 
   const signOut = async () => {
+    clearDemoSession();
     await supabase.auth.signOut();
     setUser(null);
     setSession(null);
