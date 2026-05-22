@@ -121,21 +121,23 @@ const VideoModal: React.FC<VideoModalProps> = ({ video, isOpen, onClose }) => {
                 </AnimatePresence>
               </div>
             ) : (
-              <div 
-                className="aspect-video bg-cover bg-center relative"
-                style={{ backgroundImage: `url(${video.thumbnail})` }}
-              >
+              <div className="aspect-video relative">
+                <div className="absolute inset-0">
+                  <VideoThumbnail src={video.thumbnail} title={video.title} speaker={video.speaker} />
+                </div>
                 <div className="absolute inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center">
                   <div className="text-center">
                     <div className="w-20 h-20 rounded-full bg-white/10 backdrop-blur-sm flex items-center justify-center mx-auto mb-4">
                       {activeTab === 'quiz' ? (
                         <HelpCircle className="w-10 h-10 text-white" />
-                      ) : (
+                      ) : activeTab === 'practice' ? (
                         <Target className="w-10 h-10 text-white" />
+                      ) : (
+                        <GraduationCap className="w-10 h-10 text-white" />
                       )}
                     </div>
                     <p className="text-white text-lg font-medium">
-                      {activeTab === 'quiz' ? 'Quiz do Vídeo' : 'Prática Interativa'}
+                      {activeTab === 'quiz' ? 'Quiz do Vídeo' : activeTab === 'practice' ? 'Prática Interativa' : 'Aprendizagem Profunda'}
                     </p>
                   </div>
                 </div>
