@@ -2147,7 +2147,11 @@ export type Database = {
           expires_at: string
           id: string
           invited_by: string
+          last_sent_at: string | null
           note: string | null
+          resend_count: number
+          revoked_at: string | null
+          revoked_by: string | null
           role: string
           school_id: string
           token: string
@@ -2160,7 +2164,11 @@ export type Database = {
           expires_at?: string
           id?: string
           invited_by: string
+          last_sent_at?: string | null
           note?: string | null
+          resend_count?: number
+          revoked_at?: string | null
+          revoked_by?: string | null
           role?: string
           school_id: string
           token?: string
@@ -2173,7 +2181,11 @@ export type Database = {
           expires_at?: string
           id?: string
           invited_by?: string
+          last_sent_at?: string | null
           note?: string | null
+          resend_count?: number
+          revoked_at?: string | null
+          revoked_by?: string | null
           role?: string
           school_id?: string
           token?: string
@@ -5550,6 +5562,15 @@ export type Database = {
         }
         Returns: Json
       }
+      bulk_create_invites: {
+        Args: {
+          p_emails: string[]
+          p_note?: string
+          p_role?: string
+          p_school_id: string
+        }
+        Returns: Json
+      }
       calculate_completion_rates: {
         Args: { p_school_id: string; p_season_id: string }
         Returns: undefined
@@ -5763,6 +5784,7 @@ export type Database = {
           role: string
         }[]
       }
+      get_school_seat_usage: { Args: { p_school_id: string }; Returns: Json }
       get_subscription_summary: { Args: { p_school_id: string }; Returns: Json }
       get_user_rank_details: { Args: { p_user_id: string }; Returns: Json }
       get_user_role: {
@@ -5844,6 +5866,7 @@ export type Database = {
         Args: { p_reason?: string; p_request_type: string }
         Returns: Json
       }
+      revoke_invite_token: { Args: { p_token_id: string }; Returns: Json }
       search_evidence_semantic: {
         Args: {
           match_count?: number
