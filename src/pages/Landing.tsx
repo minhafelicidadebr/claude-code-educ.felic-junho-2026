@@ -2389,6 +2389,7 @@ const Landing = () => {
       <PricingSection />
       <CTASection />
       <Footer />
+      <StickyCTA />
     </div>
   );
 };
