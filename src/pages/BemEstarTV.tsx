@@ -1,9 +1,9 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
   Play, X, Tv, Search, Plus, CheckCircle, Trophy, Sparkles, 
   Lightbulb, HelpCircle, Target, Clock, Star, Zap, ChevronRight,
-  Award, Brain
+  Award, Brain, GraduationCap
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -14,6 +14,8 @@ import { Progress } from '@/components/ui/progress';
 import { cn } from '@/lib/utils';
 import { useGamification } from '@/contexts/GamificationContext';
 import { TED_VIDEOS, TEDVideo, TV_LABELS, getTotalXP } from '@/lib/bemestartv-data';
+import { VideoThumbnail } from '@/components/tv/VideoThumbnail';
+import { VideoLearningTools, scheduleRecall, getPendingRecallCount } from '@/components/tv/VideoLearningTools';
 
 // ============================================
 // VIDEO MODAL COMPONENT - Premium Interactive
@@ -25,7 +27,7 @@ interface VideoModalProps {
 }
 
 const VideoModal: React.FC<VideoModalProps> = ({ video, isOpen, onClose }) => {
-  const [activeTab, setActiveTab] = useState<'watch' | 'quiz' | 'practice'>('watch');
+  const [activeTab, setActiveTab] = useState<'watch' | 'quiz' | 'practice' | 'learn'>('watch');
   const [showCaptionsTip, setShowCaptionsTip] = useState(true);
   const [quizAnswers, setQuizAnswers] = useState<Record<number, number>>({});
   const [quizSubmitted, setQuizSubmitted] = useState(false);
@@ -47,6 +49,10 @@ const VideoModal: React.FC<VideoModalProps> = ({ video, isOpen, onClose }) => {
     const isPerfect = correctCount === video.quiz.length;
     const xpEarned = isPerfect ? video.xpReward.quiz + 50 : video.xpReward.quiz;
     await addXp(xpEarned, `Quiz: ${video.title}`);
+    // Agenda recall espaçado (SM-2) — qualidade proporcional ao acerto
+    const ratio = correctCount / Math.max(1, video.quiz.length);
+    const quality: 0 | 3 | 4 | 5 = ratio === 1 ? 5 : ratio >= 0.66 ? 4 : ratio >= 0.33 ? 3 : 0;
+    scheduleRecall(video, quality);
   };
 
   const handleAcceptPractice = async () => {
@@ -115,21 +121,23 @@ const VideoModal: React.FC<VideoModalProps> = ({ video, isOpen, onClose }) => {
                 </AnimatePresence>
               </div>
             ) : (
-              <div 
-                className="aspect-video bg-cover bg-center relative"
-                style={{ backgroundImage: `url(${video.thumbnail})` }}
-              >
+              <div className="aspect-video relative">
+                <div className="absolute inset-0">
+                  <VideoThumbnail src={video.thumbnail} title={video.title} speaker={video.speaker} />
+                </div>
                 <div className="absolute inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center">
                   <div className="text-center">
                     <div className="w-20 h-20 rounded-full bg-white/10 backdrop-blur-sm flex items-center justify-center mx-auto mb-4">
                       {activeTab === 'quiz' ? (
                         <HelpCircle className="w-10 h-10 text-white" />
-                      ) : (
+                      ) : activeTab === 'practice' ? (
                         <Target className="w-10 h-10 text-white" />
+                      ) : (
+                        <GraduationCap className="w-10 h-10 text-white" />
                       )}
                     </div>
                     <p className="text-white text-lg font-medium">
-                      {activeTab === 'quiz' ? 'Quiz do Vídeo' : 'Prática Interativa'}
+                      {activeTab === 'quiz' ? 'Quiz do Vídeo' : activeTab === 'practice' ? 'Prática Interativa' : 'Aprendizagem Profunda'}
                     </p>
                   </div>
                 </div>
@@ -162,6 +170,13 @@ const VideoModal: React.FC<VideoModalProps> = ({ video, isOpen, onClose }) => {
                 >
                   <Target className="w-4 h-4" />
                   PRÁTICA
+                </TabsTrigger>
+                <TabsTrigger 
+                  value="learn" 
+                  className="flex-1 h-full rounded-none data-[state=active]:bg-secondary/50 data-[state=active]:border-b-2 data-[state=active]:border-primary gap-2"
+                >
+                  <GraduationCap className="w-4 h-4" />
+                  APRENDER
                 </TabsTrigger>
               </TabsList>
 
@@ -348,6 +363,10 @@ const VideoModal: React.FC<VideoModalProps> = ({ video, isOpen, onClose }) => {
                     </motion.div>
                   )}
                 </TabsContent>
+
+                <TabsContent value="learn" className="p-6 m-0">
+                  <VideoLearningTools video={video} allVideos={TED_VIDEOS} />
+                </TabsContent>
               </div>
             </Tabs>
           </div>
@@ -382,11 +401,9 @@ const VideoCard: React.FC<VideoCardProps> = ({ video, onClick }) => {
       className="group cursor-pointer"
     >
       <div className="relative aspect-video rounded-xl overflow-hidden mb-3">
-        <img 
-          src={video.thumbnail} 
-          alt={video.title}
-          className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
-        />
+        <div className="absolute inset-0 transition-transform duration-500 group-hover:scale-110">
+          <VideoThumbnail src={video.thumbnail} title={video.title} speaker={video.speaker} />
+        </div>
         <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent opacity-80 group-hover:opacity-90 transition-opacity" />
         
         {/* Duration badge */}
@@ -428,10 +445,9 @@ const HeroSection: React.FC<{ video: TEDVideo; onWatch: () => void }> = ({ video
   return (
     <div className="relative h-[400px] md:h-[500px] rounded-2xl overflow-hidden mb-8">
       {/* Background */}
-      <div 
-        className="absolute inset-0 bg-cover bg-center"
-        style={{ backgroundImage: `url(${video.thumbnail})` }}
-      />
+      <div className="absolute inset-0">
+        <VideoThumbnail src={video.thumbnail} title={video.title} speaker={video.speaker} />
+      </div>
       <div className="absolute inset-0 bg-gradient-to-r from-background via-background/80 to-transparent" />
       <div className="absolute inset-0 bg-gradient-to-t from-background via-transparent to-transparent" />
 
@@ -525,6 +541,14 @@ const BemEstarTV: React.FC = () => {
   const [activeFilter, setActiveFilter] = useState('Todos');
   const [selectedVideo, setSelectedVideo] = useState<TEDVideo | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [pendingRecall, setPendingRecall] = useState<number>(0);
+
+  useEffect(() => {
+    const refresh = () => setPendingRecall(getPendingRecallCount());
+    refresh();
+    window.addEventListener('tv:recall-updated', refresh);
+    return () => window.removeEventListener('tv:recall-updated', refresh);
+  }, []);
 
   const featuredVideo = TED_VIDEOS[0];
 
@@ -573,6 +597,22 @@ const BemEstarTV: React.FC = () => {
           </div>
         </div>
       </div>
+
+      {/* Recall banner */}
+      {pendingRecall > 0 && (
+        <motion.div
+          initial={{ opacity: 0, y: -6 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="mb-4 flex items-center gap-3 rounded-xl border border-primary/30 bg-primary/[0.06] px-4 py-3"
+          role="status"
+        >
+          <Brain className="w-4 h-4 text-primary shrink-0" />
+          <p className="text-sm text-foreground flex-1">
+            Você tem <strong>{pendingRecall} insight{pendingRecall > 1 ? 's' : ''}</strong> agendado{pendingRecall > 1 ? 's' : ''} para revisão hoje (SM-2).
+          </p>
+          <Badge variant="outline" className="text-[10px]">Recall espaçado</Badge>
+        </motion.div>
+      )}
 
       {/* Hero Section */}
       <HeroSection 
