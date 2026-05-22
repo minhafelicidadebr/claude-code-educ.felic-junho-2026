@@ -20,7 +20,7 @@ const PLANS: Record<PlanId, {
   starter: {
     name: "Starter", price: 199, seats: "Até 100 usuários",
     highlights: [
-      "Diagnóstico FIB Escolar + COPSOQ III",
+      "Diagnóstico FIB Escolar + COPSOQ II",
       "Gamificação IFT e Loop Semanal",
       "Dashboard básico de bem-estar",
       "Suporte por e-mail",

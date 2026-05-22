@@ -544,9 +544,11 @@ const Navigation = () => {
     { label: "O Sistema", href: "#sistema" },
     { label: "Jornada", href: "#jornada" },
     { label: "Perfis", href: "#perfis" },
-    { label: "Cadastro", href: "#cadastro" },
+    { label: "Planos", href: "#pricing" },
     { label: "Ciência", href: "#ciencia" },
   ];
+
+  const WHATSAPP = 'https://wa.me/5561933803550?text=Olá,%20quero%20agendar%20uma%20apresentação';
 
   return (
     <motion.nav
@@ -585,19 +587,66 @@ const Navigation = () => {
           </div>
 
           {/* CTA */}
-          <div className="flex items-center gap-3">
-            <Link to="/auth">
-              <Button variant="ghost" size="sm">Entrar</Button>
-            </Link>
+          <div className="flex items-center gap-2">
+            <a
+              href={WHATSAPP}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hidden md:inline-flex"
+            >
+              <Button variant="ghost" size="sm">Agendar</Button>
+            </a>
+            <a href="#pricing" className="hidden sm:inline-flex">
+              <Button variant="outline" size="sm">Contratar</Button>
+            </a>
             <Link to="/auth">
               <Button size="sm" className="bg-gradient-to-r from-primary to-accent hover:opacity-90 glow-primary">
-                Cadastrar Escola
+                Entrar
               </Button>
             </Link>
           </div>
         </div>
       </div>
     </motion.nav>
+  );
+};
+
+// ============================================
+// STICKY CTA FAB (bottom-right)
+// ============================================
+const StickyCTA = () => {
+  const [open, setOpen] = useState(false);
+  const WHATSAPP = 'https://wa.me/5561933803550?text=Olá,%20quero%20agendar%20uma%20apresentação';
+  return (
+    <div className="fixed bottom-5 right-5 z-50 flex flex-col items-end gap-2">
+      {open && (
+        <motion.div
+          initial={{ opacity: 0, y: 10, scale: 0.95 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          className="flex flex-col gap-2 mb-1"
+        >
+          <a href="#pricing" onClick={() => setOpen(false)}>
+            <Button size="sm" className="shadow-xl shadow-primary/30 gap-2 w-48 justify-start bg-gradient-to-r from-primary to-accent">
+              <Sparkles className="h-4 w-4" /> Contratar agora
+            </Button>
+          </a>
+          <a href={WHATSAPP} target="_blank" rel="noopener noreferrer">
+            <Button size="sm" variant="outline" className="shadow-xl gap-2 w-48 justify-start bg-card/95 backdrop-blur">
+              <MessageCircle className="h-4 w-4" /> Agendar apresentação
+            </Button>
+          </a>
+        </motion.div>
+      )}
+      <motion.button
+        onClick={() => setOpen(o => !o)}
+        whileHover={{ scale: 1.05 }}
+        whileTap={{ scale: 0.95 }}
+        className="w-14 h-14 rounded-full bg-gradient-to-br from-primary to-accent text-primary-foreground shadow-2xl shadow-primary/40 flex items-center justify-center"
+        aria-label="Contratar ou agendar"
+      >
+        {open ? <X className="h-6 w-6" /> : <Sparkles className="h-6 w-6" />}
+      </motion.button>
+    </div>
   );
 };
 
@@ -2340,6 +2389,7 @@ const Landing = () => {
       <PricingSection />
       <CTASection />
       <Footer />
+      <StickyCTA />
     </div>
   );
 };
