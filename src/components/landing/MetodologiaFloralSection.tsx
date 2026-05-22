@@ -223,14 +223,14 @@ const PillarCard = ({ data, position, onClick }: PillarCardProps) => {
         </div>
       </div>
       
-      {/* Hover indicator */}
+      {/* Always visible CTA indicator */}
       <div className={cn(
-        "mt-4 flex items-center gap-2 text-xs font-medium opacity-0 group-hover:opacity-100 transition-opacity",
+        "mt-4 flex items-center gap-2 text-xs font-bold uppercase tracking-wider transition-transform group-hover:translate-x-0.5",
         colors.text,
         position.includes('left') ? 'lg:justify-end' : ''
       )}>
         <span>Ver detalhes</span>
-        <ArrowRight className="w-3 h-3" />
+        <ArrowRight className="w-3.5 h-3.5" />
       </div>
     </motion.div>
   );

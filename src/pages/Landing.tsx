@@ -16,6 +16,7 @@ import { cn } from '@/lib/utils';
 import { MetodologiaFloralSection } from '@/components/landing/MetodologiaFloralSection';
 import { PricingSection } from '@/components/landing/PricingSection';
 import { SilentCrisisSection } from '@/components/landing/SilentCrisisSection';
+import { Nr1OxfordSection } from '@/components/landing/Nr1OxfordSection';
 import institutoFlowerLogo from '@/assets/instituto-felicidade-flower.png';
 
 // ============================================
@@ -2384,6 +2385,7 @@ const Landing = () => {
       <CycleSection />
       <DemoSection />
       <MethodologySection />
+      <Nr1OxfordSection />
       <LeaguesSection />
       <PermaSection />
       <RegistrationSection />
