@@ -726,6 +726,32 @@ const NR1Compliance = () => {
             </div>
           </TabsContent>
 
+          <TabsContent value="inovacoes" className="mt-4 space-y-4">
+            <Card className="bg-gradient-to-br from-primary/[0.04] via-card to-accent/[0.04] border-primary/20">
+              <CardContent className="p-5">
+                <div className="flex items-start gap-3">
+                  <div className="h-10 w-10 rounded-xl bg-gradient-to-br from-primary to-accent grid place-items-center text-white shadow-md flex-shrink-0">
+                    <LucideIcons.Atom className="h-5 w-5" />
+                  </div>
+                  <div>
+                    <h3 className="text-sm font-bold text-foreground mb-1">
+                      Inovações NR-1 · Camada de Vanguarda
+                    </h3>
+                    <p className="text-xs text-muted-foreground leading-relaxed">
+                      Três motores próprios que elevam a assertividade técnica do compliance NR-1:
+                      <strong> Pulse Sentinel</strong> (early warning semanal),
+                      <strong> Evidence Chain</strong> (auditoria tamper-evident SHA-256) e
+                      <strong> Digital Twin</strong> (Monte Carlo para portfólio de intervenções).
+                    </p>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+            <NR1PulseSentinel />
+            <NR1EvidenceChain />
+            <NR1DigitalTwin />
+          </TabsContent>
+
           <TabsContent value="fibia" className="mt-4 space-y-3">
             <Card className="bg-gradient-to-br from-primary/[0.04] via-card to-accent/[0.04] border-primary/20">
               <CardContent className="p-5">
