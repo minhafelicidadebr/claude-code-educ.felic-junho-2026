@@ -67,8 +67,9 @@ export default function Contratar() {
     }
     setSubmitting(true);
     try {
+      const sandbox = new URLSearchParams(window.location.search).get("test") === "1";
       const { data, error } = await supabase.functions.invoke("mp-create-preference", {
-        body: { plan: selected, ...form },
+        body: { plan: selected, ...form, sandbox },
       });
       const checkoutUrl = data?.checkout_url || data?.sandbox_init_point || data?.init_point;
       if (error || !checkoutUrl) {

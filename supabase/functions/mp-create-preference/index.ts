@@ -32,7 +32,7 @@ Deno.serve(async (req) => {
 
   try {
     const body = await req.json();
-    const { school_name, admin_email, admin_name, plan, city, state, inep_code } = body ?? {};
+    const { school_name, admin_email, admin_name, plan, city, state, inep_code, sandbox } = body ?? {};
 
     if (!school_name || !admin_email || !admin_name || !PLANS[plan]) {
       return jsonResponse({ error: "invalid_payload" }, 400);
@@ -125,13 +125,15 @@ Deno.serve(async (req) => {
     await supabase.from("purchase_intents")
       .update({ mp_preference_id: pref.id }).eq("id", intent.id);
 
+    const useSandbox = tokenKind === "test" || sandbox === true;
     return jsonResponse({
       ok: true,
       external_reference: intent.external_reference,
       init_point: pref.init_point,
       sandbox_init_point: pref.sandbox_init_point,
-      checkout_url: tokenKind === "test" ? (pref.sandbox_init_point ?? pref.init_point) : pref.init_point,
+      checkout_url: useSandbox ? (pref.sandbox_init_point ?? pref.init_point) : pref.init_point,
       token_kind: tokenKind,
+      mode: useSandbox ? "sandbox" : "production",
     });
   } catch (e) {
     console.error(e);
