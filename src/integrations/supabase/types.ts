@@ -3339,6 +3339,77 @@ export type Database = {
           },
         ]
       }
+      purchase_intents: {
+        Row: {
+          admin_email: string
+          admin_name: string
+          amount_brl: number
+          city: string | null
+          created_at: string
+          external_reference: string
+          id: string
+          inep_code: string | null
+          invite_token: string | null
+          mp_payment_id: string | null
+          mp_preference_id: string | null
+          paid_at: string | null
+          plan: Database["public"]["Enums"]["subscription_plan"]
+          school_id: string | null
+          school_name: string
+          state: string | null
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          admin_email: string
+          admin_name: string
+          amount_brl: number
+          city?: string | null
+          created_at?: string
+          external_reference?: string
+          id?: string
+          inep_code?: string | null
+          invite_token?: string | null
+          mp_payment_id?: string | null
+          mp_preference_id?: string | null
+          paid_at?: string | null
+          plan: Database["public"]["Enums"]["subscription_plan"]
+          school_id?: string | null
+          school_name: string
+          state?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          admin_email?: string
+          admin_name?: string
+          amount_brl?: number
+          city?: string | null
+          created_at?: string
+          external_reference?: string
+          id?: string
+          inep_code?: string | null
+          invite_token?: string | null
+          mp_payment_id?: string | null
+          mp_preference_id?: string | null
+          paid_at?: string | null
+          plan?: Database["public"]["Enums"]["subscription_plan"]
+          school_id?: string | null
+          school_name?: string
+          state?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "purchase_intents_school_id_fkey"
+            columns: ["school_id"]
+            isOneToOne: false
+            referencedRelation: "school_nodes"
+            referencedColumns: ["school_id"]
+          },
+        ]
+      }
       push_campaigns: {
         Row: {
           body: string
@@ -4503,6 +4574,7 @@ export type Database = {
       }
       subscriptions: {
         Row: {
+          activated_at: string | null
           asaas_customer_id: string | null
           asaas_subscription_id: string | null
           billing_cnpj: string | null
@@ -4515,6 +4587,9 @@ export type Database = {
           current_period_start: string
           id: string
           invoice_email: string | null
+          mp_payment_id: string | null
+          mp_preference_id: string | null
+          mp_status: string | null
           org_id: string | null
           plan: Database["public"]["Enums"]["subscription_plan"]
           school_id: string
@@ -4525,6 +4600,7 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          activated_at?: string | null
           asaas_customer_id?: string | null
           asaas_subscription_id?: string | null
           billing_cnpj?: string | null
@@ -4537,6 +4613,9 @@ export type Database = {
           current_period_start?: string
           id?: string
           invoice_email?: string | null
+          mp_payment_id?: string | null
+          mp_preference_id?: string | null
+          mp_status?: string | null
           org_id?: string | null
           plan?: Database["public"]["Enums"]["subscription_plan"]
           school_id: string
@@ -4547,6 +4626,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          activated_at?: string | null
           asaas_customer_id?: string | null
           asaas_subscription_id?: string | null
           billing_cnpj?: string | null
@@ -4559,6 +4639,9 @@ export type Database = {
           current_period_start?: string
           id?: string
           invoice_email?: string | null
+          mp_payment_id?: string | null
+          mp_preference_id?: string | null
+          mp_status?: string | null
           org_id?: string | null
           plan?: Database["public"]["Enums"]["subscription_plan"]
           school_id?: string
@@ -5445,6 +5528,14 @@ export type Database = {
       }
     }
     Functions: {
+      activate_subscription_from_mp: {
+        Args: {
+          p_external_reference: string
+          p_mp_payment_id: string
+          p_mp_status: string
+        }
+        Returns: Json
+      }
       award_badge_if_not_exists: {
         Args: { p_badge_id: string; p_user_id: string }
         Returns: undefined
@@ -5486,6 +5577,10 @@ export type Database = {
         Returns: Json
       }
       compute_student_risk_score: { Args: { p_user_id: string }; Returns: Json }
+      consume_invite_token: {
+        Args: { p_token: string; p_user_id: string }
+        Returns: Json
+      }
       create_school_with_admin: {
         Args: {
           p_admin_user_id?: string
@@ -5592,6 +5687,7 @@ export type Database = {
           std_dev: number
         }[]
       }
+      get_invite_for_intent: { Args: { p_reference: string }; Returns: Json }
       get_invite_school_name: { Args: { p_token: string }; Returns: string }
       get_network_dashboard_stats: {
         Args: never
