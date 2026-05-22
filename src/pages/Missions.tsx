@@ -446,15 +446,16 @@ export const Missions = () => {
     return set;
   }, [stats.checkInHistory]);
 
-  // Missões completas no dia de hoje (combo)
-  const todayCompletedMissions = useMemo(() => {
-    const todayKey = new Date().toISOString().slice(0, 10);
-    return MISSIONS_DB.filter((m) => {
-      const ts = (stats as any).missionCompletionDates?.[m.id];
-      if (!ts) return false;
-      return new Date(ts).toISOString().slice(0, 10) === todayKey;
-    });
-  }, [stats]);
+  // Missões completas no dia de hoje (combo) — via localStorage para zero custo
+  const todayKey = new Date().toISOString().slice(0, 10);
+  const [todayDoneIds, setTodayDoneIds] = useState<string[]>(() => {
+    try { return JSON.parse(localStorage.getItem(`missions:done:${todayKey}`) || '[]'); }
+    catch { return []; }
+  });
+  const todayCompletedMissions = useMemo(
+    () => MISSIONS_DB.filter((m) => todayDoneIds.includes(m.id)),
+    [todayDoneIds]
+  );
 
 
   const filterMissions = (missions: Mission[]) => {
