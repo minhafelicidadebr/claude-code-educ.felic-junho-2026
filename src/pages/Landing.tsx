@@ -2387,8 +2387,8 @@ const Landing = () => {
       <CycleSection />
       <DemoSection />
       <MethodologySection />
-      <Nr1OxfordSection />
       <BaseCientificaSection />
+      <Nr1OxfordSection />
       <LeaguesSection />
       <PermaSection />
       <RegistrationSection />
