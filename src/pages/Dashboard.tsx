@@ -597,8 +597,29 @@ export const Dashboard = () => {
       {/* Daily Insight */}
       <DailyInsightCard wellbeingState={wellbeingState} streak={stats.streak} />
 
-      {/* Aprendizagem · VIA Caráter e Virtudes */}
-      <VIACharacterStrengthsSection />
+      {/* ─── Categoria: APRENDIZAGEM ─── */}
+      <section aria-labelledby="cat-aprendizagem" className="space-y-4">
+        <div className="flex items-center justify-between px-1">
+          <div className="flex items-center gap-3">
+            <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-primary/10 ring-1 ring-primary/20">
+              <Sparkles className="h-4 w-4 text-primary" aria-hidden />
+            </span>
+            <div>
+              <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-primary/80">
+                Aprendizagem
+              </p>
+              <h2 id="cat-aprendizagem" className="text-lg font-bold text-foreground font-display">
+                Caráter e Virtudes · VIA Institute
+              </h2>
+            </div>
+          </div>
+          <span className="hidden sm:inline-flex text-[10px] font-bold text-muted-foreground bg-secondary border border-border px-2 py-1 rounded-full uppercase tracking-wider">
+            Peterson &amp; Seligman · 2004
+          </span>
+        </div>
+        <VIACharacterStrengthsSection />
+      </section>
+
 
       {/* Insights Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
