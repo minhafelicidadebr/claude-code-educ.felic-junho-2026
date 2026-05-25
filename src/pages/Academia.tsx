@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { LearningPathSummary } from '@/components/academy/LearningPathSummary';
 import { IAMentoraBanner } from '@/components/academy/IAMentoraBanner';
+import { VIACharacterStrengthsSection } from '@/components/dashboard/VIACharacterStrengthsSection';
 import { useGamification } from '@/contexts/GamificationContext';
 import { useAcademyProgress } from '@/hooks/useAcademyProgress';
 import { 
