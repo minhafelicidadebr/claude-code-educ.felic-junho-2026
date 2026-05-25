@@ -61,6 +61,19 @@ const CourseCatalog: React.FC = () => {
   const { getCourseProgress, isLoading } = useAcademyProgress();
   const [selectedPillar, setSelectedPillar] = useState<PillarType | 'ALL'>('ALL');
 
+  // Scroll to hash target (e.g. /educar#via)
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const hash = window.location.hash?.replace('#', '');
+    if (!hash) return;
+    const tryScroll = () => {
+      const el = document.getElementById(hash);
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    };
+    const t = setTimeout(tryScroll, 200);
+    return () => clearTimeout(t);
+  }, []);
+
   const filteredCourses = selectedPillar === 'ALL' 
     ? ALL_COURSES 
     : ALL_COURSES.filter(c => c.pillar === selectedPillar);
@@ -81,7 +94,9 @@ const CourseCatalog: React.FC = () => {
       <IAMentoraBanner />
 
       {/* VIA · Caráter e Virtudes (Peterson & Seligman) */}
-      <VIACharacterStrengthsSection />
+      <div id="via" className="scroll-mt-24">
+        <VIACharacterStrengthsSection />
+      </div>
 
 
       {/* Hero Banner */}

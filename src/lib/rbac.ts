@@ -36,9 +36,10 @@ export const SIDEBAR_SECTIONS: NavSection[] = [
     items: [
       { label: "Diagnósticos", to: "/diagnosticos", icon: "ClipboardList", roles: [Role.ESTUDANTE, Role.LIDER_ESTUDANTIL, Role.PROFESSOR_MENTOR, Role.GESTOR_ESCOLAR, Role.ADMIN_REDE, Role.FAMILIA, Role.FUNCIONARIO] },
       { label: "Academia da Felicidade", to: "/educar", icon: "GraduationCap", roles: [Role.ESTUDANTE, Role.LIDER_ESTUDANTIL, Role.PROFESSOR_MENTOR, Role.GESTOR_ESCOLAR, Role.ADMIN_REDE] },
+      { label: "Ferramentas PERMA_V", to: "/ferramentas", icon: "LayoutTemplate", roles: [Role.ESTUDANTE, Role.LIDER_ESTUDANTIL, Role.PROFESSOR_MENTOR, Role.GESTOR_ESCOLAR] },
+      { label: "VIA Caráter e Virtudes", to: "/educar#via", icon: "Sparkles", roles: [Role.ESTUDANTE, Role.LIDER_ESTUDANTIL, Role.PROFESSOR_MENTOR, Role.GESTOR_ESCOLAR, Role.ADMIN_REDE] },
       { label: "Bem-Estar TV", to: "/bemestartv", icon: "Tv", roles: [Role.ESTUDANTE, Role.LIDER_ESTUDANTIL, Role.PROFESSOR_MENTOR, Role.GESTOR_ESCOLAR, Role.ADMIN_REDE] },
       { label: "Catálogo de Práticas", to: "/praticas", icon: "Brain", roles: [Role.ESTUDANTE, Role.LIDER_ESTUDANTIL, Role.PROFESSOR_MENTOR, Role.GESTOR_ESCOLAR, Role.ADMIN_REDE] },
-      { label: "Ferramentas PERMA", to: "/ferramentas", icon: "LayoutTemplate", roles: [Role.ESTUDANTE, Role.LIDER_ESTUDANTIL, Role.PROFESSOR_MENTOR, Role.GESTOR_ESCOLAR] },
     ],
   },
   {

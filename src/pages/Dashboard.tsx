@@ -609,7 +609,7 @@ export const Dashboard = () => {
                 Aprendizagem
               </p>
               <h2 id="cat-aprendizagem" className="text-lg font-bold text-foreground font-display">
-                Caráter e Virtudes · VIA Institute
+                Caráter e Virtudes
               </h2>
             </div>
           </div>
