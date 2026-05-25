@@ -5523,6 +5523,42 @@ export type Database = {
       }
     }
     Views: {
+      guardian_consents_safe: {
+        Row: {
+          consented_at: string | null
+          created_at: string | null
+          guardian_cpf_hash: string | null
+          guardian_email: string | null
+          guardian_name: string | null
+          id: string | null
+          minor_user_id: string | null
+          relationship: string | null
+          token_expires_at: string | null
+        }
+        Insert: {
+          consented_at?: string | null
+          created_at?: string | null
+          guardian_cpf_hash?: string | null
+          guardian_email?: string | null
+          guardian_name?: string | null
+          id?: string | null
+          minor_user_id?: string | null
+          relationship?: string | null
+          token_expires_at?: string | null
+        }
+        Update: {
+          consented_at?: string | null
+          created_at?: string | null
+          guardian_cpf_hash?: string | null
+          guardian_email?: string | null
+          guardian_name?: string | null
+          id?: string | null
+          minor_user_id?: string | null
+          relationship?: string | null
+          token_expires_at?: string | null
+        }
+        Relationships: []
+      }
       turma_perma_aggregated: {
         Row: {
           avg_a: number | null
