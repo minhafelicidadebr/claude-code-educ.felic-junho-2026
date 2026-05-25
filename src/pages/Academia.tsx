@@ -81,7 +81,9 @@ const CourseCatalog: React.FC = () => {
       <IAMentoraBanner />
 
       {/* VIA · Caráter e Virtudes (Peterson & Seligman) */}
-      <VIACharacterStrengthsSection />
+      <div id="via" className="scroll-mt-24">
+        <VIACharacterStrengthsSection />
+      </div>
 
 
       {/* Hero Banner */}
