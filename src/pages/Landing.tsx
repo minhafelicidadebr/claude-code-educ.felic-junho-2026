@@ -2382,12 +2382,12 @@ const Landing = () => {
       <Navigation />
       <HeroSection />
       <SilentCrisisSection />
+      <BaseCientificaSection />
       <HowItWorksSection />
       <ProfilesSection />
       <CycleSection />
       <DemoSection />
       <MethodologySection />
-      <BaseCientificaSection />
       <Nr1OxfordSection />
       <LeaguesSection />
       <PermaSection />
