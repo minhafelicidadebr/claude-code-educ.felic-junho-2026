@@ -568,12 +568,15 @@ const Navigation = () => {
         <div className="flex items-center justify-between h-16 md:h-20">
           {/* Logo */}
           <motion.div 
-            className="flex items-center gap-2"
+            className="flex items-center gap-3"
             whileHover={{ scale: 1.05 }}
           >
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary to-accent flex items-center justify-center">
-              <Sparkles className="w-5 h-5 text-white" />
-            </div>
+            <img
+              src={institutoFlowerLogo}
+              alt="Instituto Felicidade para Todos"
+              className="h-12 w-12 md:h-14 md:w-14 object-contain"
+              loading="eager"
+            />
             <span className="font-display font-bold text-xl hidden sm:block">Rede do Bem-Estar</span>
           </motion.div>
 
