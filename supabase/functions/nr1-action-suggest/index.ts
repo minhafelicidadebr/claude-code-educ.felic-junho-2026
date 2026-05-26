@@ -75,6 +75,8 @@ Retorne EXATAMENTE este JSON (sem markdown, sem prosa):
   "summary": "string (resumo executivo em 2 frases)"
 }`;
 
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.1";
+
 Deno.serve(async (req: Request) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
 
@@ -85,6 +87,14 @@ Deno.serve(async (req: Request) => {
         status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       });
     }
+    const supabaseAuth = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_ANON_KEY")!, { global: { headers: { Authorization: auth } } });
+    const { data: { user } } = await supabaseAuth.auth.getUser();
+    if (!user) {
+      return new Response(JSON.stringify({ error: 'unauthorized' }), {
+        status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
+
 
     const body = (await req.json()) as RequestBody;
     if (!body?.schoolId || !Array.isArray(body.rows)) {
