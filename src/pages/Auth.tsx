@@ -22,7 +22,7 @@ import { supabase } from '@/integrations/supabase/client';
 import {
   signInSchema, signUpSchema, SignInFormData, SignUpFormData, getAuthErrorMessage
 } from '@/lib/validations/auth';
-import appFlowerIcon from '@/assets/logo-rede-bem-estar.png';
+import appFlowerIcon from '@/assets/instituto-logo.png';
 
 const PERMA_ICONS = [
   { icon: Heart, color: 'text-yellow-400', label: 'P', delay: 0 },
