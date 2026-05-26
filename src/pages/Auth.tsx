@@ -22,7 +22,7 @@ import { supabase } from '@/integrations/supabase/client';
 import {
   signInSchema, signUpSchema, SignInFormData, SignUpFormData, getAuthErrorMessage
 } from '@/lib/validations/auth';
-import appFlowerIcon from '@/assets/logo-rede-bem-estar.png';
+import appFlowerIcon from '@/assets/instituto-logo.png';
 
 const PERMA_ICONS = [
   { icon: Heart, color: 'text-yellow-400', label: 'P', delay: 0 },
@@ -221,12 +221,12 @@ export const Auth = () => {
         {/* Logo & Title */}
         <div className="text-center space-y-3">
           <motion.div
-            className="inline-flex items-center justify-center w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-gradient-neon shadow-neon p-3"
-            whileHover={{ scale: 1.05, rotate: 5 }}
+            className="inline-flex items-center justify-center w-20 h-20 sm:w-24 sm:h-24"
+            whileHover={{ scale: 1.05 }}
           >
             <img
               src={appFlowerIcon}
-              alt="Ícone Rede do Bem-Estar"
+              alt="Instituto Felicidade para Todos"
               className="h-full w-full object-contain"
               loading="eager"
             />
