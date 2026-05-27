@@ -498,6 +498,12 @@ const ReadinessChecklist = () => {
   );
 };
 
+// ── Campaigns Tab ──
+const NR1CampaignsTabContent = () => {
+  const { org } = useOrganization() as any;
+  return <CampaignManagerPanel orgId={org?.id ?? null} />;
+};
+
 // ── Main Page ──
 const NR1Compliance = () => {
   const [selectedMotor, setSelectedMotor] = useState<NR1Motor | null>(null);
