@@ -53,6 +53,7 @@ export const AdminAuditLog = lazy(() => import("@/pages/AdminAuditLog"));
 // CORPORATIVO (NR-1 + Bem-Estar no Trabalho)
 export const BemEstarTrabalho = lazy(() => import("@/pages/BemEstarTrabalho"));
 export const NR1Compliance = lazy(() => import("@/pages/NR1Compliance"));
+export const SurveyPublicPage = lazy(() => import("@/pages/SurveyPublicPage"));
 
 // SAAS
 export const AdminBilling = lazy(() => import("@/pages/AdminBilling"));
