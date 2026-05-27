@@ -2754,6 +2754,115 @@ export type Database = {
         }
         Relationships: []
       }
+      nr1_campaigns: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          ends_at: string | null
+          id: string
+          instrument_id: string
+          org_id: string
+          sectors: string[]
+          starts_at: string
+          status: string
+          target_adherence_pct: number
+          title: string
+          token: string
+          total_headcount: number | null
+          updated_at: string
+          version: string
+          vertical: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          ends_at?: string | null
+          id?: string
+          instrument_id?: string
+          org_id: string
+          sectors?: string[]
+          starts_at?: string
+          status?: string
+          target_adherence_pct?: number
+          title: string
+          token?: string
+          total_headcount?: number | null
+          updated_at?: string
+          version?: string
+          vertical?: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          ends_at?: string | null
+          id?: string
+          instrument_id?: string
+          org_id?: string
+          sectors?: string[]
+          starts_at?: string
+          status?: string
+          target_adherence_pct?: number
+          title?: string
+          token?: string
+          total_headcount?: number | null
+          updated_at?: string
+          version?: string
+          vertical?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "nr1_campaigns_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      nr1_responses: {
+        Row: {
+          answers: Json
+          campaign_id: string
+          completed: boolean
+          device_type: string | null
+          duration_sec: number | null
+          id: string
+          sector: string | null
+          session_hash: string | null
+          submitted_at: string
+        }
+        Insert: {
+          answers?: Json
+          campaign_id: string
+          completed?: boolean
+          device_type?: string | null
+          duration_sec?: number | null
+          id?: string
+          sector?: string | null
+          session_hash?: string | null
+          submitted_at?: string
+        }
+        Update: {
+          answers?: Json
+          campaign_id?: string
+          completed?: boolean
+          device_type?: string | null
+          duration_sec?: number | null
+          id?: string
+          sector?: string | null
+          session_hash?: string | null
+          submitted_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "nr1_responses_campaign_id_fkey"
+            columns: ["campaign_id"]
+            isOneToOne: false
+            referencedRelation: "nr1_campaigns"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       ods_projects: {
         Row: {
           actions: Json | null
@@ -5771,6 +5880,11 @@ export type Database = {
           total_users: number
         }[]
       }
+      get_nr1_campaign_by_token: { Args: { p_token: string }; Returns: Json }
+      get_nr1_campaign_results: {
+        Args: { p_campaign_id: string }
+        Returns: Json
+      }
       get_org_dashboard: { Args: { p_org_id: string }; Returns: Json }
       get_school_dashboard_stats: {
         Args: { p_school_id: string }
@@ -5930,6 +6044,17 @@ export type Database = {
           p_quality: number
           p_response_time_ms?: number
           p_user_id: string
+        }
+        Returns: Json
+      }
+      submit_nr1_response: {
+        Args: {
+          p_answers: Json
+          p_device_type?: string
+          p_duration_sec?: number
+          p_sector: string
+          p_session_hash: string
+          p_token: string
         }
         Returns: Json
       }
