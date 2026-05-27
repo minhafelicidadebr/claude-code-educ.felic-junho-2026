@@ -16,7 +16,7 @@ import {
   AdminBilling, OrgDashboard, SetupEscola, AcceptInvite,
   AdminAnalytics, AdminAIObservatory, AdminAuditLog,
   AdminFairness, AdminApiKeys, MeusDados, MinhasCredenciais,
-  Contratar, ContratarSucesso, GestorConvites,
+  Contratar, ContratarSucesso, GestorConvites, SurveyPublicPage,
 } from "@/lib/lazy-pages";
 
 // Helper to reduce boilerplate
@@ -43,6 +43,7 @@ const AppRoutes = () => (
     <Route path="/convite/:token" element={<LazyRoute><AcceptInvite /></LazyRoute>} />
     <Route path="/contratar" element={<LazyRoute><Contratar /></LazyRoute>} />
     <Route path="/contratar/sucesso" element={<LazyRoute><ContratarSucesso /></LazyRoute>} />
+    <Route path="/survey/:token" element={<LazyRoute><SurveyPublicPage /></LazyRoute>} />
 
     {/* ── Principal ── */}
     <Route path="/dashboard" element={<P><Dashboard /></P>} />

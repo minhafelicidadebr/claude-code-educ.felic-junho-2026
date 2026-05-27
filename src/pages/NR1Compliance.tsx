@@ -30,6 +30,8 @@ import { NR1DigitalTwin } from '@/components/nr1/NR1DigitalTwin';
 import { useCopsoqAggregated } from '@/hooks/useCopsoqAggregated';
 import { useNR1ActionPlans } from '@/hooks/useNR1ActionPlans';
 import { useSupabaseAuth } from '@/hooks/useAuth';
+import { useOrganization } from '@/hooks/useOrganization';
+import { CampaignManagerPanel } from '@/components/nr1/CampaignManagerPanel';
 
 const Icon = ({ name, className }: { name: string; className?: string }) => {
   const C = (LucideIcons as any)[name];
@@ -496,6 +498,12 @@ const ReadinessChecklist = () => {
   );
 };
 
+// ── Campaigns Tab ──
+const NR1CampaignsTabContent = () => {
+  const { org } = useOrganization() as any;
+  return <CampaignManagerPanel orgId={org?.id ?? null} />;
+};
+
 // ── Main Page ──
 const NR1Compliance = () => {
   const [selectedMotor, setSelectedMotor] = useState<NR1Motor | null>(null);
@@ -557,6 +565,10 @@ const NR1Compliance = () => {
               <LucideIcons.ClipboardList className="h-3.5 w-3.5 mr-1.5" />
               Plano de Ação
             </TabsTrigger>
+            <TabsTrigger value="campaigns" className="text-xs">
+              <LucideIcons.Link2 className="h-3.5 w-3.5 mr-1.5" />
+              Campanhas
+            </TabsTrigger>
             <TabsTrigger value="overview" className="text-xs">
               <LucideIcons.Shield className="h-3.5 w-3.5 mr-1.5" />
               5 Motores
@@ -599,6 +611,10 @@ const NR1Compliance = () => {
 
           <TabsContent value="action-plan" className="mt-4">
             <NR1ActionPlanBoard schoolId={schoolId} highlightedActionId={highlightedActionId} />
+          </TabsContent>
+
+          <TabsContent value="campaigns" className="mt-4">
+            <NR1CampaignsTabContent />
           </TabsContent>
 
           <TabsContent value="overview" className="mt-4 space-y-3">
