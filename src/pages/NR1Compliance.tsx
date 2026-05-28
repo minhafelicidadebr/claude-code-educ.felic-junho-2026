@@ -32,6 +32,7 @@ import { useNR1ActionPlans } from '@/hooks/useNR1ActionPlans';
 import { useSupabaseAuth } from '@/hooks/useAuth';
 import { useOrganization } from '@/hooks/useOrganization';
 import { CampaignManagerPanel } from '@/components/nr1/CampaignManagerPanel';
+import { CampaignResultsDashboard } from '@/components/nr1/CampaignResultsDashboard';
 
 const Icon = ({ name, className }: { name: string; className?: string }) => {
   const C = (LucideIcons as any)[name];
@@ -501,7 +502,12 @@ const ReadinessChecklist = () => {
 // ── Campaigns Tab ──
 const NR1CampaignsTabContent = () => {
   const { org } = useOrganization() as any;
-  return <CampaignManagerPanel orgId={org?.id ?? null} />;
+  return (
+    <div className="space-y-4">
+      <CampaignManagerPanel orgId={org?.id ?? null} />
+      <CampaignResultsDashboard orgId={org?.id ?? null} orgName={org?.name} />
+    </div>
+  );
 };
 
 // ── Main Page ──
