@@ -32,6 +32,7 @@ import { useNR1ActionPlans } from '@/hooks/useNR1ActionPlans';
 import { useSupabaseAuth } from '@/hooks/useAuth';
 import { useOrganization } from '@/hooks/useOrganization';
 import { CampaignManagerPanel } from '@/components/nr1/CampaignManagerPanel';
+import { CampaignResultsDashboard } from '@/components/nr1/CampaignResultsDashboard';
 
 const Icon = ({ name, className }: { name: string; className?: string }) => {
   const C = (LucideIcons as any)[name];
