@@ -501,7 +501,12 @@ const ReadinessChecklist = () => {
 // ── Campaigns Tab ──
 const NR1CampaignsTabContent = () => {
   const { org } = useOrganization() as any;
-  return <CampaignManagerPanel orgId={org?.id ?? null} />;
+  return (
+    <div className="space-y-4">
+      <CampaignManagerPanel orgId={org?.id ?? null} />
+      <CampaignResultsDashboard orgId={org?.id ?? null} orgName={org?.name} />
+    </div>
+  );
 };
 
 // ── Main Page ──
