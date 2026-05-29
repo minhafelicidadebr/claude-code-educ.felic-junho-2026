@@ -66,6 +66,7 @@ export const Auth = lazy(() => import("@/pages/Auth"));
 export const Onboarding = lazy(() => import("@/pages/Onboarding"));
 export const Profile = lazy(() => import("@/pages/Profile"));
 export const Landing = lazy(() => import("@/pages/Landing"));
+export const EntryLanding = lazy(() => import("@/pages/EntryLanding"));
 export const NotFound = lazy(() => import("@/pages/NotFound"));
 
 // PRIVACIDADE (P08 - LGPD)
