@@ -3,6 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { LearningPathSummary } from '@/components/academy/LearningPathSummary';
 import { IAMentoraBanner } from '@/components/academy/IAMentoraBanner';
 import { VIACharacterStrengthsSection } from '@/components/dashboard/VIACharacterStrengthsSection';
+import { VIALearningLab } from '@/components/dashboard/VIALearningLab';
 import { useGamification } from '@/contexts/GamificationContext';
 import { useAcademyProgress } from '@/hooks/useAcademyProgress';
 import { 
@@ -96,6 +97,7 @@ const CourseCatalog: React.FC = () => {
       {/* VIA · Caráter e Virtudes (Peterson & Seligman) */}
       <div id="via" className="scroll-mt-24">
         <VIACharacterStrengthsSection />
+        <VIALearningLab />
       </div>
 
 
