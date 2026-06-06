@@ -16,6 +16,7 @@ import { AnimatedCounter } from '@/components/dashboard/AnimatedCounter';
 import { IFTScoreCard } from '@/components/dashboard/IFTScoreCard';
 import { SeasonChapterHero } from '@/components/season/SeasonChapterHero';
 import { VIACharacterStrengthsSection } from '@/components/dashboard/VIACharacterStrengthsSection';
+import { VIALearningLab } from '@/components/dashboard/VIALearningLab';
 import {
   Flame, Trophy, BookOpen, Heart, TrendingUp,
   PlayCircle, CheckCircle2, ClipboardList, ChevronRight,
