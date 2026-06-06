@@ -619,6 +619,7 @@ export const Dashboard = () => {
           </span>
         </div>
         <VIACharacterStrengthsSection />
+        <VIALearningLab />
       </section>
 
 
