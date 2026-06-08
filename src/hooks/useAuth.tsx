@@ -98,6 +98,9 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
           hasCompletedOnboarding: profileData.has_completed_onboarding,
           bio: profileData.bio
         });
+      } else {
+        // No profile row yet — clear user to avoid stale state
+        setUser(null);
       }
 
       if (statsData) {
@@ -109,36 +112,45 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   };
 
   useEffect(() => {
+    let mounted = true;
+
     // Set up auth state listener FIRST
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
       (event, currentSession) => {
         setSession(currentSession);
-        
+
         if (currentSession?.user) {
+          // Keep isLoading=true until user/profile is hydrated to avoid
+          // race conditions where ProtectedRoute redirects to /auth while
+          // session exists but user is still null (causes flickering loop).
+          setIsLoading(true);
           // Defer Supabase calls with setTimeout to prevent deadlock
-          setTimeout(() => {
-            fetchUserData(currentSession.user.id);
+          setTimeout(async () => {
+            await fetchUserData(currentSession.user.id);
+            if (mounted) setIsLoading(false);
           }, 0);
         } else {
           setUser(null);
           setProfile(null);
           setStats(null);
+          setIsLoading(false);
         }
-        
-        setIsLoading(false);
       }
     );
 
     // THEN check for existing session
-    supabase.auth.getSession().then(({ data: { session: existingSession } }) => {
+    supabase.auth.getSession().then(async ({ data: { session: existingSession } }) => {
       setSession(existingSession);
       if (existingSession?.user) {
-        fetchUserData(existingSession.user.id);
+        await fetchUserData(existingSession.user.id);
       }
-      setIsLoading(false);
+      if (mounted) setIsLoading(false);
     });
 
-    return () => subscription.unsubscribe();
+    return () => {
+      mounted = false;
+      subscription.unsubscribe();
+    };
   }, []);
 
   const signUp = async (email: string, password: string, name?: string, metadata?: Record<string, any>) => {
