@@ -520,7 +520,7 @@ export const JournalExp: React.FC<ExpProps> = ({ onComplete, onPractice }) => {
   const [running, setRunning] = useState(false);
   const [left, setLeft] = useState(60);
   const [txt, setTxt] = useState('');
-  const ref = useRef<NodeJS.Timeout | null>(null);
+  const ref = useRef<ReturnType<typeof setInterval> | null>(null);
 
   useEffect(() => {
     if (!running) return;
