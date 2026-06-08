@@ -1,557 +1,429 @@
 /**
- * VIALearningLab
- * ──────────────
- * 9 funcionalidades premium de aprendizagem aplicada ao VIA Character Strengths.
+ * VIALearningLab — versão premium 2.0
+ * ────────────────────────────────────────────────
+ * Comitê interdisciplinar (Tree of Thoughts):
+ *   • Aprendizagem: Ebbinghaus, Karpicke, Bjork, Roediger, Dunlosky, Ericsson
+ *   • Psicologia Positiva: Peterson & Seligman, Niemiec, Lyubomirsky
+ *   • Neurociência da Felicidade: Davidson, Fredrickson, Zak
+ *   • Educação Positiva: Seligman 2009, IPEN
+ *   • UX/IX/Gamificação: Hamari, Csikszentmihalyi (flow), Norman
  *
- * Comitê interdisciplinar (ToT):
- *  • Ciência do Aprendizado (Ebbinghaus, Karpicke, Bjork, Roediger, Dunlosky)
- *  • Psicologia Positiva (Peterson & Seligman, Niemiec, Lyubomirsky)
- *  • Neurociência da Felicidade (Davidson, Fredrickson, Lieberman)
- *  • Economia Comportamental (Kahneman, Thaler, Duckworth)
- *  • Educação Positiva (Seligman 2009, IPEN)
- *  • Filosofia da Felicidade (Aristóteles · eudaimonia)
- *  • UX/IX/Gamificação (Hamari, Csikszentmihalyi flow)
- *
- * Cada card abre um Dialog com:
- *  – Narrativa científica (porquê funciona)
- *  – Dinâmica passo-a-passo (como aplicar)
- *  – CTA "Conversar com AlegrIA" que envia prompt contextual
+ * Hero (aurora + meteoros + KPIs animados) → Filtros por ciência →
+ * Bento (1 hero + 8 cards) com border-beam no hover →
+ * Dialog com abas Praticar/Ciência (mini-experiência real por módulo) →
+ * AlegrIA flutuante contextual → Persistência de progresso.
  */
-import React, { useState } from 'react';
-import { motion } from 'framer-motion';
+import React, { useEffect, useMemo, useState } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
 import {
-  Repeat, Brain, Layers, Lightbulb, BookMarked, Network,
-  Compass, Target, Telescope, Sparkles, ArrowRight, MessageCircle, X,
-  Send, Loader2,
+  Sparkles, MessageCircle, X, Brain, Target, ArrowRight,
+  CheckCircle2, Trophy, BookOpen, Play, Beaker, Filter, RotateCcw,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
   Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription,
 } from '@/components/ui/dialog';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { cn } from '@/lib/utils';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
 
-// ─── Tipo de uma funcionalidade ───
-type LearningFeature = {
-  id: string;
-  icon: React.ComponentType<{ className?: string }>;
-  badge: string;          // "Tier" ou método
-  title: string;
-  pitch: string;          // 1 frase de impacto
-  science: string;        // base científica
-  steps: string[];        // dinâmica passo-a-passo
-  duration: string;       // tempo estimado
-  xp: number;
-  iaPrompt: string;       // prompt enviado à AlegrIA ao clicar CTA
-  accent: string;         // classe tailwind p/ accent visual
-};
+import { FEATURES, CATEGORY_META, type LearningFeature, type LearningCategory } from './via-lab/features';
+import { useViaLabProgress } from './via-lab/useViaLabProgress';
+import {
+  AmbientGlow, AuroraText, BorderBeam, Counter, Meteors, ensureViaLabKeyframes,
+} from './via-lab/effects';
+import { EXPERIENCE_MAP } from './via-lab/experiences';
+import { LabAIPanel } from './via-lab/LabAIPanel';
 
-// ─── As 9 funcionalidades ───
-const FEATURES: LearningFeature[] = [
-  {
-    id: 'signature-strengths',
-    icon: Compass,
-    badge: 'Diagnóstico vivo',
-    title: 'Bússola das Forças Assinatura',
-    pitch: 'Identifique suas 5 forças principais e veja onde elas brilham na sua semana.',
-    science:
-      'Niemiec (2018) mostra que usar 1 força assinatura de modo novo a cada dia por 1 semana aumenta felicidade em até 6 meses (Seligman et al., 2005). É o protocolo mais validado da Psicologia Positiva.',
-    steps: [
-      'Selecione suas 5 forças mais "essenciais" no inventário VIA.',
-      'Escolha 1 força por dia desta semana.',
-      'Use-a de um jeito INÉDITO em sala, casa ou comunidade.',
-      'Registre no Loop Semanal o que mudou no seu humor.',
-    ],
-    duration: '5 min/dia · 7 dias',
-    xp: 70,
-    iaPrompt:
-      'AlegrIA, me ajude a ativar minhas 5 forças assinatura. Quais usos novos e criativos posso experimentar esta semana na escola e em casa?',
-    accent: 'from-indigo-500/15 to-purple-500/10 border-indigo-500/30',
-  },
-  {
-    id: 'spaced-repetition',
-    icon: Repeat,
-    badge: 'Memória durável',
-    title: 'Repetição Espaçada das 24 Forças',
-    pitch: 'Flashcards SM-2 que fixam definições e exemplos sem decorar.',
-    science:
-      'Ebbinghaus (1885) e Cepeda et al. (2008): revisar em intervalos crescentes (1d → 3d → 7d → 14d) gera retenção 200% maior que estudo massivo. Combinamos com o algoritmo SM-2 (SuperMemo).',
-    steps: [
-      'Receba 5 flashcards/dia (força + definição + exemplo).',
-      'Avalie o quanto lembrou (1 a 5).',
-      'O sistema reagenda os cards conforme sua memória.',
-      'Em 21 dias, você domina as 24 forças.',
-    ],
-    duration: '3-5 min/dia',
-    xp: 45,
-    iaPrompt:
-      'AlegrIA, me explique o que é a "Repetição Espaçada" e como ela vai me ajudar a memorizar as 24 forças VIA sem decorar. Me mostre um exemplo de flashcard.',
-    accent: 'from-emerald-500/15 to-teal-500/10 border-emerald-500/30',
-  },
-  {
-    id: 'retrieval-quiz',
-    icon: Brain,
-    badge: 'Testing effect',
-    title: 'Quiz Adaptativo Recuperatório',
-    pitch: 'Recuperar o conhecimento é mais poderoso do que reler.',
-    science:
-      'Karpicke & Roediger (2008): testes ativos produzem retenção 50% superior à releitura. O quiz adapta dificuldade ao seu desempenho (Vygotsky · ZDP).',
-    steps: [
-      'Responda 10 perguntas sobre as 6 virtudes.',
-      'Cada erro vira oportunidade de "explicação AlegrIA".',
-      'A próxima rodada foca nos pontos fracos.',
-      'Receba um mapa de domínio ao final.',
-    ],
-    duration: '8 min',
-    xp: 60,
-    iaPrompt:
-      'AlegrIA, me explique o "efeito do teste" (testing effect) e gere 3 perguntas-exemplo sobre as virtudes Coragem e Sabedoria para eu praticar.',
-    accent: 'from-amber-500/15 to-orange-500/10 border-amber-500/30',
-  },
-  {
-    id: 'interleaving',
-    icon: Layers,
-    badge: 'Aprendizado entrelaçado',
-    title: 'Cenários Intercalados',
-    pitch: 'Decida qual força usar em situações reais misturadas.',
-    science:
-      'Rohrer & Taylor (2007): intercalar conceitos durante a prática melhora transferência em 43%. Você desenvolve "desejável dificuldade" (Bjork).',
-    steps: [
-      'Receba 6 cenários escolares variados.',
-      'Escolha qual força VIA melhor responde a cada um.',
-      'Justifique sua escolha em 1 frase.',
-      'Compare com a sugestão da AlegrIA + literatura.',
-    ],
-    duration: '10 min',
-    xp: 80,
-    iaPrompt:
-      'AlegrIA, gere 1 cenário de conflito em sala de aula e me ajude a decidir entre usar Bravura, Inteligência Social ou Imparcialidade — explicando o porquê.',
-    accent: 'from-rose-500/15 to-pink-500/10 border-rose-500/30',
-  },
-  {
-    id: 'worked-examples',
-    icon: Lightbulb,
-    badge: 'Andaime cognitivo',
-    title: 'Exemplos Guiados → Autonomia',
-    pitch: 'Aprenda assistindo, depois execute sozinho (efeito fading).',
-    science:
-      'Sweller (1988 · Cognitive Load Theory) e Renkl (2002): observar exemplos completos antes de praticar reduz sobrecarga e acelera maestria. O suporte vai sumindo aos poucos.',
-    steps: [
-      'Veja a AlegrIA aplicar a força "Gratidão" passo a passo.',
-      'Refaça o exercício com 70% de pistas.',
-      'Repita com 30% de pistas.',
-      'Faça sozinho e receba feedback.',
-    ],
-    duration: '12 min',
-    xp: 75,
-    iaPrompt:
-      'AlegrIA, me mostre um exemplo completo de como praticar a força "Gratidão" durante 1 dia escolar, com narração passo a passo. Depois me proponha uma versão para eu fazer.',
-    accent: 'from-yellow-500/15 to-amber-500/10 border-yellow-500/30',
-  },
-  {
-    id: 'elaborative-story',
-    icon: BookMarked,
-    badge: 'Codificação elaborativa',
-    title: 'Conte sua História de Força',
-    pitch: 'Transforme 1 força VIA em narrativa pessoal memorável.',
-    science:
-      'Craik & Lockhart (1972): quanto mais profundo o processamento (significado, conexões), maior a retenção. Storytelling ativa córtex pré-frontal + amígdala (Zak, 2014).',
-    steps: [
-      'Escolha 1 força que mais ressoou com você.',
-      'Lembre de 1 momento real em que ela apareceu.',
-      'Escreva em 3 atos: cenário, ação, impacto.',
-      'A AlegrIA refina e gera 1 imagem-símbolo da sua história.',
-    ],
-    duration: '15 min',
-    xp: 90,
-    iaPrompt:
-      'AlegrIA, quero contar a história de uma vez em que usei a força "Bravura". Me ajude a estruturar em 3 atos (cenário, ação, impacto) e a refletir sobre o que aprendi.',
-    accent: 'from-violet-500/15 to-fuchsia-500/10 border-violet-500/30',
-  },
-  {
-    id: 'dual-coding',
-    icon: Network,
-    badge: 'Codificação dupla',
-    title: 'Mapa Mental Visual',
-    pitch: 'Conecte as 24 forças à sua vida com um mind map interativo.',
-    science:
-      'Paivio (1971): combinar texto + imagem ativa dois sistemas de memória, dobrando a retenção. Mind mapping (Buzan) acelera transferência criativa.',
-    steps: [
-      'Desenhe um nó central: "Eu".',
-      'Conecte 5 forças assinatura como ramos principais.',
-      'Adicione 2 contextos onde cada força aparece.',
-      'Exporte como PDF/PNG e compartilhe com sua turma.',
-    ],
-    duration: '10 min',
-    xp: 65,
-    iaPrompt:
-      'AlegrIA, me explique "Codificação Dupla" (Paivio) e me guie a criar um mapa mental conectando minhas forças VIA aos meus papéis (estudante, amigo, família).',
-    accent: 'from-cyan-500/15 to-sky-500/10 border-cyan-500/30',
-  },
-  {
-    id: 'metacognition',
-    icon: Telescope,
-    badge: 'Metacognição',
-    title: 'Diário de Metaforças',
-    pitch: 'Refletir sobre como você pensa amplifica o aprendizado em 30%.',
-    science:
-      'Flavell (1979) e Zimmerman (2002): a metacognição (pensar sobre o próprio pensar) é o preditor #1 de desempenho de longo prazo. Combinamos com "What-Worked-Well" (Seligman).',
-    steps: [
-      'Ao fim do dia, abra o diário (60 segundos).',
-      'Responda: Qual força usei hoje? Onde brilhou?',
-      'Avalie de 1 a 5 o quanto foi natural.',
-      'Defina 1 micro-experimento para amanhã.',
-    ],
-    duration: '2 min/dia',
-    xp: 40,
-    iaPrompt:
-      'AlegrIA, me explique o que é metacognição e por que vale a pena escrever um diário curto sobre minhas forças. Me dê 3 perguntas-guia para começar hoje.',
-    accent: 'from-blue-500/15 to-indigo-500/10 border-blue-500/30',
-  },
-  {
-    id: 'deliberate-practice',
-    icon: Target,
-    badge: 'Prática deliberada',
-    title: 'Desafio 21 Dias · Forja de Força',
-    pitch: 'Plano deliberado para transformar 1 força latente em assinatura.',
-    science:
-      'Ericsson (1993) e Duckworth (2016): maestria exige prática deliberada — focada, fora da zona de conforto, com feedback. 21 dias é o limiar de plasticidade comportamental (Lally et al., 2010).',
-    steps: [
-      'Escolha 1 força em que quer crescer (não a mais forte).',
-      'Receba 1 microdesafio personalizado por dia.',
-      'Faça check-in noturno (1 toque + 1 emoji).',
-      'No dia 21, AlegrIA gera seu relatório de evolução.',
-    ],
-    duration: '5 min/dia · 21 dias',
-    xp: 210,
-    iaPrompt:
-      'AlegrIA, quero forjar a força "Perseverança" em 21 dias. Monte um plano de prática deliberada com 1 microdesafio por dia, progressivo, com check-ins curtos.',
-    accent: 'from-red-500/15 to-orange-500/10 border-red-500/30',
-  },
+const CATEGORIES: (LearningCategory | 'all')[] = [
+  'all', 'memoria', 'recuperacao', 'transferencia', 'metacognicao', 'habito', 'criatividade',
 ];
 
-// ─── Mini chatbot inline (reutiliza wwp-alegria-chat) ───
-type ChatMsg = { role: 'user' | 'assistant'; content: string };
+// ═══════════════════════════════════════════════════════════════════
+// Hero card (full-width, animado)
+// ═══════════════════════════════════════════════════════════════════
+const Hero: React.FC<{ stats: { completed: number; total: number; percent: number; percentTouched: number } }> = ({ stats }) => (
+  <div className="relative overflow-hidden rounded-3xl border border-primary/20 bg-gradient-to-br from-card via-card to-primary/5 p-6 md:p-8 mb-6">
+    <AmbientGlow />
+    <Meteors number={10} />
 
-const LabAIPanel: React.FC<{
-  open: boolean;
-  onClose: () => void;
-  feature: LearningFeature | null;
-}> = ({ open, onClose, feature }) => {
-  const [messages, setMessages] = useState<ChatMsg[]>([]);
-  const [input, setInput] = useState('');
-  const [streaming, setStreaming] = useState(false);
-  const scrollRef = React.useRef<HTMLDivElement>(null);
-
-  React.useEffect(() => {
-    if (open && feature) {
-      setMessages([
-        {
-          role: 'assistant',
-          content: `Pronta para o módulo **${feature.title}** 🌱 Posso te guiar pela dinâmica, explicar a ciência por trás ou começar um exercício prático agora. Quer começar?`,
-        },
-      ]);
-    }
-  }, [open, feature]);
-
-  React.useEffect(() => {
-    scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: 'smooth' });
-  }, [messages, streaming]);
-
-  const send = async (text: string) => {
-    const t = text.trim();
-    if (!t || streaming || !feature) return;
-    const userMsg: ChatMsg = { role: 'user', content: t };
-    setMessages((p) => [...p, userMsg]);
-    setInput('');
-    setStreaming(true);
-    let buf = '';
-    const upsert = (chunk: string) => {
-      buf += chunk;
-      setMessages((p) => {
-        const last = p[p.length - 1];
-        if (last?.role === 'assistant' && p.length > 1 && p[p.length - 2]?.role === 'user') {
-          return p.map((m, i) => (i === p.length - 1 ? { ...m, content: buf } : m));
-        }
-        return [...p, { role: 'assistant', content: buf }];
-      });
-    };
-    try {
-      const url = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/wwp-alegria-chat`;
-      const resp = await fetch(url, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
-        },
-        body: JSON.stringify({
-          messages: [...messages, userMsg].map((m) => ({ role: m.role, content: m.content })),
-          driverSlug: 'via-character-strengths',
-          driverNamePt: `VIA · ${feature.title}`,
-          whyItMatters: `Módulo "${feature.title}" baseado em ciência do aprendizado: ${feature.science} Use linguagem acolhedora PT-BR, foco escolar, jovens 12-18.`,
-          evidences: [
-            { title: 'Character Strengths and Virtues', author: 'Peterson & Seligman', year: 2004 },
-            { title: 'The Testing Effect', author: 'Karpicke & Roediger', year: 2008 },
-            { title: 'Make It Stick', author: 'Brown, Roediger & McDaniel', year: 2014 },
-          ],
-        }),
-      });
-      if (!resp.ok || !resp.body) {
-        upsert('\n\nDesculpe, falha temporária 🌱 Tente novamente em alguns segundos.');
-        return;
-      }
-      const reader = resp.body.getReader();
-      const decoder = new TextDecoder();
-      let bufLine = '';
-      let done = false;
-      while (!done) {
-        const { value, done: d } = await reader.read();
-        if (d) break;
-        bufLine += decoder.decode(value, { stream: true });
-        let nl: number;
-        while ((nl = bufLine.indexOf('\n')) !== -1) {
-          let line = bufLine.slice(0, nl);
-          bufLine = bufLine.slice(nl + 1);
-          if (line.endsWith('\r')) line = line.slice(0, -1);
-          if (!line.startsWith('data: ')) continue;
-          const json = line.slice(6).trim();
-          if (json === '[DONE]') { done = true; break; }
-          try {
-            const parsed = JSON.parse(json);
-            const delta = parsed.choices?.[0]?.delta?.content;
-            if (delta) upsert(delta);
-          } catch {
-            bufLine = line + '\n' + bufLine;
-            break;
-          }
-        }
-      }
-    } catch (e) {
-      console.error(e);
-      upsert('\n\nFalha de rede. Tente novamente 🌱');
-    } finally {
-      setStreaming(false);
-    }
-  };
-
-  if (!open || !feature) return null;
-  const Icon = feature.icon;
-
-  return (
-    <motion.div
-      initial={{ opacity: 0, y: 20, scale: 0.95 }}
-      animate={{ opacity: 1, y: 0, scale: 1 }}
-      exit={{ opacity: 0, y: 20, scale: 0.95 }}
-      className="fixed bottom-5 right-5 z-[60] w-[min(400px,92vw)] h-[min(580px,82vh)] flex flex-col rounded-3xl bg-card/95 backdrop-blur-2xl border border-border/60 shadow-2xl shadow-primary/20 overflow-hidden"
-      role="dialog"
-      aria-label={`AlegrIA · ${feature.title}`}
-    >
-      <div className="p-3 border-b border-border/50 bg-gradient-to-br from-primary/15 to-accent/10 flex items-center gap-2">
-        <div className="h-9 w-9 rounded-xl bg-gradient-to-br from-primary to-accent flex items-center justify-center text-primary-foreground">
-          <Icon className="h-4 w-4" />
+    <div className="relative z-10 flex flex-col md:flex-row md:items-end md:justify-between gap-6">
+      <div className="max-w-2xl">
+        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 border border-primary/30 backdrop-blur text-[10px] font-bold uppercase tracking-[0.18em] text-primary mb-3">
+          <Beaker className="h-3 w-3" />
+          Laboratório · Ciência do Aprendizado aplicada ao VIA
         </div>
-        <div className="flex-1 min-w-0">
-          <p className="font-bold text-sm truncate">AlegrIA · {feature.title}</p>
-          <p className="text-[10px] text-muted-foreground truncate">{feature.badge}</p>
-        </div>
-        <button onClick={onClose} aria-label="Fechar" className="h-8 w-8 rounded-full hover:bg-secondary flex items-center justify-center">
-          <X className="h-4 w-4" />
-        </button>
+        <h2 className="text-3xl md:text-4xl font-bold text-foreground font-display leading-tight">
+          9 módulos premium para{' '}
+          <AuroraText>florescer com método</AuroraText>
+        </h2>
+        <p className="text-sm md:text-base text-muted-foreground mt-3 leading-relaxed">
+          Combinamos <strong className="text-foreground">Psicologia Positiva</strong> (Peterson &amp; Seligman) com
+          técnicas validadas — Ebbinghaus, Karpicke, Bjork, Ericsson, Paivio. Cada módulo é uma
+          mini-experiência interativa com a <strong className="text-primary">AlegrIA</strong> ao seu lado.
+        </p>
       </div>
 
-      <div ref={scrollRef} className="flex-1 overflow-y-auto p-3 space-y-3 text-sm">
-        {messages.map((m, i) => (
-          <div key={i} className={cn('flex', m.role === 'user' ? 'justify-end' : 'justify-start')}>
-            <div
-              className={cn(
-                'max-w-[88%] rounded-2xl px-3 py-2 whitespace-pre-wrap leading-relaxed',
-                m.role === 'user'
-                  ? 'bg-primary text-primary-foreground rounded-br-sm'
-                  : 'bg-secondary/70 text-foreground border border-border/40 rounded-bl-sm'
-              )}
-              dangerouslySetInnerHTML={{
-                __html: m.content
-                  .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-                  .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>'),
-              }}
+      {/* Progress ring */}
+      <div className="flex items-center gap-5">
+        <div className="relative h-24 w-24">
+          <svg viewBox="0 0 100 100" className="w-full h-full -rotate-90">
+            <circle cx="50" cy="50" r="42" fill="none" stroke="hsl(var(--muted))" strokeWidth="7" />
+            <motion.circle
+              cx="50" cy="50" r="42" fill="none"
+              stroke="url(#labGrad)" strokeWidth="7" strokeLinecap="round"
+              initial={{ strokeDasharray: '0 264' }}
+              animate={{ strokeDasharray: `${stats.percent * 2.64} 264` }}
+              transition={{ duration: 1.2, ease: 'easeOut' }}
             />
+            <defs>
+              <linearGradient id="labGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stopColor="hsl(var(--primary))" />
+                <stop offset="100%" stopColor="hsl(var(--accent))" />
+              </linearGradient>
+            </defs>
+          </svg>
+          <div className="absolute inset-0 flex flex-col items-center justify-center">
+            <span className="text-2xl font-display font-bold text-foreground">
+              <Counter to={stats.percent} suffix="%" />
+            </span>
+            <span className="text-[9px] uppercase tracking-wider text-muted-foreground">jornada</span>
           </div>
-        ))}
-        {streaming && (
-          <div className="flex justify-start">
-            <div className="bg-secondary/70 rounded-2xl rounded-bl-sm px-3 py-2 border border-border/40">
-              <Loader2 className="h-4 w-4 animate-spin text-primary" />
-            </div>
-          </div>
-        )}
-      </div>
-
-      {messages.length <= 1 && (
-        <div className="px-3 pb-2 flex flex-wrap gap-1.5">
-          <button
-            onClick={() => send(feature.iaPrompt)}
-            disabled={streaming}
-            className="text-[10px] px-2 py-1 rounded-full bg-primary/15 hover:bg-primary/25 border border-primary/30 text-foreground transition disabled:opacity-50 font-semibold"
-          >
-            ▶ Começar agora
-          </button>
-          <button
-            onClick={() => send('Me explique a ciência por trás deste módulo em 3 frases.')}
-            disabled={streaming}
-            className="text-[10px] px-2 py-1 rounded-full bg-secondary hover:bg-primary/10 border border-border/50 text-muted-foreground hover:text-foreground transition disabled:opacity-50"
-          >
-            Por que isso funciona?
-          </button>
-          <button
-            onClick={() => send('Me dê um exemplo prático em 1 minuto para começar hoje.')}
-            disabled={streaming}
-            className="text-[10px] px-2 py-1 rounded-full bg-secondary hover:bg-primary/10 border border-border/50 text-muted-foreground hover:text-foreground transition disabled:opacity-50"
-          >
-            Exemplo em 1 minuto
-          </button>
         </div>
-      )}
-
-      <form onSubmit={(e) => { e.preventDefault(); send(input); }} className="p-3 border-t border-border/50 flex gap-2">
-        <input
-          value={input}
-          onChange={(e) => setInput(e.target.value)}
-          disabled={streaming}
-          placeholder="Pergunte à AlegrIA..."
-          className="flex-1 rounded-xl bg-secondary/60 border border-border/50 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary/40"
-          aria-label="Mensagem para AlegrIA"
-        />
-        <Button type="submit" size="icon" disabled={!input.trim() || streaming} className="bg-gradient-to-br from-primary to-accent">
-          {streaming ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
-        </Button>
-      </form>
-    </motion.div>
-  );
-};
-
-// ─── Componente principal ───
-export const VIALearningLab: React.FC = () => {
-  const reduced = useReducedMotion();
-  const [selected, setSelected] = useState<LearningFeature | null>(null);
-  const [chatFeature, setChatFeature] = useState<LearningFeature | null>(null);
-
-  return (
-    <section aria-labelledby="via-lab-heading" className="relative mt-8">
-      {/* Header */}
-      <div className="flex items-end justify-between mb-4 px-1 flex-wrap gap-3">
-        <div>
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 border border-primary/20 text-[10px] font-bold uppercase tracking-[0.18em] text-primary mb-2">
-            <Sparkles className="h-3 w-3" />
-            Laboratório · Ciência do Aprendizado
+        <div className="text-sm">
+          <div className="flex items-center gap-1.5">
+            <CheckCircle2 className="h-4 w-4 text-emerald-500" />
+            <span className="font-bold text-foreground">{stats.completed}</span>
+            <span className="text-muted-foreground">/ {stats.total} concluídos</span>
           </div>
-          <h2 id="via-lab-heading" className="text-xl md:text-2xl font-bold text-foreground font-display">
-            9 Módulos para <span className="bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent italic">potencializar</span> seu VIA
-          </h2>
-          <p className="text-sm text-muted-foreground mt-1 max-w-2xl">
-            Cada módulo combina Psicologia Positiva (Peterson & Seligman) com técnicas validadas de aprendizagem
-            (Ebbinghaus, Karpicke, Bjork, Ericsson). Toque, explore e converse com a <strong>AlegrIA</strong>.
+          <p className="text-xs text-muted-foreground mt-0.5">
+            {stats.percentTouched}% explorados
           </p>
         </div>
       </div>
+    </div>
 
-      {/* Grid 9 cards */}
-      <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-        {FEATURES.map((f, idx) => {
-          const Icon = f.icon;
-          return (
-            <motion.button
-              key={f.id}
-              onClick={() => setSelected(f)}
-              initial={reduced ? false : { opacity: 0, y: 16 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ delay: idx * 0.04, duration: 0.4 }}
-              whileHover={reduced ? undefined : { y: -3 }}
-              className={cn(
-                'group relative text-left rounded-3xl border bg-gradient-to-br p-5 backdrop-blur transition-all',
-                'hover:shadow-lg hover:shadow-primary/10 focus:outline-none focus:ring-2 focus:ring-primary/40',
-                f.accent,
-              )}
-              aria-label={`Abrir módulo: ${f.title}`}
-            >
-              <div className="flex items-start justify-between mb-3">
-                <div className="h-11 w-11 rounded-2xl bg-background/70 border border-border/40 flex items-center justify-center text-foreground shadow-sm">
-                  <Icon className="h-5 w-5" />
-                </div>
-                <span className="text-[9px] font-bold uppercase tracking-[0.14em] text-muted-foreground bg-background/60 border border-border/40 px-2 py-1 rounded-full">
-                  {f.badge}
-                </span>
-              </div>
+    {/* KPIs de ciência (animados) */}
+    <div className="relative z-10 mt-6 grid grid-cols-2 md:grid-cols-4 gap-3 pt-5 border-t border-border/30">
+      {[
+        { v: 200, s: '%', label: 'Retenção SM-2', ref: 'Cepeda 2008' },
+        { v: 50,  s: '%', label: 'Testing effect', ref: 'Karpicke 2008' },
+        { v: 43,  s: '%', label: 'Interleaving', ref: 'Rohrer 2007' },
+        { v: 30,  s: '%', label: 'Metacognição', ref: 'Zimmerman 2002' },
+      ].map((k) => (
+        <div key={k.label} className="text-center">
+          <div className="text-2xl font-display font-bold text-primary">
+            +<Counter to={k.v} suffix={k.s} />
+          </div>
+          <p className="text-[11px] text-foreground font-semibold">{k.label}</p>
+          <p className="text-[9px] text-muted-foreground italic">{k.ref}</p>
+        </div>
+      ))}
+    </div>
+  </div>
+);
 
-              <div className="text-[10px] font-mono text-muted-foreground mb-1">
-                Módulo {String(idx + 1).padStart(2, '0')} · {f.duration}
-              </div>
-              <h3 className="font-display font-bold text-base text-foreground leading-tight">
-                {f.title}
-              </h3>
-              <p className="text-xs text-muted-foreground leading-relaxed mt-2">
-                {f.pitch}
-              </p>
+// ═══════════════════════════════════════════════════════════════════
+// Module card (com border-beam no hover + progresso)
+// ═══════════════════════════════════════════════════════════════════
+const ModuleCard: React.FC<{
+  f: LearningFeature;
+  idx: number;
+  featured?: boolean;
+  completed: boolean;
+  touched: number;
+  onOpen: () => void;
+  reduced: boolean;
+}> = ({ f, idx, featured, completed, touched, onOpen, reduced }) => {
+  const [hover, setHover] = useState(false);
+  const Icon = f.icon;
+  const cat = CATEGORY_META[f.category];
 
-              <div className="mt-4 flex items-center justify-between">
-                <span className="text-[10px] font-bold text-xp bg-xp/10 px-2 py-0.5 rounded-full">
-                  +{f.xp} XP
-                </span>
-                <span className="text-[11px] font-bold text-primary inline-flex items-center gap-1 group-hover:gap-2 transition-all">
-                  Explorar <ArrowRight className="h-3 w-3" />
-                </span>
-              </div>
-            </motion.button>
-          );
-        })}
+  return (
+    <motion.button
+      onClick={onOpen}
+      onMouseEnter={() => setHover(true)}
+      onMouseLeave={() => setHover(false)}
+      initial={reduced ? false : { opacity: 0, y: 16 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true }}
+      transition={{ delay: idx * 0.04, duration: 0.4 }}
+      whileHover={reduced ? undefined : { y: -4 }}
+      className={cn(
+        'group relative text-left rounded-3xl border bg-gradient-to-br backdrop-blur transition-all overflow-hidden',
+        'focus:outline-none focus:ring-2 focus:ring-primary/40',
+        featured ? 'p-6 md:p-7 col-span-1 sm:col-span-2 lg:row-span-2' : 'p-5',
+        f.accent,
+      )}
+      style={hover && !reduced ? { boxShadow: `0 18px 40px -16px ${f.glow}` } : {}}
+      aria-label={`Abrir módulo: ${f.title}`}
+    >
+      {hover && !reduced && <BorderBeam size={featured ? 280 : 180} duration={10} />}
+
+      {/* Status pill */}
+      <div className="absolute top-3 right-3 flex items-center gap-1.5">
+        {completed && (
+          <span className="text-[9px] font-bold uppercase tracking-wider bg-emerald-500 text-white px-2 py-0.5 rounded-full inline-flex items-center gap-1">
+            <CheckCircle2 className="h-2.5 w-2.5" /> Concluído
+          </span>
+        )}
+        <span className={cn('text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full border', cat.color)}>
+          {cat.label}
+        </span>
       </div>
 
-      {/* Dialog: detalhe + AlegrIA CTA */}
+      <div className="flex items-start gap-3 mb-3">
+        <div
+          className={cn(
+            'h-12 w-12 rounded-2xl flex items-center justify-center text-white shadow-lg transition-transform group-hover:scale-110 group-hover:rotate-3',
+            'bg-gradient-to-br',
+            featured ? 'h-14 w-14' : '',
+          )}
+          style={{ background: `linear-gradient(135deg, hsl(var(--primary)), ${f.glow})` }}
+        >
+          <Icon className={cn(featured ? 'h-7 w-7' : 'h-5 w-5')} />
+        </div>
+      </div>
+
+      <div className="text-[10px] font-mono text-muted-foreground mb-1">
+        Módulo {String(idx + 1).padStart(2, '0')} · {f.duration}
+      </div>
+      <h3 className={cn(
+        'font-display font-bold text-foreground leading-tight',
+        featured ? 'text-2xl md:text-3xl' : 'text-base',
+      )}>
+        {f.title}
+      </h3>
+      <p className={cn('text-muted-foreground leading-relaxed mt-2', featured ? 'text-sm' : 'text-xs')}>
+        {f.pitch}
+      </p>
+
+      {/* Uplift científico */}
+      {featured && (
+        <div className="mt-4 inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-background/70 border border-border/40 backdrop-blur">
+          <Sparkles className="h-3 w-3 text-primary" />
+          <span className="text-xs">
+            <strong className="text-primary">+{f.uplift.pct}%</strong>
+            <span className="text-muted-foreground"> {f.uplift.metric} · {f.uplift.ref}</span>
+          </span>
+        </div>
+      )}
+
+      <div className="mt-4 flex items-center justify-between">
+        <div className="flex items-center gap-2">
+          <span className="text-[10px] font-bold text-xp bg-xp/15 px-2 py-0.5 rounded-full">
+            +{f.xp} XP
+          </span>
+          {touched > 0 && !completed && (
+            <span className="text-[10px] text-muted-foreground">
+              {touched}× praticado
+            </span>
+          )}
+        </div>
+        <span className="text-[11px] font-bold text-primary inline-flex items-center gap-1 group-hover:gap-2 transition-all">
+          <Play className="h-3 w-3" /> Praticar
+          <ArrowRight className="h-3 w-3" />
+        </span>
+      </div>
+    </motion.button>
+  );
+};
+
+// ═══════════════════════════════════════════════════════════════════
+// Celebração ao concluir
+// ═══════════════════════════════════════════════════════════════════
+const CompletionBurst: React.FC<{ show: boolean; xp: number; title: string }> = ({ show, xp, title }) => (
+  <AnimatePresence>
+    {show && (
+      <motion.div
+        initial={{ opacity: 0, y: 30, scale: 0.9 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        exit={{ opacity: 0, y: -20, scale: 0.95 }}
+        className="fixed bottom-24 left-1/2 -translate-x-1/2 z-[70] rounded-2xl bg-gradient-to-br from-primary to-accent text-primary-foreground px-5 py-3 shadow-2xl flex items-center gap-3"
+        role="status"
+      >
+        <Trophy className="h-6 w-6" />
+        <div>
+          <p className="font-bold text-sm">Concluído: {title}</p>
+          <p className="text-xs opacity-90">+{xp} XP conquistados 🌟</p>
+        </div>
+      </motion.div>
+    )}
+  </AnimatePresence>
+);
+
+// ═══════════════════════════════════════════════════════════════════
+// Componente principal
+// ═══════════════════════════════════════════════════════════════════
+export const VIALearningLab: React.FC = () => {
+  const reduced = useReducedMotion();
+  const { get, touch, complete, stats, reset } = useViaLabProgress();
+  const [selected, setSelected] = useState<LearningFeature | null>(null);
+  const [chatFeature, setChatFeature] = useState<LearningFeature | null>(null);
+  const [filter, setFilter] = useState<LearningCategory | 'all'>('all');
+  const [burst, setBurst] = useState<{ xp: number; title: string } | null>(null);
+
+  useEffect(() => { ensureViaLabKeyframes(); }, []);
+
+  const visible = useMemo(
+    () => (filter === 'all' ? FEATURES : FEATURES.filter((f) => f.category === filter)),
+    [filter],
+  );
+
+  const totalStats = stats(FEATURES.length);
+
+  const handleComplete = (f: LearningFeature) => {
+    const already = !!get(f.id).completedAt;
+    complete(f.id);
+    if (!already) {
+      setBurst({ xp: f.xp, title: f.title });
+      setTimeout(() => setBurst(null), 3500);
+    }
+  };
+
+  return (
+    <section aria-labelledby="via-lab-heading" className="relative mt-8">
+      <h2 id="via-lab-heading" className="sr-only">Laboratório de aprendizado VIA</h2>
+
+      <Hero stats={totalStats} />
+
+      {/* Filtros */}
+      <div className="flex items-center gap-2 mb-4 overflow-x-auto pb-1 scrollbar-thin">
+        <Filter className="h-3.5 w-3.5 text-muted-foreground flex-shrink-0" />
+        {CATEGORIES.map((c) => {
+          const meta = c === 'all' ? null : CATEGORY_META[c];
+          const active = filter === c;
+          return (
+            <button
+              key={c}
+              onClick={() => setFilter(c)}
+              className={cn(
+                'text-xs font-semibold px-3 py-1.5 rounded-full border transition whitespace-nowrap',
+                active
+                  ? 'bg-primary text-primary-foreground border-primary shadow-md shadow-primary/30'
+                  : 'bg-secondary/50 border-border/50 text-muted-foreground hover:border-primary/40 hover:text-foreground',
+              )}
+            >
+              {c === 'all' ? 'Todos' : meta!.label}
+            </button>
+          );
+        })}
+        {totalStats.completed > 0 && (
+          <button
+            onClick={() => { if (confirm('Resetar progresso local do laboratório?')) reset(); }}
+            className="ml-auto text-[10px] text-muted-foreground hover:text-foreground inline-flex items-center gap-1"
+            aria-label="Resetar progresso"
+          >
+            <RotateCcw className="h-3 w-3" /> Resetar
+          </button>
+        )}
+      </div>
+
+      {/* Bento grid */}
+      <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 auto-rows-min">
+        {visible.map((f, idx) => (
+          <ModuleCard
+            key={f.id}
+            f={f}
+            idx={idx}
+            featured={filter === 'all' && idx === 0}
+            completed={!!get(f.id).completedAt}
+            touched={get(f.id).practiceCount}
+            onOpen={() => setSelected(f)}
+            reduced={reduced}
+          />
+        ))}
+      </div>
+
+      {/* Dialog: Praticar | Ciência */}
       <Dialog open={!!selected} onOpenChange={(o) => !o && setSelected(null)}>
-        <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
-          {selected && (
-            <>
-              <DialogHeader>
-                <div className={cn('h-14 w-14 rounded-2xl bg-gradient-to-br flex items-center justify-center mb-3', selected.accent)}>
-                  {React.createElement(selected.icon, { className: 'h-6 w-6 text-foreground' })}
-                </div>
-                <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-primary">
-                  {selected.badge} · {selected.duration}
-                </span>
-                <DialogTitle className="font-display text-2xl">{selected.title}</DialogTitle>
-                <DialogDescription className="text-sm leading-relaxed text-foreground/80">
-                  {selected.pitch}
-                </DialogDescription>
-              </DialogHeader>
-
-              <div className="space-y-4 mt-2">
-                {/* Ciência */}
-                <div className="rounded-2xl bg-secondary/40 border border-border/40 p-4">
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground mb-1.5 flex items-center gap-1.5">
-                    <Brain className="h-3 w-3 text-primary" /> Por que funciona
-                  </p>
-                  <p className="text-sm text-foreground/90 leading-relaxed">{selected.science}</p>
-                </div>
-
-                {/* Dinâmica */}
-                <div>
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground mb-2 flex items-center gap-1.5">
-                    <Target className="h-3 w-3 text-primary" /> Dinâmica passo a passo
-                  </p>
-                  <ol className="space-y-2">
-                    {selected.steps.map((s, i) => (
-                      <li key={i} className="flex gap-3 text-sm text-foreground/90">
-                        <span className="flex-shrink-0 h-6 w-6 rounded-full bg-primary/15 text-primary text-xs font-bold flex items-center justify-center">
-                          {i + 1}
+        <DialogContent className="max-w-xl max-h-[92vh] overflow-y-auto">
+          {selected && (() => {
+            const ExpComponent = EXPERIENCE_MAP[selected.experienceId];
+            const cat = CATEGORY_META[selected.category];
+            return (
+              <>
+                <DialogHeader className="space-y-2">
+                  <div className="flex items-center gap-3">
+                    <div
+                      className="h-12 w-12 rounded-2xl flex items-center justify-center text-white shadow-lg"
+                      style={{ background: `linear-gradient(135deg, hsl(var(--primary)), ${selected.glow})` }}
+                    >
+                      {React.createElement(selected.icon, { className: 'h-6 w-6' })}
+                    </div>
+                    <div className="flex-1">
+                      <div className="flex items-center gap-1.5 flex-wrap">
+                        <span className={cn('text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full border', cat.color)}>
+                          {cat.label}
                         </span>
-                        <span className="leading-relaxed pt-0.5">{s}</span>
-                      </li>
-                    ))}
-                  </ol>
-                </div>
+                        <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                          {selected.duration} · +{selected.xp} XP
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                  <DialogTitle className="font-display text-2xl">{selected.title}</DialogTitle>
+                  <DialogDescription className="text-sm leading-relaxed text-foreground/80">
+                    {selected.pitch}
+                  </DialogDescription>
+                </DialogHeader>
 
-                {/* CTAs */}
-                <div className="flex flex-col sm:flex-row gap-2 pt-2">
+                <Tabs defaultValue="practice" className="mt-3">
+                  <TabsList className="w-full grid grid-cols-2">
+                    <TabsTrigger value="practice" className="gap-1.5">
+                      <Play className="h-3.5 w-3.5" /> Praticar
+                    </TabsTrigger>
+                    <TabsTrigger value="science" className="gap-1.5">
+                      <Brain className="h-3.5 w-3.5" /> Ciência
+                    </TabsTrigger>
+                  </TabsList>
+
+                  <TabsContent value="practice" className="mt-4">
+                    <ExpComponent
+                      onPractice={() => touch(selected.id)}
+                      onComplete={() => handleComplete(selected)}
+                    />
+                  </TabsContent>
+
+                  <TabsContent value="science" className="mt-4 space-y-4">
+                    <div className="rounded-2xl bg-secondary/40 border border-border/40 p-4">
+                      <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground mb-1.5 flex items-center gap-1.5">
+                        <Brain className="h-3 w-3 text-primary" /> Por que funciona
+                      </p>
+                      <p className="text-sm text-foreground/90 leading-relaxed">{selected.science}</p>
+                      <div className="mt-3 inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-primary/10 border border-primary/30">
+                        <Sparkles className="h-3 w-3 text-primary" />
+                        <span className="text-xs">
+                          <strong className="text-primary">+{selected.uplift.pct}%</strong>
+                          <span className="text-muted-foreground"> {selected.uplift.metric} · {selected.uplift.ref}</span>
+                        </span>
+                      </div>
+                    </div>
+
+                    <div>
+                      <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground mb-2 flex items-center gap-1.5">
+                        <Target className="h-3 w-3 text-primary" /> Dinâmica passo a passo
+                      </p>
+                      <ol className="space-y-2">
+                        {selected.steps.map((s, i) => (
+                          <li key={i} className="flex gap-3 text-sm text-foreground/90">
+                            <span className="flex-shrink-0 h-6 w-6 rounded-full bg-primary/15 text-primary text-xs font-bold flex items-center justify-center">
+                              {i + 1}
+                            </span>
+                            <span className="leading-relaxed pt-0.5">{s}</span>
+                          </li>
+                        ))}
+                      </ol>
+                    </div>
+
+                    <p className="text-[10px] text-muted-foreground text-center pt-2 border-t border-border/30">
+                      Referências: Peterson &amp; Seligman (2004) · Karpicke &amp; Roediger (2008) ·
+                      Ericsson (1993) · Brown, Roediger &amp; McDaniel (2014).
+                    </p>
+                  </TabsContent>
+                </Tabs>
+
+                <div className="flex flex-col sm:flex-row gap-2 pt-3 mt-3 border-t border-border/30">
                   <Button
                     onClick={() => { setChatFeature(selected); setSelected(null); }}
                     className="flex-1 bg-gradient-to-r from-primary to-accent hover:opacity-90"
@@ -563,19 +435,14 @@ export const VIALearningLab: React.FC = () => {
                     Fechar
                   </Button>
                 </div>
-
-                <p className="text-[10px] text-muted-foreground text-center pt-2 border-t border-border/30">
-                  Referências: Peterson & Seligman (2004) · Karpicke & Roediger (2008) ·
-                  Ericsson (1993) · Brown, Roediger & McDaniel (2014).
-                </p>
-              </div>
-            </>
-          )}
+              </>
+            );
+          })()}
         </DialogContent>
       </Dialog>
 
-      {/* AlegrIA flutuante */}
       <LabAIPanel open={!!chatFeature} onClose={() => setChatFeature(null)} feature={chatFeature} />
+      <CompletionBurst show={!!burst} xp={burst?.xp || 0} title={burst?.title || ''} />
     </section>
   );
 };
