@@ -1,0 +1,39 @@
+# Gitleaks config — Rede do Bem-Estar
+# Run locally:   gitleaks protect --staged -v
+# Run on repo:   gitleaks detect -v
+
+[extend]
+useDefault = true
+
+[[rules]]
+id = "supabase-jwt-key"
+description = "Supabase anon/service JWT (HS256)"
+regex = '''eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9\.[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{20,}'''
+tags = ["key", "supabase"]
+
+[[rules]]
+id = "supabase-service-role-literal"
+description = "Hardcoded service_role reference outside edge functions"
+regex = '''service_role["'\s:=]+ey[A-Za-z0-9_\-\.]+'''
+tags = ["key", "supabase", "critical"]
+
+[[rules]]
+id = "mp-access-token"
+description = "Mercado Pago access token"
+regex = '''APP_USR-[0-9]{10,}-[0-9]{6}-[a-f0-9]{32}-[0-9]{6,}'''
+tags = ["key", "mercadopago"]
+
+[[rules]]
+id = "google-api-key"
+description = "Google API Key (Gemini, Maps, etc.)"
+regex = '''AIza[0-9A-Za-z\-_]{35}'''
+tags = ["key", "google"]
+
+[allowlist]
+description = "Paths that may contain example/placeholder values"
+paths = [
+  '''\.env\.example$''',
+  '''docs/.*\.md$''',
+  '''README\.md$''',
+  '''\.gitleaks\.toml$''',
+]
