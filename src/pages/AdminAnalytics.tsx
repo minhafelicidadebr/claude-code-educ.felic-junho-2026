@@ -12,6 +12,8 @@ import {
   Loader2, ShieldAlert, ShieldCheck, Shield
 } from 'lucide-react';
 import { motion } from 'framer-motion';
+import { FunnelCard } from '@/components/admin/FunnelCard';
+import { FUNNELS } from '@/lib/analytics/funnelDefinitions';
 
 const RISK_CONFIG: Record<string, { color: string; bg: string; border: string; icon: typeof ShieldAlert }> = {
   critical: { color: 'text-rose-600', bg: 'bg-rose-500/10', border: 'border-rose-500/30', icon: ShieldAlert },
@@ -240,6 +242,13 @@ const AdminAnalytics = () => {
           </div>
         </CardContent>
       </Card>
+
+      {/* Funis estratégicos: Fluxo 1 (Modo Fundação) e trial→pago (Fluxo 6) */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        {FUNNELS.filter((f) => f.id === 'foundation_rail' || f.id === 'premium_conversion').map((f) => (
+          <FunnelCard key={f.id} funnel={f} />
+        ))}
+      </div>
     </div>
   );
 };

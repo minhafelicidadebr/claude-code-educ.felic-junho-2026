@@ -13,6 +13,8 @@ import {
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
+import { parseContract, MpCreatePreferenceResponseSchema } from "@/lib/services/contracts";
+import { isFlagEnabled } from "@/lib/flags";
 import { PRICING_PLANS, volumeDiscount, formatSeatPrice, type PricingPlan } from "@/lib/pricing-data";
 import logo from "@/assets/logo-rede-bem-estar.png";
 
@@ -74,9 +76,15 @@ export default function Contratar() {
     setSubmitting(true);
     try {
       const sandbox = new URLSearchParams(window.location.search).get("test") === "1";
-      const { data, error } = await supabase.functions.invoke("mp-create-preference", {
+      const { data: rawData, error } = await supabase.functions.invoke("mp-create-preference", {
         body: { plan: selectedId, students, staff, ...form, sandbox },
       });
+      const data = parseContract(
+        "mp-create-preference",
+        rawData,
+        MpCreatePreferenceResponseSchema,
+        isFlagEnabled("service-contracts-enforce") ? "enforce" : "report",
+      );
       const checkoutUrl = data?.checkout_url || data?.sandbox_init_point || data?.init_point;
       if (error || !checkoutUrl) {
         const backendMessage = data?.message || data?.details?.message;

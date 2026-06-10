@@ -76,3 +76,20 @@ export const SubscriptionSummarySchema = z
   .passthrough();
 
 export type SubscriptionSummary = z.infer<typeof SubscriptionSummarySchema>;
+
+/**
+ * Retorno da edge function `mp-create-preference` (checkout Mercado Pago).
+ * O front precisa de UMA url de checkout; `message`/`details` chegam em erro
+ * de negócio (ex.: plano inválido) mesmo com HTTP 200.
+ */
+export const MpCreatePreferenceResponseSchema = z
+  .object({
+    checkout_url: z.string().nullish(),
+    init_point: z.string().nullish(),
+    sandbox_init_point: z.string().nullish(),
+    message: z.string().nullish(),
+    details: z.object({ message: z.string().nullish() }).passthrough().nullish(),
+  })
+  .passthrough();
+
+export type MpCreatePreferenceResponse = z.infer<typeof MpCreatePreferenceResponseSchema>;
