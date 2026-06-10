@@ -21,6 +21,18 @@ export interface FunnelDefinition {
 
 export const FUNNELS: FunnelDefinition[] = [
   {
+    id: 'foundation_rail',
+    name: 'Trilho da Fundação (Fluxo 1)',
+    description: 'Tempo até o primeiro valor — meta: 1ª recomendação em <5min [v5.0 Loop Velocity]',
+    steps: [
+      { event: ANALYTICS_EVENTS.SIGNUP_COMPLETED, label: 'Cadastro', description: 'Usuário cria conta' },
+      { event: ANALYTICS_EVENTS.FIRST_CHECKIN, label: '1º Check-in', description: 'Registro emocional inicial' },
+      { event: ANALYTICS_EVENTS.FIRST_DIAGNOSTIC, label: '1º Diagnóstico', description: 'Baseline PERMA+V → 1ª recomendação' },
+      { event: ANALYTICS_EVENTS.FOUNDATION_TRAIL_COMPLETED, label: 'Trilho completo', description: 'Todos os passos da fundação concluídos' },
+    ],
+    expectedCompletionDays: 1,
+  },
+  {
     id: 'activation',
     name: 'Funil de Ativação',
     description: 'Jornada do cadastro até o primeiro valor percebido (Aha Moment)',

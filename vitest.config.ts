@@ -21,6 +21,7 @@ export default defineConfig({
         'src/lib/copsoq-constants.ts': { lines: 90, functions: 90, statements: 90 },
         'src/lib/services/contracts.ts': { lines: 90, functions: 90, statements: 90 },
         'src/lib/flags.ts': { lines: 90, functions: 90, statements: 90 },
+        'src/lib/foundation-trail.ts': { lines: 90, functions: 90, statements: 90 },
       },
     },
   },

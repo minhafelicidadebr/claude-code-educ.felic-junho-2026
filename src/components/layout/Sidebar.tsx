@@ -3,6 +3,8 @@ import { Link, useLocation } from 'react-router-dom';
 import * as LucideIcons from 'lucide-react';
 import { useSupabaseAuth } from '@/hooks/useAuth';
 import { SIDEBAR_SECTIONS, hasRole } from '@/lib/rbac';
+import { isFlagEnabled } from '@/lib/flags';
+import { foundationNavRoutes } from '@/lib/foundation-trail';
 import { useNotifications } from '@/hooks/useNotifications';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Badge } from '@/components/ui/badge';
@@ -21,8 +23,14 @@ export const Sidebar: React.FC = () => {
   const location = useLocation();
   const { unreadCount } = useNotifications();
   const [showAcolhimento, setShowAcolhimento] = useState(false);
+  const [exploreAll, setExploreAll] = useState(false);
 
   if (!user) return null;
+
+  // Modo Fundação: navegação reduzida ao trilho do Fluxo 1 até o usuário
+  // pedir mais ("Explorar tudo"). Recomenda sem trancar (regra C3).
+  const foundationOn = isFlagEnabled('foundation-mode');
+  const allowedRoutes = foundationOn && !exploreAll ? foundationNavRoutes(user.role) : null;
 
   return (
     <aside className="w-64 h-screen bg-background/95 backdrop-blur-xl border-r border-border flex flex-col fixed left-0 top-0 z-40 hidden md:flex">
@@ -43,7 +51,9 @@ export const Sidebar: React.FC = () => {
       <ScrollArea className="flex-1 py-3">
         <nav className="px-3 space-y-4">
           {SIDEBAR_SECTIONS.map((section) => {
-            const visibleItems = section.items.filter(item => hasRole(user.role, item.roles));
+            const visibleItems = section.items
+              .filter(item => hasRole(user.role, item.roles))
+              .filter(item => !allowedRoutes || allowedRoutes.has(item.to));
             if (visibleItems.length === 0) return null;
 
             return (
@@ -94,6 +104,19 @@ export const Sidebar: React.FC = () => {
               </div>
             );
           })}
+          {foundationOn && (
+            <button
+              onClick={() => setExploreAll((v) => !v)}
+              className="w-full flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-medium text-muted-foreground hover:bg-secondary/80 hover:text-foreground transition-all duration-200"
+            >
+              {exploreAll ? (
+                <LucideIcons.ChevronUp className="h-4 w-4" />
+              ) : (
+                <LucideIcons.Compass className="h-4 w-4" />
+              )}
+              <span>{exploreAll ? 'Mostrar só o essencial' : 'Explorar tudo'}</span>
+            </button>
+          )}
         </nav>
       </ScrollArea>
 

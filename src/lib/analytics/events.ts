@@ -66,6 +66,10 @@ export const ANALYTICS_EVENTS = {
   // ── Compliance ──
   LGPD_CONSENT_GRANTED: 'lgpd_consent_granted',
   LGPD_DATA_REQUESTED: 'lgpd_data_requested',
+
+  // ── Modo Fundação (Fluxo 1 · tempo até o primeiro valor) ──
+  FOUNDATION_STEP_CLICKED: 'foundation_step_clicked',
+  FOUNDATION_TRAIL_COMPLETED: 'foundation_trail_completed',
 } as const;
 
 export type AnalyticsEvent = typeof ANALYTICS_EVENTS[keyof typeof ANALYTICS_EVENTS];

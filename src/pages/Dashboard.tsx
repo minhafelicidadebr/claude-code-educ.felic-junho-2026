@@ -31,6 +31,7 @@ import { format, parseISO, isToday, parse } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { SeasonBanner } from '@/components/season/SeasonBanner';
 import { LeagueBadge } from '@/components/dashboard/LeagueBadge';
+import { FoundationTrail } from '@/components/dashboard/FoundationTrail';
 import {
   RadarChart, Radar, PolarGrid, PolarAngleAxis, PolarRadiusAxis,
   ResponsiveContainer, AreaChart, Area, XAxis, YAxis, Tooltip
@@ -551,6 +552,9 @@ export const Dashboard = () => {
     <div className="space-y-6 animate-fade-in pb-20 md:pb-0">
       <SeasonBanner variant="compact" />
       <WelcomeBanner userName={user.name} xp={stats.xp} streak={stats.streak} level={levelInfo} />
+
+      {/* Modo Fundação — trilho do Fluxo 1 (renderiza só com a flag ativa) */}
+      <FoundationTrail />
       <div className="flex items-center gap-2">
         <LeagueBadge showLabel />
       </div>
