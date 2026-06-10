@@ -73,6 +73,36 @@ export const SURVEY_ACCESS_RULES: Record<string, SurveyAccessRule> = {
     individualOnly: false,
     minNForAggregation: 5,
   },
+  // COPSOQ II short/medium estavam SEM regra — o fallback permissivo deixava
+  // estudantes abrirem instrumento ocupacional (achado de auditoria 2026-06-10).
+  'copsoq-ii-short': {
+    surveyId: 'copsoq-ii-short',
+    allowedRoles: [
+      Role.PROFESSOR_MENTOR, Role.GESTOR_ESCOLAR,
+      Role.ADMIN_REDE, Role.FUNCIONARIO,
+    ],
+    blockedRoles: [
+      Role.ESTUDANTE, Role.LIDER_ESTUDANTIL,
+      Role.FAMILIA, Role.PARCEIRO,
+    ],
+    league: 'gestoes',
+    individualOnly: false,
+    minNForAggregation: 5,
+  },
+  'copsoq-ii-medium': {
+    surveyId: 'copsoq-ii-medium',
+    allowedRoles: [
+      Role.PROFESSOR_MENTOR, Role.GESTOR_ESCOLAR,
+      Role.ADMIN_REDE, Role.FUNCIONARIO,
+    ],
+    blockedRoles: [
+      Role.ESTUDANTE, Role.LIDER_ESTUDANTIL,
+      Role.FAMILIA, Role.PARCEIRO,
+    ],
+    league: 'gestoes',
+    individualOnly: false,
+    minNForAggregation: 5,
+  },
   'familia-bem-estar': {
     surveyId: 'familia-bem-estar',
     allowedRoles: [Role.FAMILIA],
@@ -88,11 +118,18 @@ export const SURVEY_ACCESS_RULES: Record<string, SurveyAccessRule> = {
 };
 
 /**
- * Check if a role can access a specific survey
+ * Check if a role can access a specific survey.
+ *
+ * Defesa em profundidade para surveys SEM regra cadastrada:
+ * - qualquer id "copsoq*" é ocupacional por definição → bloqueado para a
+ *   liga das turmas (estudantes, líderes, famílias), mesmo sem regra;
+ * - demais surveys desconhecidos: bloqueados para menores/famílias
+ *   (fail-closed para a população vulnerável), liberados para staff
+ *   (não quebra fluxos administrativos).
  */
 export function canAccessSurvey(role: Role, surveyId: string): boolean {
   const rule = SURVEY_ACCESS_RULES[surveyId];
-  if (!rule) return true; // Unknown survey → allow (graceful fallback)
+  if (!rule) return getRoleLeague(role) !== 'turmas';
   return rule.allowedRoles.includes(role);
 }
 
@@ -137,7 +174,7 @@ export function canShowAggregated(surveyId: string, respondentCount: number): bo
 export function getBlockedReason(role: Role, surveyId: string): string | null {
   if (canAccessSurvey(role, surveyId)) return null;
 
-  if (surveyId === 'copsoq-iii') {
+  if (surveyId.toLowerCase().startsWith('copsoq')) {
     return 'O COPSOQ II é um instrumento ocupacional destinado a docentes, gestores e funcionários.';
   }
   if (surveyId === 'familia-bem-estar') {
