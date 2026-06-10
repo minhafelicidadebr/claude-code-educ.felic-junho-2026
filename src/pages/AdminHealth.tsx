@@ -1,8 +1,8 @@
 import React from 'react';
-import { SystemHealthDashboard } from '@/components/admin/SystemHealthDashboard';
+import { SREDashboard } from '@/components/admin/SREDashboard';
 
 const AdminHealth: React.FC = () => {
-  return <SystemHealthDashboard />;
+  return <SREDashboard />;
 };
 
 export default AdminHealth;
