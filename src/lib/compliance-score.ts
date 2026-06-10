@@ -36,6 +36,10 @@ export interface RawMetrics {
   evidenciasAprovadas: number;
   evidenciasTotal: number;
   totalColaboradores: number;
+  /** Registros reais de progresso em trilhas (academy_progress). */
+  trilhasIniciadas: number;
+  /** Interações reais com a IA mentora (ai_interaction_log). */
+  interacoesIA: number;
   hasAnyData: boolean;
 }
 
@@ -108,10 +112,13 @@ export function computeMotors(m: RawMetrics): MotorScore[] {
   const engajamento = m.totalColaboradores > 0
     ? clamp((m.respondentesUnicos / m.totalColaboradores) * 100)
     : 0;
+  // Correção normativa 2026-06-10: componentes condicionados a USO REAL.
+  // Antes valiam 100 incondicionalmente, inflando o score de escola vazia
+  // (achado de auditoria — ver docs/decisions/2026-06-10-gate0-ci-e-testes.md).
   const m4Componentes = [
-    { nome: 'Trilhas dos 12 drivers ativas', valor: 100, peso: 0.3, fonte: 'wellbeing-drivers-data' },
+    { nome: 'Trilhas dos 12 drivers iniciadas', valor: m.trilhasIniciadas > 0 ? 100 : 0, peso: 0.3, fonte: 'academy_progress' },
     { nome: 'Taxa de engajamento', valor: engajamento, peso: 0.3, fonte: 'org_members + diagnostic_results' },
-    { nome: 'Interações com IA mentora', valor: 100, peso: 0.2, fonte: 'ai-mentora (sempre disponível)' },
+    { nome: 'Interações com IA mentora', valor: m.interacoesIA > 0 ? 100 : 0, peso: 0.2, fonte: 'ai_interaction_log' },
     { nome: 'Trilhas concluídas (cert.)', valor: m.respondentesUnicos > 0 ? 80 : 0, peso: 0.2, fonte: 'academy-data' },
   ];
   const m4Score = round(m4Componentes.reduce((s, c) => s + c.valor * c.peso, 0));

@@ -87,6 +87,12 @@ async function fetchRawMetrics(orgId: string | null): Promise<RawMetrics> {
     if (count && count > 0) totalColaboradores = count;
   }
 
+  // 5. Uso real de trilhas e IA mentora (Motor 4 — correção anti-inflação)
+  const [{ count: trilhasCount }, { count: iaCount }] = await Promise.all([
+    supabase.from('academy_progress').select('*', { count: 'exact', head: true }),
+    supabase.from('ai_interaction_log').select('*', { count: 'exact', head: true }),
+  ]);
+
   return {
     totalRespondentes,
     respondentesUnicos,
@@ -95,6 +101,8 @@ async function fetchRawMetrics(orgId: string | null): Promise<RawMetrics> {
     evidenciasAprovadas,
     evidenciasTotal,
     totalColaboradores,
+    trilhasIniciadas: trilhasCount ?? 0,
+    interacoesIA: iaCount ?? 0,
     hasAnyData: totalRespondentes > 0 || evidenciasTotal > 0,
   };
 }

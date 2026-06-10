@@ -22,6 +22,8 @@ const emptyMetrics: RawMetrics = {
   evidenciasAprovadas: 0,
   evidenciasTotal: 0,
   totalColaboradores: 50,
+  trilhasIniciadas: 0,
+  interacoesIA: 0,
   hasAnyData: false,
 };
 
@@ -34,6 +36,8 @@ const matureMetrics: RawMetrics = {
   evidenciasAprovadas: 8,
   evidenciasTotal: 10,
   totalColaboradores: 50,
+  trilhasIniciadas: 25,
+  interacoesIA: 60,
   hasAnyData: true,
 };
 
@@ -109,11 +113,18 @@ describe('computeGlobalScore', () => {
     expect(computeGlobalScore(computeMotors(matureMetrics))).toBe(95);
   });
 
-  it('escola vazia: score baixo mas não-zero (componentes estruturais contam)', () => {
-    // 35*0.2 + 8*0.2 + 0*0.25 + 50*0.15 + 9*0.2 = 17.9 → 18
-    // ATENÇÃO (achado de auditoria): Motor 4 marca 50 sem nenhum dado porque
-    // "Trilhas ativas" e "IA mentora" valem 100 incondicionalmente.
-    expect(computeGlobalScore(computeMotors(emptyMetrics))).toBe(18);
+  it('escola vazia: score reflete só componentes estruturais (anti-inflação)', () => {
+    // 35*0.2 + 8*0.2 + 0*0.25 + 0*0.15 + 9*0.2 = 10.4 → 10
+    // Correção 2026-06-10: Motor 4 zerado sem uso real (antes marcava 50
+    // porque "Trilhas" e "IA mentora" valiam 100 incondicionalmente).
+    expect(computeGlobalScore(computeMotors(emptyMetrics))).toBe(10);
+  });
+
+  it('INVARIANTE anti-inflação: escola sem nenhum dado nunca passa de 40 em motor algum', () => {
+    for (const motor of computeMotors(emptyMetrics)) {
+      expect(motor.score, `Motor ${motor.motorId} (${motor.motorNome}) inflado sem dados`)
+        .toBeLessThanOrEqual(40);
+    }
   });
 });
 
