@@ -1,0 +1,27 @@
+import { defineConfig } from 'vitest/config';
+import path from 'path';
+
+export default defineConfig({
+  resolve: {
+    alias: {
+      '@': path.resolve(__dirname, './src'),
+    },
+  },
+  test: {
+    environment: 'node',
+    include: ['src/**/*.{test,spec}.{ts,tsx}'],
+    coverage: {
+      provider: 'v8',
+      include: ['src/lib/**'],
+      reporter: ['text', 'lcov'],
+      // Ratchet: gate de cobertura por arquivo já testado. Ao testar um novo
+      // módulo de src/lib, adicione-o aqui — o gate só aperta, nunca afrouxa.
+      thresholds: {
+        'src/lib/compliance-score.ts': { lines: 95, functions: 100, statements: 95 },
+        'src/lib/copsoq-constants.ts': { lines: 90, functions: 90, statements: 90 },
+        'src/lib/services/contracts.ts': { lines: 90, functions: 90, statements: 90 },
+        'src/lib/flags.ts': { lines: 90, functions: 90, statements: 90 },
+      },
+    },
+  },
+});

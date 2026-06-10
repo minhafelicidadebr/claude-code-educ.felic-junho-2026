@@ -1,18 +1,19 @@
 import { useQuery } from '@tanstack/react-query';
-import { supabase } from '@/integrations/supabase/client';
 import { useSupabaseAuth } from '@/hooks/useAuth';
+import { callRpc } from '@/lib/services/rpc';
+import {
+  SubscriptionSummarySchema,
+  type SubscriptionSummary,
+} from '@/lib/services/contracts';
 
 export function useSubscription() {
   const { user } = useSupabaseAuth();
 
-  const { data: summary, isLoading } = useQuery({
+  const { data: summary, isLoading } = useQuery<SubscriptionSummary | null>({
     queryKey: ['subscription-summary', user?.schoolId],
     queryFn: async () => {
       if (!user?.schoolId) return null;
-      const { data } = await (supabase as any).rpc('get_subscription_summary', {
-        p_school_id: user.schoolId,
-      });
-      return data;
+      return callRpc('get_subscription_summary', { p_school_id: user.schoolId }, SubscriptionSummarySchema);
     },
     enabled: !!user?.schoolId,
     staleTime: 5 * 60 * 1000,
