@@ -1,7 +1,7 @@
 // AI Governance — Prompt Registry & Output Schemas
 import type { EntityType } from '@/types/offline';
 
-export type DynamicType = 'chatbot' | 'quiz' | 'flashcards' | 'videolab' | 'simulador' | 'poesia' | 'debate' | 'codesign' | 'trilha' | 'evidence';
+export type DynamicType = 'chatbot' | 'quiz' | 'flashcards' | 'videolab' | 'simulador' | 'poesia' | 'debate' | 'codesign' | 'trilha' | 'evidence' | 'emotion_coach' | 'diagnostic_chat' | 'professor_insight';
 
 interface PromptRegistryEntry {
   dynamicType: DynamicType;
@@ -25,6 +25,13 @@ export const PROMPT_REGISTRY: PromptRegistryEntry[] = [
   { dynamicType: 'trilha', version: '1.0', status: 'active', purpose: 'Trilha de implementação de 90 dias', safetyLevel: 'standard', outputSchemaName: 'implementation_plan', fallbackMessage: 'Não foi possível gerar o plano.', maxTokens: 1024 },
   { dynamicType: 'videolab', version: '1.0', status: 'active', purpose: 'Laboratório de análise de vídeos TED/educacionais', safetyLevel: 'standard', outputSchemaName: 'video_analysis', fallbackMessage: 'Análise indisponível.', maxTokens: 768 },
   { dynamicType: 'evidence', version: '1.0', status: 'active', purpose: 'Explorador de evidências científicas', safetyLevel: 'standard', outputSchemaName: 'evidence_analysis', fallbackMessage: 'Busca de evidências indisponível.', maxTokens: 768 },
+  // Dynamics vendidos em PLAN_QUOTAS que estavam ausentes do registry — o preflight
+  // bloqueava features pagas com "Tipo de dinâmica não reconhecido".
+  // emotion_coach e diagnostic_chat conversam sobre estado emocional → clinical_guard
+  // obrigatório (redirect CVV 188 em sinal de risco).
+  { dynamicType: 'emotion_coach', version: '1.0', status: 'active', purpose: 'Coach emocional para check-ins de humor baixo', safetyLevel: 'clinical_guard', outputSchemaName: 'emotion_coach_response', fallbackMessage: 'Não consegui responder agora. Se precisar de apoio imediato, ligue para o CVV: 188 (24h).', maxTokens: 512 },
+  { dynamicType: 'diagnostic_chat', version: '1.0', status: 'active', purpose: 'Conversa guiada sobre resultados de diagnóstico PERMA+V', safetyLevel: 'clinical_guard', outputSchemaName: 'diagnostic_chat_response', fallbackMessage: 'Não consegui gerar uma resposta segura sobre seu diagnóstico. Tente novamente.', maxTokens: 768 },
+  { dynamicType: 'professor_insight', version: '1.0', status: 'active', purpose: 'Insights agregados de bem-estar para professores (dados N≥5)', safetyLevel: 'elevated', outputSchemaName: 'professor_insight_response', fallbackMessage: 'Insights indisponíveis no momento.', maxTokens: 1024 },
 ];
 
 export function getRegistryEntry(dynamicType: DynamicType): PromptRegistryEntry | undefined {
