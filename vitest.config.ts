@@ -25,6 +25,8 @@ export default defineConfig({
         'src/lib/billing/entitlementEngine.ts': { lines: 95, functions: 100, statements: 95 },
         'src/lib/billing/quotaPolicy.ts': { lines: 95, functions: 100, statements: 95 },
         'src/lib/nr1/copsoq-scoring.ts': { lines: 90, functions: 90, statements: 90 },
+        'src/lib/recommendation/recommendationEngine.ts': { lines: 90, functions: 90, statements: 90 },
+        'src/lib/driver-copsoq-nr1-map.ts': { lines: 90, functions: 90, statements: 90 },
       },
     },
   },
