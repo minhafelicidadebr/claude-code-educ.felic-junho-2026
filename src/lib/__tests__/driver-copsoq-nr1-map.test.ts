@@ -12,6 +12,8 @@ import {
   PLAYBOOK_DRIVERS,
   COPSOQ_DRIVER_NR1_MATRIX,
   getDriverById,
+  getMatrixNode,
+  subscalesForDriver,
 } from '@/lib/driver-copsoq-nr1-map';
 import { COPSOQ_II_SUBSCALES } from '@/lib/copsoq2-data';
 
@@ -72,6 +74,27 @@ describe('INTEGRIDADE: matriz COPSOQ ↔ Driver ↔ FRPRT', () => {
       expect(node.interventionSuggestion.length, `${node.copsoqSubscale} sem intervenção`).toBeGreaterThan(5);
       expect(node.frprtNR1.length, `${node.copsoqSubscale} sem FRPRT`).toBeGreaterThan(3);
     }
+  });
+
+  it('getMatrixNode resolve subescala existente e retorna undefined para inexistente', () => {
+    expect(getMatrixNode('burnout')?.frprtNR1).toBe('Burnout');
+    expect(getMatrixNode('subescala-fantasma')).toBeUndefined();
+  });
+
+  it('subscalesForDriver é o inverso consistente da matriz', () => {
+    // driver 8 (energy) é o mais conectado: burnout, stress, general_health…
+    const nodes = subscalesForDriver(8);
+    expect(nodes.length).toBeGreaterThanOrEqual(3);
+    for (const node of nodes) {
+      expect(node.drivers.some((d) => d.driverId === 8)).toBe(true);
+    }
+    expect(subscalesForDriver(999)).toEqual([]);
+  });
+
+  it('sinais clínicos (burnout/depressive) têm intervenção imediata, não 90d', () => {
+    // Risco à saúde não espera ciclo trimestral [Guia MTE 2026 · NR-1 §1.5]
+    expect(getMatrixNode('burnout')?.interventionSuggestion).toContain('imediato');
+    expect(getMatrixNode('depressive')?.interventionSuggestion).toContain('imediato');
   });
 
   it('todo driver é alcançável por ao menos uma subescala (nenhum driver órfão)', () => {
