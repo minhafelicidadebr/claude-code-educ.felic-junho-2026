@@ -36,6 +36,7 @@ export default defineConfig({
         'src/lib/ai/usageContract.ts': { lines: 95, functions: 100, statements: 95 },
         'src/lib/diagnostic-access.ts': { lines: 95, functions: 100, statements: 95 },
         'src/lib/rbac.ts': { lines: 90, functions: 100, statements: 90 },
+        'src/lib/nr1/actionPlanLifecycle.ts': { lines: 95, functions: 100, statements: 95 },
       },
     },
   },

@@ -1,0 +1,78 @@
+{
+  "version": "7.1",
+  "updated_at": "2026-06-11",
+  "updated_by": "human-review:boot-sequence-v7.1+ciclo-gro-lifecycle",
+  "note": "Notas ancoradas em evidencia verificada (testes executados + decision logs). Nao sao default 1: defaultar para baixo com 263 testes verdes seria inventar para baixo. Cada nota cita evidencia. Sobem apenas por gate-script ou decision log com evidencia.",
+  "gargalo_ativo": "dimensao_12_eficacia_medida",
+  "gargalo_anterior": "dimensao_8_ciclo_gro_completo (avancou 3->4 neste ciclo)",
+  "dimensions": {
+    "1_arquitetura_stack": {
+      "score": 3,
+      "evidencia": "Stack React18/Vite/TS/Supabase, 63 migrations, multi-tenant + RLS. Pendente: alias `as any` (sreDb) em useSREObservability.",
+      "gate_next": "Zero `as any` em hooks criticos; regenerar tipos Supabase; staging documentado"
+    },
+    "2_qualidade_ci": {
+      "score": 3,
+      "evidencia": ".github/workflows/ci.yml (typecheck+test+build bloqueantes); 263 testes; ratchet de cobertura em 20 modulos.",
+      "gate_next": "CI verde em PR real; cobertura estendida a hooks; lint < 50 erros"
+    },
+    "3_seguranca_acesso": {
+      "score": 4,
+      "evidencia": "diagnostic-access fail-closed + 29 testes; RBAC testado; RLS nas migrations. Pendente: catalogos de drivers divergentes (chip), gitleaks.",
+      "gate_next": "Teste cross-catalogo; gitleaks no CI; auditoria RLS formal"
+    },
+    "4_operacao_observabilidade": {
+      "score": 2,
+      "evidencia": "Tabelas sre_* + cron existem (migrations 0609). Pendente: alias `as any`, sem snapshot de compliance, sem dado real no dashboard.",
+      "gate_next": "Dashboard SRE com dado real; snapshot compliance_scores; alertas"
+    },
+    "5_instrumento_copsoq": {
+      "score": 4,
+      "evidencia": "copsoq-scoring testado (tercis, inversao, N>=5); 3 versoes; copsoq-constants.test.ts. Validado para BR (Bounassar 2024).",
+      "gate_next": "Benchmark setorial educacao com N real de >=3 escolas"
+    },
+    "6_motores_gro_score": {
+      "score": 4,
+      "evidencia": "compliance-score testado; anti-inflacao Motor 4 (decision log 2026-06-10); defensabilidade min(M1,M2,M3). Pendente: historico longitudinal.",
+      "gate_next": "Snapshots de 90 dias; matriz severidade x probabilidade"
+    },
+    "7_invariantes_legais": {
+      "score": 4,
+      "evidencia": "NR1-003 agora APLICADO em codigo: actionPlanLifecycle bloqueia conclusao de acao clinica sem validacao humana. mte-map com requiresTechnicalReview. Pendente: assinatura do responsavel tecnico no fluxo do PGR.",
+      "gate_next": "Trilha de assinatura do responsavel tecnico habilitado por plano gerado"
+    },
+    "8_ciclo_gro_completo": {
+      "score": 4,
+      "evidencia": "Persistencia real (nr1_action_plans + nr1_action_evidences com RLS, migrations 0430/0513); hook com mutations; AGORA com maquina de estados que impoe avaliar->planejar->executar->evidenciar->revisar->reavaliar (actionPlanLifecycle + 25 testes). Pendente: 1 ciclo real em escola piloto.",
+      "gate_next": "1 ciclo GRO real completo em escola piloto (DEPENDENCIA EXTERNA)"
+    },
+    "9_conteudo_cientifico": {
+      "score": 3,
+      "evidencia": "118 licoes, 34 praticas, VIA 59 itens, drivers WWP2.0 com referencias. NAO auditado: cobertura de scienceRef por item (provisorio).",
+      "gate_next": "scienceRef + learningObjective em 100% dos itens (teste de integridade)"
+    },
+    "10_gamificacao_habito": {
+      "score": 3,
+      "evidencia": "XP/IFT, streaks, badges, loja, temporadas, missoes coletivas. Sem dado de coorte D7/D30 por mecanica.",
+      "gate_next": "Retencao D7/D30 por mecanica no AdminAnalytics"
+    },
+    "11_personalizacao_ia": {
+      "score": 3,
+      "evidencia": "recommendation engine testado (regras de cuidado); governanca IA corrigida + 38 testes; guard clinico CVV. Sem RAG, sem golden set em producao.",
+      "gate_next": "RAG curado + golden set 50 casos; groundedness >=90%"
+    },
+    "12_eficacia_medida": {
+      "score": 1,
+      "evidencia": "Arquitetura permite pre/pos (diagnostico + trilhas), mas NENHUMA medicao de desfecho existe: trilha completada nao e ligada a delta no re-diagnostico.",
+      "gate_next": "Pre/pos pedagogico com N>=5; delta reportado; correlacao != causalidade (DEPENDENCIA EXTERNA: dados de piloto)"
+    }
+  },
+  "media_global": 3.17,
+  "nota_saas_enterprise": 3.0,
+  "nota_nr1": 4.0,
+  "nota_pedagogia": 2.5,
+  "dependencias_externas_registradas": [
+    "dim_8 e dim_12 exigem dados de escola piloto real — rails prontos, aguardando piloto",
+    "dim_4 exige ambiente com trafego real para observabilidade significativa"
+  ]
+}

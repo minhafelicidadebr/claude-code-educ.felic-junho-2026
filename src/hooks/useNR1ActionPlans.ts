@@ -20,6 +20,7 @@ import {
   type EvidenceKind,
 } from '@/lib/nr1/actionPlanMock';
 import type { RecommendedAction } from '@/lib/recommendation/nr1PlaybookRecommendationEngine';
+import { canTransition } from '@/lib/nr1/actionPlanLifecycle';
 
 interface DbActionRow {
   id: string;
@@ -186,6 +187,19 @@ export function useNR1ActionPlans(schoolId: string | null | undefined) {
   const updateStatus = useCallback(
     async (id: string, status: ActionStatus) => {
       if (isMock) throw new Error('Modo exemplo: crie a primeira ação real para habilitar edições.');
+      // Guarda de ciclo de vida NR-1: a transição precisa ser legal ANTES de persistir.
+      // Sem isto, uma ação clínica poderia ir de backlog a concluída sem evidência
+      // nem validação humana (violação NR1-003).
+      const item = items.find((i) => i.id === id);
+      if (!item) throw new Error('Ação não encontrada para atualizar.');
+      const verdict = canTransition(item.status, status, {
+        requiresHumanValidation: item.requiresHumanValidation,
+        ownerRole: item.ownerRole,
+        evidences: item.evidences,
+      });
+      if (!verdict.allowed) {
+        throw new Error(verdict.reason ?? 'Transição de status não permitida.');
+      }
       const { error: uErr } = await supabase
         .from('nr1_action_plans')
         .update({ status })
@@ -193,7 +207,7 @@ export function useNR1ActionPlans(schoolId: string | null | undefined) {
       if (uErr) throw uErr;
       refresh();
     },
-    [isMock, refresh],
+    [isMock, items, refresh],
   );
 
   const addEvidence = useCallback(
