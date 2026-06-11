@@ -21,6 +21,7 @@ import {
 } from '@/lib/nr1/actionPlanMock';
 import type { RecommendedAction } from '@/lib/recommendation/nr1PlaybookRecommendationEngine';
 import { canTransition } from '@/lib/nr1/actionPlanLifecycle';
+import { getDriverById } from '@/lib/driver-copsoq-nr1-map';
 
 interface DbActionRow {
   id: string;
@@ -163,7 +164,8 @@ export function useNR1ActionPlans(schoolId: string | null | undefined) {
           title: r.title,
           description: r.description,
           driver_id: r.driverId,
-          driver_name: '', // resolvido pelo motor; UI já tem driverName via lookup
+          // Nome resolvido pelo catálogo canônico (semântica A) — antes gravava ''.
+          driver_name: getDriverById(r.driverId)?.name ?? `Driver ${r.driverId}`,
           copsoq_subscale: r.subscale,
           owner_role: ownerRole,
           owner_scope: ownerScope,

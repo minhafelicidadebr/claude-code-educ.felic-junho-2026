@@ -1,7 +1,7 @@
 {
   "version": "7.1",
   "updated_at": "2026-06-11",
-  "updated_by": "human-review:boot-v7.1+ciclo-gro-lifecycle+praticas-scienceRef",
+  "updated_by": "human-review:reconciliacao-catalogos-drivers",
   "note": "Notas ancoradas em evidencia verificada (testes executados + decision logs). Nao sao default 1: defaultar para baixo com 263 testes verdes seria inventar para baixo. Cada nota cita evidencia. Sobem apenas por gate-script ou decision log com evidencia.",
   "gargalo_ativo": "dimensao_12_eficacia_medida",
   "gargalo_anterior": "dimensao_8_ciclo_gro_completo (avancou 3->4 neste ciclo)",
@@ -18,8 +18,8 @@
     },
     "3_seguranca_acesso": {
       "score": 4,
-      "evidencia": "diagnostic-access fail-closed + 29 testes; RBAC testado; RLS nas migrations. NOVO: gitleaks bloqueante no CI (job secrets); achado real corrigido — .env versionado com 2 anon keys e .gitignore sem .env (gitignore fechado, .env untracked, tokens historicos allowlisted por serem role:anon publicos). Pendente: catalogos de drivers divergentes (chip), rotacao de anon keys (higiene), auditoria RLS formal.",
-      "gate_next": "Reconciliar catalogos de drivers; rotacionar anon keys no painel Supabase; auditoria RLS formal"
+      "evidencia": "diagnostic-access fail-closed + 29 testes; RBAC testado; gitleaks bloqueante no CI; .env saneado. NOVO: catalogos de drivers RECONCILIADOS — colisao de IDs numericos neutralizada (mock usava ordem da UI: id 5 = Energia vs engine id 5 = Suporte), mock realinhado pela matriz canonica, ponte uiSlug testada (6 testes), driver_name real gravado no banco. Pendente: rotacao de anon keys (higiene), auditoria RLS formal.",
+      "gate_next": "Rotacionar anon keys no painel Supabase; auditoria RLS formal sobre as 63 migrations"
     },
     "4_operacao_observabilidade": {
       "score": 2,
@@ -67,7 +67,7 @@
       "gate_next": "Pre/pos pedagogico com N>=5; delta reportado; correlacao != causalidade (DEPENDENCIA EXTERNA: dados de piloto)"
     }
   },
-  "media_global": 3.50,
+  "media_global": 3.5,
   "nota_saas_enterprise": 3.5,
   "nota_nr1": 4.0,
   "nota_pedagogia": 3.0,

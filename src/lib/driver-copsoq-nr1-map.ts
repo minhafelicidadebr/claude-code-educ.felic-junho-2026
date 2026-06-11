@@ -29,22 +29,30 @@ export interface PlaybookDriver {
   color: string;
   bgColor: string;
   description: string;
+  /**
+   * Ponte explícita para o catálogo de UI (`wellbeing-drivers-data.ts`), que usa
+   * outra nomenclatura. Dois catálogos coexistem por decisão documentada
+   * (2026-06-11): este (numérico, NR-1/matriz) e o de UI (slugs WWP).
+   * Mapeamentos semânticos não-1:1: belonging+inclusion → inclusion_belonging;
+   * autonomy → flexibility. `management` e `stress` (UI) não têm contraparte aqui.
+   */
+  uiSlug: string;
 }
 
 /** Os 12 Drivers do Work Wellbeing Playbook 2.0 (Oxford × Indeed, 2023). */
 export const PLAYBOOK_DRIVERS: PlaybookDriver[] = [
-  { id: 1, slug: 'fair-pay', name: 'Salário Justo', icon: 'BadgeDollarSign', color: 'text-emerald-600', bgColor: 'bg-emerald-500/10', description: 'Compensação adequada ao esforço e ao mercado.' },
-  { id: 2, slug: 'belonging', name: 'Pertencimento', icon: 'Users', color: 'text-rose-600', bgColor: 'bg-rose-500/10', description: 'Sentir-se aceito e parte da comunidade.' },
-  { id: 3, slug: 'purpose', name: 'Propósito', icon: 'Compass', color: 'text-violet-600', bgColor: 'bg-violet-500/10', description: 'Conexão entre tarefas e impacto significativo.' },
-  { id: 4, slug: 'achievement', name: 'Conquista', icon: 'Trophy', color: 'text-amber-600', bgColor: 'bg-amber-500/10', description: 'Sensação de progresso e realização.' },
-  { id: 5, slug: 'support', name: 'Suporte', icon: 'HeartHandshake', color: 'text-sky-600', bgColor: 'bg-sky-500/10', description: 'Apoio prático e emocional de líderes e pares.' },
-  { id: 6, slug: 'inclusion', name: 'Inclusão', icon: 'Globe2', color: 'text-fuchsia-600', bgColor: 'bg-fuchsia-500/10', description: 'Diversidade respeitada, voz garantida.' },
-  { id: 7, slug: 'flexibility', name: 'Flexibilidade', icon: 'Shuffle', color: 'text-cyan-600', bgColor: 'bg-cyan-500/10', description: 'Autonomia sobre quando, onde e como trabalhar.' },
-  { id: 8, slug: 'energy', name: 'Energia', icon: 'BatteryCharging', color: 'text-orange-600', bgColor: 'bg-orange-500/10', description: 'Vitalidade física e mental sustentável.' },
-  { id: 9, slug: 'learning', name: 'Aprendizado', icon: 'GraduationCap', color: 'text-indigo-600', bgColor: 'bg-indigo-500/10', description: 'Oportunidades de crescimento e desenvolvimento.' },
-  { id: 10, slug: 'trust', name: 'Confiança', icon: 'ShieldCheck', color: 'text-blue-600', bgColor: 'bg-blue-500/10', description: 'Crença na liderança e na organização.' },
-  { id: 11, slug: 'autonomy', name: 'Autonomia', icon: 'Wand2', color: 'text-teal-600', bgColor: 'bg-teal-500/10', description: 'Liberdade de decidir sobre o próprio trabalho.' },
-  { id: 12, slug: 'recognition', name: 'Reconhecimento', icon: 'Award', color: 'text-pink-600', bgColor: 'bg-pink-500/10', description: 'Esforços percebidos e valorizados.' },
+  { id: 1, slug: 'fair-pay', uiSlug: 'compensation', name: 'Salário Justo', icon: 'BadgeDollarSign', color: 'text-emerald-600', bgColor: 'bg-emerald-500/10', description: 'Compensação adequada ao esforço e ao mercado.' },
+  { id: 2, slug: 'belonging', uiSlug: 'inclusion_belonging', name: 'Pertencimento', icon: 'Users', color: 'text-rose-600', bgColor: 'bg-rose-500/10', description: 'Sentir-se aceito e parte da comunidade.' },
+  { id: 3, slug: 'purpose', uiSlug: 'purpose', name: 'Propósito', icon: 'Compass', color: 'text-violet-600', bgColor: 'bg-violet-500/10', description: 'Conexão entre tarefas e impacto significativo.' },
+  { id: 4, slug: 'achievement', uiSlug: 'achievement', name: 'Conquista', icon: 'Trophy', color: 'text-amber-600', bgColor: 'bg-amber-500/10', description: 'Sensação de progresso e realização.' },
+  { id: 5, slug: 'support', uiSlug: 'support', name: 'Suporte', icon: 'HeartHandshake', color: 'text-sky-600', bgColor: 'bg-sky-500/10', description: 'Apoio prático e emocional de líderes e pares.' },
+  { id: 6, slug: 'inclusion', uiSlug: 'inclusion_belonging', name: 'Inclusão', icon: 'Globe2', color: 'text-fuchsia-600', bgColor: 'bg-fuchsia-500/10', description: 'Diversidade respeitada, voz garantida.' },
+  { id: 7, slug: 'flexibility', uiSlug: 'flexibility', name: 'Flexibilidade', icon: 'Shuffle', color: 'text-cyan-600', bgColor: 'bg-cyan-500/10', description: 'Autonomia sobre quando, onde e como trabalhar.' },
+  { id: 8, slug: 'energy', uiSlug: 'energy', name: 'Energia', icon: 'BatteryCharging', color: 'text-orange-600', bgColor: 'bg-orange-500/10', description: 'Vitalidade física e mental sustentável.' },
+  { id: 9, slug: 'learning', uiSlug: 'learning', name: 'Aprendizado', icon: 'GraduationCap', color: 'text-indigo-600', bgColor: 'bg-indigo-500/10', description: 'Oportunidades de crescimento e desenvolvimento.' },
+  { id: 10, slug: 'trust', uiSlug: 'trust', name: 'Confiança', icon: 'ShieldCheck', color: 'text-blue-600', bgColor: 'bg-blue-500/10', description: 'Crença na liderança e na organização.' },
+  { id: 11, slug: 'autonomy', uiSlug: 'flexibility', name: 'Autonomia', icon: 'Wand2', color: 'text-teal-600', bgColor: 'bg-teal-500/10', description: 'Liberdade de decidir sobre o próprio trabalho.' },
+  { id: 12, slug: 'recognition', uiSlug: 'appreciation', name: 'Reconhecimento', icon: 'Award', color: 'text-pink-600', bgColor: 'bg-pink-500/10', description: 'Esforços percebidos e valorizados.' },
 ];
 
 export const getDriverById = (id: number) => PLAYBOOK_DRIVERS.find((d) => d.id === id);
