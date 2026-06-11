@@ -47,9 +47,9 @@
       "gate_next": "1 ciclo GRO real completo em escola piloto (DEPENDENCIA EXTERNA)"
     },
     "9_conteudo_cientifico": {
-      "score": 4,
-      "evidencia": "Catalogo de Praticas (nucleo pedagogico acionavel): scienceNote agora OBRIGATORIO no tipo + 100% de cobertura com citacao datada validada por teste (practices-science.test.ts, 14 testes). 20/20 praticas citam literatura canonica real. Pendente: estender obrigatoriedade a academy-data (118 licoes) e via-data.",
-      "gate_next": "scienceRef obrigatorio + testado tambem em academy-data e via-data"
+      "score": 5,
+      "evidencia": "Contrato de ciencia aplicado aos 3 catalogos com regua honesta por tipo: Praticas 20/20 scienceNote obrigatorio no tipo; Academy VIDEO+ARTICLE 100% com fonte (1 furo real encontrado e corrigido: eng-m1-c2), quiz 100% com explicacao, ratchet de cobertura geral; VIA com fidelidade canonica testada (6 virtudes, 24 forcas, zero questao orfa). EXERCISE/REFLECTION isentos por veto anti-fabricacao do Cientista da Felicidade (pratica vivencial nao exige citacao forcada) — isencao documentada em decision log.",
+      "gate_next": "MANTIDO: regressao quebra CI (academy-via-science.test.ts + practices-science.test.ts)"
     },
     "10_gamificacao_habito": {
       "score": 3,
@@ -67,10 +67,10 @@
       "gate_next": "Pre/pos pedagogico com N>=5; delta reportado; correlacao != causalidade (DEPENDENCIA EXTERNA: dados de piloto)"
     }
   },
-  "media_global": 3.25,
+  "media_global": 3.33,
   "nota_saas_enterprise": 3.0,
   "nota_nr1": 4.0,
-  "nota_pedagogia": 2.75,
+  "nota_pedagogia": 3.0,
   "dependencias_externas_registradas": [
     "dim_8 e dim_12 exigem dados de escola piloto real — rails prontos, aguardando piloto",
     "dim_4 exige ambiente com trafego real para observabilidade significativa"

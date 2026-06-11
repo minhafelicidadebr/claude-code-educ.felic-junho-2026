@@ -1707,6 +1707,7 @@ const COURSE_ENGAGEMENT: Course = {
           description: 'O checklist definitivo para identificar quando você está em estado de experiência ótima.',
           duration: '10 min',
           xpReward: 55,
+          scientificSource: 'Csikszentmihalyi, M. (1990). Flow: The Psychology of Optimal Experience',
           articleContent: `# As 8 Características do Estado de Flow
 
 Mihaly Csikszentmihalyi identificou oito características que definem a experiência de Flow. Quando várias delas estão presentes simultaneamente, você está no estado ótimo.
