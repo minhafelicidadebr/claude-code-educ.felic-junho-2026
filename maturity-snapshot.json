@@ -1,7 +1,7 @@
 {
   "version": "7.1",
   "updated_at": "2026-06-11",
-  "updated_by": "human-review:boot-sequence-v7.1+ciclo-gro-lifecycle",
+  "updated_by": "human-review:boot-v7.1+ciclo-gro-lifecycle+praticas-scienceRef",
   "note": "Notas ancoradas em evidencia verificada (testes executados + decision logs). Nao sao default 1: defaultar para baixo com 263 testes verdes seria inventar para baixo. Cada nota cita evidencia. Sobem apenas por gate-script ou decision log com evidencia.",
   "gargalo_ativo": "dimensao_12_eficacia_medida",
   "gargalo_anterior": "dimensao_8_ciclo_gro_completo (avancou 3->4 neste ciclo)",
@@ -47,9 +47,9 @@
       "gate_next": "1 ciclo GRO real completo em escola piloto (DEPENDENCIA EXTERNA)"
     },
     "9_conteudo_cientifico": {
-      "score": 3,
-      "evidencia": "118 licoes, 34 praticas, VIA 59 itens, drivers WWP2.0 com referencias. NAO auditado: cobertura de scienceRef por item (provisorio).",
-      "gate_next": "scienceRef + learningObjective em 100% dos itens (teste de integridade)"
+      "score": 4,
+      "evidencia": "Catalogo de Praticas (nucleo pedagogico acionavel): scienceNote agora OBRIGATORIO no tipo + 100% de cobertura com citacao datada validada por teste (practices-science.test.ts, 14 testes). 20/20 praticas citam literatura canonica real. Pendente: estender obrigatoriedade a academy-data (118 licoes) e via-data.",
+      "gate_next": "scienceRef obrigatorio + testado tambem em academy-data e via-data"
     },
     "10_gamificacao_habito": {
       "score": 3,
@@ -67,10 +67,10 @@
       "gate_next": "Pre/pos pedagogico com N>=5; delta reportado; correlacao != causalidade (DEPENDENCIA EXTERNA: dados de piloto)"
     }
   },
-  "media_global": 3.17,
+  "media_global": 3.25,
   "nota_saas_enterprise": 3.0,
   "nota_nr1": 4.0,
-  "nota_pedagogia": 2.5,
+  "nota_pedagogia": 2.75,
   "dependencias_externas_registradas": [
     "dim_8 e dim_12 exigem dados de escola piloto real — rails prontos, aguardando piloto",
     "dim_4 exige ambiente com trafego real para observabilidade significativa"

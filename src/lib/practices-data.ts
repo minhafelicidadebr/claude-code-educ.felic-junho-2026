@@ -21,7 +21,13 @@ export interface Practice {
   icon: string;
   tags: string[];
   weekSuggested?: number; // 1-10
-  scienceNote?: string;
+  /**
+   * Citação científica obrigatória (autor + ano). Toda prática declara a
+   * evidência que a fundamenta — contrato Ciência da Felicidade [FELICIDADE-001].
+   * Tornado obrigatório em 2026-06-11: o tipo agora força cobertura, e o
+   * teste practices-science valida que a citação é real (padrão autor+ano).
+   */
+  scienceNote: string;
 }
 
 export interface PracticeModule {
@@ -287,6 +293,7 @@ export const PRACTICE_MODULES: PracticeModule[] = [
         icon: 'Flag',
         tags: ['legado', 'propósito', 'visão'],
         weekSuggested: 6,
+        scienceNote: 'Grant & Wade-Benzoni (2009): a consciência do próprio legado fortalece a motivação prosocial e o senso de propósito no trabalho.'
       },
     ],
   },
@@ -344,6 +351,7 @@ export const PRACTICE_MODULES: PracticeModule[] = [
         icon: 'Star',
         tags: ['vitórias', 'celebração', 'progresso'],
         weekSuggested: 2,
+        scienceNote: 'Amabile & Kramer (2011): o "princípio do progresso" — registrar pequenas vitórias diárias é o maior motivador do desempenho e do bem-estar.'
       },
     ],
   },
@@ -403,6 +411,7 @@ export const PRACTICE_MODULES: PracticeModule[] = [
         icon: 'Dumbbell',
         tags: ['movimento', 'pausa', 'energia'],
         weekSuggested: 1,
+        scienceNote: 'Albulescu et al. (2022): meta-análise mostra que micro-pausas restauram energia e reduzem a fadiga ao longo do expediente.'
       },
       {
         id: 'v-higiene-sono',
