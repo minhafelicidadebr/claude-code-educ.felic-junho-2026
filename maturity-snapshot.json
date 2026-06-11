@@ -8,8 +8,8 @@
   "dimensions": {
     "1_arquitetura_stack": {
       "score": 3,
-      "evidencia": "Stack React18/Vite/TS/Supabase, 63 migrations, multi-tenant + RLS. Pendente: alias `as any` (sreDb) em useSREObservability.",
-      "gate_next": "Zero `as any` em hooks criticos; regenerar tipos Supabase; staging documentado"
+      "evidencia": "Stack React18/Vite/TS/Supabase, 63 migrations, multi-tenant + RLS. PROGRESSO: tabelas sre_* + RPCs adicionadas aos tipos (fieis a migration), useSREObservability 100% tipado (sreDb eliminado). Auditoria revelou ~10 outros hooks com `as any` (ai_interaction_log, evidence_items, daily_login_bonus, org_members...) — gate ainda aberto.",
+      "gate_next": "Eliminar `as any` dos ~10 hooks restantes (mesmo padrao: tabelas/RPCs faltantes nos tipos); staging documentado"
     },
     "2_qualidade_ci": {
       "score": 3,

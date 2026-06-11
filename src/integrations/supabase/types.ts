@@ -4527,6 +4527,155 @@ export type Database = {
         }
         Relationships: []
       }
+      sre_function_health: {
+        Row: {
+          checked_at: string
+          error_message: string | null
+          function_name: string
+          http_status: number | null
+          id: string
+          response_ms: number | null
+          status: string
+        }
+        Insert: {
+          checked_at?: string
+          error_message?: string | null
+          function_name: string
+          http_status?: number | null
+          id?: string
+          response_ms?: number | null
+          status: string
+        }
+        Update: {
+          checked_at?: string
+          error_message?: string | null
+          function_name?: string
+          http_status?: number | null
+          id?: string
+          response_ms?: number | null
+          status?: string
+        }
+        Relationships: []
+      }
+      sre_incidents: {
+        Row: {
+          affected_orgs: string[] | null
+          created_by: string | null
+          description: string | null
+          downtime_minutes: number | null
+          id: string
+          resolution: string | null
+          resolved_at: string | null
+          root_cause: string | null
+          severity: string
+          started_at: string
+          title: string
+        }
+        Insert: {
+          affected_orgs?: string[] | null
+          created_by?: string | null
+          description?: string | null
+          id?: string
+          resolution?: string | null
+          resolved_at?: string | null
+          root_cause?: string | null
+          severity: string
+          started_at?: string
+          title: string
+        }
+        Update: {
+          affected_orgs?: string[] | null
+          created_by?: string | null
+          description?: string | null
+          id?: string
+          resolution?: string | null
+          resolved_at?: string | null
+          root_cause?: string | null
+          severity?: string
+          started_at?: string
+          title?: string
+        }
+        Relationships: []
+      }
+      sre_latency_snapshots: {
+        Row: {
+          captured_at: string
+          endpoint: string
+          error_rate_pct: number | null
+          id: string
+          org_id: string | null
+          p50_ms: number | null
+          p95_ms: number | null
+          p99_ms: number | null
+          sample_count: number
+        }
+        Insert: {
+          captured_at?: string
+          endpoint: string
+          error_rate_pct?: number | null
+          id?: string
+          org_id?: string | null
+          p50_ms?: number | null
+          p95_ms?: number | null
+          p99_ms?: number | null
+          sample_count?: number
+        }
+        Update: {
+          captured_at?: string
+          endpoint?: string
+          error_rate_pct?: number | null
+          id?: string
+          org_id?: string | null
+          p50_ms?: number | null
+          p95_ms?: number | null
+          p99_ms?: number | null
+          sample_count?: number
+        }
+        Relationships: []
+      }
+      sre_sla_records: {
+        Row: {
+          actual_uptime: number | null
+          computed_at: string
+          downtime_minutes: number
+          id: string
+          incidents_p1: number
+          incidents_p2: number
+          org_id: string
+          period_end: string
+          period_start: string
+          sla_met: boolean | null
+          target_uptime: number
+          total_minutes: number
+        }
+        Insert: {
+          actual_uptime?: number | null
+          computed_at?: string
+          downtime_minutes?: number
+          id?: string
+          incidents_p1?: number
+          incidents_p2?: number
+          org_id: string
+          period_end: string
+          period_start: string
+          target_uptime?: number
+          total_minutes?: number
+        }
+        Update: {
+          actual_uptime?: number | null
+          computed_at?: string
+          downtime_minutes?: number
+          id?: string
+          incidents_p1?: number
+          incidents_p2?: number
+          org_id?: string
+          period_end?: string
+          period_start?: string
+          target_uptime?: number
+          total_minutes?: number
+        }
+        Relationships: []
+      }
       store_purchases: {
         Row: {
           coins_spent: number
@@ -5855,6 +6004,15 @@ export type Database = {
       }
       get_invite_for_intent: { Args: { p_reference: string }; Returns: Json }
       get_invite_school_name: { Args: { p_token: string }; Returns: string }
+      get_p95_by_endpoint: {
+        Args: { p_hours?: number }
+        Returns: {
+          endpoint: string
+          avg_p95_ms: number
+          max_p95_ms: number
+          sample_count: number
+        }[]
+      }
       get_network_dashboard_stats: {
         Args: never
         Returns: {
@@ -5940,6 +6098,7 @@ export type Database = {
       }
       get_school_seat_usage: { Args: { p_school_id: string }; Returns: Json }
       get_subscription_summary: { Args: { p_school_id: string }; Returns: Json }
+      get_uptime_pct: { Args: { p_days?: number }; Returns: number }
       get_user_rank_details: { Args: { p_user_id: string }; Returns: Json }
       get_user_role: {
         Args: { _user_id: string }

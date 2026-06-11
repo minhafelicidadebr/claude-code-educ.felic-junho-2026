@@ -15,12 +15,6 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 
-// As tabelas sre_* e as RPCs get_uptime_pct/get_p95_by_endpoint ainda não
-// constam nos tipos gerados do Supabase — regenerar `integrations/supabase/types`
-// após aplicar a migration SRE e remover este alias.
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-const sreDb = supabase as any;
-
 // ── Tipos ─────────────────────────────────────────────────────────
 
 export type SeverityLevel = 'P1' | 'P2' | 'P3' | 'P4';
@@ -187,13 +181,13 @@ function buildAlerts(metrics: Partial<SREMetrics>): SREAlert[] {
 // ── Fetchers ──────────────────────────────────────────────────────
 
 async function fetchUptime(days: number): Promise<number> {
-    const { data, error } = await sreDb.rpc('get_uptime_pct', { p_days: days });
+    const { data, error } = await supabase.rpc('get_uptime_pct', { p_days: days });
     if (error) throw error;
     return Number(data ?? 100);
 }
 
 async function fetchP95Endpoints(): Promise<LatencyEndpoint[]> {
-    const { data, error } = await sreDb.rpc('get_p95_by_endpoint', { p_hours: 24 });
+    const { data, error } = await supabase.rpc('get_p95_by_endpoint', { p_hours: 24 });
     if (error) throw error;
 
     return (data ?? []).map((row: {
@@ -208,7 +202,7 @@ async function fetchP95Endpoints(): Promise<LatencyEndpoint[]> {
 }
 
 async function fetchRecentIncidents(): Promise<SREIncident[]> {
-    const { data, error } = await sreDb
+    const { data, error } = await supabase
         .from('sre_incidents')
         .select('id, started_at, resolved_at, severity, title, description, downtime_minutes, root_cause')
         .order('started_at', { ascending: false })
@@ -220,7 +214,7 @@ async function fetchRecentIncidents(): Promise<SREIncident[]> {
 
 async function fetchFunctionHealth(): Promise<FunctionHealth[]> {
     // Busca o check mais recente de cada função nas últimas 2h
-    const { data, error } = await sreDb
+    const { data, error } = await supabase
         .from('sre_function_health')
         .select('function_name, status, response_ms, error_message, checked_at')
         .gte('checked_at', new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString())
@@ -260,7 +254,7 @@ async function fetchSLARecords(): Promise<SLARecord[]> {
     currentPeriodStart.setDate(1);
     const periodStart = currentPeriodStart.toISOString().split('T')[0];
 
-    const { data, error } = await sreDb
+    const { data, error } = await supabase
         .from('sre_sla_records')
         .select('*')
         .gte('period_start', periodStart)
@@ -332,7 +326,7 @@ export function useSREObservability() {
             description?: string;
             affected_orgs?: string[];
         }) => {
-            const { data, error } = await sreDb
+            const { data, error } = await supabase
                 .from('sre_incidents')
                 .insert(payload)
                 .select()
@@ -358,7 +352,7 @@ export function useSREObservability() {
             root_cause: string;
             resolution: string;
         }) => {
-            const { error } = await sreDb
+            const { error } = await supabase
                 .from('sre_incidents')
                 .update({
                     resolved_at: new Date().toISOString(),
