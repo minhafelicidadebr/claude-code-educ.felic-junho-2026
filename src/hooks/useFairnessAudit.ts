@@ -84,7 +84,7 @@ export function useFairnessAudit() {
     mutationFn: async ({ findingId, resolved }: { findingId: string; resolved?: boolean }) => {
       const update: any = { acknowledged_at: new Date().toISOString() };
       if (resolved) update.resolved_at = new Date().toISOString();
-      const { error } = await (supabase as any).from("fairness_findings").update(update).eq("id", findingId);
+      const { error } = await supabase.from("fairness_findings").update(update).eq("id", findingId);
       if (error) throw error;
     },
     onSuccess: () => qc.invalidateQueries({ queryKey: ["fairness-findings"] }),

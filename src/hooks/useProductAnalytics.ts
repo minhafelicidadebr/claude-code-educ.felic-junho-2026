@@ -1,6 +1,7 @@
 import { useCallback } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useSupabaseAuth } from '@/hooks/useAuth';
+import type { Json } from '@/integrations/supabase/types';
 
 const FIRED = new Set<string>();
 
@@ -15,11 +16,11 @@ export function useProductAnalytics() {
       FIRED.add(key);
 
       try {
-        await (supabase as any).from('activation_events').insert({
+        await supabase.from('activation_events').insert({
           user_id: user.id,
           school_id: user.schoolId || null,
           event_type: eventType,
-          metadata: metadata || {},
+          metadata: (metadata ?? {}) as Json,
         });
       } catch {
         FIRED.delete(key);

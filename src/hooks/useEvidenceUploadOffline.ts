@@ -74,7 +74,7 @@ export function useEvidenceUploadOffline() {
 
     try {
       setProgress(80);
-      const { error: dbErr } = await (supabase as any).from('evidence_items').insert({
+      const { error: dbErr } = await supabase.from('evidence_items').insert({
         user_id: user.id, school_id: user.schoolId,
         season_id: payload.season_id || null,
         scope_type: payload.scope_type, scope_id: payload.scope_id || null,

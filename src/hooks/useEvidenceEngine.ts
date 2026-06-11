@@ -47,7 +47,7 @@ export function useEvidenceEngine(scopeType?: string, scopeId?: string) {
     queryKey: ['evidence', scopeType, scopeId, user?.id],
     queryFn: async () => {
       if (!user?.id) return [];
-      let query = (supabase as any).from('evidence_items').select('*').eq('user_id', user.id);
+      let query = supabase.from('evidence_items').select('*').eq('user_id', user.id);
       if (scopeType) query = query.eq('scope_type', scopeType);
       if (scopeId) query = query.eq('scope_id', scopeId);
       const { data, error } = await query.order('created_at', { ascending: false });
@@ -110,7 +110,7 @@ export function useEvidenceEngine(scopeType?: string, scopeId?: string) {
         mimeType = params.file.type;
       }
 
-      const { data, error } = await (supabase as any).from('evidence_items').insert({
+      const { data, error } = await supabase.from('evidence_items').insert({
         user_id: user.id,
         school_id: user.schoolId || null,
         scope_type: params.scopeType,
@@ -151,7 +151,7 @@ export function useEvidenceEngine(scopeType?: string, scopeId?: string) {
       if (!user?.id) throw new Error('Not authenticated');
 
       // Insert review
-      await (supabase as any).from('evidence_reviews').insert({
+      await supabase.from('evidence_reviews').insert({
         evidence_id: evidenceId,
         reviewer_id: user.id,
         decision,
@@ -160,7 +160,7 @@ export function useEvidenceEngine(scopeType?: string, scopeId?: string) {
       });
 
       // Update evidence status
-      await (supabase as any).from('evidence_items')
+      await supabase.from('evidence_items')
         .update({ status: decision, updated_at: new Date().toISOString() })
         .eq('id', evidenceId);
 

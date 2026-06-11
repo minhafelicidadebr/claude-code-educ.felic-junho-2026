@@ -81,7 +81,7 @@ async function fetchRawMetrics(orgId: string | null): Promise<RawMetrics> {
   let totalColaboradores = 50; // fallback razoável para escola média
   if (orgId) {
     const { count } = await supabase
-      .from('org_members' as any)
+      .from('org_members')
       .select('*', { count: 'exact', head: true })
       .eq('org_id', orgId);
     if (count && count > 0) totalColaboradores = count;

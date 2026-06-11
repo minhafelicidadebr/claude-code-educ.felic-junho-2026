@@ -19,14 +19,14 @@ export const useStreakRepair = () => {
     if (!user) return null;
     setLoading(true);
 
-    const { data, error } = await (supabase as any).rpc('repair_streak', {
+    const { data, error } = await supabase.rpc('repair_streak', {
       p_user_id: user.id,
     });
 
     setLoading(false);
 
     if (error) return { success: false, error: error.message };
-    return data;
+    return data as unknown as RepairResult;
   }, [user]);
 
   const getRepairCost = useCallback(async (): Promise<number> => {

@@ -65,7 +65,7 @@ export function useVerifiableCredentials() {
 
   const trackShare = useMutation({
     mutationFn: async ({ credentialId, platform }: { credentialId: string; platform: SharePlatform }) => {
-      const { error } = await (supabase as any).from("credential_shares").insert({
+      const { error } = await supabase.from("credential_shares").insert({
         credential_id: credentialId,
         user_id: user!.id,
         platform,

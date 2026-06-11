@@ -49,23 +49,25 @@ export function useRiskPrediction(targetUserId?: string) {
     mutationFn: async () => {
       if (!userId) throw new Error('no user');
       const start = performance.now();
-      const { data, error } = await (supabase as any).rpc('predict_user_risk', {
+      const { data, error } = await supabase.rpc('predict_user_risk', {
         p_user_id: userId,
       });
       const duration = Math.round(performance.now() - start);
-      metrics.histogram('risk.predict.latency_ms', duration, { tier: data?.risk_tier ?? 'unknown' });
+      // RPC retorna Json — estreitamento para o contrato local na fronteira.
+      const pred = data as unknown as RiskPrediction | null;
+      metrics.histogram('risk.predict.latency_ms', duration, { tier: pred?.risk_tier ?? 'unknown' });
       if (error) {
         logger.error('risk', 'predict_failed', { error: String(error) });
         throw error;
       }
-      logger.info('risk', 'prediction_computed', { tier: data?.risk_tier, score: data?.risk_score });
-      return data as RiskPrediction;
+      logger.info('risk', 'prediction_computed', { tier: pred?.risk_tier, score: pred?.risk_score });
+      return pred as RiskPrediction;
     },
     onSuccess: (pred) => {
       queryClient.invalidateQueries({ queryKey: ['risk-prediction', userId] });
       // Auto-trigger intervention for medium+ risk
       if (pred?.prediction_id && ['medium', 'high', 'critical'].includes(pred.risk_tier)) {
-        (supabase as any).rpc('trigger_risk_intervention', {
+        supabase.rpc('trigger_risk_intervention', {
           p_prediction_id: pred.prediction_id,
         });
       }

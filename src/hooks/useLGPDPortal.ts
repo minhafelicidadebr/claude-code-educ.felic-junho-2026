@@ -42,7 +42,7 @@ export function useLGPDPortal() {
 
   const createRequest = useMutation({
     mutationFn: async (params: { type: LGPDRequestType; reason?: string }) => {
-      const { data, error } = await supabase.rpc("request_lgpd_export" as any, {
+      const { data, error } = await supabase.rpc("request_lgpd_export", {
         p_request_type: params.type,
         p_reason: params.reason ?? null,
       });

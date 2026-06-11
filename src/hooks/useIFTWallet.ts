@@ -6,6 +6,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { WWP_EARN_RULES, type EarnAction } from '@/lib/wwp/gamification-economy';
+import type { Json } from '@/integrations/supabase/types';
 
 type Wallet = { balance: number; totalXp: number; level: number };
 
@@ -17,7 +18,7 @@ export function useIFTWallet() {
   const refresh = useCallback(async (uid?: string) => {
     const id = uid ?? userId;
     if (!id) return;
-    const { data } = await (supabase as any)
+    const { data } = await supabase
       .from('wwp_ift_wallet')
       .select('ift_balance,total_xp,level')
       .eq('user_id', id)
@@ -51,12 +52,12 @@ export function useIFTWallet() {
       const rule = WWP_EARN_RULES[actionId];
       if (!rule) return { ok: false, reason: 'unknown_action' as const };
 
-      const { data, error } = await (supabase as any).rpc('award_wwp_ift', {
+      const { data, error } = await supabase.rpc('award_wwp_ift', {
         p_action_id: actionId,
         p_driver_slug: driverSlug ?? null,
         p_ift_delta: rule.rewardIft,
         p_daily_cap: rule.capPerDay,
-        p_metadata: metadata,
+        p_metadata: metadata as Json,
       });
 
       if (error) {

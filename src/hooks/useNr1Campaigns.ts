@@ -38,7 +38,7 @@ export function useNr1Campaigns(orgId: string | null) {
     enabled: !!orgId,
     queryFn: async (): Promise<Nr1Campaign[]> => {
       const { data, error } = await supabase
-        .from('nr1_campaigns' as any)
+        .from('nr1_campaigns')
         .select('*')
         .eq('org_id', orgId!)
         .order('created_at', { ascending: false });
@@ -53,7 +53,7 @@ export function useCreateNr1Campaign() {
   return useMutation({
     mutationFn: async (input: CreateCampaignInput) => {
       const { data, error } = await supabase
-        .from('nr1_campaigns' as any)
+        .from('nr1_campaigns')
         .insert({
           org_id: input.org_id,
           title: input.title,
@@ -83,7 +83,7 @@ export function useUpdateNr1CampaignStatus() {
   return useMutation({
     mutationFn: async ({ id, status }: { id: string; status: 'draft' | 'active' | 'closed' }) => {
       const { data, error } = await supabase
-        .from('nr1_campaigns' as any)
+        .from('nr1_campaigns')
         .update({ status })
         .eq('id', id)
         .select()

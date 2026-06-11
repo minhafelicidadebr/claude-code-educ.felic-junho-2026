@@ -76,7 +76,7 @@ export const useDailyLoginBonus = (): DailyLoginBonusState => {
     if (!user || claimed) return null;
     setLoading(true);
 
-    const { data, error } = await (supabase as any).rpc('claim_daily_login_bonus', {
+    const { data, error } = await supabase.rpc('claim_daily_login_bonus', {
       p_user_id: user.id,
     });
 
@@ -88,13 +88,15 @@ export const useDailyLoginBonus = (): DailyLoginBonusState => {
       return result;
     }
 
-    if (data?.success) {
+    // RPC retorna Json — estreitamento para o contrato local na fronteira.
+    const result = data as unknown as LoginBonusResult;
+    if (result?.success) {
       setClaimed(true);
-      setCurrentDay(data.day);
+      setCurrentDay(result.day ?? null);
     }
 
-    setLastResult(data);
-    return data;
+    setLastResult(result);
+    return result;
   }, [user, claimed]);
 
   return { claimed, loading, lastResult, claimBonus, currentDay };

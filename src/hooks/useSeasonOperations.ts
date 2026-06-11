@@ -117,7 +117,7 @@ export function useSeasonOperations() {
   const createTask = useMutation({
     mutationFn: async (task: { title: string; description?: string; phase: string; assignedRole?: string; dueDate?: string }) => {
       if (!season?.id || !user?.schoolId) throw new Error('Missing context');
-      const { error } = await (supabase as any).from('season_tasks').insert({
+      const { error } = await supabase.from('season_tasks').insert({
         season_id: season.id,
         school_id: user.schoolId,
         phase: task.phase,
