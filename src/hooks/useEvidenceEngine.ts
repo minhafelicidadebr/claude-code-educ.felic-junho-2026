@@ -60,7 +60,7 @@ export function useEvidenceEngine(scopeType?: string, scopeId?: string) {
   const reviewableQuery = useQuery({
     queryKey: ['evidence-reviewable', user?.schoolId],
     queryFn: async () => {
-      const { data, error } = await (supabase as any)
+      const { data, error } = await supabase
         .from('evidence_items')
         .select('*')
         .in('status', ['submitted', 'under_review'])

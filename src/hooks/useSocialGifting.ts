@@ -24,7 +24,7 @@ export function useSocialGifting() {
         p_sender_id: user.id, p_recipient_id: recipientId, p_message: message || null, p_gift_type: giftType || 'energia'
       });
       if (error) throw error;
-      return data as any;
+      return data as unknown as { success?: boolean; gifts_remaining_today?: number; error?: string };
     },
     onSuccess: (data) => {
       if (data?.success) {

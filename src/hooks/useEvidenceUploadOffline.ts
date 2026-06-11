@@ -61,9 +61,11 @@ export function useEvidenceUploadOffline() {
 
       if ('serviceWorker' in navigator && 'SyncManager' in window) {
         try {
-          const reg = await navigator.serviceWorker.ready;
-          // @ts-ignore
-          await (reg as any).sync.register('evidence-sync');
+          // Background Sync API ainda não está em lib.dom — tipagem local da superfície usada.
+          const reg = (await navigator.serviceWorker.ready) as ServiceWorkerRegistration & {
+            sync?: { register(tag: string): Promise<void> };
+          };
+          await reg.sync?.register('evidence-sync');
         } catch {}
       }
 

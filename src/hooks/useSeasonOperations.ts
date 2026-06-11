@@ -48,7 +48,7 @@ export function useSeasonOperations() {
     queryKey: ['season-tasks', season?.id, user?.schoolId],
     queryFn: async () => {
       if (!season?.id || !user?.schoolId) return [];
-      const { data, error } = await (supabase as any)
+      const { data, error } = await supabase
         .from('season_tasks')
         .select('*')
         .eq('season_id', season.id)
@@ -65,7 +65,7 @@ export function useSeasonOperations() {
     queryKey: ['season-checkpoints', season?.id, user?.schoolId],
     queryFn: async () => {
       if (!season?.id || !user?.schoolId) return [];
-      const { data, error } = await (supabase as any)
+      const { data, error } = await supabase
         .from('season_checkpoints')
         .select('*')
         .eq('season_id', season.id)
@@ -81,7 +81,7 @@ export function useSeasonOperations() {
     queryKey: ['season-readiness', season?.id, user?.schoolId],
     queryFn: async () => {
       if (!season?.id || !user?.schoolId) return null;
-      const { data, error } = await (supabase as any)
+      const { data, error } = await supabase
         .from('season_readiness_snapshots')
         .select('*')
         .eq('season_id', season.id)
@@ -102,7 +102,7 @@ export function useSeasonOperations() {
         update.completed_at = new Date().toISOString();
         update.completed_by = user?.id;
       }
-      const { error } = await (supabase as any)
+      const { error } = await supabase
         .from('season_tasks')
         .update(update)
         .eq('id', taskId);

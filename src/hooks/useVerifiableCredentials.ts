@@ -32,7 +32,7 @@ export function useVerifiableCredentials() {
     queryKey: ["verifiable-credentials", user?.id],
     enabled: !!user?.id,
     queryFn: async () => {
-      const { data, error } = await (supabase as any)
+      const { data, error } = await supabase
         .from("verifiable_credentials")
         .select("*")
         .eq("subject_user_id", user!.id)

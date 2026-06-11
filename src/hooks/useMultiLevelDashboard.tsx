@@ -46,7 +46,7 @@ export function useClassDashboard(classId?: string) {
       if (!classId) return null;
       const { data, error } = await supabase.rpc('get_class_dashboard_stats', { p_class_id: classId });
       if (error) throw error;
-      return (data as any)?.[0] as ClassStats | null;
+      return ((data as unknown as ClassStats[])?.[0] ?? null);
     },
     enabled: !!classId,
     staleTime: 60_000,
@@ -60,7 +60,7 @@ export function useSchoolDashboard(schoolId?: string) {
       if (!schoolId) return null;
       const { data, error } = await supabase.rpc('get_school_dashboard_stats', { p_school_id: schoolId });
       if (error) throw error;
-      return (data as any)?.[0] as SchoolStats | null;
+      return ((data as unknown as SchoolStats[])?.[0] ?? null);
     },
     enabled: !!schoolId,
     staleTime: 60_000,
@@ -73,7 +73,7 @@ export function useNetworkDashboard() {
     queryFn: async () => {
       const { data, error } = await supabase.rpc('get_network_dashboard_stats');
       if (error) throw error;
-      return (data as any)?.[0] as NetworkStats | null;
+      return ((data as unknown as NetworkStats[])?.[0] ?? null);
     },
     staleTime: 60_000,
   });

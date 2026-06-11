@@ -30,7 +30,7 @@ export function useLGPDPortal() {
     queryKey: ["lgpd-requests", user?.id],
     enabled: !!user?.id,
     queryFn: async () => {
-      const { data, error } = await (supabase as any)
+      const { data, error } = await supabase
         .from("lgpd_data_requests")
         .select("id, request_type, status, requested_at, completed_at, expires_at, reason")
         .eq("user_id", user!.id)
@@ -64,7 +64,7 @@ export function useLGPDPortal() {
   const downloadExport = useCallback(async (requestId: string) => {
     setDownloading(true);
     try {
-      const { data: artifacts, error } = await (supabase as any)
+      const { data: artifacts, error } = await supabase
         .from("lgpd_export_artifacts")
         .select("storage_path, file_size_bytes, sha256_hash")
         .eq("request_id", requestId)

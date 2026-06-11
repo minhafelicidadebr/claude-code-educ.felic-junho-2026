@@ -7,9 +7,9 @@
   "gargalo_anterior": "dimensao_8_ciclo_gro_completo (avancou 3->4 neste ciclo)",
   "dimensions": {
     "1_arquitetura_stack": {
-      "score": 4,
-      "evidencia": "Tipos sre_* adicionados (fieis a migration); descoberta: TODOS os casts de tabela/RPC eram OBSOLETOS (tipos ja existiam) — removidos mecanicamente. `as any` em hooks: 60 -> 28 (-53%); todos os nomes de tabelas/RPCs agora typechecked. Bug real revelado pela tipagem: OrgDashboard exibia org.subdomain que o select nunca buscava (badge invisivel) — corrigido. Restantes 28: estreitamentos de payload Json em hooks nao-criticos.",
-      "gate_next": "Zerar os 28 casts de estreitamento restantes (Json->interface local); staging documentado"
+      "score": 5,
+      "evidencia": "ZERO `as any` em src/hooks (era 60). Todos os nomes de tabelas/colunas/RPCs typechecked; fronteiras Json->interface local explicitas; Background Sync API com tipagem local; tipos sre_* fieis a migration. 2 bugs reais revelados pela tipagem (org.subdomain nunca buscado; Motor4/registry em ciclos anteriores). Staging documentado em docs/ops/staging.md (preview-por-branch Lovable, limitacao de banco compartilhado registrada com mitigacoes). Contratos centralizados em lib/services/contracts.ts.",
+      "gate_next": "MANTIDO: typecheck e gitleaks no CI guardam a regressao; evoluir staging para projeto Supabase dedicado quando houver escola pagante"
     },
     "2_qualidade_ci": {
       "score": 3,
@@ -67,8 +67,8 @@
       "gate_next": "Pre/pos pedagogico com N>=5; delta reportado; correlacao != causalidade (DEPENDENCIA EXTERNA: dados de piloto)"
     }
   },
-  "media_global": 3.42,
-  "nota_saas_enterprise": 3.0,
+  "media_global": 3.50,
+  "nota_saas_enterprise": 3.5,
   "nota_nr1": 4.0,
   "nota_pedagogia": 3.0,
   "dependencias_externas_registradas": [

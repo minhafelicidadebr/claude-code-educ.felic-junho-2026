@@ -16,7 +16,7 @@ export function useAIRateLimit() {
         p_user_id: user.id, p_plan_id: planId
       });
       if (error) return { allowed: true, monthly_used: 0, monthly_limit: 60, daily_used: 0, daily_limit: 5, usage_pct: 0 };
-      return data as any;
+      return data as unknown as { allowed: boolean; monthly_used: number; monthly_limit: number; daily_used: number; daily_limit: number; usage_pct: number };
     },
     enabled: !!user,
     staleTime: 60_000,

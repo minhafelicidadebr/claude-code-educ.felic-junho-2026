@@ -42,13 +42,17 @@ export function useNR1ActionPlanPresence({ schoolId, onRemoteChange, enabled = t
     if (!enabled || !schoolId || !user?.id) return;
 
     const channelName = `nr1_action_plans:${schoolId}`;
+    // Shape parcial do auth user — só os campos de exibição que a presença usa.
+    const u = user as {
+      id: string;
+      email?: string;
+      role?: string;
+      user_metadata?: { full_name?: string };
+    };
     const me: PresentEditor = {
-      userId: user.id,
-      initials: deriveInitials(
-        (user as any)?.user_metadata?.full_name,
-        (user as any)?.email,
-      ),
-      role: (user as any)?.role ?? 'gestor',
+      userId: u.id,
+      initials: deriveInitials(u.user_metadata?.full_name, u.email),
+      role: u.role ?? 'gestor',
       joinedAt: new Date().toISOString(),
     };
 

@@ -41,7 +41,7 @@ export function useFairnessAudit() {
   const auditsQuery = useQuery<FairnessAudit[]>({
     queryKey: ["fairness-audits"],
     queryFn: async () => {
-      const { data, error } = await (supabase as any)
+      const { data, error } = await supabase
         .from("fairness_audits")
         .select("*")
         .order("computed_at", { ascending: false })
@@ -54,7 +54,7 @@ export function useFairnessAudit() {
   const findingsQuery = useQuery<FairnessFinding[]>({
     queryKey: ["fairness-findings"],
     queryFn: async () => {
-      const { data, error } = await (supabase as any)
+      const { data, error } = await supabase
         .from("fairness_findings")
         .select("*")
         .is("resolved_at", null)

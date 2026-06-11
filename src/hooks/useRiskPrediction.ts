@@ -33,7 +33,7 @@ export function useRiskPrediction(targetUserId?: string) {
     enabled: !!userId,
     staleTime: 60 * 60 * 1000, // 1h
     queryFn: async () => {
-      const { data, error } = await (supabase as any)
+      const { data, error } = await supabase
         .from('risk_predictions')
         .select('*')
         .eq('user_id', userId)
@@ -75,7 +75,7 @@ export function useRiskPrediction(targetUserId?: string) {
   });
 
   return {
-    prediction: latest.data as RiskPrediction | null,
+    prediction: latest.data as unknown as RiskPrediction | null,
     isLoading: latest.isLoading,
     compute: compute.mutate,
     isComputing: compute.isPending,
