@@ -37,6 +37,7 @@ export default defineConfig({
         'src/lib/diagnostic-access.ts': { lines: 95, functions: 100, statements: 95 },
         'src/lib/rbac.ts': { lines: 90, functions: 100, statements: 90 },
         'src/lib/nr1/actionPlanLifecycle.ts': { lines: 95, functions: 100, statements: 95 },
+        'src/lib/compliance-snapshot.ts': { lines: 95, functions: 100, statements: 95 },
         'src/lib/practices-data.ts': { lines: 70, functions: 100, statements: 70 },
       },
     },

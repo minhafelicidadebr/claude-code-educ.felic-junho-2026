@@ -23,8 +23,11 @@
 
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
+import type { Json } from '@/integrations/supabase/types';
 import { useOrganization } from '@/hooks/useOrganization';
+import { useSupabaseAuth } from '@/hooks/useAuth';
 import { ALL_COPSOQ_SURVEY_IDS } from '@/lib/copsoq-constants';
+import { buildSnapshotRow, shouldSnapshot } from '@/lib/compliance-snapshot';
 import {
   computeMotors,
   computeGlobalScore,
@@ -109,7 +112,9 @@ async function fetchRawMetrics(orgId: string | null): Promise<RawMetrics> {
 
 export function useComplianceScore(): ComplianceScoreResult {
   const { org } = useOrganization();
+  const { user } = useSupabaseAuth();
   const orgId = org?.id ?? null;
+  const schoolId = user?.schoolId ?? null;
 
   const { data, isLoading, error } = useQuery({
     queryKey: ['compliance-score', orgId],
@@ -119,6 +124,29 @@ export function useComplianceScore(): ComplianceScoreResult {
 
       const globalScore = computeGlobalScore(motors);
       const defensabilidade = computeDefensability(motors);
+
+      // Baseline longitudinal (P0-B): 1 snapshot por escola/dia, imutável.
+      // Idempotente via UNIQUE(school_id, captured_on); fire-and-forget —
+      // falha de snapshot nunca quebra o dashboard.
+      if (shouldSnapshot(schoolId, raw)) {
+        const row = buildSnapshotRow(schoolId, globalScore, defensabilidade, motors, raw);
+        void supabase
+          .from('compliance_score_snapshots')
+          .upsert(
+            {
+              school_id: row.school_id,
+              captured_on: row.captured_on,
+              global_score: row.global_score,
+              defensability: row.defensability,
+              motor_scores: row.motor_scores as unknown as Json,
+              raw_metrics: row.raw_metrics as unknown as Json,
+            },
+            { onConflict: 'school_id,captured_on', ignoreDuplicates: true },
+          )
+          .then(({ error: snapErr }) => {
+            if (snapErr) console.warn('[compliance-snapshot] falha não-fatal:', snapErr.message);
+          });
+      }
 
       const proximaRevisao = new Date(Date.now() + 90 * 86400_000)
         .toISOString()

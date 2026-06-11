@@ -957,6 +957,39 @@ export type Database = {
           },
         ]
       }
+      compliance_score_snapshots: {
+        Row: {
+          captured_on: string
+          created_at: string
+          defensability: number
+          global_score: number
+          id: string
+          motor_scores: Json
+          raw_metrics: Json | null
+          school_id: string
+        }
+        Insert: {
+          captured_on?: string
+          created_at?: string
+          defensability: number
+          global_score: number
+          id?: string
+          motor_scores: Json
+          raw_metrics?: Json | null
+          school_id: string
+        }
+        Update: {
+          captured_on?: string
+          created_at?: string
+          defensability?: number
+          global_score?: number
+          id?: string
+          motor_scores?: Json
+          raw_metrics?: Json | null
+          school_id?: string
+        }
+        Relationships: []
+      }
       concept_mastery: {
         Row: {
           concept_id: string

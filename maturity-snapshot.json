@@ -1,7 +1,7 @@
 {
   "version": "7.1",
   "updated_at": "2026-06-11",
-  "updated_by": "human-review:reconciliacao-catalogos-drivers",
+  "updated_by": "human-review:trigger-gro+snapshots-longitudinais",
   "note": "Notas ancoradas em evidencia verificada (testes executados + decision logs). Nao sao default 1: defaultar para baixo com 263 testes verdes seria inventar para baixo. Cada nota cita evidencia. Sobem apenas por gate-script ou decision log com evidencia.",
   "gargalo_ativo": "dimensao_12_eficacia_medida",
   "gargalo_anterior": "dimensao_8_ciclo_gro_completo (avancou 3->4 neste ciclo)",
@@ -33,8 +33,8 @@
     },
     "6_motores_gro_score": {
       "score": 4,
-      "evidencia": "compliance-score testado; anti-inflacao Motor 4 (decision log 2026-06-10); defensabilidade min(M1,M2,M3). Pendente: historico longitudinal.",
-      "gate_next": "Snapshots de 90 dias; matriz severidade x probabilidade"
+      "evidencia": "compliance-score testado; anti-inflacao Motor 4; defensabilidade min(M1,M2,M3). NOVO: rail longitudinal completo — tabela compliance_score_snapshots (migration 0611, RLS, historico imutavel, 1/escola/dia idempotente) + escrita automatica no hook + 8 testes anti-inflacao do historico. Baseline de 90d comeca a contar no 1o acesso real.",
+      "gate_next": "90 dias de snapshots acumulados em escola piloto (DEPENDENCIA EXTERNA: piloto + aplicar migration)"
     },
     "7_invariantes_legais": {
       "score": 4,
@@ -43,7 +43,7 @@
     },
     "8_ciclo_gro_completo": {
       "score": 4,
-      "evidencia": "Persistencia real (nr1_action_plans + nr1_action_evidences com RLS, migrations 0430/0513); hook com mutations; AGORA com maquina de estados que impoe avaliar->planejar->executar->evidenciar->revisar->reavaliar (actionPlanLifecycle + 25 testes). Pendente: 1 ciclo real em escola piloto.",
+      "evidencia": "Persistencia real (nr1_action_plans + nr1_action_evidences com RLS, migrations 0430/0513); hook com mutations; AGORA com maquina de estados que impoe avaliar->planejar->executar->evidenciar->revisar->reavaliar (actionPlanLifecycle + 25 testes). HARDENING: trigger Postgres (migration 0611) espelha as guardas no banco — nem SQL direto pula NR1-003. Pendente: 1 ciclo real em escola piloto.",
       "gate_next": "1 ciclo GRO real completo em escola piloto (DEPENDENCIA EXTERNA)"
     },
     "9_conteudo_cientifico": {
