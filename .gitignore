@@ -24,3 +24,8 @@ dist-ssr
 *.sw?
 
 coverage
+
+# Environment — nunca versionar (.env.example e o guia em docs/security)
+.env
+.env.local
+.env.*.local

@@ -37,3 +37,11 @@ paths = [
   '''README\.md$''',
   '''\.gitleaks\.toml$''',
 ]
+# Anon keys Supabase historicamente commitadas em .env (untracked em 2026-06-11).
+# São role:anon — públicas por design, protegidas por RLS. Allowlist dos DOIS
+# tokens exatos (não do caminho .env, que segue vigiado para commits futuros).
+# Higiene recomendada: rotacionar no painel Supabase e remover estas linhas.
+regexes = [
+  '''eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlvdG1yaWpxcW5uZmpxc2Fvd2xrIiwicm9sZSI6ImFub24i''',
+  '''eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imt5aW92aXJ6c2pobHR4eWh3YWtmIiwicm9sZSI6ImFub24i''',
+]

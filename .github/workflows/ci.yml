@@ -6,6 +6,23 @@ on:
   pull_request:
 
 jobs:
+  secrets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # gitleaks varre o histórico completo do PR
+
+      # Bloqueante: secret detectado = merge vetado. Config em .gitleaks.toml
+      # (allowlist para .env.example e docs). Anon keys Supabase são públicas
+      # por design, mas .env nunca deve ser versionado — política em
+      # docs/security/environment-policy.md.
+      - name: Gitleaks (varredura de secrets)
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITLEAKS_CONFIG: .gitleaks.toml
+
   quality:
     runs-on: ubuntu-latest
     steps:
