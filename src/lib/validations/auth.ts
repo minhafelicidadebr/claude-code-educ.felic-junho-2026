@@ -46,7 +46,7 @@ export const getAuthErrorMessage = (error: Error): string => {
   const message = raw.toLowerCase();
   // Sempre logar o erro original para diagnóstico (visível no console)
   // Sem isso, o usuário ficava preso em "Ocorreu um erro" sem pista nenhuma.
-  // eslint-disable-next-line no-console
+   
   console.warn('[Auth] erro original:', raw, error);
 
   if (message.includes('invalid login credentials') || message.includes('invalid_credentials')) {

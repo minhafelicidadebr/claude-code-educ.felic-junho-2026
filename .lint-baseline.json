@@ -1,0 +1,8 @@
+{
+  "maxErrors": 271,
+  "note": "Ratchet: CI falha se a contagem de erros SUBIR. Para apertar: rode npm run lint:ratchet, veja a contagem atual e baixe maxErrors no mesmo commit que reduziu os erros. Baseline inicial registrado em 2026-06-11 (240/271 sao no-explicit-any em components/pages — hooks ja estao limpos).",
+  "history": [
+    { "date": "2026-06-10", "errors": 334, "note": "primeiro registro (CI nao-bloqueante)" },
+    { "date": "2026-06-11", "errors": 271, "note": "tipagem de hooks (-54) + eslint --fix (-9); ratchet ativado" }
+  ]
+}

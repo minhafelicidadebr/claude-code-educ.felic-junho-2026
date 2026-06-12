@@ -99,7 +99,7 @@ const GestorConvites: React.FC = () => {
     }
   };
 
-  useEffect(() => { load(); /* eslint-disable-next-line */ }, [schoolId]);
+  useEffect(() => { load();   }, [schoolId]);
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();

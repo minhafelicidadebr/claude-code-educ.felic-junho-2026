@@ -109,7 +109,7 @@ import { ShieldCheck, Sparkles, Briefcase, UserCog, Crown, HardHat, PlayCircle, 
      queryKey: ['copsoq-aggregated', schoolFilter, classFilter],
      queryFn: async () => {
        // Fetch all COPSOQ results with user profiles
-       let query = supabase
+       const query = supabase
          .from('diagnostic_results')
          .select(`
            id,

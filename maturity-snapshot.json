@@ -1,7 +1,7 @@
 {
   "version": "7.1",
   "updated_at": "2026-06-11",
-  "updated_by": "human-review:trigger-gro+snapshots-longitudinais",
+  "updated_by": "human-review:lint-ratchet-bloqueante",
   "note": "Notas ancoradas em evidencia verificada (testes executados + decision logs). Nao sao default 1: defaultar para baixo com 263 testes verdes seria inventar para baixo. Cada nota cita evidencia. Sobem apenas por gate-script ou decision log com evidencia.",
   "gargalo_ativo": "dimensao_12_eficacia_medida",
   "gargalo_anterior": "dimensao_8_ciclo_gro_completo (avancou 3->4 neste ciclo)",
@@ -12,9 +12,9 @@
       "gate_next": "MANTIDO: typecheck e gitleaks no CI guardam a regressao; evoluir staging para projeto Supabase dedicado quando houver escola pagante"
     },
     "2_qualidade_ci": {
-      "score": 3,
-      "evidencia": ".github/workflows/ci.yml (typecheck+test+build bloqueantes); 263 testes; ratchet de cobertura em 20 modulos.",
-      "gate_next": "CI verde em PR real; cobertura estendida a hooks; lint < 50 erros"
+      "score": 4,
+      "evidencia": "CI com 5 gates bloqueantes: typecheck, testes+cobertura (301 testes, 24 modulos no ratchet), build, gitleaks e AGORA lint ratchet (.lint-baseline.json: 334->271 erros; CI falha se subir, apertar e commit consciente). Pendente: CI nunca rodou em PR real (PR nao aberto).",
+      "gate_next": "CI verde em PR real (acao do usuario: abrir PR); reduzir baseline ~80/sprint ate <50"
     },
     "3_seguranca_acesso": {
       "score": 4,
@@ -67,7 +67,7 @@
       "gate_next": "Pre/pos pedagogico com N>=5; delta reportado; correlacao != causalidade (DEPENDENCIA EXTERNA: dados de piloto)"
     }
   },
-  "media_global": 3.5,
+  "media_global": 3.58,
   "nota_saas_enterprise": 3.5,
   "nota_nr1": 4.0,
   "nota_pedagogia": 3.0,

@@ -108,7 +108,7 @@ async function sha256Hex(text: string): Promise<string> {
     .join('');
 }
 
-let _logoCache: { full?: string; mark?: string } = {};
+const _logoCache: { full?: string; mark?: string } = {};
 async function loadAsDataURL(url: string): Promise<string | undefined> {
   try {
     const res = await fetch(url);
@@ -551,7 +551,7 @@ export async function generateNR1ReadinessPdf(
         PAGE.mx + 5, y + 15,
       );
       // chip nivel
-      let cx = PAGE.w - PAGE.mx - 4;
+      const cx = PAGE.w - PAGE.mx - 4;
       const lbl = aiha.label.toUpperCase();
       const wL = doc.getTextWidth(lbl) + 6;
       doc.setFillColor(...aiha.color);

@@ -36,11 +36,11 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      # 334 erros pré-existentes (2026-06-10) — não-bloqueante até o backlog
-      # de lint ser zerado; typecheck/test/build são os gates obrigatórios.
-      - name: Lint (não-bloqueante)
-        run: npm run lint
-        continue-on-error: true
+      # Ratchet: falha se a contagem de erros SUBIR do baseline
+      # (.lint-baseline.json). Lint só pode melhorar — apertar o baseline
+      # é commit consciente junto com a redução.
+      - name: Lint (ratchet bloqueante)
+        run: npm run lint:ratchet
 
       - name: Typecheck
         run: npm run typecheck
