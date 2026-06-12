@@ -19,6 +19,7 @@ import { SilentCrisisSection } from '@/components/landing/SilentCrisisSection';
 import { Nr1OxfordSection } from '@/components/landing/Nr1OxfordSection';
 import { BaseCientificaSection } from '@/components/landing/BaseCientificaSection';
 import { AlegrIAChatWidget } from '@/components/landing/AlegrIAChatWidget';
+import { HoloWellbeingDeck } from '@/components/landing/HoloWellbeingDeck';
 import institutoFlowerLogo from '@/assets/instituto-felicidade-flower.png';
 
 // ============================================
@@ -840,76 +841,17 @@ const HeroSection = () => {
             </motion.div>
           </div>
 
-          {/* Right - Formula Card */}
+          {/* Right - Holographic Wellbeing Deck */}
           <motion.div
             initial={{ opacity: 0, x: 50, rotateY: 15 }}
             animate={{ opacity: 1, x: 0, rotateY: 0 }}
             transition={{ delay: 0.4, duration: 0.8 }}
             className="relative"
           >
-            <div className="relative bg-card/60 backdrop-blur-2xl border border-border/50 rounded-3xl p-8 shadow-2xl">
-              {/* Card Header */}
-              <div className="flex items-center justify-between mb-8">
-                <div>
-                  <h3 className="text-xl font-bold font-display">Fórmula da Felicidade</h3>
-                  <p className="text-sm text-muted-foreground">SONJA LYUBOMIRSKY (UC RIVERSIDE)</p>
-                </div>
-                <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-primary/20 to-accent/20 flex items-center justify-center">
-                  <Sparkles className="w-6 h-6 text-primary" />
-                </div>
-              </div>
-
-              {/* Formula Breakdown */}
-              <div className="space-y-4">
-                {/* Genetic */}
-                <div className="relative">
-                  <div className="flex items-center justify-between mb-2">
-                    <div className="flex items-center gap-2">
-                      <Dna className="w-4 h-4 text-muted-foreground" />
-                      <span className="text-sm font-medium text-muted-foreground">GENÉTICA</span>
-                    </div>
-                    <span className="text-sm font-bold text-muted-foreground">50%</span>
-                  </div>
-                  <div className="h-12 rounded-xl bg-secondary/50 flex items-center px-4">
-                    <span className="text-sm text-muted-foreground">Ponto de ajuste biológico (Fixo)</span>
-                  </div>
-                </div>
-
-                {/* Circumstances */}
-                <div className="relative">
-                  <div className="flex items-center justify-between mb-2">
-                    <div className="flex items-center gap-2">
-                      <Target className="w-4 h-4 text-[hsl(var(--perma-e))]" />
-                      <span className="text-sm font-medium text-[hsl(var(--perma-e))]">CIRCUNSTÂNCIAS</span>
-                    </div>
-                    <span className="text-sm font-bold text-[hsl(var(--perma-e))]">10%</span>
-                  </div>
-                  <div className="h-12 rounded-xl bg-[hsl(var(--perma-e))]/10 border border-[hsl(var(--perma-e))]/30 flex items-center px-4">
-                    <span className="text-sm text-foreground">Status, dinheiro, casa.</span>
-                  </div>
-                </div>
-
-                {/* Intentional Actions */}
-                <div className="relative">
-                  <div className="flex items-center justify-between mb-2">
-                    <div className="flex items-center gap-2">
-                      <Zap className="w-4 h-4 text-[hsl(var(--perma-m))]" />
-                      <span className="text-sm font-medium text-[hsl(var(--perma-m))]">AÇÕES INTENCIONAIS</span>
-                    </div>
-                    <span className="px-3 py-1 rounded-full text-xs font-bold bg-[hsl(var(--perma-m))]/20 text-[hsl(var(--perma-m))] border border-[hsl(var(--perma-m))]/30">
-                      SEU PODER: 40%
-                    </span>
-                  </div>
-                  <div className="rounded-xl bg-[hsl(var(--perma-m))]/10 border border-[hsl(var(--perma-m))]/30 p-4">
-                    <p className="text-sm text-foreground">
-                      É aqui que o game atua: construção de hábitos cientificamente comprovados que elevam a felicidade aplicados com consciência.
-                    </p>
-                  </div>
-                </div>
-              </div>
-
-              {/* Decorative glow */}
-              <div className="absolute -inset-4 bg-gradient-to-r from-primary/10 via-accent/5 to-primary/10 rounded-3xl blur-2xl -z-10" />
+            <HoloWellbeingDeck />
+            {/* Floating label */}
+            <div className="absolute -top-3 left-1/2 -translate-x-1/2 px-4 py-1.5 rounded-full bg-background/80 backdrop-blur-md border border-primary/40 text-[10px] font-mono tracking-[0.25em] text-primary shadow-[0_0_24px_-4px_hsl(var(--primary)/0.6)]">
+              HOLO • WELLBEING ENGINE
             </div>
           </motion.div>
         </div>
