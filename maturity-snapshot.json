@@ -22,9 +22,9 @@
       "gate_next": "Rotacionar anon keys no painel Supabase; auditoria RLS formal sobre as 63 migrations"
     },
     "4_operacao_observabilidade": {
-      "score": 2,
-      "evidencia": "Tabelas sre_* + cron existem (migrations 0609). Pendente: alias `as any`, sem snapshot de compliance, sem dado real no dashboard.",
-      "gate_next": "Dashboard SRE com dado real; snapshot compliance_scores; alertas"
+      "score": 3,
+      "evidencia": "Tabelas sre_* + cron (migrations 0609) com tipos fieis e hook 100% tipado; snapshot de compliance implementado (migration 0611 + escrita automatica). Pendente: aplicar migrations no Supabase, dado real no dashboard, alertas ativos.",
+      "gate_next": "Aplicar migrations; dashboard SRE com dado real de producao; alertas ativos (DEPENDENCIA EXTERNA: deploy + trafego)"
     },
     "5_instrumento_copsoq": {
       "score": 4,
