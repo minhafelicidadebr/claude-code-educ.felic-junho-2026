@@ -19,6 +19,7 @@ import { SilentCrisisSection } from '@/components/landing/SilentCrisisSection';
 import { Nr1OxfordSection } from '@/components/landing/Nr1OxfordSection';
 import { BaseCientificaSection } from '@/components/landing/BaseCientificaSection';
 import { AlegrIAChatWidget } from '@/components/landing/AlegrIAChatWidget';
+import { HoloWellbeingDeck } from '@/components/landing/HoloWellbeingDeck';
 import institutoFlowerLogo from '@/assets/instituto-felicidade-flower.png';
 
 // ============================================
