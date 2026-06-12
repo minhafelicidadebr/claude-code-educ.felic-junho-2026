@@ -12,7 +12,10 @@
  */
 
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { supabase } from '@/integrations/supabase/client';
+import { supabase as supabaseTyped } from '@/integrations/supabase/client';
+
+// SRE tables/RPCs not yet in generated types — cast to any for now
+const supabase = supabaseTyped as any;
 import { useToast } from '@/hooks/use-toast';
 
 // ── Tipos ─────────────────────────────────────────────────────────
