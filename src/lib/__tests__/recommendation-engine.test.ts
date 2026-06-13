@@ -109,7 +109,17 @@ describe('contrato de saída', () => {
 });
 
 describe('getTimeOfDay', () => {
-  it('retorna um período válido', () => {
+  it('cobre os 3 períodos de forma determinística (sem flakiness por hora do CI)', () => {
+    expect(getTimeOfDay(8)).toBe('morning');
+    expect(getTimeOfDay(11)).toBe('morning');
+    expect(getTimeOfDay(12)).toBe('afternoon');
+    expect(getTimeOfDay(17)).toBe('afternoon');
+    expect(getTimeOfDay(18)).toBe('evening');
+    expect(getTimeOfDay(23)).toBe('evening');
+    expect(getTimeOfDay(0)).toBe('morning');
+  });
+
+  it('sem argumento usa a hora atual e retorna período válido', () => {
     expect(['morning', 'afternoon', 'evening']).toContain(getTimeOfDay());
   });
 });

@@ -32,6 +32,7 @@ import { ptBR } from 'date-fns/locale';
 import { SeasonBanner } from '@/components/season/SeasonBanner';
 import { LeagueBadge } from '@/components/dashboard/LeagueBadge';
 import { FoundationTrail } from '@/components/dashboard/FoundationTrail';
+import { GestaoCommandCenter } from '@/components/dashboard/GestaoCommandCenter';
 import {
   RadarChart, Radar, PolarGrid, PolarAngleAxis, PolarRadiusAxis,
   ResponsiveContainer, AreaChart, Area, XAxis, YAxis, Tooltip
@@ -555,6 +556,10 @@ export const Dashboard = () => {
 
       {/* Modo Fundação — trilho do Fluxo 1 (renderiza só com a flag ativa) */}
       <FoundationTrail />
+
+      {/* Centro de Comando da Gestão — Liga das Gestões (renderiza só p/ gestões + flag) */}
+      <GestaoCommandCenter />
+
       <div className="flex items-center gap-2">
         <LeagueBadge showLabel />
       </div>

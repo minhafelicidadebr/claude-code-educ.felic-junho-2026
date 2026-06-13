@@ -18,6 +18,8 @@ const FLAG_DEFAULTS = {
   'foundation-mode': false,
   /** Contratos de serviço em modo 'enforce' (default: report-only). */
   'service-contracts-enforce': false,
+  /** Centro de Comando da Gestão no dashboard (Liga das Gestões — COPSOQ/Playbook/NR-1). */
+  'gestao-command-center': false,
 } as const;
 
 export type FlagName = keyof typeof FLAG_DEFAULTS;

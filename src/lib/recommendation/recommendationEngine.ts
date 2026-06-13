@@ -28,8 +28,9 @@ export interface Recommendation {
   reasoning: string;
 }
 
-function getTimeOfDay(): 'morning' | 'afternoon' | 'evening' {
-  const hour = new Date().getHours();
+// hour injetável: sem isso, o teste só cobre o ramo da hora atual e a cobertura
+// passa/falha conforme a hora em que o CI roda (flakiness temporal).
+function getTimeOfDay(hour: number = new Date().getHours()): 'morning' | 'afternoon' | 'evening' {
   if (hour < 12) return 'morning';
   if (hour < 18) return 'afternoon';
   return 'evening';
