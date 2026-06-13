@@ -8,15 +8,8 @@
  */
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { useQuery } from '@tanstack/react-query';
-import { supabase } from '@/integrations/supabase/client';
-import { useSupabaseAuth } from '@/hooks/useAuth';
-import { useOrganization } from '@/hooks/useOrganization';
-import { useNr1Campaigns } from '@/hooks/useNr1Campaigns';
-import { useComplianceScore } from '@/hooks/useComplianceScore';
-import { useNR1ActionPlans } from '@/hooks/useNR1ActionPlans';
-import { ALL_COPSOQ_SURVEY_IDS, ANONYMIZATION_MIN_N } from '@/lib/copsoq-constants';
-import { computeGroRoadmap, roadmapProgress, currentStep, type GroStepStatus } from '@/lib/nr1/gro-roadmap';
+import { useGroRoadmap } from '@/hooks/useGroRoadmap';
+import { type GroStepStatus } from '@/lib/nr1/gro-roadmap';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
@@ -35,37 +28,7 @@ const LENS_LABEL: Record<string, string> = {
 };
 
 export const GroExecutionRoadmap: React.FC = () => {
-  const { user } = useSupabaseAuth();
-  const { org } = useOrganization();
-  const campaigns = useNr1Campaigns(org?.id ?? null);
-  const compliance = useComplianceScore();
-  const actions = useNR1ActionPlans(user?.schoolId ?? null);
-
-  // Respondentes ÚNICOS COPSOQ — sinal preciso para o passo "escuta com k≥5".
-  const respondents = useQuery({
-    queryKey: ['copsoq-respondents', org?.id ?? 'none'],
-    queryFn: async () => {
-      const { data } = await supabase
-        .from('diagnostic_results')
-        .select('user_id')
-        .in('survey_id', ALL_COPSOQ_SURVEY_IDS as unknown as string[])
-        .limit(1000);
-      return new Set((data ?? []).map((r) => r.user_id)).size;
-    },
-    staleTime: 5 * 60 * 1000,
-  });
-
-  const steps = computeGroRoadmap({
-    hasOrg: !!org,
-    campaignCount: campaigns.data?.length ?? 0,
-    responsesMeetK: (respondents.data ?? 0) >= ANONYMIZATION_MIN_N,
-    riskComputed: compliance.hasData,
-    actionsDefined: actions.isMock ? 0 : actions.items.length,
-    documentsGenerated: 0, // conservador: o relatório é a chamada de ação, nunca marcado falso-done
-  });
-
-  const progress = roadmapProgress(steps);
-  const next = currentStep(steps);
+  const { steps, progress, next } = useGroRoadmap();
 
   return (
     <Card className="border-primary/30">

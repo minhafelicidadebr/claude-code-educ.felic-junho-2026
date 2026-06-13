@@ -20,10 +20,12 @@ import {
   complianceReadiness,
 } from '@/lib/gestao-command-center';
 import { WWP_DRIVERS } from '@/lib/wwp/drivers';
+import { useGroRoadmap } from '@/hooks/useGroRoadmap';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { ClipboardList, GraduationCap, ShieldCheck, Lock, ArrowRight, Sparkles, Target } from 'lucide-react';
+import { Progress } from '@/components/ui/progress';
+import { ClipboardList, GraduationCap, ShieldCheck, Lock, ArrowRight, Sparkles, Target, Route } from 'lucide-react';
 
 const BAND_STYLE: Record<string, string> = {
   sem_dados: 'bg-muted text-muted-foreground',
@@ -38,6 +40,7 @@ export const GestaoCommandCenter: React.FC = () => {
   const { org } = useOrganization();
   const campaignsQuery = useNr1Campaigns(org?.id ?? null);
   const compliance = useComplianceScore();
+  const roadmap = useGroRoadmap(); // chamado incondicionalmente (Rules of Hooks)
 
   if (!gestaoCenterVisible(user?.role, isFlagEnabled('gestao-command-center'))) {
     return null;
@@ -56,6 +59,30 @@ export const GestaoCommandCenter: React.FC = () => {
         <h2 className="text-lg font-bold text-foreground font-display">Centro de Comando · Gestão</h2>
         <Badge variant="outline" className="text-[10px] uppercase tracking-wider">Ocupacional</Badge>
       </div>
+
+      {/* Pulso do ciclo GRO — progresso vivo + link para o roteiro completo */}
+      <Card className="border-primary/20">
+        <CardContent className="flex flex-col gap-3 p-4 md:flex-row md:items-center">
+          <div className="flex items-center gap-2 shrink-0">
+            <Route className="h-5 w-5 text-primary" />
+            <span className="text-sm font-semibold text-foreground">Ciclo GRO</span>
+            <Badge variant="outline" className="text-[10px]">
+              {roadmap.progress.done}/{roadmap.progress.total} · {roadmap.progress.pct}%
+            </Badge>
+          </div>
+          <div className="flex-1">
+            <Progress value={roadmap.progress.pct} className="h-2" />
+            <p className="mt-1 text-xs text-muted-foreground">
+              {roadmap.next
+                ? <><strong className="text-foreground">Próxima ação:</strong> {roadmap.next.title} — {roadmap.next.hint}</>
+                : 'Ciclo completo neste período. Reavalie no próximo para manter a evidência viva.'}
+            </p>
+          </div>
+          <Button asChild size="sm" variant="outline" className="shrink-0">
+            <Link to="/nr1-compliance">Ver roteiro completo <ArrowRight className="ml-1 h-3.5 w-3.5" /></Link>
+          </Button>
+        </CardContent>
+      </Card>
 
       <div className="grid gap-4 lg:grid-cols-3">
         {/* ── Mensurar · COPSOQ II ─────────────────────────────── */}
