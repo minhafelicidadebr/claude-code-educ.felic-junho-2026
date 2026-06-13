@@ -1,7 +1,7 @@
 {
   "version": "7.1",
   "updated_at": "2026-06-11",
-  "updated_by": "human-review:centro-comando-gestao+fix-flakiness-temporal",
+  "updated_by": "human-review:roteiro-execucao-gro",
   "note": "Notas ancoradas em evidencia verificada (testes executados + decision logs). Nao sao default 1: defaultar para baixo com 263 testes verdes seria inventar para baixo. Cada nota cita evidencia. Sobem apenas por gate-script ou decision log com evidencia.",
   "gargalo_ativo": "dimensao_12_eficacia_medida",
   "gargalo_anterior": "dimensao_8_ciclo_gro_completo (avancou 3->4 neste ciclo)",
@@ -43,7 +43,7 @@
     },
     "8_ciclo_gro_completo": {
       "score": 4,
-      "evidencia": "Persistencia real (nr1_action_plans + nr1_action_evidences com RLS, migrations 0430/0513); hook com mutations; AGORA com maquina de estados que impoe avaliar->planejar->executar->evidenciar->revisar->reavaliar (actionPlanLifecycle + 25 testes). HARDENING: trigger Postgres (migration 0611) espelha as guardas no banco — nem SQL direto pula NR1-003. Pendente: 1 ciclo real em escola piloto.",
+      "evidencia": "Persistencia real (nr1_action_plans + nr1_action_evidences com RLS, migrations 0430/0513); hook com mutations; AGORA com maquina de estados que impoe avaliar->planejar->executar->evidenciar->revisar->reavaliar (actionPlanLifecycle + 25 testes). HARDENING: trigger Postgres (migration 0611) espelha as guardas no banco — nem SQL direto pula NR1-003. Pendente: 1 ciclo real em escola piloto. NOVO: Roteiro de Execucao GRO (GroExecutionRoadmap) — stepper operacional inspirado no lente01, estado derivado de dados reais (org/campanha/k>=5/motores/acoes), guards NCOPSII, 13 testes. O gestor tem norte operacional, nao so abas analiticas.",
       "gate_next": "1 ciclo GRO real completo em escola piloto (DEPENDENCIA EXTERNA)"
     },
     "9_conteudo_cientifico": {

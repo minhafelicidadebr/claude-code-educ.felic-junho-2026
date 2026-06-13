@@ -22,6 +22,7 @@ import { NR1CommandCenter } from '@/components/nr1/NR1CommandCenter';
 import { NR1ActionPlanBoard } from '@/components/nr1/NR1ActionPlanBoard';
 import { PromoteRecommendationDialog } from '@/components/nr1/PromoteRecommendationDialog';
 import { NR1ReadinessExportCard } from '@/components/nr1/NR1ReadinessExportCard';
+import { GroExecutionRoadmap } from '@/components/nr1/GroExecutionRoadmap';
 import { NR1BenchmarkCard } from '@/components/nr1/NR1BenchmarkCard';
 import { NR1AISuggestionsCard } from '@/components/nr1/NR1AISuggestionsCard';
 import { NR1PulseSentinel } from '@/components/nr1/NR1PulseSentinel';
@@ -560,6 +561,9 @@ const NR1Compliance = () => {
           hasData={compliance.hasData}
         />
         <QuickStats />
+
+        {/* Roteiro de execução operacional do ciclo GRO (estado de dados reais) */}
+        <GroExecutionRoadmap />
 
         <Tabs value={activeTab} onValueChange={setActiveTab}>
           <TabsList className="bg-secondary/50 border border-border flex-wrap h-auto gap-1">
