@@ -40,6 +40,7 @@ export default defineConfig({
         'src/lib/compliance-snapshot.ts': { lines: 95, functions: 100, statements: 95 },
         'src/lib/gestao-command-center.ts': { lines: 95, functions: 100, statements: 95 },
         'src/lib/nr1/gro-roadmap.ts': { lines: 95, functions: 100, statements: 95 },
+        'src/lib/analytics/groFunnel.ts': { lines: 95, functions: 100, statements: 95 },
         'src/lib/practices-data.ts': { lines: 70, functions: 100, statements: 70 },
       },
     },

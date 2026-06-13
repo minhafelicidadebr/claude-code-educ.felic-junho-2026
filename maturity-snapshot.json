@@ -1,7 +1,7 @@
 {
   "version": "7.1",
   "updated_at": "2026-06-11",
-  "updated_by": "human-review:roteiro-execucao-gro",
+  "updated_by": "human-review:funil-ciclo-gro",
   "note": "Notas ancoradas em evidencia verificada (testes executados + decision logs). Nao sao default 1: defaultar para baixo com 263 testes verdes seria inventar para baixo. Cada nota cita evidencia. Sobem apenas por gate-script ou decision log com evidencia.",
   "gargalo_ativo": "dimensao_12_eficacia_medida",
   "gargalo_anterior": "dimensao_8_ciclo_gro_completo (avancou 3->4 neste ciclo)",
@@ -53,7 +53,7 @@
     },
     "10_gamificacao_habito": {
       "score": 3,
-      "evidencia": "XP/IFT, streaks, badges, loja, temporadas, missoes coletivas. Sem dado de coorte D7/D30 por mecanica. NOVO: Centro de Comando da Gestao separa a experiencia ocupacional (gestor/professor) da gamificada (turmas) — dashboard persona-aware atras de flag, 15 testes.",
+      "evidencia": "XP/IFT, streaks, badges, loja, temporadas, missoes coletivas. Sem dado de coorte D7/D30 por mecanica. NOVO: Centro de Comando da Gestao separa a experiencia ocupacional (gestor/professor) da gamificada (turmas) — dashboard persona-aware atras de flag, 15 testes. + Funil gro_cycle (marcos derivados de dado real, usuarios distintos anti-Goodhart) no AdminAnalytics + teste de integridade de funis (todo evento citado existe na taxonomia).",
       "gate_next": "Retencao D7/D30 por mecanica no AdminAnalytics"
     },
     "11_personalizacao_ia": {

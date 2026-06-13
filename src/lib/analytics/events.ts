@@ -70,6 +70,15 @@ export const ANALYTICS_EVENTS = {
   // ── Modo Fundação (Fluxo 1 · tempo até o primeiro valor) ──
   FOUNDATION_STEP_CLICKED: 'foundation_step_clicked',
   FOUNDATION_TRAIL_COMPLETED: 'foundation_trail_completed',
+
+  // ── Ciclo GRO (Liga das Gestões · marcos operacionais derivados de dado real) ──
+  GRO_ORG_READY: 'gro_org_ready',
+  GRO_CAMPAIGN_CREATED: 'gro_campaign_created',
+  GRO_LISTENING_K5: 'gro_listening_k5',
+  GRO_RISK_MAPPED: 'gro_risk_mapped',
+  GRO_ACTION_DEFINED: 'gro_action_defined',
+  GRO_DOCUMENT_GENERATED: 'gro_document_generated',
+  GRO_NEXT_ACTION_CLICKED: 'gro_next_action_clicked',
 } as const;
 
 export type AnalyticsEvent = typeof ANALYTICS_EVENTS[keyof typeof ANALYTICS_EVENTS];

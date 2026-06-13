@@ -81,4 +81,18 @@ export const FUNNELS: FunnelDefinition[] = [
     ],
     expectedCompletionDays: 14,
   },
+  {
+    id: 'gro_cycle',
+    name: 'Ciclo GRO (NR-1)',
+    description: 'Quão longe as escolas chegam no ciclo operacional NR-1 — marcos derivados de dado real, não cliques.',
+    steps: [
+      { event: ANALYTICS_EVENTS.GRO_ORG_READY, label: 'Organização', description: 'Escola/rede configurada' },
+      { event: ANALYTICS_EVENTS.GRO_CAMPAIGN_CREATED, label: 'Campanha', description: 'Triagem COPSOQ criada' },
+      { event: ANALYTICS_EVENTS.GRO_LISTENING_K5, label: 'Escuta k≥5', description: 'Adesão mínima de anonimato atingida' },
+      { event: ANALYTICS_EVENTS.GRO_RISK_MAPPED, label: 'Riscos', description: 'Motores GRO com dado real' },
+      { event: ANALYTICS_EVENTS.GRO_ACTION_DEFINED, label: 'Ações', description: 'Plano de ação com medidas reais' },
+      { event: ANALYTICS_EVENTS.GRO_DOCUMENT_GENERATED, label: 'Documento', description: 'Relatório de apoio auditável' },
+    ],
+    expectedCompletionDays: 90,
+  },
 ];

@@ -243,9 +243,9 @@ const AdminAnalytics = () => {
         </CardContent>
       </Card>
 
-      {/* Funis estratégicos: Fluxo 1 (Modo Fundação) e trial→pago (Fluxo 6) */}
+      {/* Funis estratégicos: Fluxo 1 (Modo Fundação), trial→pago (Fluxo 6) e Ciclo GRO (NR-1) */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {FUNNELS.filter((f) => f.id === 'foundation_rail' || f.id === 'premium_conversion').map((f) => (
+        {FUNNELS.filter((f) => f.id === 'foundation_rail' || f.id === 'premium_conversion' || f.id === 'gro_cycle').map((f) => (
           <FunnelCard key={f.id} funnel={f} />
         ))}
       </div>

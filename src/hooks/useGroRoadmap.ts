@@ -6,6 +6,7 @@
  * Consumido pelo roteiro completo (GroExecutionRoadmap) e pelo card compacto
  * do Centro de Comando — mesma computação, zero divergência.
  */
+import { useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useSupabaseAuth } from '@/hooks/useAuth';
@@ -13,7 +14,9 @@ import { useOrganization } from '@/hooks/useOrganization';
 import { useNr1Campaigns } from '@/hooks/useNr1Campaigns';
 import { useComplianceScore } from '@/hooks/useComplianceScore';
 import { useNR1ActionPlans } from '@/hooks/useNR1ActionPlans';
+import { useProductAnalytics } from '@/hooks/useProductAnalytics';
 import { ALL_COPSOQ_SURVEY_IDS, ANONYMIZATION_MIN_N } from '@/lib/copsoq-constants';
+import { groMilestoneEvents } from '@/lib/analytics/groFunnel';
 import {
   computeGroRoadmap,
   roadmapProgress,
@@ -56,6 +59,16 @@ export function useGroRoadmap(): GroRoadmapState {
     actionsDefined: actions.isMock ? 0 : actions.items.length,
     documentsGenerated: 0, // conservador: o relatório é a chamada de ação, nunca falso-done
   });
+
+  // Emite os marcos do funil GRO para cada passo concluído. trackEvent deduplica
+  // por usuário+evento, então é seguro chamar a cada render (dispara 1x/sessão).
+  const { trackEvent } = useProductAnalytics();
+  const milestonesKey = groMilestoneEvents(steps).join(',');
+  useEffect(() => {
+    for (const event of milestonesKey ? milestonesKey.split(',') : []) {
+      void trackEvent(event, { source: 'gro_roadmap' });
+    }
+  }, [milestonesKey, trackEvent]);
 
   return {
     steps,
