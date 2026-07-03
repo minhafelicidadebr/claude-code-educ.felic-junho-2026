@@ -88,24 +88,11 @@ const CourseCatalog: React.FC = () => {
 
   return (
     <div className="space-y-8 animate-fade-in">
-      {/* Learning Path Progress */}
-      <LearningPathSummary />
-
-      {/* IA Mentora Banner */}
-      <IAMentoraBanner />
-
-      {/* VIA · Caráter e Virtudes (Peterson & Seligman) */}
-      <div id="via" className="scroll-mt-24">
-        <VIACharacterStrengthsSection />
-        <VIALearningLab />
-      </div>
-
-
-      {/* Hero Banner */}
+      {/* Hero Banner — sempre a primeira seção */}
       <div className="relative bg-gradient-to-br from-accent/20 via-card to-primary/10 rounded-3xl p-8 md:p-12 border border-border overflow-hidden">
         <div className="absolute top-0 right-0 w-96 h-96 bg-accent/10 rounded-full blur-[100px] pointer-events-none" />
         <div className="absolute bottom-0 left-0 w-64 h-64 bg-primary/10 rounded-full blur-[80px] pointer-events-none" />
-        
+
         <div className="relative z-10 max-w-2xl">
           <div className="flex items-center gap-2 mb-4">
             <GraduationCap className="h-8 w-8 text-accent" />
@@ -115,10 +102,10 @@ const CourseCatalog: React.FC = () => {
             Domine a Ciência do Florescimento
           </h1>
           <p className="text-lg text-muted-foreground leading-relaxed">
-            Cursos baseados em evidências sobre os pilares PERMA+V. Vídeos, artigos, quizzes e exercícios práticos 
+            Cursos baseados em evidências sobre os pilares PERMA+V. Vídeos, artigos, quizzes e exercícios práticos
             para transformar seu bem-estar.
           </p>
-          
+
           <div className="flex items-center gap-6 mt-8">
             <div className="flex items-center gap-2 px-4 py-2 bg-secondary rounded-full border border-border">
               <BookOpen className="h-5 w-5 text-primary" />
@@ -134,13 +121,19 @@ const CourseCatalog: React.FC = () => {
         </div>
       </div>
 
+      {/* Learning Path Progress */}
+      <LearningPathSummary />
+
+      {/* IA Mentora Banner */}
+      <IAMentoraBanner />
+
       {/* Pillar Filters */}
       <div className="flex flex-wrap gap-2">
         {pillars.map((pillar) => {
           const isAll = pillar === 'ALL';
           const config = !isAll ? PILLAR_CONFIG[pillar] : null;
           const isActive = selectedPillar === pillar;
-          
+
           return (
             <Button
               key={pillar}
@@ -170,17 +163,23 @@ const CourseCatalog: React.FC = () => {
         {filteredCourses.map((course) => {
           const totalContents = getTotalContents(course);
           const progress = getCourseProgress(course.id, totalContents, course.modules.length);
-          
+
           return (
-            <CourseCard 
-              key={course.id} 
-              course={course} 
+            <CourseCard
+              key={course.id}
+              course={course}
               progress={progress.progressPercent}
               isLoading={isLoading}
-              onClick={() => navigate(`/academia/${course.id}`)} 
+              onClick={() => navigate(`/academia/${course.id}`)}
             />
           );
         })}
+      </div>
+
+      {/* VIA · Caráter e Virtudes — última seção (aprofundamento premium) */}
+      <div id="via" className="scroll-mt-24 pt-6 mt-4 border-t border-border/40">
+        <VIACharacterStrengthsSection />
+        <VIALearningLab />
       </div>
     </div>
   );
