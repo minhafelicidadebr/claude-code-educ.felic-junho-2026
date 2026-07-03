@@ -35,9 +35,10 @@ const ADMIN_ONLY = [Role.ADMIN_REDE] as const;
 const AppRoutes = () => (
   <Routes>
     {/* ── Público ── */}
-    <Route path="/" element={<LazyRoute><EntryLanding /></LazyRoute>} />
-    <Route path="/game" element={<LazyRoute><Landing /></LazyRoute>} />
+    <Route path="/" element={<LazyRoute><Landing /></LazyRoute>} />
     <Route path="/landing" element={<LazyRoute><Landing /></LazyRoute>} />
+    <Route path="/entry" element={<LazyRoute><EntryLanding /></LazyRoute>} />
+    <Route path="/game" element={<LazyRoute><Landing /></LazyRoute>} />
     <Route path="/auth" element={<LazyRoute><PublicRoute><Auth /></PublicRoute></LazyRoute>} />
     <Route path="/login" element={<Navigate to="/auth" replace />} />
     <Route path="/onboarding" element={<LazyRoute><OnboardingRoute><Onboarding /></OnboardingRoute></LazyRoute>} />
