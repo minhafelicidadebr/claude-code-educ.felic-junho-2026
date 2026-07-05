@@ -4,7 +4,7 @@ import {
   LazyRoute, PublicRoute, ProtectedRoute, GuardedRoute, OnboardingRoute,
 } from "./RouteWrappers";
 import {
-  Landing, EntryLanding, Auth, Dashboard, Missions, Profile, Scoreboard,
+  Landing, LandingV2, EntryLanding, Auth, Dashboard, Missions, Profile, Scoreboard,
   Ferramentas, Diagnosticos, Academia, IAMentora, Loja, CheckIn,
   Onboarding, NotFound, PsychosocialDashboard, BemEstarTV,
   MinhaTurma, Praticas, DashboardMultiNivel, AdminHealth,
