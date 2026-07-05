@@ -1,4 +1,31 @@
-@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700;800;900&family=Fraunces:opsz,wght,SOFT,WONK@9..144,400..700,0..100,0..1&family=Sora:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
+
+/* ============================================
+   FLORESCER OS — TOKENS (Bloco C)
+   ============================================ */
+:root {
+  --verde-mata: #0E3B2E;
+  --verde-folha: #2E7D5B;
+  --papel-fibra: #FAF7F0;
+  --ouro-selo: #C79A3B;
+  --tinta: #1A1F1D;
+  --nevoa: #DCE5DF;
+  --alerta-nr1: #B4452F;
+}
+.font-fraunces { font-family: 'Fraunces', 'Space Grotesk', serif; font-optical-sizing: auto; font-variation-settings: "SOFT" 30, "WONK" 0; letter-spacing: -0.01em; }
+.font-sora { font-family: 'Sora', 'Inter', system-ui, sans-serif; }
+.font-plex { font-family: 'IBM Plex Mono', ui-monospace, monospace; }
+.florescer-scope {
+  background: var(--papel-fibra);
+  color: var(--tinta);
+}
+.florescer-scope ::selection { background: var(--verde-folha); color: var(--papel-fibra); }
+.florescer-scope button:focus-visible,
+.florescer-scope a:focus-visible,
+.florescer-scope [role="button"]:focus-visible {
+  outline: 2px solid var(--verde-folha);
+  outline-offset: 3px;
+}
 
 @tailwind base;
 @tailwind components;
