@@ -37,6 +37,8 @@ const AppRoutes = () => (
     {/* ── Público ── */}
     <Route path="/" element={<LazyRoute><Landing /></LazyRoute>} />
     <Route path="/landing" element={<LazyRoute><Landing /></LazyRoute>} />
+    <Route path="/florescer-os" element={<LazyRoute><LandingV2 /></LazyRoute>} />
+    <Route path="/florescer" element={<Navigate to="/florescer-os" replace />} />
     <Route path="/entry" element={<LazyRoute><EntryLanding /></LazyRoute>} />
     <Route path="/game" element={<LazyRoute><Landing /></LazyRoute>} />
     <Route path="/auth" element={<LazyRoute><PublicRoute><Auth /></PublicRoute></LazyRoute>} />
