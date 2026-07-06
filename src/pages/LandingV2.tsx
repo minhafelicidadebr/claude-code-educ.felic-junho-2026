@@ -234,18 +234,18 @@ const Eyebrow: React.FC<{ children: React.ReactNode; light?: boolean }> = ({ chi
   </div>
 );
 
-const PrimaryCTA: React.FC<React.ButtonHTMLAttributes<HTMLButtonElement> & { as?: 'a' | 'button'; to?: string }> = ({
+const PrimaryCTA: React.FC<{ children: React.ReactNode; className?: string; to?: string; onClick?: () => void }> = ({
   children,
   className = '',
   to,
-  ...rest
+  onClick,
 }) => {
   const cls = `inline-flex items-center gap-2 rounded-full font-sora font-semibold text-[color:var(--papel-fibra)] px-7 py-4 text-[15px] transition-all hover:translate-y-[-1px] hover:shadow-lg ${className}`;
   const style: React.CSSProperties = {
     background: 'var(--verde-folha)',
     boxShadow: '0 10px 30px -12px rgba(46,125,91,.55)',
   };
-  if (to) return <Link to={to} className={cls} style={style} {...rest}>{children}</Link>;
+  if (to) return <Link to={to} className={cls} style={style} onClick={onClick}>{children}</Link>;
   return (
     <button className={cls} style={style} {...rest}>
       {children}
