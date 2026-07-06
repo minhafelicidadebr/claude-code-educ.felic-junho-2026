@@ -149,6 +149,12 @@ class QueryBuilder implements PromiseLike<MockResult> {
   }
 }
 
+interface StorageBucketStub {
+  upload: ReturnType<typeof vi.fn>;
+  download: ReturnType<typeof vi.fn>;
+  getPublicUrl: ReturnType<typeof vi.fn>;
+}
+
 export interface SupabaseMock {
   from: (table: string) => QueryBuilder;
   rpc: ReturnType<typeof vi.fn>;
@@ -159,6 +165,7 @@ export interface SupabaseMock {
     signOut: ReturnType<typeof vi.fn>;
   };
   functions: { invoke: ReturnType<typeof vi.fn> };
+  storage: { from: (bucket: string) => StorageBucketStub };
   channel: ReturnType<typeof vi.fn>;
   removeChannel: ReturnType<typeof vi.fn>;
   /** Mutações registradas por tabela, para asserções nos testes. */
@@ -197,6 +204,15 @@ export function createSupabaseMock(
     },
     functions: {
       invoke: vi.fn().mockResolvedValue({ data: null, error: null }),
+    },
+    storage: {
+      from: vi.fn((bucket: string) => ({
+        upload: vi.fn().mockResolvedValue({ data: { path: "mock-path" }, error: null }),
+        download: vi.fn().mockResolvedValue({ data: new Blob(["mock"]), error: null }),
+        getPublicUrl: vi.fn().mockReturnValue({
+          data: { publicUrl: `https://test-project.supabase.co/storage/v1/object/public/${bucket}/mock-path` },
+        }),
+      })),
     },
     channel: vi.fn().mockReturnValue(channelStub),
     removeChannel: vi.fn(),

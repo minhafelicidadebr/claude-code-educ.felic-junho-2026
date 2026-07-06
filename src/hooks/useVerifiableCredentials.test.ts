@@ -1,0 +1,183 @@
+/**
+ * useVerifiableCredentials — Bloco A Fase 2, prioridade 4.
+ * Cobre emissão (chamada correta à edge function), escopo/ordenação
+ * da listagem, registro de compartilhamento e as URLs geradas por
+ * plataforma. A invariante "credencial revogada nunca aparece como
+ * válida" é reforçada aqui verificando que o hook devolve o status
+ * bruto sem normalizar — é a UI (MinhasCredenciais) que trava o botão
+ * "Compartilhar" com `disabled={c.status !== "active"}"; testamos que
+ * o status de uma credencial revogada nunca é silenciosamente trocado.
+ */
+import { describe, expect, it, vi, beforeEach } from "vitest";
+import { renderHook, waitFor } from "@testing-library/react";
+import { createQueryWrapper } from "@/test/utils";
+import { createSupabaseMock, type SupabaseMock } from "@/test/mocks/supabase";
+
+const mocks = vi.hoisted(() => ({
+  client: null as unknown,
+  user: { id: "user-test" } as { id: string } | null,
+}));
+
+vi.mock("@/integrations/supabase/client", () => ({
+  get supabase() {
+    return mocks.client;
+  },
+}));
+
+vi.mock("@/hooks/useAuth", () => ({
+  useSupabaseAuth: () => ({ user: mocks.user }),
+}));
+
+import { useVerifiableCredentials } from "./useVerifiableCredentials";
+
+beforeEach(() => {
+  mocks.user = { id: "user-test" };
+  mocks.client = createSupabaseMock();
+});
+
+describe("useVerifiableCredentials — listagem escopada ao titular", () => {
+  it("busca somente credenciais do usuário autenticado, ordenadas por emissão desc", async () => {
+    mocks.client = createSupabaseMock({
+      verifiable_credentials: [
+        { id: "c1", subject_user_id: "user-test", issued_at: "2026-01-01", status: "active" },
+        { id: "c2", subject_user_id: "outro-user", issued_at: "2026-06-01", status: "active" },
+        { id: "c3", subject_user_id: "user-test", issued_at: "2026-06-01", status: "revoked" },
+      ],
+    });
+    const { result } = renderHook(() => useVerifiableCredentials(), {
+      wrapper: createQueryWrapper(),
+    });
+
+    await waitFor(() => expect(result.current.isLoading).toBe(false));
+    expect(result.current.credentials.map((c) => c.id)).toEqual(["c3", "c1"]);
+  });
+
+  it("credencial revogada preserva o status 'revoked' sem normalização", async () => {
+    mocks.client = createSupabaseMock({
+      verifiable_credentials: [
+        { id: "c1", subject_user_id: "user-test", issued_at: "2026-01-01", status: "revoked" },
+      ],
+    });
+    const { result } = renderHook(() => useVerifiableCredentials(), {
+      wrapper: createQueryWrapper(),
+    });
+
+    await waitFor(() => expect(result.current.isLoading).toBe(false));
+    expect(result.current.credentials[0].status).toBe("revoked");
+  });
+
+  it("não consulta nada sem usuário autenticado", async () => {
+    mocks.user = null;
+    const client = createSupabaseMock();
+    mocks.client = client;
+    const { result } = renderHook(() => useVerifiableCredentials(), {
+      wrapper: createQueryWrapper(),
+    });
+
+    await waitFor(() => expect(result.current.isLoading).toBe(false));
+    expect(result.current.credentials).toEqual([]);
+  });
+});
+
+describe("useVerifiableCredentials — emissão", () => {
+  it("invoca a edge function issue-credential com os parâmetros exatos", async () => {
+    const client = createSupabaseMock();
+    mocks.client = client;
+    const { result } = renderHook(() => useVerifiableCredentials(), {
+      wrapper: createQueryWrapper(),
+    });
+
+    const params = {
+      subject_user_id: "aluno-1",
+      achievement_id: "formacao-40h",
+      achievement_name: "Formação Docente 40h",
+      credential_type: "teacher_training",
+    };
+    await result.current.issueCredential.mutateAsync(params);
+
+    expect((client as SupabaseMock).functions.invoke).toHaveBeenCalledWith(
+      "issue-credential",
+      { body: params },
+    );
+  });
+
+  it("erro da edge function propaga para o caller (mutateAsync rejeita)", async () => {
+    const client = createSupabaseMock();
+    (client.functions.invoke as ReturnType<typeof vi.fn>).mockResolvedValueOnce({
+      data: null,
+      error: { message: "quota excedida" },
+    });
+    mocks.client = client;
+    const { result } = renderHook(() => useVerifiableCredentials(), {
+      wrapper: createQueryWrapper(),
+    });
+
+    await expect(
+      result.current.issueCredential.mutateAsync({
+        subject_user_id: "aluno-1",
+        achievement_id: "x",
+        achievement_name: "X",
+      }),
+    ).rejects.toBeTruthy();
+  });
+});
+
+describe("useVerifiableCredentials — compartilhamento", () => {
+  it("trackShare registra credential_id, user_id e plataforma", async () => {
+    const client = createSupabaseMock();
+    mocks.client = client;
+    const { result } = renderHook(() => useVerifiableCredentials(), {
+      wrapper: createQueryWrapper(),
+    });
+
+    await result.current.trackShare.mutateAsync({
+      credentialId: "cred-1",
+      platform: "linkedin",
+    });
+
+    expect(client.mutations.credential_shares?.[0]?.[0]).toMatchObject({
+      credential_id: "cred-1",
+      user_id: "user-test",
+      platform: "linkedin",
+    });
+  });
+
+  const credential = {
+    id: "c1",
+    achievement_name: "Formação Docente 40h",
+    public_share_id: "share-abc123",
+  } as any;
+
+  it.each([
+    ["linkedin", "linkedin.com/sharing/share-offsite"],
+    ["twitter", "twitter.com/intent/tweet"],
+    ["whatsapp", "wa.me/"],
+    ["email", "mailto:"],
+  ] as const)("buildShareURL(%s) aponta para o domínio esperado", (platform, expectedFragment) => {
+    const url = result_buildShareURL(credential, platform);
+    expect(url).toContain(expectedFragment);
+  });
+
+  it("todas as URLs de compartilhamento (exceto email/mailto) contêm a rota pública de verificação", () => {
+    for (const platform of ["linkedin", "twitter", "whatsapp"] as const) {
+      const url = result_buildShareURL(credential, platform);
+      expect(url).toContain(encodeURIComponent("share-abc123"));
+    }
+  });
+
+  it("plataforma desconhecida (direct_link/qr_code) retorna a URL de verificação pura", () => {
+    const url = result_buildShareURL(credential, "direct_link");
+    expect(url).toBe(
+      `${window.location.origin}/credenciais/verificar/share-abc123`,
+    );
+  });
+
+  // Helper local: renderiza o hook uma vez por chamada para isolar buildShareURL
+  // (função pura, não precisa de estado — mas está dentro do hook).
+  function result_buildShareURL(cred: any, platform: any): string {
+    const { result } = renderHook(() => useVerifiableCredentials(), {
+      wrapper: createQueryWrapper(),
+    });
+    return result.current.buildShareURL(cred, platform);
+  }
+});
