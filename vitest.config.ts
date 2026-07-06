@@ -20,7 +20,18 @@ export default defineConfig({
       provider: "v8",
       reporter: ["text", "html", "lcov"],
       include: ["src/hooks/**", "src/lib/**"],
-      exclude: ["src/lib/**/*-data.ts", "src/lib/types.ts"],
+      // Bancos de conteúdo estático (sem lógica) inflam o denominador
+      // sem valor de teste — mesmo espírito de *-data.ts.
+      exclude: [
+        "src/lib/**/*-data.ts",
+        "src/lib/**/*-bank.ts",
+        "src/lib/**/*-catalog.ts",
+        "src/lib/**/*-knowledge.ts",
+        "src/lib/**/*-dynamics.ts",
+        "src/lib/**/*-ptbr.ts",
+        "src/lib/**/*-stats.ts",
+        "src/lib/types.ts",
+      ],
       thresholds: {
         // Meta do Bloco A: 60% em hooks. Começa em 0 e sobe por PR
         // conforme a cobertura real cresce — nunca abaixe este número.
