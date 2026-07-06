@@ -247,7 +247,7 @@ const PrimaryCTA: React.FC<{ children: React.ReactNode; className?: string; to?:
   };
   if (to) return <Link to={to} className={cls} style={style} onClick={onClick}>{children}</Link>;
   return (
-    <button className={cls} style={style} {...rest}>
+    <button className={cls} style={style} onClick={onClick}>
       {children}
     </button>
   );
