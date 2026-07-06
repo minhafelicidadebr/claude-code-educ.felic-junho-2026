@@ -49,6 +49,7 @@ const AppRoutes = () => (
     <Route path="/contratar" element={<LazyRoute><Contratar /></LazyRoute>} />
     <Route path="/contratar/sucesso" element={<LazyRoute><ContratarSucesso /></LazyRoute>} />
     <Route path="/survey/:token" element={<LazyRoute><SurveyPublicPage /></LazyRoute>} />
+    <Route path="/radar" element={<LazyRoute><Radar /></LazyRoute>} />
 
     {/* ── Principal ── */}
     <Route path="/dashboard" element={<P><Dashboard /></P>} />
