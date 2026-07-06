@@ -321,37 +321,40 @@ export default function Contratar() {
             <form onSubmit={onSubmit} className="space-y-4">
               <div className="grid sm:grid-cols-2 gap-3">
                 <div className="sm:col-span-2">
-                  <Label>Nome da escola *</Label>
+                  <Label htmlFor="school_name">Nome da escola *</Label>
                   <Input
+                    id="school_name"
                     required maxLength={120} value={form.school_name}
                     onChange={e => setForm(f => ({ ...f, school_name: e.target.value }))}
                     placeholder="Ex: Colégio Florescer" />
                 </div>
                 <div>
-                  <Label>Nome do administrador *</Label>
+                  <Label htmlFor="admin_name">Nome do administrador *</Label>
                   <Input
+                    id="admin_name"
                     required maxLength={120} value={form.admin_name}
                     onChange={e => setForm(f => ({ ...f, admin_name: e.target.value }))} />
                 </div>
                 <div>
-                  <Label>E-mail do administrador *</Label>
+                  <Label htmlFor="admin_email">E-mail do administrador *</Label>
                   <Input
+                    id="admin_email"
                     required type="email" maxLength={255} value={form.admin_email}
                     onChange={e => setForm(f => ({ ...f, admin_email: e.target.value }))} />
                 </div>
                 <div>
-                  <Label>Cidade</Label>
-                  <Input maxLength={80} value={form.city}
+                  <Label htmlFor="city">Cidade</Label>
+                  <Input id="city" maxLength={80} value={form.city}
                     onChange={e => setForm(f => ({ ...f, city: e.target.value }))} />
                 </div>
                 <div>
-                  <Label>UF</Label>
-                  <Input maxLength={2} value={form.state}
+                  <Label htmlFor="state">UF</Label>
+                  <Input id="state" maxLength={2} value={form.state}
                     onChange={e => setForm(f => ({ ...f, state: e.target.value.toUpperCase() }))} />
                 </div>
                 <div className="sm:col-span-2">
-                  <Label>Código INEP (opcional)</Label>
-                  <Input maxLength={20} value={form.inep_code}
+                  <Label htmlFor="inep_code">Código INEP (opcional)</Label>
+                  <Input id="inep_code" maxLength={20} value={form.inep_code}
                     onChange={e => setForm(f => ({ ...f, inep_code: e.target.value }))} />
                 </div>
               </div>

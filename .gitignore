@@ -27,3 +27,12 @@ dist-ssr
 .env
 .env.*
 !.env.example
+
+# Playwright (Bloco A Fase 3)
+/test-results/
+/playwright-report/
+/blob-report/
+/playwright/.cache/
+
+# Vitest coverage (Bloco A Fase 1)
+/coverage/
