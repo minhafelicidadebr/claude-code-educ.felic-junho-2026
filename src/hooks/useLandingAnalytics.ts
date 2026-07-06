@@ -37,7 +37,7 @@ export function useLandingAnalytics(page: string) {
       FIRED.add(key);
 
       try {
-        await supabase.from('landing_events').insert({
+        await (supabase as any).from('landing_events').insert({
           anon_id: anonId,
           page,
           event_type: eventType,
