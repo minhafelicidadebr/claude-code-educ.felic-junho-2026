@@ -16,7 +16,7 @@ import {
   AdminBilling, OrgDashboard, SetupEscola, AcceptInvite,
   AdminAnalytics, AdminAIObservatory, AdminAuditLog,
   AdminFairness, AdminApiKeys, MeusDados, MinhasCredenciais,
-  Contratar, ContratarSucesso, GestorConvites, SurveyPublicPage,
+  Contratar, ContratarSucesso, GestorConvites, SurveyPublicPage, Radar,
 } from "@/lib/lazy-pages";
 
 // Helper to reduce boilerplate
