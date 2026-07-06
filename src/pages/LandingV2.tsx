@@ -33,7 +33,13 @@ import {
   estimateTurnoverCost,
   brl,
 } from '@/config/nr1-exposure';
-import { useProductAnalytics } from '@/hooks/useProductAnalytics';
+import { useLandingAnalytics } from '@/hooks/useLandingAnalytics';
+
+// TODO(Bloco B): trocar RADAR_CTA_TO por "/radar" quando a ferramenta
+// pública existir. Hoje /diagnosticos é rota protegida (ProtectedRoute) —
+// apontar o CTA "Radar gratuito" para lá redirecionaria todo visitante
+// anônimo para /auth, contradizendo a promessa "sem cadastro" da copy.
+const RADAR_CTA_TO = '/auth?mode=signup';
 
 // ─────────────────────────────────────────────────────────────
 // Persona
@@ -199,7 +205,7 @@ const PrimaryCTA: React.FC<React.ButtonHTMLAttributes<HTMLButtonElement> & { as?
     background: 'var(--verde-folha)',
     boxShadow: '0 10px 30px -12px rgba(46,125,91,.55)',
   };
-  if (to) return <Link to={to} className={cls} style={style}>{children}</Link>;
+  if (to) return <Link to={to} className={cls} style={style} {...rest}>{children}</Link>;
   return (
     <button className={cls} style={style} {...rest}>
       {children}
@@ -317,7 +323,7 @@ function CalculadoraExposicao() {
 
       <div className="mt-6">
         <Link
-          to="/diagnosticos"
+          to={RADAR_CTA_TO}
           className="inline-flex items-center gap-2 font-sora font-semibold text-[color:var(--alerta-nr1)] hover:gap-3 transition-all"
         >
           Calcular meu cenário real no Radar <ArrowRight className="h-4 w-4" />
@@ -380,7 +386,7 @@ const FAQ_ITEMS = [
 
 function Faq() {
   const [open, setOpen] = useState<number | null>(0);
-  const { trackEvent } = useProductAnalytics();
+  const { trackEvent } = useLandingAnalytics('/florescer-os');
   return (
     <div className="divide-y" style={{ borderColor: 'var(--nevoa)' }}>
       {FAQ_ITEMS.map((item, i) => {
@@ -454,7 +460,7 @@ function StickyBar() {
             <span>Florescer <span className="font-plex text-sm">OS</span></span>
           </div>
           <Link
-            to="/diagnosticos"
+            to={RADAR_CTA_TO}
             className="inline-flex items-center gap-2 rounded-full px-4 py-2 font-sora font-semibold text-sm"
             style={{ background: 'var(--verde-folha)', color: 'var(--papel-fibra)' }}
           >
@@ -475,7 +481,7 @@ export default function LandingV2() {
   const [persona, setPersona] = useState<Persona>(
     (['mantenedor', 'pedagogico', 'rh', 'rede', 'publica'] as Persona[]).includes(initial) ? initial : 'mantenedor'
   );
-  const { trackEvent } = useProductAnalytics();
+  const { trackEvent } = useLandingAnalytics('/florescer-os');
 
   useEffect(() => {
     trackEvent('landing_view', { variant: 'v2', persona });
@@ -547,7 +553,7 @@ export default function LandingV2() {
           </p>
 
           <div className="mt-10 flex flex-wrap items-center gap-4">
-            <PrimaryCTA to="/diagnosticos" onClick={() => trackEvent('radar_cta_click', { placement: 'hero' })}>
+            <PrimaryCTA to={RADAR_CTA_TO} onClick={() => trackEvent('radar_cta_click', { placement: 'hero' })}>
               Fazer o Radar NR-1 gratuito — 5 minutos <ArrowRight className="h-4 w-4" />
             </PrimaryCTA>
             <GhostCTA to="/contratar">
@@ -555,7 +561,7 @@ export default function LandingV2() {
             </GhostCTA>
           </div>
           <p className="mt-4 font-plex text-xs text-[color:var(--tinta)]/55">
-            Sem cadastro. Sem cartão. PDF executivo na hora.
+            Cadastro em 2 minutos. Sem cartão.
           </p>
 
           {/* Seletor de persona */}
@@ -886,7 +892,7 @@ export default function LandingV2() {
           A sua escola já cumpre a lei? Melhor: ela já floresce?
         </h2>
         <div className="mt-12 flex flex-wrap justify-center gap-4">
-          <PrimaryCTA to="/diagnosticos" onClick={() => trackEvent('radar_cta_click', { placement: 'final' })}>
+          <PrimaryCTA to={RADAR_CTA_TO} onClick={() => trackEvent('radar_cta_click', { placement: 'final' })}>
             Fazer o Radar NR-1 gratuito — 5 minutos <ArrowRight className="h-4 w-4" />
           </PrimaryCTA>
           <GhostCTA to="/contratar" light>
@@ -894,7 +900,7 @@ export default function LandingV2() {
           </GhostCTA>
         </div>
         <p className="mt-10 font-plex text-xs tracking-[0.2em] uppercase text-[color:var(--papel-fibra)]/60">
-          Radar sem cadastro · Piloto de 90 dias com garantia de dados · LGPD nativa
+          Cadastro em 2 minutos · Piloto de 90 dias com garantia de dados · LGPD nativa
         </p>
       </Section>
 
