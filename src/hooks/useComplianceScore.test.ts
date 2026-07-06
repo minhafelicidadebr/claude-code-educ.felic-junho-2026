@@ -191,6 +191,28 @@ describe("useComplianceScore — tendência (janela de 90 dias)", () => {
   });
 });
 
+describe("useComplianceScore — org sem dados (score honesto)", () => {
+  it("retorna 0 em TODOS os motores e no global — nunca default positivo", async () => {
+    const { result } = setup({
+      diagnostic_results: [],
+      org_members: [],
+      evidence_items: [],
+    });
+
+    await waitFor(() => expect(result.current.isLoading).toBe(false));
+
+    // Antes do fix, uma org vazia recebia M1=35, M4=50 e global≈18
+    // por componentes hardcoded em 100 (anonimização, trilhas, IA).
+    // Auditoria de compliance não aceita maturidade sem uso.
+    for (const motor of result.current.motorScores) {
+      expect(motor.score).toBe(0);
+    }
+    expect(result.current.globalScore).toBe(0);
+    expect(result.current.defensabilidade).toBe(0);
+    expect(result.current.hasData).toBe(false);
+  });
+});
+
 describe("useComplianceScore — surveys fora da família COPSOQ", () => {
   it("ignora diagnósticos de outros instrumentos no cálculo", async () => {
     const { result } = setup({

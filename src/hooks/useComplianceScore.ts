@@ -120,6 +120,14 @@ function trendOf(recent: number, previous: number): Trend {
 
 function computeMotors(m: Awaited<ReturnType<typeof fetchRawMetrics>>): MotorScore[] {
   const now = new Date().toISOString();
+
+  // Score honesto: org sem NENHUM dado (nem diagnóstico, nem evidência)
+  // zera tudo — inclusive componentes de capacidade da plataforma
+  // (anonimização, trilhas, IA), que só pontuam quando há uso real.
+  // Um painel que mostra 18/100 para uma escola vazia é indefensável
+  // em auditoria e vende maturidade que não existe.
+  const dataGate = m.hasAnyData ? 1 : 0;
+
   const taxaResposta = m.totalColaboradores > 0
     ? clamp((m.respondentesUnicos / m.totalColaboradores) * 100)
     : 0;
@@ -133,8 +141,8 @@ function computeMotors(m: Awaited<ReturnType<typeof fetchRawMetrics>>): MotorSco
   const m1Componentes = [
     { nome: 'Taxa de resposta COPSOQ', valor: taxaResposta, peso: 0.4, fonte: 'diagnostic_results' },
     { nome: 'Campanha ativa', valor: m.totalRespondentes > 0 ? 100 : 0, peso: 0.25, fonte: 'diagnostic_results' },
-    { nome: 'Anonimização N≥5 configurada', valor: 100, peso: 0.2, fonte: 'copsoq-constants' },
-    { nome: 'Segmentação organizacional', valor: m.totalColaboradores > 1 ? 100 : 0, peso: 0.15, fonte: 'org_members' },
+    { nome: 'Anonimização N≥5 configurada', valor: 100 * dataGate, peso: 0.2, fonte: 'copsoq-constants' },
+    { nome: 'Segmentação organizacional', valor: m.totalColaboradores > 1 ? 100 * dataGate : 0, peso: 0.15, fonte: 'org_members' },
   ];
   const m1Score = round(m1Componentes.reduce((s, c) => s + c.valor * c.peso, 0));
 
@@ -146,7 +154,7 @@ function computeMotors(m: Awaited<ReturnType<typeof fetchRawMetrics>>): MotorSco
     { nome: 'Domínios COPSOQ analisados', valor: (dominiosAnalisados / 8) * 100, peso: 0.4, fonte: 'copsoq2-data' },
     { nome: 'Bandas de risco (semáforo)', valor: m.totalRespondentes > 0 ? 100 : 0, peso: 0.3, fonte: 'copsoq-constants' },
     { nome: 'Benchmark de referência', valor: m.totalRespondentes >= 5 ? 100 : 0, peso: 0.15, fonte: 'recommendation/benchmarkModel' },
-    { nome: 'Insights executivos gerados', valor: m.totalRespondentes >= 10 ? 100 : 50, peso: 0.15, fonte: 'PsychosocialDashboard' },
+    { nome: 'Insights executivos gerados', valor: m.totalRespondentes >= 10 ? 100 : 50 * dataGate, peso: 0.15, fonte: 'PsychosocialDashboard' },
   ];
   const m2Score = round(m2Componentes.reduce((s, c) => s + c.valor * c.peso, 0));
 
@@ -169,16 +177,16 @@ function computeMotors(m: Awaited<ReturnType<typeof fetchRawMetrics>>): MotorSco
     ? clamp((m.respondentesUnicos / m.totalColaboradores) * 100)
     : 0;
   const m4Componentes = [
-    { nome: 'Trilhas dos 12 drivers ativas', valor: 100, peso: 0.3, fonte: 'wellbeing-drivers-data' },
+    { nome: 'Trilhas dos 12 drivers ativas', valor: 100 * dataGate, peso: 0.3, fonte: 'wellbeing-drivers-data' },
     { nome: 'Taxa de engajamento', valor: engajamento, peso: 0.3, fonte: 'org_members + diagnostic_results' },
-    { nome: 'Interações com IA mentora', valor: 100, peso: 0.2, fonte: 'ai-mentora (sempre disponível)' },
+    { nome: 'Interações com IA mentora', valor: 100 * dataGate, peso: 0.2, fonte: 'ai-mentora (disponível quando há uso)' },
     { nome: 'Trilhas concluídas (cert.)', valor: m.respondentesUnicos > 0 ? 80 : 0, peso: 0.2, fonte: 'academy-data' },
   ];
   const m4Score = round(m4Componentes.reduce((s, c) => s + c.valor * c.peso, 0));
 
   // ── MOTOR 5 · GOVERNAR ─────────────────────────────────────────
   const m5Componentes = [
-    { nome: 'Checklist NR-1/GRO', valor: m.totalRespondentes > 0 ? 80 : 30, peso: 0.3, fonte: 'nr1-compliance-data' },
+    { nome: 'Checklist NR-1/GRO', valor: m.totalRespondentes > 0 ? 80 : 30 * dataGate, peso: 0.3, fonte: 'nr1-compliance-data' },
     { nome: 'Relatório trimestral emitido', valor: m.evidenciasAprovadas > 0 ? 100 : 0, peso: 0.3, fonte: 'evidence_items' },
     { nome: 'Catálogo documental (≥5 evidências)', valor: m.evidenciasAprovadas >= 5 ? 100 : (m.evidenciasAprovadas / 5) * 100, peso: 0.2, fonte: 'evidence_items' },
     { nome: 'Próximo ciclo agendado', valor: m.totalRespondentes > 0 ? 100 : 0, peso: 0.2, fonte: 'diagnostic_results' },
