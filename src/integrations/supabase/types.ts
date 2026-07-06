@@ -2244,6 +2244,33 @@ export type Database = {
           },
         ]
       }
+      landing_events: {
+        Row: {
+          anon_id: string
+          created_at: string
+          event_type: string
+          id: string
+          metadata: Json
+          page: string
+        }
+        Insert: {
+          anon_id: string
+          created_at?: string
+          event_type: string
+          id?: string
+          metadata?: Json
+          page: string
+        }
+        Update: {
+          anon_id?: string
+          created_at?: string
+          event_type?: string
+          id?: string
+          metadata?: Json
+          page?: string
+        }
+        Relationships: []
+      }
       league_transitions: {
         Row: {
           class_team_id: string
