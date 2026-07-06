@@ -7,8 +7,9 @@ import { http, HttpResponse } from "msw";
 // ---------------------------------------------------------------------------
 // Env exigida pelo client Supabase (importado transitivamente pelos hooks)
 // ---------------------------------------------------------------------------
-process.env.VITE_SUPABASE_URL ??= "https://test-project.supabase.co";
-process.env.VITE_SUPABASE_PUBLISHABLE_KEY ??= "test-anon-key";
+(globalThis as any).process = (globalThis as any).process ?? { env: {} };
+(globalThis as any).process.env.VITE_SUPABASE_URL ??= "https://test-project.supabase.co";
+(globalThis as any).process.env.VITE_SUPABASE_PUBLISHABLE_KEY ??= "test-anon-key";
 
 // ---------------------------------------------------------------------------
 // Mocks de browser APIs ausentes no jsdom
