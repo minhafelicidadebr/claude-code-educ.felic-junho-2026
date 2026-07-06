@@ -3847,6 +3847,116 @@ export type Database = {
         }
         Relationships: []
       }
+      radar_email_queue: {
+        Row: {
+          created_at: string
+          id: string
+          lead_id: string
+          payload: Json
+          send_at: string
+          sent_at: string | null
+          status: string
+          template: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          lead_id: string
+          payload?: Json
+          send_at: string
+          sent_at?: string | null
+          status?: string
+          template: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          lead_id?: string
+          payload?: Json
+          send_at?: string
+          sent_at?: string | null
+          status?: string
+          template?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "radar_email_queue_lead_id_fkey"
+            columns: ["lead_id"]
+            isOneToOne: false
+            referencedRelation: "radar_leads"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      radar_leads: {
+        Row: {
+          answers: Json
+          contact_name: string
+          converted_at: string | null
+          created_at: string
+          email: string
+          id: string
+          ip_hash: string | null
+          maturity_level: number
+          school_name: string
+          score_breakdown: Json
+          staff_count: number
+          user_agent: string | null
+          utm: Json
+        }
+        Insert: {
+          answers: Json
+          contact_name: string
+          converted_at?: string | null
+          created_at?: string
+          email: string
+          id?: string
+          ip_hash?: string | null
+          maturity_level: number
+          school_name: string
+          score_breakdown: Json
+          staff_count: number
+          user_agent?: string | null
+          utm?: Json
+        }
+        Update: {
+          answers?: Json
+          contact_name?: string
+          converted_at?: string | null
+          created_at?: string
+          email?: string
+          id?: string
+          ip_hash?: string | null
+          maturity_level?: number
+          school_name?: string
+          score_breakdown?: Json
+          staff_count?: number
+          user_agent?: string | null
+          utm?: Json
+        }
+        Relationships: []
+      }
+      radar_rate_limits: {
+        Row: {
+          action: string
+          created_at: string
+          id: string
+          ip_hash: string
+        }
+        Insert: {
+          action?: string
+          created_at?: string
+          id?: string
+          ip_hash: string
+        }
+        Update: {
+          action?: string
+          created_at?: string
+          id?: string
+          ip_hash?: string
+        }
+        Relationships: []
+      }
       referrals: {
         Row: {
           clicked_at: string
