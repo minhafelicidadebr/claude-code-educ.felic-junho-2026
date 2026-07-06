@@ -2301,33 +2301,6 @@ export type Database = {
           },
         ]
       }
-      landing_events: {
-        Row: {
-          anon_id: string
-          event_type: string
-          id: string
-          metadata: Json | null
-          occurred_at: string
-          page: string
-        }
-        Insert: {
-          anon_id: string
-          event_type: string
-          id?: string
-          metadata?: Json | null
-          occurred_at?: string
-          page: string
-        }
-        Update: {
-          anon_id?: string
-          event_type?: string
-          id?: string
-          metadata?: Json | null
-          occurred_at?: string
-          page?: string
-        }
-        Relationships: []
-      }
       learning_path_arms: {
         Row: {
           alpha: number
