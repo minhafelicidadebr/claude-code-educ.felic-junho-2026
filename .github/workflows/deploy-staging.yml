@@ -1,0 +1,41 @@
+# Esqueleto — Bloco A Fase 4. Desativado até a política de ambientes
+# (Fase 5) existir de fato: hoje há um único projeto Supabase (o de
+# produção, configurado em .env) e o deploy roda pelo fluxo Lovable
+# (sync-to-lovable.ps1 → GitHub → webhook Lovable → build automático).
+# Este arquivo documenta o gate manual que vamos precisar quando um
+# projeto Supabase de staging separado existir.
+#
+# Para ativar:
+#   1. Descomentar o bloco `on:` abaixo.
+#   2. Criar o environment "staging" no GitHub (Settings > Environments)
+#      com os secrets STAGING_SUPABASE_URL / STAGING_SUPABASE_ANON_KEY
+#      e um required reviewer para o gate manual.
+#   3. Trocar o step de "echo" pelo deploy real (Lovable webhook,
+#      Vercel/Netlify CLI, ou o host que a Fase 5 definir).
+
+name: Deploy Staging (esqueleto — desativado)
+
+on:
+  workflow_dispatch: {} # só manual por enquanto
+  # push:
+  #   branches: [main]
+
+jobs:
+  deploy:
+    name: Deploy para staging
+    runs-on: ubuntu-latest
+    environment: staging # gate manual: required reviewer no GitHub
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with: { bun-version: latest }
+      - run: bun install --frozen-lockfile
+      - run: bun run build
+        env:
+          VITE_SUPABASE_URL: ${{ secrets.STAGING_SUPABASE_URL }}
+          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.STAGING_SUPABASE_ANON_KEY }}
+      - name: Deploy (placeholder)
+        run: |
+          echo "TODO (Fase 5): substituir por deploy real."
+          echo "Hoje o deploy acontece via sync-to-lovable.ps1 -> GitHub -> webhook Lovable."
+          echo "Quando o projeto de staging existir, apontar aqui para o host/CLI definido."

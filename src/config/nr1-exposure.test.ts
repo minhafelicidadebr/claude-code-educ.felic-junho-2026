@@ -76,8 +76,10 @@ describe("estimateTurnoverCost", () => {
 
 describe("brl", () => {
   it("formata em Real sem centavos", () => {
-    // toLocaleString pt-BR usa espaço não separável após R$
-    expect(brl(45_000).replace(/ /g, " ")).toBe("R$ 45.000");
-    expect(brl(0).replace(/ /g, " ")).toBe("R$ 0");
+    // toLocaleString pt-BR pode usar espaco nao separavel (U+00A0) apos
+    // "R$" -- normalizamos todo whitespace para espaco ASCII comum.
+    const normalize = (s: string) => s.replace(/\s+/g, " ");
+    expect(normalize(brl(45_000))).toBe("R$ 45.000");
+    expect(normalize(brl(0))).toBe("R$ 0");
   });
 });

@@ -33,9 +33,12 @@ export default defineConfig({
         "src/lib/types.ts",
       ],
       thresholds: {
-        // Meta do Bloco A: 60% em hooks. Começa em 0 e sobe por PR
-        // conforme a cobertura real cresce — nunca abaixe este número.
-        lines: 0,
+        // Meta do Bloco A: 60% em hooks/lib. Piso real hoje: 9,63%
+        // de linhas (medido em 2026-07-06). O CI (Fase 4) falha se
+        // cair abaixo disto — suba este número a cada PR que adiciona
+        // cobertura, nunca o abaixe. Chegar a 60 é um objetivo de
+        // vários PRs, não deste commit.
+        lines: 9,
       },
     },
   },

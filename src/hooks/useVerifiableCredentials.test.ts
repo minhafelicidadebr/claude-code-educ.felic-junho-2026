@@ -28,7 +28,11 @@ vi.mock("@/hooks/useAuth", () => ({
   useSupabaseAuth: () => ({ user: mocks.user }),
 }));
 
-import { useVerifiableCredentials } from "./useVerifiableCredentials";
+import {
+  useVerifiableCredentials,
+  type SharePlatform,
+  type VerifiableCredential,
+} from "./useVerifiableCredentials";
 
 beforeEach(() => {
   mocks.user = { id: "user-test" };
@@ -142,11 +146,20 @@ describe("useVerifiableCredentials — compartilhamento", () => {
     });
   });
 
-  const credential = {
+  const credential: VerifiableCredential = {
     id: "c1",
+    credential_type: "teacher_training",
+    subject_user_id: "user-test",
+    achievement_id: "formacao-40h",
     achievement_name: "Formação Docente 40h",
+    achievement_description: null,
+    issued_at: "2026-01-01",
+    expires_at: null,
+    status: "active",
+    proof_jwt: "jwt-c1",
     public_share_id: "share-abc123",
-  } as any;
+    vc_json: {},
+  };
 
   it.each([
     ["linkedin", "linkedin.com/sharing/share-offsite"],
@@ -174,7 +187,10 @@ describe("useVerifiableCredentials — compartilhamento", () => {
 
   // Helper local: renderiza o hook uma vez por chamada para isolar buildShareURL
   // (função pura, não precisa de estado — mas está dentro do hook).
-  function result_buildShareURL(cred: any, platform: any): string {
+  function result_buildShareURL(
+    cred: VerifiableCredential,
+    platform: SharePlatform,
+  ): string {
     const { result } = renderHook(() => useVerifiableCredentials(), {
       wrapper: createQueryWrapper(),
     });

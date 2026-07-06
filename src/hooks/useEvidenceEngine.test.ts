@@ -60,7 +60,7 @@ describe("useEvidenceEngine — listagem e escopo", () => {
     });
     await waitFor(() => expect(result.current.isLoading).toBe(false));
     await waitFor(() => expect(result.current.reviewable.length).toBe(2));
-    expect(result.current.reviewable.map((e: any) => e.id).sort()).toEqual([
+    expect(result.current.reviewable.map((e) => e.id).sort()).toEqual([
       "e1",
       "e3",
     ]);
