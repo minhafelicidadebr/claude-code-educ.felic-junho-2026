@@ -2244,6 +2244,33 @@ export type Database = {
           },
         ]
       }
+      landing_events: {
+        Row: {
+          anon_id: string
+          created_at: string
+          event_type: string
+          id: string
+          metadata: Json
+          page: string
+        }
+        Insert: {
+          anon_id: string
+          created_at?: string
+          event_type: string
+          id?: string
+          metadata?: Json
+          page: string
+        }
+        Update: {
+          anon_id?: string
+          created_at?: string
+          event_type?: string
+          id?: string
+          metadata?: Json
+          page?: string
+        }
+        Relationships: []
+      }
       league_transitions: {
         Row: {
           class_team_id: string
@@ -2300,33 +2327,6 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
-      }
-      landing_events: {
-        Row: {
-          anon_id: string
-          event_type: string
-          id: string
-          metadata: Json | null
-          occurred_at: string
-          page: string
-        }
-        Insert: {
-          anon_id: string
-          event_type: string
-          id?: string
-          metadata?: Json | null
-          occurred_at?: string
-          page: string
-        }
-        Update: {
-          anon_id?: string
-          event_type?: string
-          id?: string
-          metadata?: Json | null
-          occurred_at?: string
-          page?: string
-        }
-        Relationships: []
       }
       learning_path_arms: {
         Row: {
@@ -3871,6 +3871,116 @@ export type Database = {
           theta_start?: number
           user_id?: string
           xp_earned?: number
+        }
+        Relationships: []
+      }
+      radar_email_queue: {
+        Row: {
+          created_at: string
+          id: string
+          lead_id: string
+          payload: Json
+          send_at: string
+          sent_at: string | null
+          status: string
+          template: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          lead_id: string
+          payload?: Json
+          send_at: string
+          sent_at?: string | null
+          status?: string
+          template: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          lead_id?: string
+          payload?: Json
+          send_at?: string
+          sent_at?: string | null
+          status?: string
+          template?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "radar_email_queue_lead_id_fkey"
+            columns: ["lead_id"]
+            isOneToOne: false
+            referencedRelation: "radar_leads"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      radar_leads: {
+        Row: {
+          answers: Json
+          contact_name: string
+          converted_at: string | null
+          created_at: string
+          email: string
+          id: string
+          ip_hash: string | null
+          maturity_level: number
+          school_name: string
+          score_breakdown: Json
+          staff_count: number
+          user_agent: string | null
+          utm: Json
+        }
+        Insert: {
+          answers: Json
+          contact_name: string
+          converted_at?: string | null
+          created_at?: string
+          email: string
+          id?: string
+          ip_hash?: string | null
+          maturity_level: number
+          school_name: string
+          score_breakdown: Json
+          staff_count: number
+          user_agent?: string | null
+          utm?: Json
+        }
+        Update: {
+          answers?: Json
+          contact_name?: string
+          converted_at?: string | null
+          created_at?: string
+          email?: string
+          id?: string
+          ip_hash?: string | null
+          maturity_level?: number
+          school_name?: string
+          score_breakdown?: Json
+          staff_count?: number
+          user_agent?: string | null
+          utm?: Json
+        }
+        Relationships: []
+      }
+      radar_rate_limits: {
+        Row: {
+          action: string
+          created_at: string
+          id: string
+          ip_hash: string
+        }
+        Insert: {
+          action?: string
+          created_at?: string
+          id?: string
+          ip_hash: string
+        }
+        Update: {
+          action?: string
+          created_at?: string
+          id?: string
+          ip_hash?: string
         }
         Relationships: []
       }
