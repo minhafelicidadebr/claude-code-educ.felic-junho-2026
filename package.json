@@ -5,8 +5,11 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "prebuild": "bun run scripts/check-env.ts --stage=prebuild",
     "build": "vite build",
+    "postbuild": "bun run scripts/check-env.ts --stage=postbuild",
     "build:dev": "vite build --mode development",
+    "check-env": "bun run scripts/check-env.ts",
     "lint": "eslint .",
     "preview": "vite preview",
     "test": "vitest run",

@@ -71,3 +71,24 @@ Yes, you can!
 To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
 
 Read more here: [Setting up a custom domain](https://docs.lovable.dev/features/custom-domain#custom-domain)
+
+## Qualidade
+
+Rede de segurança do Bloco A ("Fundação de Qualidade"). Detalhes completos
+em `docs/engineering/environments.md` e `docs/security/environment-policy.md`.
+
+```sh
+bun run test        # suíte unitária (Vitest) — hooks e utilitários puros
+bun run test:watch  # mesma suíte em modo watch
+bun run coverage    # suíte + relatório de cobertura (piso configurado em vitest.config.ts)
+bun run typecheck   # tsc --noEmit
+bun run lint        # ESLint (hoje informativo no CI — ver .github/workflows/ci.yml)
+bun run e2e         # Playwright — 8 fluxos críticos (e2e/); a maioria exige
+                     # E2E_ALLOW_WRITES=true + E2E_EMAIL/E2E_PASSWORD contra
+                     # um ambiente de staging dedicado (ver environments.md)
+bun run check-env   # valida variáveis obrigatórias e ausência de chave
+                     # service_role exposta ao bundle do cliente
+```
+
+CI (`.github/workflows/ci.yml`) roda `typecheck` + `test` + `build` em todo
+PR e push em `main`; `e2e` roda só em PRs com a label `e2e`.
