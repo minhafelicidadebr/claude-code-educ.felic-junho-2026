@@ -97,7 +97,8 @@ export function makeDiagnosticResult(
   return {
     id: overrides.id ?? nextId("diag"),
     user_id: overrides.user_id ?? nextId("user"),
-    survey_id: "copsoq-ii-core",
+    // ID canônico de src/lib/copsoq-constants.ts (REGRA #3: nunca inventar survey_id)
+    survey_id: "copsoq-ii-short",
     answers: {},
     scores: {},
     overall_score: 3.2,

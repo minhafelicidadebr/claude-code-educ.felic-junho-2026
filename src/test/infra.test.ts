@@ -21,7 +21,7 @@ describe("factories", () => {
     expect(makeOrganization().id).toBe("org-1");
     expect(makeProfile().id).toBe("profile-2");
     expect(makeCheckIn().mood).toBe(7);
-    expect(makeDiagnosticResult().survey_id).toBe("copsoq-ii-core");
+    expect(makeDiagnosticResult().survey_id).toBe("copsoq-ii-short");
     expect(makeCredential().status).toBe("valid");
     expect(makeSeason().phase).toBe("mensurar");
   });
@@ -44,8 +44,8 @@ describe("supabase mock", () => {
   it("resolve cadeia from().select().in().order().limit() com filtros reais", async () => {
     const client = createSupabaseMock({
       diagnostic_results: [
-        makeDiagnosticResult({ survey_id: "copsoq-ii-core", completed_at: "2026-01-01" }),
-        makeDiagnosticResult({ survey_id: "copsoq-ii-core", completed_at: "2026-06-01" }),
+        makeDiagnosticResult({ survey_id: "copsoq-ii-short", completed_at: "2026-01-01" }),
+        makeDiagnosticResult({ survey_id: "copsoq-ii-short", completed_at: "2026-06-01" }),
         makeDiagnosticResult({ survey_id: "outro-survey" }),
       ],
     });
@@ -53,7 +53,7 @@ describe("supabase mock", () => {
     const { data, error } = await client
       .from("diagnostic_results")
       .select("id, survey_id, completed_at")
-      .in("survey_id", ["copsoq-ii-core"])
+      .in("survey_id", ["copsoq-ii-short"])
       .order("completed_at", { ascending: false })
       .limit(1000);
 
