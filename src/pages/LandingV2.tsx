@@ -10,6 +10,7 @@ import {
   useTransform,
   useReducedMotion,
   AnimatePresence,
+  type MotionValue,
 } from 'framer-motion';
 import { Helmet } from 'react-helmet-async';
 import {
@@ -111,32 +112,20 @@ function AnelFlorescimento({ compact = false }: { compact?: boolean }) {
           strokeWidth={compact ? 6 : 10}
         />
 
-        {PERMA_PETALS.map((p, i) => {
-          const start = i / PERMA_PETALS.length;
-          const end = (i + 1) / PERMA_PETALS.length;
-          const petalProgress = useTransform(scrollYProgress, [start * 0.9, end * 0.9], [0, 1]);
-          const circumference = 2 * Math.PI * r;
-          const segment = circumference / PERMA_PETALS.length;
-          const dashOffset = useTransform(petalProgress, [0, 1], [segment, 0]);
-          const rotation = p.angle - 90;
-
-          return (
-            <motion.circle
-              key={p.key}
-              cx={cx}
-              cy={cy}
-              r={r}
-              fill="none"
-              stroke={p.color}
-              strokeWidth={compact ? 6 : 10}
-              strokeLinecap="butt"
-              strokeDasharray={`${segment} ${circumference}`}
-              strokeDashoffset={prefersReduced ? 0 : dashOffset}
-              transform={`rotate(${rotation} ${cx} ${cy})`}
-              style={{ filter: 'drop-shadow(0 0 6px rgba(46,125,91,0.25))' }}
-            />
-          );
-        })}
+        {PERMA_PETALS.map((p, i) => (
+          <Petal
+            key={p.key}
+            petal={p}
+            index={i}
+            total={PERMA_PETALS.length}
+            scrollYProgress={scrollYProgress}
+            cx={cx}
+            cy={cy}
+            r={r}
+            compact={compact}
+            prefersReduced={!!prefersReduced}
+          />
+        ))}
 
         {/* Letras PERMA+V */}
         {PERMA_PETALS.map((p) => {
@@ -161,6 +150,57 @@ function AnelFlorescimento({ compact = false }: { compact?: boolean }) {
         })}
       </svg>
     </div>
+  );
+}
+
+// Um componente próprio por pétala: useTransform precisa ser chamado no
+// topo de um componente/hook, nunca dentro de .map() (Rules of Hooks).
+// Cada instância de Petal chama seus hooks incondicionalmente, sempre na
+// mesma ordem — válido mesmo com N pétalas, já que PERMA_PETALS.length
+// é fixo (6) e não muda entre renders.
+function Petal({
+  petal,
+  index,
+  total,
+  scrollYProgress,
+  cx,
+  cy,
+  r,
+  compact,
+  prefersReduced,
+}: {
+  petal: (typeof PERMA_PETALS)[number];
+  index: number;
+  total: number;
+  scrollYProgress: MotionValue<number>;
+  cx: number;
+  cy: number;
+  r: number;
+  compact: boolean;
+  prefersReduced: boolean;
+}) {
+  const start = index / total;
+  const end = (index + 1) / total;
+  const petalProgress = useTransform(scrollYProgress, [start * 0.9, end * 0.9], [0, 1]);
+  const circumference = 2 * Math.PI * r;
+  const segment = circumference / total;
+  const dashOffset = useTransform(petalProgress, [0, 1], [segment, 0]);
+  const rotation = petal.angle - 90;
+
+  return (
+    <motion.circle
+      cx={cx}
+      cy={cy}
+      r={r}
+      fill="none"
+      stroke={petal.color}
+      strokeWidth={compact ? 6 : 10}
+      strokeLinecap="butt"
+      strokeDasharray={`${segment} ${circumference}`}
+      strokeDashoffset={prefersReduced ? 0 : dashOffset}
+      transform={`rotate(${rotation} ${cx} ${cy})`}
+      style={{ filter: 'drop-shadow(0 0 6px rgba(46,125,91,0.25))' }}
+    />
   );
 }
 
