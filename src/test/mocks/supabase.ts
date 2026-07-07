@@ -55,19 +55,19 @@ class QueryBuilder implements PromiseLike<MockResult> {
     return this;
   }
   gte(column: string, value: string | number) {
-    this.rows = this.rows.filter((r) => (r[column] as never) >= value);
+    this.rows = this.rows.filter((r) => (r[column] as string | number) >= value);
     return this;
   }
   lte(column: string, value: string | number) {
-    this.rows = this.rows.filter((r) => (r[column] as never) <= value);
+    this.rows = this.rows.filter((r) => (r[column] as string | number) <= value);
     return this;
   }
   gt(column: string, value: string | number) {
-    this.rows = this.rows.filter((r) => (r[column] as never) > value);
+    this.rows = this.rows.filter((r) => (r[column] as string | number) > value);
     return this;
   }
   lt(column: string, value: string | number) {
-    this.rows = this.rows.filter((r) => (r[column] as never) < value);
+    this.rows = this.rows.filter((r) => (r[column] as string | number) < value);
     return this;
   }
 

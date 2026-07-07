@@ -1,5 +1,6 @@
 import { useCallback } from 'react';
 import { supabase } from '@/integrations/supabase/client';
+import type { Json } from '@/integrations/supabase/types';
 
 /**
  * Analytics para páginas públicas (landing, /radar quando existir).
@@ -41,7 +42,7 @@ export function useLandingAnalytics(page: string) {
           anon_id: anonId,
           page,
           event_type: eventType,
-          metadata: metadata ?? {},
+          metadata: (metadata ?? {}) as Json,
         });
       } catch {
         FIRED.delete(key);

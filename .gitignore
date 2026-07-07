@@ -36,3 +36,6 @@ dist-ssr
 
 # Vitest coverage (Bloco A Fase 1)
 /coverage/
+
+# TypeScript build info (tsc --build)
+*.tsbuildinfo
