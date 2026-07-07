@@ -731,6 +731,45 @@ export type Database = {
           },
         ]
       }
+      certification_evaluations: {
+        Row: {
+          criteria: Json
+          evaluated_at: string
+          evaluated_by: string | null
+          id: string
+          is_bronze: boolean
+          level: string
+          met_count: number
+          school_id: string
+          snapshot_hash: string
+          total_criteria: number
+        }
+        Insert: {
+          criteria: Json
+          evaluated_at?: string
+          evaluated_by?: string | null
+          id?: string
+          is_bronze: boolean
+          level?: string
+          met_count: number
+          school_id: string
+          snapshot_hash: string
+          total_criteria: number
+        }
+        Update: {
+          criteria?: Json
+          evaluated_at?: string
+          evaluated_by?: string | null
+          id?: string
+          is_bronze?: boolean
+          level?: string
+          met_count?: number
+          school_id?: string
+          snapshot_hash?: string
+          total_criteria?: number
+        }
+        Relationships: []
+      }
       check_ins: {
         Row: {
           check_in_date: string
