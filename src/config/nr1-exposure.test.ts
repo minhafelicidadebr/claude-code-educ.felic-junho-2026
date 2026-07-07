@@ -34,7 +34,7 @@ describe("estimateFine", () => {
       expect(curr.minFine).toBeGreaterThan(prev.minFine);
       expect(curr.maxFine).toBeGreaterThan(prev.maxFine);
     }
-    expect(NR1_FINE_TIERS.at(-1)?.maxEmployees).toBe(Infinity);
+    expect(NR1_FINE_TIERS[NR1_FINE_TIERS.length - 1].maxEmployees).toBe(Infinity);
   });
 
   it("min < max em toda faixa", () => {

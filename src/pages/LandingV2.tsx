@@ -34,13 +34,11 @@ import {
   estimateTurnoverCost,
   brl,
 } from '@/config/nr1-exposure';
-import { useLandingAnalytics } from '@/hooks/useLandingAnalytics';
+import { useAnonymousAnalytics } from '@/hooks/useAnonymousAnalytics';
 
-// TODO(Bloco B): trocar RADAR_CTA_TO por "/radar" quando a ferramenta
-// pública existir. Hoje /diagnosticos é rota protegida (ProtectedRoute) —
-// apontar o CTA "Radar gratuito" para lá redirecionaria todo visitante
-// anônimo para /auth, contradizendo a promessa "sem cadastro" da copy.
-const RADAR_CTA_TO = '/auth?mode=signup';
+// Bloco B (Radar NR-1) já existe e é público — o CTA aponta direto pra
+// lá, cumprindo de verdade a promessa "sem cadastro" da copy.
+const RADAR_CTA_TO = '/radar';
 
 // ─────────────────────────────────────────────────────────────
 // Persona
@@ -426,7 +424,7 @@ const FAQ_ITEMS = [
 
 function Faq() {
   const [open, setOpen] = useState<number | null>(0);
-  const { trackEvent } = useLandingAnalytics('/florescer-os');
+  const { trackEvent } = useAnonymousAnalytics('/florescer-os');
   return (
     <div className="divide-y" style={{ borderColor: 'var(--nevoa)' }}>
       {FAQ_ITEMS.map((item, i) => {
@@ -521,7 +519,7 @@ export default function LandingV2() {
   const [persona, setPersona] = useState<Persona>(
     (['mantenedor', 'pedagogico', 'rh', 'rede', 'publica'] as Persona[]).includes(initial) ? initial : 'mantenedor'
   );
-  const { trackEvent } = useLandingAnalytics('/florescer-os');
+  const { trackEvent } = useAnonymousAnalytics('/florescer-os');
 
   useEffect(() => {
     trackEvent('landing_view', { variant: 'v2', persona });
@@ -601,7 +599,7 @@ export default function LandingV2() {
             </GhostCTA>
           </div>
           <p className="mt-4 font-plex text-xs text-[color:var(--tinta)]/55">
-            Cadastro em 2 minutos. Sem cartão.
+            Sem cadastro. Sem cartão. PDF executivo na hora.
           </p>
 
           {/* Seletor de persona */}
@@ -940,7 +938,7 @@ export default function LandingV2() {
           </GhostCTA>
         </div>
         <p className="mt-10 font-plex text-xs tracking-[0.2em] uppercase text-[color:var(--papel-fibra)]/60">
-          Cadastro em 2 minutos · Piloto de 90 dias com garantia de dados · LGPD nativa
+          Radar sem cadastro · Piloto de 90 dias com garantia de dados · LGPD nativa
         </p>
       </Section>
 
