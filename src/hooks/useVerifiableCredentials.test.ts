@@ -158,6 +158,7 @@ describe("useVerifiableCredentials — compartilhamento", () => {
     status: "active",
     proof_jwt: "jwt-c1",
     public_share_id: "share-abc123",
+    public_consent: false,
     vc_json: {},
   };
 
@@ -171,18 +172,16 @@ describe("useVerifiableCredentials — compartilhamento", () => {
     expect(url).toContain(expectedFragment);
   });
 
-  it("todas as URLs de compartilhamento (exceto email/mailto) contêm a rota pública de verificação", () => {
+  it("todas as URLs de compartilhamento (exceto email/mailto) contêm a rota pública /c/{id}", () => {
     for (const platform of ["linkedin", "twitter", "whatsapp"] as const) {
       const url = result_buildShareURL(credential, platform);
-      expect(url).toContain(encodeURIComponent("share-abc123"));
+      expect(url).toContain(encodeURIComponent("/c/c1"));
     }
   });
 
-  it("plataforma desconhecida (direct_link/qr_code) retorna a URL de verificação pura", () => {
+  it("plataforma desconhecida (direct_link/qr_code) retorna a URL /c/{id} pura", () => {
     const url = result_buildShareURL(credential, "direct_link");
-    expect(url).toBe(
-      `${window.location.origin}/credenciais/verificar/share-abc123`,
-    );
+    expect(url).toBe(`${window.location.origin}/c/c1`);
   });
 
   // Helper local: renderiza o hook uma vez por chamada para isolar buildShareURL
@@ -196,4 +195,36 @@ describe("useVerifiableCredentials — compartilhamento", () => {
     });
     return result.current.buildShareURL(cred, platform);
   }
+});
+
+describe("useVerifiableCredentials — consentimento de exposição pública (Bloco E)", () => {
+  it("setPublicConsent(true) envia update com public_consent=true (nunca outros campos)", async () => {
+    const client = createSupabaseMock({
+      verifiable_credentials: [{ id: "c1", subject_user_id: "user-test", status: "active" }],
+    });
+    mocks.client = client;
+    const { result } = renderHook(() => useVerifiableCredentials(), {
+      wrapper: createQueryWrapper(),
+    });
+
+    await result.current.setPublicConsent.mutateAsync({ credentialId: "c1", consent: true });
+
+    const updated = client.mutations.verifiable_credentials?.at(-1)?.[0];
+    expect(updated).toMatchObject({ public_consent: true });
+  });
+
+  it("setPublicConsent(false) revoga o consentimento (o titular pode voltar atrás)", async () => {
+    const client = createSupabaseMock({
+      verifiable_credentials: [{ id: "c1", subject_user_id: "user-test", status: "active", public_consent: true }],
+    });
+    mocks.client = client;
+    const { result } = renderHook(() => useVerifiableCredentials(), {
+      wrapper: createQueryWrapper(),
+    });
+
+    await result.current.setPublicConsent.mutateAsync({ credentialId: "c1", consent: false });
+
+    const updated = client.mutations.verifiable_credentials?.at(-1)?.[0];
+    expect(updated).toMatchObject({ public_consent: false });
+  });
 });

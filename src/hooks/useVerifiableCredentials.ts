@@ -19,6 +19,9 @@ export interface VerifiableCredential {
   status: "active" | "revoked" | "expired" | "suspended";
   proof_jwt: string;
   public_share_id: string;
+  /** Bloco E: exige opt-in explícito (setPublicConsent) — sem isto,
+   * /c/{id} nunca expõe esta credencial, mesmo com public_share_id. */
+  public_consent: boolean;
   vc_json: any;
 }
 
@@ -75,8 +78,23 @@ export function useVerifiableCredentials() {
     },
   });
 
+  /** Bloco E §4: o titular consente (ou revoga) a exposição pública da
+   * PRÓPRIA credencial em /c/{id}. RLS (subjects_update_own_public_consent)
+   * só permite ao titular atualizar sua própria linha — nunca a de outrem. */
+  const setPublicConsent = useMutation({
+    mutationFn: async ({ credentialId, consent }: { credentialId: string; consent: boolean }) => {
+      const { error } = await (supabase as any)
+        .from("verifiable_credentials")
+        .update({ public_consent: consent })
+        .eq("id", credentialId);
+      if (error) throw error;
+      metrics.increment(consent ? "vc.public_consent_granted" : "vc.public_consent_revoked");
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["verifiable-credentials"] }),
+  });
+
   const buildShareURL = (credential: VerifiableCredential, platform: SharePlatform): string => {
-    const verifyUrl = `${window.location.origin}/credenciais/verificar/${credential.public_share_id}`;
+    const verifyUrl = `${window.location.origin}/c/${credential.id}`;
     const text = `🏅 Acabei de conquistar "${credential.achievement_name}" na Rede do Bem-Estar! Verifique:`;
     switch (platform) {
       case "linkedin":
@@ -97,6 +115,7 @@ export function useVerifiableCredentials() {
     isLoading: credentialsQuery.isLoading,
     issueCredential,
     trackShare,
+    setPublicConsent,
     buildShareURL,
     refetch: credentialsQuery.refetch,
   };

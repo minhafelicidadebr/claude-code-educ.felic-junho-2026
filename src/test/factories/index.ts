@@ -129,6 +129,7 @@ export function makeCredential(
     issuer_name: "Florescer OS",
     proof_jwt: `jwt-${id}`,
     proof_type: "JsonWebSignature2020",
+    public_consent: false,
     public_share_id: null,
     school_id: null,
     status: "valid",
