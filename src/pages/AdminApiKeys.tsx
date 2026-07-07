@@ -38,6 +38,10 @@ const AVAILABLE_SCOPES = [
   { id: "read:reports", label: "Ler relatórios" },
   { id: "write:checkins", label: "Criar check-ins" },
   { id: "write:webhooks", label: "Receber webhooks" },
+  // Bloco F — API Gateway pública v1 (supabase/functions/api-v1)
+  { id: "read:wellbeing", label: "Ler índice de florescimento (agregado, k-anonimato)" },
+  { id: "read:nr1", label: "Ler inventário e score de compliance NR-1" },
+  { id: "verify:credentials", label: "Verificar credenciais públicas" },
 ];
 
 const AdminApiKeys: React.FC = () => {

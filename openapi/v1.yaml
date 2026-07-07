@@ -1,0 +1,267 @@
+openapi: 3.1.0
+info:
+  title: Florescer OS — API pública v1
+  version: "1.0.0"
+  description: |
+    API somente-leitura (exceto onde indicado) escopada por escola.
+    Cada chave de API (criada em /admin/api-keys) enxerga uma única
+    escola (school_id) — não uma organização/rede inteira.
+
+    **Privacy by Architecture**: `/v1/school/wellbeing-index` nunca
+    retorna dado individual. A agregação acontece dentro do Postgres
+    (RPC `get_wellbeing_index_v1`); se o número de respondentes no
+    período for menor que 8, cada dimensão retorna `null` em vez de
+    um número que poderia reidentificar alguém numa turma pequena.
+
+    Cobre exatamente os 5 endpoints implementados nesta v1 — não é
+    uma especificação aspiracional. Endpoints adicionais (unidades,
+    convite de membro, webhooks) ficam para uma v1.1 quando houver
+    demanda real de um parceiro.
+  contact:
+    url: https://florescer-os.example/developers
+servers:
+  - url: https://{project_ref}.supabase.co/functions/v1/api-v1
+    variables:
+      project_ref:
+        default: seu-projeto
+        description: Ref do projeto Supabase (staging ou produção).
+
+security:
+  - ApiKeyAuth: []
+
+paths:
+  /v1/school:
+    get:
+      summary: Dados básicos da escola da chave
+      operationId: getSchool
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/School"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+
+  /v1/school/wellbeing-index:
+    get:
+      summary: Índice de florescimento agregado (PERMA+V parcial), com k-anonimato
+      operationId: getWellbeingIndex
+      security: [{ ApiKeyAuth: [read:wellbeing] }]
+      parameters:
+        - name: period
+          in: query
+          required: false
+          description: Mês no formato YYYY-MM. Default — últimos 30 dias corridos.
+          schema:
+            type: string
+            pattern: '^\d{4}-\d{2}$'
+            example: "2026-06"
+      responses:
+        "200":
+          description: OK — campos de dimensão vêm `null` se respondents < 8.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WellbeingIndex"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/ForbiddenScope"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+
+  /v1/nr1/summary:
+    get:
+      summary: Resumo do inventário de riscos psicossociais NR-1 (contagem por status)
+      operationId: getNr1Summary
+      security: [{ ApiKeyAuth: [read:nr1] }]
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Nr1Summary"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/ForbiddenScope"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+
+  /v1/nr1/inventory:
+    get:
+      summary: Lista dos riscos do plano de ação NR-1 (título, prioridade, status — sem texto livre)
+      operationId: getNr1Inventory
+      security: [{ ApiKeyAuth: [read:nr1] }]
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Nr1InventoryItem"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/ForbiddenScope"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+
+  /v1/credentials/{id}/verify:
+    get:
+      summary: Verifica uma credencial pública (Bloco E) — mesma RPC que /verificar usa
+      operationId: verifyCredential
+      security: [{ ApiKeyAuth: [verify:credentials] }]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "200":
+          description: Credencial encontrada e pública.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PublicCredential"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/ForbiddenScope"
+        "404":
+          description: Credencial não encontrada ou sem consentimento público (public_consent=false).
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+        "429":
+          $ref: "#/components/responses/RateLimited"
+
+components:
+  securitySchemes:
+    ApiKeyAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: "rdb_<64 hex chars>"
+      description: |
+        Chave criada em /admin/api-keys. Formato `rdb_` + 24 bytes
+        aleatórios em hex. Enviada como `Authorization: Bearer rdb_...`.
+        Escopos disponíveis: read:wellbeing, read:nr1, verify:credentials
+        (mais os escopos pré-existentes read:users, read:diagnostics,
+        read:gamification, read:reports, write:checkins, write:webhooks
+        — não consumidos por esta v1, reservados para versões futuras).
+
+  responses:
+    Unauthorized:
+      description: Chave ausente, malformada, inválida, revogada ou expirada.
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+    ForbiddenScope:
+      description: Chave válida, mas sem o escopo exigido pela rota.
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+    NotFound:
+      description: Recurso não encontrado.
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+    RateLimited:
+      description: Limite de requisições por minuto da chave excedido.
+      headers:
+        X-RateLimit-Limit: { schema: { type: integer } }
+        X-RateLimit-Remaining: { schema: { type: integer } }
+        X-RateLimit-Reset: { schema: { type: integer, description: "Unix timestamp" } }
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+
+  schemas:
+    Error:
+      type: object
+      properties:
+        error:
+          type: object
+          properties:
+            code:
+              type: string
+              enum: [unauthorized, forbidden_scope, rate_limited, not_found, validation_error, internal]
+            message: { type: string }
+            doc_url: { type: string, format: uri }
+            required_scope: { type: string }
+
+    School:
+      type: object
+      properties:
+        school_id: { type: string }
+        node_name: { type: string }
+        city: { type: string, nullable: true }
+        state: { type: string, nullable: true }
+        certification_level: { type: string, nullable: true }
+
+    WellbeingIndex:
+      type: object
+      properties:
+        period_start: { type: string, format: date }
+        period_end: { type: string, format: date }
+        respondents: { type: integer }
+        k_anonymity_applied:
+          type: boolean
+          description: true quando respondents < 8 e as dimensões abaixo vieram null.
+        positive: { type: number, nullable: true, minimum: 0, maximum: 10 }
+        engagement: { type: number, nullable: true, minimum: 0, maximum: 10 }
+        relationships: { type: number, nullable: true, minimum: 0, maximum: 10 }
+        vitality: { type: number, nullable: true, minimum: 0, maximum: 10 }
+
+    Nr1Summary:
+      type: object
+      properties:
+        school_id: { type: string }
+        total_risks: { type: integer }
+        by_status:
+          type: object
+          additionalProperties: { type: integer }
+          example: { backlog: 1, em_andamento: 2, evidenciada: 3, concluida: 3 }
+        untreated:
+          type: integer
+          description: Atalho para by_status.backlog — quantos riscos ainda não têm nenhuma ação.
+
+    Nr1InventoryItem:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        driver_name: { type: string }
+        copsoq_subscale: { type: string }
+        priority: { type: string, enum: [P1, P2, P3] }
+        status: { type: string, enum: [backlog, planejada, em_andamento, evidenciada, concluida] }
+        due_at: { type: string, format: date-time }
+
+    PublicCredential:
+      type: object
+      properties:
+        found: { type: boolean }
+        id: { type: string, format: uuid }
+        subject_display_name:
+          type: string
+          description: Nome completo se consentido e não-menor; abreviado ("Nome I.") caso contrário.
+        achievement_name: { type: string }
+        achievement_description: { type: string, nullable: true }
+        achievement_criteria: { type: string, nullable: true }
+        credential_type: { type: string }
+        issuer_name: { type: string }
+        issued_at: { type: string, format: date-time }
+        expires_at: { type: string, format: date-time, nullable: true }
+        status: { type: string, enum: [active, revoked, expired, suspended] }
+        school_name: { type: string, nullable: true }
