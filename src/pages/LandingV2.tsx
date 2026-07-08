@@ -35,6 +35,12 @@ import {
   brl,
 } from '@/config/nr1-exposure';
 import { useAnonymousAnalytics } from '@/hooks/useAnonymousAnalytics';
+import SilentCrisisSection from '@/components/landing/SilentCrisisSection';
+import ObservatorioAfericao from '@/components/landing/v2/ObservatorioAfericao';
+import NR1AnchorSection from '@/components/landing/v2/NR1AnchorSection';
+import InovacoesShowcase from '@/components/landing/v2/InovacoesShowcase';
+import professoraImg from '@/assets/landing-v2/professora-alivio.jpg';
+import adolescentesImg from '@/assets/landing-v2/adolescentes-escola.jpg';
 
 // Bloco B (Radar NR-1) já existe e é público — o CTA aponta direto pra
 // lá, cumprindo de verdade a promessa "sem cadastro" da copy.
