@@ -774,6 +774,36 @@ export default function LandingV2() {
         </p>
       </Section>
 
+      {/* ────────── SEÇÃO 5.b · IMAGEM EDITORIAL — ADOLESCENTES ────────── */}
+      <section aria-hidden className="relative w-full px-6 md:px-10 pb-16 md:pb-24">
+        <div className="mx-auto max-w-6xl">
+          <div className="relative overflow-hidden rounded-[2rem]" style={{ boxShadow: '0 40px 100px -40px rgba(14,59,46,.5)' }}>
+            <img
+              src={adolescentesImg}
+              alt="Adolescentes brasileiros conversando em corredor de escola pública"
+              width={1280}
+              height={1024}
+              loading="lazy"
+              className="w-full h-[380px] md:h-[520px] object-cover"
+            />
+            <div className="absolute inset-0" style={{ background: 'linear-gradient(180deg, rgba(14,59,46,.15) 0%, rgba(14,59,46,.75) 100%)' }} />
+            <div className="absolute bottom-8 left-8 right-8 md:bottom-12 md:left-12 md:right-12">
+              <p className="font-plex text-[11px] tracking-[0.22em] uppercase text-[color:var(--ouro-selo)]">
+                O florescimento é uma competência
+              </p>
+              <p className="mt-3 font-fraunces text-[color:var(--papel-fibra)] leading-[1.05] max-w-2xl" style={{ fontSize: 'clamp(1.6rem, 3.4vw, 2.6rem)' }}>
+                E competência se ensina, se treina e se mede — antes que o silêncio vire crise.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ────────── SEÇÃO 5.c · INOVAÇÕES ────────── */}
+      <InovacoesShowcase />
+
+
+
       {/* ────────── SEÇÃO 6 · EVIDÊNCIA CIENTÍFICA ────────── */}
       <Section id="ciencia">
         <Eyebrow>Evidência</Eyebrow>
