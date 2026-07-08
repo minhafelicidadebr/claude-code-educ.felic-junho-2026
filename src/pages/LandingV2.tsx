@@ -35,6 +35,12 @@ import {
   brl,
 } from '@/config/nr1-exposure';
 import { useAnonymousAnalytics } from '@/hooks/useAnonymousAnalytics';
+import SilentCrisisSection from '@/components/landing/SilentCrisisSection';
+import ObservatorioAfericao from '@/components/landing/v2/ObservatorioAfericao';
+import NR1AnchorSection from '@/components/landing/v2/NR1AnchorSection';
+import InovacoesShowcase from '@/components/landing/v2/InovacoesShowcase';
+import professoraImg from '@/assets/landing-v2/professora-alivio.jpg';
+import adolescentesImg from '@/assets/landing-v2/adolescentes-escola.jpg';
 
 // Bloco B (Radar NR-1) já existe e é público — o CTA aponta direto pra
 // lá, cumprindo de verdade a promessa "sem cadastro" da copy.
@@ -557,134 +563,118 @@ export default function LandingV2() {
 
       <StickyBar />
 
-      {/* Anel fixo à direita */}
-      <div className="pointer-events-none fixed right-8 top-0 h-screen z-30 hidden lg:flex items-center">
-        <AnelFlorescimento />
-      </div>
-
       {/* ────────── SEÇÃO 1 · HERO CINÉTICO ────────── */}
       <Section id="hero" className="pt-32 md:pt-40 pb-20">
-        <div className="max-w-3xl">
-          <Eyebrow>
-            Infraestrutura de bem-estar para a educação · NR-1 ready
-          </Eyebrow>
+        <div className="grid lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] gap-12 lg:gap-16 items-center">
+          <div className="max-w-2xl">
+            <Eyebrow>
+              Infraestrutura de bem-estar para a educação · NR-1 ready
+            </Eyebrow>
 
-          <div className="mt-6 min-h-[220px] md:min-h-[280px]">
-            <AnimatePresence mode="wait">
-              <motion.h1
-                key={persona}
-                initial={{ opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -8 }}
-                transition={{ duration: 0.3 }}
-                className="font-fraunces text-[color:var(--verde-mata)] font-semibold leading-[1.02]"
-                style={{ fontSize: 'clamp(2.6rem, 6vw, 4.6rem)' }}
-              >
-                {HEROES[persona]}
-              </motion.h1>
-            </AnimatePresence>
-          </div>
-
-          <p className="mt-8 max-w-2xl font-sora text-[17px] md:text-[19px] leading-relaxed text-[color:var(--tinta)]/85">
-            A plataforma que transforma a obrigação da NR-1 em cultura de florescimento — com ciência
-            PERMA+V, diagnóstico COPSOQ II e o engajamento que a sua comunidade escolar nunca teve.
-          </p>
-
-          <div className="mt-10 flex flex-wrap items-center gap-4">
-            <PrimaryCTA to={RADAR_CTA_TO} onClick={() => trackEvent('radar_cta_click', { placement: 'hero' })}>
-              Fazer o Radar NR-1 gratuito — 5 minutos <ArrowRight className="h-4 w-4" />
-            </PrimaryCTA>
-            <GhostCTA to="/contratar">
-              <CalendarClock className="h-4 w-4" /> Agendar demonstração executiva
-            </GhostCTA>
-          </div>
-          <p className="mt-4 font-plex text-xs text-[color:var(--tinta)]/55">
-            Sem cadastro. Sem cartão. PDF executivo na hora.
-          </p>
-
-          {/* Seletor de persona */}
-          <div className="mt-12 flex flex-wrap gap-2">
-            {PERSONAS.map((p) => {
-              const active = p.id === persona;
-              const Icon = p.icon;
-              return (
-                <button
-                  key={p.id}
-                  onClick={() => changePersona(p.id)}
-                  className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-sora transition-all border ${
-                    active ? 'text-[color:var(--papel-fibra)]' : 'text-[color:var(--tinta)]/70 hover:text-[color:var(--verde-mata)]'
-                  }`}
-                  style={{
-                    background: active ? 'var(--verde-mata)' : 'transparent',
-                    borderColor: active ? 'var(--verde-mata)' : 'var(--nevoa)',
-                  }}
+            <div className="mt-6 min-h-[220px] md:min-h-[280px]">
+              <AnimatePresence mode="wait">
+                <motion.h1
+                  key={persona}
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -8 }}
+                  transition={{ duration: 0.3 }}
+                  className="font-fraunces text-[color:var(--verde-mata)] font-semibold leading-[1.02]"
+                  style={{ fontSize: 'clamp(2.4rem, 5.4vw, 4.2rem)' }}
                 >
-                  <Icon className="h-3.5 w-3.5" /> {p.label}
-                </button>
-              );
-            })}
+                  {HEROES[persona]}
+                </motion.h1>
+              </AnimatePresence>
+            </div>
+
+            <p className="mt-8 max-w-xl font-sora text-[17px] md:text-[19px] leading-relaxed text-[color:var(--tinta)]/85">
+              A plataforma que transforma a obrigação da NR-1 em cultura de florescimento — com ciência
+              PERMA+V, diagnóstico COPSOQ II e o engajamento que a sua comunidade escolar nunca teve.
+            </p>
+
+            <div className="mt-10 flex flex-wrap items-center gap-4">
+              <PrimaryCTA to={RADAR_CTA_TO} onClick={() => trackEvent('radar_cta_click', { placement: 'hero' })}>
+                Fazer o Radar NR-1 gratuito — 5 minutos <ArrowRight className="h-4 w-4" />
+              </PrimaryCTA>
+              <GhostCTA to="/auth">
+                <Sparkles className="h-4 w-4" /> Começar como pessoa
+              </GhostCTA>
+            </div>
+            <p className="mt-4 font-plex text-xs text-[color:var(--tinta)]/55">
+              Sem cadastro. Sem cartão. PDF executivo na hora.
+            </p>
+
+            {/* Seletor de persona */}
+            <div className="mt-10 flex flex-wrap gap-2">
+              {PERSONAS.map((p) => {
+                const active = p.id === persona;
+                const Icon = p.icon;
+                return (
+                  <button
+                    key={p.id}
+                    onClick={() => changePersona(p.id)}
+                    className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-sora transition-all border ${
+                      active ? 'text-[color:var(--papel-fibra)]' : 'text-[color:var(--tinta)]/70 hover:text-[color:var(--verde-mata)]'
+                    }`}
+                    style={{
+                      background: active ? 'var(--verde-mata)' : 'transparent',
+                      borderColor: active ? 'var(--verde-mata)' : 'var(--nevoa)',
+                    }}
+                  >
+                    <Icon className="h-3.5 w-3.5" /> {p.label}
+                  </button>
+                );
+              })}
+            </div>
           </div>
 
-          {/* Anel medalhão mobile */}
-          <div className="mt-10 flex lg:hidden justify-center">
-            <AnelFlorescimento compact />
-          </div>
-        </div>
-
-        {/* Prova viva */}
-        <div className="mt-16 lg:mt-24 max-w-4xl">
-          <div
-            className="rounded-2xl overflow-hidden"
-            style={{ border: '1px solid var(--nevoa)', boxShadow: '0 30px 80px -40px rgba(14,59,46,.35)' }}
-          >
-            <div className="flex items-center gap-2 px-4 py-3" style={{ background: '#F0EDE3', borderBottom: '1px solid var(--nevoa)' }}>
-              <span className="h-2.5 w-2.5 rounded-full" style={{ background: '#B4452F' }} />
-              <span className="h-2.5 w-2.5 rounded-full" style={{ background: '#E6A83B' }} />
-              <span className="h-2.5 w-2.5 rounded-full" style={{ background: '#2E7D5B' }} />
-              <span className="ml-4 font-plex text-xs text-[color:var(--tinta)]/60">
-                colegio-aurora.florescer.os — sandbox somente leitura
-              </span>
+          {/* Retrato editorial fotorrealista */}
+          <div className="relative">
+            <div
+              className="relative overflow-hidden rounded-[2rem]"
+              style={{ boxShadow: '0 40px 100px -40px rgba(14,59,46,.55)' }}
+            >
+              <img
+                src={professoraImg}
+                alt="Professora brasileira em sala de aula com expressão de alívio e esperança"
+                width={1280}
+                height={1024}
+                className="w-full h-auto object-cover"
+                loading="eager"
+              />
+              <div
+                className="absolute inset-0"
+                style={{ background: 'linear-gradient(180deg, transparent 45%, rgba(14,59,46,.65) 100%)' }}
+              />
+              <figcaption className="absolute bottom-5 left-5 right-5 font-plex text-[11px] tracking-[0.15em] uppercase text-[color:var(--papel-fibra)]/90">
+                Quem cuida de quem aprende também precisa florescer.
+              </figcaption>
             </div>
-            <div className="p-8 md:p-10" style={{ background: '#FCFAF4' }}>
-              <MockDashboard />
+            {/* Anel compact ao lado como assinatura */}
+            <div className="absolute -bottom-6 -left-6 hidden md:block rounded-2xl p-3" style={{ background: 'var(--papel-fibra)', border: '1px solid var(--nevoa)', boxShadow: '0 20px 40px -20px rgba(14,59,46,.35)' }}>
+              <AnelFlorescimento compact />
             </div>
           </div>
-          <p className="mt-3 font-plex text-xs text-[color:var(--tinta)]/55 text-center">
-            Você está vendo o produto real, com dados fictícios do Colégio Aurora.
-          </p>
         </div>
       </Section>
 
-      {/* ────────── SEÇÃO 2 · PROVA EM 8s ────────── */}
-      <Section id="prova" className="py-16 md:py-20" >
-        <div className="grid md:grid-cols-3 gap-8 md:gap-12">
-          <StatBlock n={12874} label="check-ins de bem-estar hoje" />
-          <StatBlock n={183} label="escolas na jornada de certificação" />
-          <StatBlock n={2946} label="práticas docentes validadas por evidência" />
-        </div>
-        <div className="mt-14 pt-10 border-t" style={{ borderColor: 'var(--nevoa)' }}>
-          <div className="flex flex-wrap items-center justify-center gap-x-10 gap-y-4 opacity-60">
-            {['Instituto Felicidade', 'SESI Educação', 'Rede Aurora', 'Colégio Horizonte', 'Fundação Ler', 'CIEE'].map((n) => (
-              <span key={n} className="font-fraunces text-lg text-[color:var(--tinta)]/70">{n}</span>
-            ))}
-          </div>
-          <p className="mt-8 text-center font-sora text-sm max-w-2xl mx-auto text-[color:var(--tinta)]/70">
-            Construído sobre COPSOQ II, ISO 45003 e o modelo PERMA+V — e auditado por IA responsável com relatório público de equidade.
-          </p>
-        </div>
-      </Section>
+      {/* ────────── SEÇÃO 2 · DOR REAL (dados verificados) ────────── */}
+      <SilentCrisisSection />
 
-      {/* ────────── SEÇÃO 3 · PROBLEMA COM CUSTO ────────── */}
-      <Section id="exposicao">
+      {/* ────────── SEÇÃO 3 · ÂNCORA NR-1 (B2B) ────────── */}
+      <NR1AnchorSection />
+
+      {/* ────────── SEÇÃO 3.b · CALCULADORA DE EXPOSIÇÃO ────────── */}
+      <Section id="exposicao" className="pt-0 md:pt-0 pb-24 md:pb-32">
         <div className="grid lg:grid-cols-5 gap-12 items-start">
           <div className="lg:col-span-2">
             <Eyebrow>Custo do inatendimento</Eyebrow>
             <h2 className="mt-5 font-fraunces font-semibold text-[color:var(--verde-mata)] leading-[1.05]" style={{ fontSize: 'clamp(2rem, 4vw, 3rem)' }}>
-              A NR-1 não pergunta se a sua escola está pronta. Ela fiscaliza.
+              Ponha um número na sua exposição.
             </h2>
             <p className="mt-6 font-sora text-[17px] leading-relaxed text-[color:var(--tinta)]/80">
-              Desde 2025, toda instituição com funcionários CLT deve identificar, avaliar e gerir riscos
-              psicossociais no seu GRO. Escolas não são exceção — são o caso mais sensível.
+              Estimativa educativa com base em dados públicos do MTE e do setor educacional.
+              Depois, calcule o seu cenário real no Radar — gratuito, sem cadastro.
             </p>
           </div>
           <div className="lg:col-span-3">
@@ -692,6 +682,12 @@ export default function LandingV2() {
           </div>
         </div>
       </Section>
+
+      {/* ────────── SEÇÃO 4 · OBSERVATÓRIO DE AFERIÇÃO ────────── */}
+      <Section id="observatorio" className="pt-8 md:pt-12">
+        <ObservatorioAfericao />
+      </Section>
+
 
       {/* ────────── SEÇÃO 4 · MANIFESTO + LOOPS ────────── */}
       <Section id="virada" dark className="py-32 md:py-40">
@@ -777,6 +773,36 @@ export default function LandingV2() {
           Três pessoas. Três minutos cada. Um sistema inteiro florescendo.
         </p>
       </Section>
+
+      {/* ────────── SEÇÃO 5.b · IMAGEM EDITORIAL — ADOLESCENTES ────────── */}
+      <section aria-hidden className="relative w-full px-6 md:px-10 pb-16 md:pb-24">
+        <div className="mx-auto max-w-6xl">
+          <div className="relative overflow-hidden rounded-[2rem]" style={{ boxShadow: '0 40px 100px -40px rgba(14,59,46,.5)' }}>
+            <img
+              src={adolescentesImg}
+              alt="Adolescentes brasileiros conversando em corredor de escola pública"
+              width={1280}
+              height={1024}
+              loading="lazy"
+              className="w-full h-[380px] md:h-[520px] object-cover"
+            />
+            <div className="absolute inset-0" style={{ background: 'linear-gradient(180deg, rgba(14,59,46,.15) 0%, rgba(14,59,46,.75) 100%)' }} />
+            <div className="absolute bottom-8 left-8 right-8 md:bottom-12 md:left-12 md:right-12">
+              <p className="font-plex text-[11px] tracking-[0.22em] uppercase text-[color:var(--ouro-selo)]">
+                O florescimento é uma competência
+              </p>
+              <p className="mt-3 font-fraunces text-[color:var(--papel-fibra)] leading-[1.05] max-w-2xl" style={{ fontSize: 'clamp(1.6rem, 3.4vw, 2.6rem)' }}>
+                E competência se ensina, se treina e se mede — antes que o silêncio vire crise.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ────────── SEÇÃO 5.c · INOVAÇÕES ────────── */}
+      <InovacoesShowcase />
+
+
 
       {/* ────────── SEÇÃO 6 · EVIDÊNCIA CIENTÍFICA ────────── */}
       <Section id="ciencia">
