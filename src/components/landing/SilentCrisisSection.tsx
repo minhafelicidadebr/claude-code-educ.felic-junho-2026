@@ -166,24 +166,51 @@ const DeepCard: React.FC<{ d: DeepInsight; idx: number }> = ({ d, idx }) => {
 };
 
 // =========== Main section ===========
-export const SilentCrisisSection: React.FC = () => {
+interface SilentCrisisSectionProps {
+  /**
+   * 'app' (padrão): usa os tokens globais do app (--background/--foreground/
+   * --destructive/--primary/--accent), o mesmo visual de sempre na homepage
+   * — NÃO MUDAR sem pedido explícito, é a página congelada do fundador.
+   *
+   * 'florescer': sobrescreve esses MESMOS nomes de token com a paleta da
+   * marca Florescer OS (verde-mata/papel-fibra/alerta-nr1/verde-folha/
+   * ouro-selo, convertidos para HSL) só dentro desta seção — reaproveita
+   * toda a lógica de tonalidade (toneStyles/toneText/gradientes) sem
+   * duplicar componente. Resolve o "identidade visual misturada": antes
+   * a seção usava o dark genérico do app (quase preto-azulado,
+   * hsl(222 47% 5%)), diferente do verde-mata que o resto da /florescer-os
+   * usa como seu próprio "modo escuro" (ex.: selo, seção Certificação) —
+   * duas linguagens de escuro coexistindo na mesma página.
+   */
+  variant?: 'app' | 'florescer';
+}
+
+const FLORESCER_TOKEN_OVERRIDES: React.CSSProperties = {
+  ['--background' as string]: '163 62% 14%', // verde-mata
+  ['--foreground' as string]: '42 50% 96%', // papel-fibra
+  ['--secondary' as string]: '154 30% 20%', // verde-mata mais claro (transição do gradiente)
+  ['--destructive' as string]: '10 59% 45%', // alerta-nr1
+  ['--primary' as string]: '154 46% 34%', // verde-folha
+  ['--accent' as string]: '41 56% 51%', // ouro-selo
+  ['--primary-foreground' as string]: '42 50% 96%', // papel-fibra
+};
+
+export const SilentCrisisSection: React.FC<SilentCrisisSectionProps> = ({ variant = 'app' }) => {
   const [audience, setAudience] = useState<Audience>('adolescentes');
   const reduced = useRM();
   const kpis = audience === 'adolescentes' ? ADOLESCENTES_KPIS : PROFESSORES_KPIS;
   const deep = audience === 'adolescentes' ? ADOLESCENTES_DEEP : PROFESSORES_DEEP;
+  const florescer = variant === 'florescer';
 
   return (
-    /*
-     * isolate + bg-background: os tokens do app são dark-first (:root),
-     * então esta seção PRECISA do próprio fundo escuro para o texto claro
-     * ter contraste. Sem isolate, o backdrop -z-10 escapa para trás do
-     * fundo da página — em páginas claras (florescer-scope, papel-fibra)
-     * ele sumia e deixava texto quase branco sobre creme (ilegível).
-     */
     <section
       id="crise-silenciosa"
       aria-labelledby="crise-silenciosa-title"
+      // isolate: prende o backdrop -z-10 dentro do stacking context da própria
+      // seção — sem isso, em página clara ele renderiza atrás do fundo da
+      // página e some, deixando o texto claro ilegível sobre fundo claro.
       className="relative isolate overflow-hidden py-20 md:py-28 bg-background text-foreground"
+      style={florescer ? FLORESCER_TOKEN_OVERRIDES : undefined}
     >
       {/* Ambient editorial backdrop */}
       <div className="pointer-events-none absolute inset-0 -z-10">

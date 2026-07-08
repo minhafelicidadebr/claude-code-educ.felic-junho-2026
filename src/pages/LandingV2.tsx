@@ -39,6 +39,7 @@ import SilentCrisisSection from '@/components/landing/SilentCrisisSection';
 import ObservatorioAfericao from '@/components/landing/v2/ObservatorioAfericao';
 import NR1AnchorSection from '@/components/landing/v2/NR1AnchorSection';
 import InovacoesShowcase from '@/components/landing/v2/InovacoesShowcase';
+import BaseCientificaV2Section from '@/components/landing/v2/BaseCientificaV2Section';
 import professoraImg from '@/assets/landing-v2/professora-alivio.jpg';
 import adolescentesImg from '@/assets/landing-v2/adolescentes-escola.jpg';
 
@@ -659,7 +660,7 @@ export default function LandingV2() {
       </Section>
 
       {/* ────────── SEÇÃO 2 · DOR REAL (dados verificados) ────────── */}
-      <SilentCrisisSection />
+      <SilentCrisisSection variant="florescer" />
 
       {/* ────────── SEÇÃO 3 · ÂNCORA NR-1 (B2B) ────────── */}
       <NR1AnchorSection />
@@ -804,7 +805,10 @@ export default function LandingV2() {
 
 
 
-      {/* ────────── SEÇÃO 6 · EVIDÊNCIA CIENTÍFICA ────────── */}
+      {/* ────────── SEÇÃO 5.d · BASE CIENTÍFICA (números, linguagem clara) ────────── */}
+      <BaseCientificaV2Section />
+
+      {/* ────────── SEÇÃO 6 · EVIDÊNCIA CIENTÍFICA (metodologias, para quem quer o detalhe técnico) ────────── */}
       <Section id="ciencia">
         <Eyebrow>Evidência</Eyebrow>
         <h2 className="mt-5 font-fraunces font-semibold text-[color:var(--verde-mata)] leading-[1.05]" style={{ fontSize: 'clamp(2rem, 4vw, 3rem)' }}>
@@ -1138,34 +1142,126 @@ function MockExecPanel() {
 }
 
 function SeloEscolaFloresce() {
+  const reduced = useReducedMotion();
+  const [tilt, setTilt] = useState({ x: 0, y: 0 });
+
   return (
-    <div className="relative">
-      <svg viewBox="0 0 300 300" width={320} height={320}>
-        <defs>
-          <radialGradient id="selo-g" cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stopColor="#E8C374" />
-            <stop offset="60%" stopColor="#C79A3B" />
-            <stop offset="100%" stopColor="#7A5B1E" />
-          </radialGradient>
-        </defs>
-        <circle cx="150" cy="150" r="140" fill="url(#selo-g)" />
-        <circle cx="150" cy="150" r="122" fill="none" stroke="#0E3B2E" strokeWidth="2" opacity=".45" />
-        <circle cx="150" cy="150" r="105" fill="#0E3B2E" />
-        {/* pétalas ao centro */}
-        {PERMA_PETALS.map((p, i) => {
-          const a = (i * 60 - 90) * Math.PI / 180;
-          return <circle key={p.key} cx={150 + Math.cos(a) * 55} cy={150 + Math.sin(a) * 55} r="18" fill={p.color} opacity=".95" />;
-        })}
-        <text x="150" y="150" textAnchor="middle" dominantBaseline="middle" fontFamily="Fraunces" fontSize="18" fill="#FAF7F0" fontWeight="600">
-          Escola que
-        </text>
-        <text x="150" y="172" textAnchor="middle" dominantBaseline="middle" fontFamily="Fraunces" fontSize="22" fill="#C79A3B" fontWeight="700">
-          Floresce™
-        </text>
-        <text x="150" y="270" textAnchor="middle" fontFamily="IBM Plex Mono" fontSize="9" fill="#0E3B2E" letterSpacing="4">
-          OURO · 2027
-        </text>
-      </svg>
+    <div className="relative flex flex-col items-center">
+      <motion.div
+        className="relative"
+        style={{ perspective: 900 }}
+        onMouseMove={(e) => {
+          if (reduced) return;
+          const rect = e.currentTarget.getBoundingClientRect();
+          const px = (e.clientX - rect.left) / rect.width - 0.5;
+          const py = (e.clientY - rect.top) / rect.height - 0.5;
+          setTilt({ x: py * -14, y: px * 14 });
+        }}
+        onMouseLeave={() => setTilt({ x: 0, y: 0 })}
+      >
+        {/* halo dourado pulsante atrás do selo */}
+        <motion.div
+          aria-hidden
+          className="absolute inset-0 -z-10 rounded-full blur-3xl"
+          style={{ background: 'radial-gradient(closest-side, rgba(199,154,59,.5), transparent)' }}
+          animate={reduced ? undefined : { opacity: [0.5, 0.9, 0.5], scale: [1, 1.08, 1] }}
+          transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}
+        />
+
+        <motion.div
+          animate={{ rotateX: tilt.x, rotateY: tilt.y }}
+          transition={{ type: 'spring', stiffness: 120, damping: 14 }}
+          style={{ transformStyle: 'preserve-3d' }}
+        >
+          <svg
+            viewBox="0 0 300 300"
+            width={320}
+            height={320}
+            role="img"
+            aria-label="Exemplo ilustrativo do selo Escola que Floresce, nível Ouro"
+          >
+            <defs>
+              <radialGradient id="selo-g" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stopColor="#E8C374" />
+                <stop offset="60%" stopColor="#C79A3B" />
+                <stop offset="100%" stopColor="#7A5B1E" />
+              </radialGradient>
+              {/* prisma holográfico: varredura de cor sobre o metal, como folha iridescente */}
+              <linearGradient id="selo-holo" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stopColor="#7BD8C0" />
+                <stop offset="25%" stopColor="#E6A83B" />
+                <stop offset="50%" stopColor="#E56B8F" />
+                <stop offset="75%" stopColor="#6FA8DC" />
+                <stop offset="100%" stopColor="#7BD8C0" />
+              </linearGradient>
+              {/* highlight especular: sugere superfície de vidro/metal polido */}
+              <radialGradient id="selo-specular" cx="32%" cy="28%" r="55%">
+                <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.85" />
+                <stop offset="40%" stopColor="#FFFFFF" stopOpacity="0.12" />
+                <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0" />
+              </radialGradient>
+            </defs>
+
+            <circle cx="150" cy="150" r="140" fill="url(#selo-g)" />
+
+            {/* anel prismático rotativo — mix-blend-mode faz a cor se fundir ao metal por baixo */}
+            <motion.circle
+              cx="150"
+              cy="150"
+              r="140"
+              fill="none"
+              stroke="url(#selo-holo)"
+              strokeWidth="20"
+              strokeDasharray="70 250"
+              opacity="0.6"
+              style={{ mixBlendMode: 'color-dodge', transformOrigin: '150px 150px' }}
+              animate={reduced ? undefined : { rotate: 360 }}
+              transition={{ duration: 7, repeat: Infinity, ease: 'linear' }}
+            />
+
+            <circle cx="150" cy="150" r="140" fill="url(#selo-specular)" />
+
+            <circle cx="150" cy="150" r="122" fill="none" stroke="#0E3B2E" strokeWidth="2" opacity=".45" />
+            <circle cx="150" cy="150" r="105" fill="#0E3B2E" />
+
+            {/* pétalas com respiração sutil, defasadas entre si */}
+            {PERMA_PETALS.map((p, i) => {
+              const a = (i * 60 - 90) * Math.PI / 180;
+              const px = 150 + Math.cos(a) * 55;
+              const py = 150 + Math.sin(a) * 55;
+              return (
+                <motion.circle
+                  key={p.key}
+                  cx={px}
+                  cy={py}
+                  r="18"
+                  fill={p.color}
+                  opacity=".95"
+                  animate={reduced ? undefined : { opacity: [0.85, 1, 0.85] }}
+                  transition={{ duration: 2.4, repeat: Infinity, ease: 'easeInOut', delay: i * 0.3 }}
+                />
+              );
+            })}
+
+            <text x="150" y="150" textAnchor="middle" dominantBaseline="middle" fontFamily="Fraunces" fontSize="18" fill="#FAF7F0" fontWeight="600">
+              Escola que
+            </text>
+            <text x="150" y="172" textAnchor="middle" dominantBaseline="middle" fontFamily="Fraunces" fontSize="22" fill="#C79A3B" fontWeight="700">
+              Floresce™
+            </text>
+            <text x="150" y="270" textAnchor="middle" fontFamily="IBM Plex Mono" fontSize="9" fill="#0E3B2E" letterSpacing="4">
+              OURO · 2027
+            </text>
+          </svg>
+        </motion.div>
+      </motion.div>
+
+      {/* SeloEscolaFloresce só é usado dentro da seção "Certificação", que é
+          <Section dark> (fundo var(--verde-mata)) — por isso a legenda usa
+          papel-fibra (claro), não tinta (quase preto, ficava ilegível). */}
+      <p className="mt-4 font-plex text-[10px] tracking-wider uppercase text-center" style={{ color: 'var(--papel-fibra)', opacity: 0.6 }}>
+        Exemplo ilustrativo · critérios reais em /certificacao
+      </p>
     </div>
   );
 }

@@ -12,7 +12,7 @@ const INOVACOES = [
     tag: 'IA responsável',
     title: 'AlegrIA — mentora com contrato de governança',
     body: 'Copiloto de bem-estar em português, com limites clínicos duros, roteamento por política e redirecionamento imediato ao CVV 188 diante de sinais de crise.',
-    why: 'Por que importa: nenhuma outra IA educacional publica hoje um contrato de governança auditável.',
+    why: 'Por que importa: o contrato de governança é público e auditável — você pode ler exatamente onde a IA para.',
     accent: '#2E7D5B',
   },
   {
@@ -56,14 +56,15 @@ export default function InovacoesShowcase() {
       <div className="mx-auto max-w-6xl">
         <div className="font-plex text-[11px] tracking-[0.22em] uppercase inline-flex items-center gap-2" style={{ color: 'var(--verde-folha)' }}>
           <span className="inline-block h-px w-8" style={{ background: 'currentColor' }} />
-          Inovações que só existem aqui
+          Cinco tecnologias, um só sistema
         </div>
         <h2
           id="inovacoes-title"
           className="mt-5 font-fraunces font-semibold text-[color:var(--verde-mata)] leading-[1.05]"
           style={{ fontSize: 'clamp(2rem, 4vw, 3rem)' }}
         >
-          Cinco tecnologias que a EdTech brasileira ainda não tinha reunido no mesmo lugar.
+          IA responsável, credencial verificável, gamificação real, API aberta e
+          microaprendizagem — tudo no mesmo sistema operacional.
         </h2>
 
         <div className="mt-14 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
