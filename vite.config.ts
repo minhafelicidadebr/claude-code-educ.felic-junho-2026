@@ -8,7 +8,9 @@ import { VitePWA } from "vite-plugin-pwa";
 export default defineConfig(({ mode }) => ({
   server: {
     host: "::",
-    port: 8080,
+    // 8080 é o padrão (Lovable); PORT permite rodar em porta alternativa
+    // quando 8080 já está ocupada (ex.: preview do Claude Code).
+    port: Number(process.env.PORT) || 8080,
   },
   plugins: [
     react(),

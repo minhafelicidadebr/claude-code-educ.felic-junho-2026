@@ -42,7 +42,7 @@ interface DeepInsight {
 
 const ADOLESCENTES_KPIS: DataPoint[] = [
   { value: 41, suffix: '%', label: 'das meninas se sentem tristes na maioria dos dias', source: 'PeNSE/IBGE 2024', icon: Frown, tone: 'critical' },
-  { value: 43, suffix: '%', label: 'relataram ideação de autolesão nos últimos 12 meses', source: 'PeNSE/IBGE 2024', icon: HeartCrack, tone: 'critical' },
+  { value: 43, suffix: '%', label: 'das meninas relataram ideação de autolesão em 12 meses', source: 'PeNSE/IBGE 2024', icon: HeartCrack, tone: 'critical' },
   { value: 61, suffix: '%', label: 'vivem com preocupação excessiva diária', source: 'PeNSE/IBGE 2024', icon: Eye, tone: 'high' },
   { value: 33, suffix: '%', label: 'sentem que ninguém se preocupa com elas', source: 'World Happiness Report 2024', icon: CloudRain, tone: 'high' },
 ];
@@ -50,7 +50,7 @@ const ADOLESCENTES_KPIS: DataPoint[] = [
 const PROFESSORES_KPIS: DataPoint[] = [
   { value: 97, suffix: '%', label: 'associam adoecimento mental ao ambiente de trabalho', source: 'Apeoesp / MPS 2026', icon: School, tone: 'critical' },
   { value: 72, suffix: '%', label: 'relatam exaustão emocional severa', source: 'CNTE / Fiocruz 2025', icon: Flame, tone: 'critical' },
-  { value: 28, suffix: '%', label: 'tiveram pensamentos suicidas', source: 'CNTE / Fiocruz 2025', icon: CloudRain, tone: 'critical' },
+  { value: 28, suffix: '%', label: 'tiveram pensamentos suicidas (rede estadual de SC)', source: 'Sinte-SC / UFSC 2025', icon: CloudRain, tone: 'critical' },
   { value: 800, suffix: '%', label: 'aumento de Burnout em 4 anos no Brasil', source: 'DIEESE / Fundacentro 2025', icon: TrendingDown, tone: 'high' },
 ];
 
@@ -64,7 +64,7 @@ const ADOLESCENTES_DEEP: DeepInsight[] = [
 const PROFESSORES_DEEP: DeepInsight[] = [
   { icon: '🏫', title: 'Adoecimento Estrutural', body: '97,6% dos profissionais da educação pública estadual de SP associam seu adoecimento mental ao ambiente de trabalho. Mais de 150 mil professores foram afastados em 2023.', source: 'Apeoesp / Ministério da Previdência (2026)' },
   { icon: '🔥', title: 'Síndrome de Burnout', body: 'A síndrome de Burnout cresceu mais de 800% no Brasil em 4 anos. 72% dos professores relatam exaustão emocional. Afastamentos por saúde mental subiram 15% entre 2024 e 2025.', source: 'DIEESE / Fundacentro / G1 (2025)' },
-  { icon: '🌑', title: 'Sofrimento Silencioso', body: '28% dos professores relataram pensamentos suicidas. Ansiedade (60,1%), cansaço excessivo (48,1%) e distúrbios do sono (41,1%) são os sintomas mais comuns.', source: '5ª Pesquisa de Saúde Docente CNTE/Fiocruz (2025)' },
+  { icon: '🌑', title: 'Sofrimento Silencioso', body: '28% dos professores da rede estadual de Santa Catarina relataram pensamentos suicidas entre 2021 e 2024. Ansiedade, cansaço excessivo e distúrbios do sono são os sintomas mais comuns.', source: '5ª Pesquisa de Saúde Docente Sinte-SC/UFSC (2025)' },
   { icon: '📉', title: 'Apagão Docente', body: 'Metade dos professores não recomendaria a carreira. Projeção de déficit de até 235 mil professores na educação básica até 2040.', source: 'Revista Educação / CNTE (2026)' },
 ];
 
@@ -299,6 +299,33 @@ export const SilentCrisisSection: React.FC = () => {
             {deep.map((d, i) => <DeepCard key={`${audience}-deep-${i}`} d={d} idx={i} />)}
           </div>
         </motion.div>
+
+        {/* ============ APOIO IMEDIATO (comunicação responsável sobre suicídio) ============ */}
+        <motion.aside
+          initial={reduced ? false : { opacity: 0 }}
+          whileInView={{ opacity: 1 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.5 }}
+          aria-label="Apoio emocional imediato"
+          className="mt-8 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 rounded-2xl border border-border/70 bg-card/60 backdrop-blur-sm px-5 py-4 text-center text-sm text-muted-foreground"
+        >
+          <span>
+            Se você ou alguém que você conhece está em sofrimento, o{' '}
+            <a
+              href="https://cvv.org.br"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-bold text-foreground underline underline-offset-4 decoration-primary/60 hover:decoration-primary"
+            >
+              CVV
+            </a>{' '}
+            atende gratuitamente, 24h por dia:{' '}
+            <a href="tel:188" className="font-bold text-foreground underline underline-offset-4 decoration-primary/60 hover:decoration-primary">
+              ligue 188
+            </a>
+            .
+          </span>
+        </motion.aside>
 
         {/* ============ HOPE PIVOT / CTA ============ */}
         <motion.div
