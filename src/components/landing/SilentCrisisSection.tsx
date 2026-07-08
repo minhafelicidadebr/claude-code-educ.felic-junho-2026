@@ -173,10 +173,17 @@ export const SilentCrisisSection: React.FC = () => {
   const deep = audience === 'adolescentes' ? ADOLESCENTES_DEEP : PROFESSORES_DEEP;
 
   return (
+    /*
+     * isolate + bg-background: os tokens do app são dark-first (:root),
+     * então esta seção PRECISA do próprio fundo escuro para o texto claro
+     * ter contraste. Sem isolate, o backdrop -z-10 escapa para trás do
+     * fundo da página — em páginas claras (florescer-scope, papel-fibra)
+     * ele sumia e deixava texto quase branco sobre creme (ilegível).
+     */
     <section
       id="crise-silenciosa"
       aria-labelledby="crise-silenciosa-title"
-      className="relative overflow-hidden py-20 md:py-28"
+      className="relative isolate overflow-hidden py-20 md:py-28 bg-background text-foreground"
     >
       {/* Ambient editorial backdrop */}
       <div className="pointer-events-none absolute inset-0 -z-10">
