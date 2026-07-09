@@ -731,45 +731,6 @@ export type Database = {
           },
         ]
       }
-      certification_evaluations: {
-        Row: {
-          criteria: Json
-          evaluated_at: string
-          evaluated_by: string | null
-          id: string
-          is_bronze: boolean
-          level: string
-          met_count: number
-          school_id: string
-          snapshot_hash: string
-          total_criteria: number
-        }
-        Insert: {
-          criteria: Json
-          evaluated_at?: string
-          evaluated_by?: string | null
-          id?: string
-          is_bronze: boolean
-          level?: string
-          met_count: number
-          school_id: string
-          snapshot_hash: string
-          total_criteria: number
-        }
-        Update: {
-          criteria?: Json
-          evaluated_at?: string
-          evaluated_by?: string | null
-          id?: string
-          is_bronze?: boolean
-          level?: string
-          met_count?: number
-          school_id?: string
-          snapshot_hash?: string
-          total_criteria?: number
-        }
-        Relationships: []
-      }
       check_ins: {
         Row: {
           check_in_date: string
@@ -1079,38 +1040,6 @@ export type Database = {
           updated_at?: string
         }
         Relationships: []
-      }
-      credential_public_views: {
-        Row: {
-          created_at: string
-          credential_id: string
-          event_type: string
-          id: string
-          utm: Json
-        }
-        Insert: {
-          created_at?: string
-          credential_id: string
-          event_type: string
-          id?: string
-          utm?: Json
-        }
-        Update: {
-          created_at?: string
-          credential_id?: string
-          event_type?: string
-          id?: string
-          utm?: Json
-        }
-        Relationships: [
-          {
-            foreignKeyName: "credential_public_views_credential_id_fkey"
-            columns: ["credential_id"]
-            isOneToOne: false
-            referencedRelation: "verifiable_credentials"
-            referencedColumns: ["id"]
-          },
-        ]
       }
       credential_revocations: {
         Row: {
@@ -5454,7 +5383,6 @@ export type Database = {
           open_badge_v3_json: Json | null
           proof_jwt: string
           proof_type: string
-          public_consent: boolean
           public_share_id: string | null
           school_id: string | null
           status: string
@@ -5478,7 +5406,6 @@ export type Database = {
           open_badge_v3_json?: Json | null
           proof_jwt: string
           proof_type?: string
-          public_consent?: boolean
           public_share_id?: string | null
           school_id?: string | null
           status?: string
@@ -5502,7 +5429,6 @@ export type Database = {
           open_badge_v3_json?: Json | null
           proof_jwt?: string
           proof_type?: string
-          public_consent?: boolean
           public_share_id?: string | null
           school_id?: string | null
           status?: string
@@ -6101,7 +6027,6 @@ export type Database = {
         Returns: Json
       }
       get_org_dashboard: { Args: { p_org_id: string }; Returns: Json }
-      get_public_credential: { Args: { p_credential_id: string }; Returns: Json }
       get_school_dashboard_stats: {
         Args: { p_school_id: string }
         Returns: {
