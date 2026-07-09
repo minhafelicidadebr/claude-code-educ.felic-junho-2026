@@ -84,7 +84,10 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       }
 
       if (profileData) {
-        const effectiveDbRole = getDemoActiveRole() || roleData?.role || 'estudante';
+        // Troca de papel demo só para admins reais (QA em AdminUsers) ou build dev —
+        // sessionStorage não pode elevar o papel de usuário comum em produção.
+        const canUseDemoRole = import.meta.env.DEV || roleData?.role === 'admin_rede';
+        const effectiveDbRole = (canUseDemoRole ? getDemoActiveRole() : null) || roleData?.role || 'estudante';
         setProfile(profileData);
         setUser({
           id: userId,

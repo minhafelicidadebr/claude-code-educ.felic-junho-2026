@@ -91,6 +91,23 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
   try {
+    // Hardening Onda 0: function era pública com o modelo mais caro
+    // (gemini-2.5-pro) — vetor de abuso de custo. Exige usuário autenticado,
+    // no mesmo padrão das functions irmãs (wwp-alegria-chat, psychosocial-chat).
+    const { createClient } = await import("https://esm.sh/@supabase/supabase-js@2.49.4");
+    const authClient = createClient(
+      Deno.env.get("SUPABASE_URL")!,
+      Deno.env.get("SUPABASE_ANON_KEY")!,
+      { global: { headers: { Authorization: req.headers.get("Authorization") ?? "" } } },
+    );
+    const { data: { user }, error: authError } = await authClient.auth.getUser();
+    if (authError || !user) {
+      return new Response(JSON.stringify({ error: "auth_required" }), {
+        status: 401,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
     const body = (await req.json()) as {
       messages: ChatMsg[];
       userContext?: string;
