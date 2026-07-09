@@ -209,7 +209,8 @@ describe("useVerifiableCredentials — consentimento de exposição pública (Bl
 
     await result.current.setPublicConsent.mutateAsync({ credentialId: "c1", consent: true });
 
-    const updated = client.mutations.verifiable_credentials?.at(-1)?.[0];
+    const muts = client.mutations.verifiable_credentials ?? [];
+    const updated = muts[muts.length - 1]?.[0];
     expect(updated).toMatchObject({ public_consent: true });
   });
 
