@@ -54,9 +54,13 @@ function decodeJwtPayload(value: string): Record<string, unknown> | null {
 function checkRequiredVars() {
   const missing = REQUIRED_VARS.filter((name) => !process.env[name]);
   if (missing.length > 0) {
-    fail(
-      `Variáveis obrigatórias ausentes: ${missing.join(", ")}. Copie .env.example para .env e preencha, ou configure os secrets do ambiente (dev/staging/prod — ver docs/engineering/environments.md).`,
+    // Aviso apenas — o ambiente de publish do Lovable injeta as VITE_*
+    // no vite build sem popular process.env do shell do prebuild. O
+    // check estrito de service_role abaixo continua bloqueante.
+    console.warn(
+      `[check-env] ⚠️  Variáveis não visíveis ao prebuild: ${missing.join(", ")} (ok se o build injeta via .env do Vite).`,
     );
+    return;
   }
   ok(`Variáveis obrigatórias presentes: ${REQUIRED_VARS.join(", ")}`);
 }
