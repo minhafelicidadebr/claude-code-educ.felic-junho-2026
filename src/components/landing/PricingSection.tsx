@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Check, X, Zap, MessageCircle, ArrowRight, Shield, Sparkles, TrendingUp, Users, Award } from 'lucide-react';
+import { Check, X, Zap, MessageCircle, ArrowRight, Shield, Sparkles, Award } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { PRICING_PLANS, formatSeatPrice, volumeDiscount } from '@/lib/pricing-data';
@@ -61,12 +61,12 @@ export const PricingSection: React.FC = () => {
             num único sistema. <span className="text-primary font-semibold">30 dias grátis</span> · Sem cartão · Cancele quando quiser.
           </p>
 
-          {/* Prova social / trust strip */}
+          {/* Prova social / trust strip — só claims com lastro verificável.
+              Removidos "+12.000 alunos"/"+38% engajamento": números de
+              tração sem fonte no banco (Onda 2, nr1-copsoq-defensibility-guard). */}
           <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 mt-5 text-xs text-muted-foreground">
-            <span className="flex items-center gap-1.5"><Users className="h-3.5 w-3.5 text-primary" /> +12.000 alunos impactados</span>
             <span className="flex items-center gap-1.5"><Award className="h-3.5 w-3.5 text-primary" /> COPSOQ II validado (Silva 2011)</span>
             <span className="flex items-center gap-1.5"><Shield className="h-3.5 w-3.5 text-primary" /> LGPD · Dados no Brasil</span>
-            <span className="flex items-center gap-1.5"><TrendingUp className="h-3.5 w-3.5 text-primary" /> +38% engajamento médio</span>
           </div>
 
           {/* Toggle mensal / anual */}
@@ -224,7 +224,7 @@ export const PricingSection: React.FC = () => {
 
                 {plan.highlight && (
                   <p className="text-[10px] text-center text-muted-foreground mt-2 flex items-center justify-center gap-1">
-                    <Sparkles className="h-3 w-3 text-primary" /> 80% das escolas escolhem este plano
+                    <Sparkles className="h-3 w-3 text-primary" /> Plano mais completo · NR-1 + COPSOQ II
                   </p>
                 )}
               </motion.div>
