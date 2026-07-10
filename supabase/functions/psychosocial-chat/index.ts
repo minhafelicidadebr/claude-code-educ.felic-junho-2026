@@ -10,12 +10,11 @@
 // ============================================
 
 import "https://deno.land/x/xhr@0.1.0/mod.ts";
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.4';
-
-const corsHeaders = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
-};
+import {
+  CORS_HEADERS as corsHeaders, jsonResponse, requireUser, detectCrisis,
+  crisisStreamResponse, checkRateLimit, resolvePlanId, routeModel,
+  fetchWithTimeout, logAiUsage, estimateTokens,
+} from "../_shared/ai-guard.ts";
 
 // ============================================
 // MASTER PROMPT (em sync com docs/rag/psychosocial-master-prompt.md)
@@ -207,33 +206,18 @@ Deno.serve(async (req) => {
   try {
     const LOVABLE_API_KEY = Deno.env.get('LOVABLE_API_KEY');
     if (!LOVABLE_API_KEY) {
-      return new Response(JSON.stringify({ error: 'LOVABLE_API_KEY not configured' }), {
-        status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      });
+      return jsonResponse({ error: 'LOVABLE_API_KEY not configured' }, 500);
     }
 
-    const SUPABASE_URL = Deno.env.get('SUPABASE_URL') ?? '';
-    const SUPABASE_ANON = Deno.env.get('SUPABASE_ANON_KEY') ?? '';
-    const authHeader = req.headers.get('Authorization') ?? '';
-
-    // Validate user
-    const supabase = createClient(SUPABASE_URL, SUPABASE_ANON, {
-      global: { headers: { Authorization: authHeader } },
-    });
-    const { data: userData } = await supabase.auth.getUser();
-    if (!userData?.user) {
-      return new Response(JSON.stringify({ error: 'Unauthorized' }), {
-        status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      });
-    }
-    const userId = userData.user.id;
+    const auth = await requireUser(req);
+    if (!auth.ok) return auth.response;
+    const { user, client: supabase } = auth;
+    const userId = user.id;
 
     const body = await req.json();
     const messages = Array.isArray(body.messages) ? body.messages : [];
     if (messages.length === 0) {
-      return new Response(JSON.stringify({ error: 'messages required' }), {
-        status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      });
+      return jsonResponse({ error: 'messages required' }, 400);
     }
 
     // ---- Detect role from user_roles + profile ----
@@ -242,6 +226,7 @@ Deno.serve(async (req) => {
     let orgName: string | undefined;
     let latestCopsoq: any = null;
     let orgAvg: any = null;
+    let schoolId: string | null = null;
 
     try {
       const { data: roleRow } = await supabase
@@ -282,33 +267,42 @@ Deno.serve(async (req) => {
           orgAvg = { n: orgRows.length, note: 'média agregada da rede (N≥5)' };
         }
       }
+      schoolId = profile?.school_id ?? null;
     } catch (e) {
       console.warn('context fetch failed:', e);
     }
 
-    // ---- Clinical safety pre-check ----
-    const lastUser = String(messages[messages.length - 1]?.content ?? '').toLowerCase();
-    const CLINICAL_KEYWORDS = ['suicídio', 'suicidio', 'me matar', 'quero morrer', 'não aguento mais', 'autolesão', 'automutilação', 'overdose', 'fim da vida', 'me mato'];
-    const hasClinicalRisk = CLINICAL_KEYWORDS.some((k) => lastUser.includes(k));
+    // ---- Guarda clínica (fonte única — Onda 4) ----
+    // Antes: injetava uma instrução de sistema e confiava no modelo para
+    // seguir o protocolo. Agora: crise detectada NUNCA chega ao modelo —
+    // resposta determinística, igual ao padrão já usado em ai-mentor.
+    const lastUser = String(messages[messages.length - 1]?.content ?? '');
+    if (detectCrisis(lastUser)) {
+      return crisisStreamResponse();
+    }
+
+    // ---- Rate limit no servidor (Onda 4) ----
+    const planId = await resolvePlanId(supabase, schoolId);
+    const rate = await checkRateLimit(supabase, userId, planId);
+    if (!rate.allowed) {
+      return jsonResponse({
+        error: 'Limite de mensagens atingido para o seu plano. Tente novamente amanhã ou fale com o administrador.',
+        rate_limit: rate,
+      }, 429);
+    }
 
     const systemPrompt = buildSystemPrompt({ userRole, userName, orgName, latestCopsoq, orgAvg });
+    const finalMessages = [{ role: 'system', content: systemPrompt }, ...messages];
+    const model = routeModel(planId, 'complex');
 
-    const finalMessages = [
-      { role: 'system', content: systemPrompt },
-      ...(hasClinicalRisk
-        ? [{ role: 'system', content: 'ATENÇÃO: a próxima mensagem do usuário contém sinais de risco clínico. Responda OBRIGATORIAMENTE com o Protocolo Clínico (CVV 188), sem dicas de produtividade.' }]
-        : []),
-      ...messages,
-    ];
-
-    const aiRes = await fetch('https://ai.gateway.lovable.dev/v1/chat/completions', {
+    const aiRes = await fetchWithTimeout('https://ai.gateway.lovable.dev/v1/chat/completions', {
       method: 'POST',
       headers: {
         Authorization: `Bearer ${LOVABLE_API_KEY}`,
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        model: 'google/gemini-2.5-pro',
+        model,
         messages: finalMessages,
         stream: true,
       }),
@@ -316,21 +310,24 @@ Deno.serve(async (req) => {
 
     if (!aiRes.ok) {
       if (aiRes.status === 429) {
-        return new Response(JSON.stringify({ error: 'Limite de mensagens atingido. Tente novamente em alguns minutos.' }), {
-          status: 429, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-        });
+        return jsonResponse({ error: 'Limite de mensagens atingido. Tente novamente em alguns minutos.' }, 429);
       }
       if (aiRes.status === 402) {
-        return new Response(JSON.stringify({ error: 'Créditos de IA esgotados. Contate o administrador.' }), {
-          status: 402, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-        });
+        return jsonResponse({ error: 'Créditos de IA esgotados. Contate o administrador.' }, 402);
       }
       const t = await aiRes.text();
       console.error('AI gateway error:', aiRes.status, t);
-      return new Response(JSON.stringify({ error: 'AI gateway error' }), {
-        status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      });
+      return jsonResponse({ error: 'AI gateway error' }, 500);
     }
+
+    logAiUsage(supabase, {
+      user_id: userId,
+      school_id: schoolId,
+      plan_id: planId,
+      dynamic_type: 'psychosocial_chat',
+      model_used: model,
+      input_tokens: estimateTokens(finalMessages.map((m: { content?: string }) => m.content ?? '').join('\n')),
+    });
 
     return new Response(aiRes.body, {
       headers: { ...corsHeaders, 'Content-Type': 'text/event-stream' },

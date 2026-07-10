@@ -78,7 +78,7 @@ export const useSystemHealth = () => {
         profilesRes,
         checkInsRes,
         missionsRes,
-        diagnosticsRes,
+        diagnosticsCountRes,
         teamsRes,
         schoolsRes,
         checkInsTodayRes,
@@ -91,7 +91,14 @@ export const useSystemHealth = () => {
         supabase.from('profiles').select('id', { count: 'exact', head: true }),
         supabase.from('check_ins').select('id', { count: 'exact', head: true }),
         supabase.from('missions_completed').select('id', { count: 'exact', head: true }),
-        supabase.from('diagnostic_results').select('id', { count: 'exact', head: true }),
+        // Onda 3b: admin_rede não tem mais SELECT direto em diagnostic_results
+        // (só o titular vê a própria linha) — contagem via RPC k-anon-safe.
+        // A RPC ainda não consta do types.ts gerado — cast estreito, sem `any`.
+        (supabase.rpc as unknown as (
+          fn: string,
+        ) => PromiseLike<{ data: number | null; error: { message: string } | null }>)(
+          'get_platform_diagnostic_count',
+        ),
         supabase.from('class_teams').select('id', { count: 'exact', head: true }),
         supabase.from('school_nodes').select('id', { count: 'exact', head: true }),
         supabase.from('check_ins').select('id', { count: 'exact', head: true }).eq('check_in_date', today),
@@ -111,7 +118,7 @@ export const useSystemHealth = () => {
         totalUsers: profilesRes.count || 0,
         totalCheckIns: checkInsRes.count || 0,
         totalMissions: missionsRes.count || 0,
-        totalDiagnostics: diagnosticsRes.count || 0,
+        totalDiagnostics: diagnosticsCountRes.data || 0,
         totalTeams: teamsRes.count || 0,
         totalSchools: schoolsRes.count || 0,
         checkInsToday: checkInsTodayRes.count || 0,

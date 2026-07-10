@@ -1,9 +1,14 @@
 /**
  * MaestrIA do Bem-Estar · chatbot orquestrador (streaming SSE)
- * - Modelo: google/gemini-2.5-pro (256k contexto)
+ * - Modelo: por plano (Onda 4) — free cai para Flash Lite, demais mantêm Pro (256k contexto)
  * - System prompt curado com RAG do Playbook 2.0 + NR-1 + COPSOQ II + rotas do app
- * - Salvaguardas clínicas (CVV 188)
+ * - Salvaguardas clínicas (CVV 188) — detecção determinística, não só via prompt
  */
+import {
+  requireUser, detectCrisis, crisisStreamResponse, checkRateLimit,
+  resolvePlanId, routeModel, fetchWithTimeout, logAiUsage, estimateTokens,
+} from "../_shared/ai-guard.ts";
+
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers":
@@ -91,22 +96,11 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
   try {
-    // Hardening Onda 0: function era pública com o modelo mais caro
-    // (gemini-2.5-pro) — vetor de abuso de custo. Exige usuário autenticado,
-    // no mesmo padrão das functions irmãs (wwp-alegria-chat, psychosocial-chat).
-    const { createClient } = await import("https://esm.sh/@supabase/supabase-js@2.49.4");
-    const authClient = createClient(
-      Deno.env.get("SUPABASE_URL")!,
-      Deno.env.get("SUPABASE_ANON_KEY")!,
-      { global: { headers: { Authorization: req.headers.get("Authorization") ?? "" } } },
-    );
-    const { data: { user }, error: authError } = await authClient.auth.getUser();
-    if (authError || !user) {
-      return new Response(JSON.stringify({ error: "auth_required" }), {
-        status: 401,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
-    }
+    // Onda 0: function era pública com o modelo mais caro — vetor de abuso
+    // de custo. Onda 4: wrapper completo (rate limit, modelo por plano, log).
+    const auth = await requireUser(req);
+    if (!auth.ok) return auth.response;
+    const { user, client } = auth;
 
     const body = (await req.json()) as {
       messages: ChatMsg[];
@@ -118,6 +112,22 @@ Deno.serve(async (req) => {
         status: 400,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
+    }
+
+    const lastUser = body.messages.filter((m) => m.role === "user").pop();
+    if (lastUser && detectCrisis(lastUser.content)) {
+      return crisisStreamResponse();
+    }
+
+    const { data: callerProfile } = await client
+      .from("profiles").select("school_id").eq("user_id", user.id).maybeSingle();
+    const planId = await resolvePlanId(client, callerProfile?.school_id ?? null);
+    const rate = await checkRateLimit(client, user.id, planId);
+    if (!rate.allowed) {
+      return new Response(
+        JSON.stringify({ error: "Limite de mensagens atingido para o seu plano.", rate_limit: rate }),
+        { status: 429, headers: { ...corsHeaders, "Content-Type": "application/json" } },
+      );
     }
 
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
@@ -136,20 +146,19 @@ Deno.serve(async (req) => {
     if (modeBlock) systemParts.push(modeBlock);
     if (body.userContext) systemParts.push(`## CONTEXTO DO USUÁRIO\n${body.userContext}`);
     const system = systemParts.join("\n\n");
+    const model = routeModel(planId, "complex");
+    const finalMessages = [{ role: "system", content: system }, ...body.messages.slice(-12)];
 
-    const upstream = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
+    const upstream = await fetchWithTimeout("https://ai.gateway.lovable.dev/v1/chat/completions", {
       method: "POST",
       headers: {
         Authorization: `Bearer ${LOVABLE_API_KEY}`,
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        model: "google/gemini-2.5-pro",
+        model,
         stream: true,
-        messages: [
-          { role: "system", content: system },
-          ...body.messages.slice(-12),
-        ],
+        messages: finalMessages,
       }),
     });
 
@@ -173,6 +182,15 @@ Deno.serve(async (req) => {
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
+
+    logAiUsage(client, {
+      user_id: user.id,
+      school_id: callerProfile?.school_id ?? null,
+      plan_id: planId,
+      dynamic_type: `maestro_${mode}`,
+      model_used: model,
+      input_tokens: estimateTokens(finalMessages.map((m) => m.content).join("\n")),
+    });
 
     return new Response(upstream.body, {
       headers: { ...corsHeaders, "Content-Type": "text/event-stream" },
