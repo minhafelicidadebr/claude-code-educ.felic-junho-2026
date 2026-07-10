@@ -285,6 +285,27 @@ export type Database = {
         }
         Relationships: []
       }
+      ai_public_rate_limits: {
+        Row: {
+          created_at: string
+          id: string
+          ip_hash: string
+          namespace: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          ip_hash: string
+          namespace: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          ip_hash?: string
+          namespace?: string
+        }
+        Relationships: []
+      }
       ai_usage_log: {
         Row: {
           cost_usd: number
@@ -5974,6 +5995,7 @@ export type Database = {
       }
       claim_daily_login_bonus: { Args: { p_user_id: string }; Returns: Json }
       cleanup_expired_stories: { Args: never; Returns: Json }
+      cleanup_old_public_rate_limits: { Args: never; Returns: undefined }
       compute_league_season_results: {
         Args: { p_season_id: string }
         Returns: Json
