@@ -402,6 +402,35 @@ export type Database = {
         }
         Relationships: []
       }
+      api_rate_buckets: {
+        Row: {
+          api_key_id: string
+          id: string
+          request_count: number
+          window_start: string
+        }
+        Insert: {
+          api_key_id: string
+          id?: string
+          request_count?: number
+          window_start: string
+        }
+        Update: {
+          api_key_id?: string
+          id?: string
+          request_count?: number
+          window_start?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "api_rate_buckets_api_key_id_fkey"
+            columns: ["api_key_id"]
+            isOneToOne: false
+            referencedRelation: "api_keys"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       api_usage_log: {
         Row: {
           api_key_id: string
@@ -731,6 +760,45 @@ export type Database = {
           },
         ]
       }
+      certification_evaluations: {
+        Row: {
+          criteria: Json
+          evaluated_at: string
+          evaluated_by: string | null
+          id: string
+          is_bronze: boolean
+          level: string
+          met_count: number
+          school_id: string
+          snapshot_hash: string
+          total_criteria: number
+        }
+        Insert: {
+          criteria: Json
+          evaluated_at?: string
+          evaluated_by?: string | null
+          id?: string
+          is_bronze: boolean
+          level?: string
+          met_count: number
+          school_id: string
+          snapshot_hash: string
+          total_criteria: number
+        }
+        Update: {
+          criteria?: Json
+          evaluated_at?: string
+          evaluated_by?: string | null
+          id?: string
+          is_bronze?: boolean
+          level?: string
+          met_count?: number
+          school_id?: string
+          snapshot_hash?: string
+          total_criteria?: number
+        }
+        Relationships: []
+      }
       check_ins: {
         Row: {
           check_in_date: string
@@ -1040,6 +1108,38 @@ export type Database = {
           updated_at?: string
         }
         Relationships: []
+      }
+      credential_public_views: {
+        Row: {
+          created_at: string
+          credential_id: string
+          event_type: string
+          id: string
+          utm: Json
+        }
+        Insert: {
+          created_at?: string
+          credential_id: string
+          event_type: string
+          id?: string
+          utm?: Json
+        }
+        Update: {
+          created_at?: string
+          credential_id?: string
+          event_type?: string
+          id?: string
+          utm?: Json
+        }
+        Relationships: [
+          {
+            foreignKeyName: "credential_public_views_credential_id_fkey"
+            columns: ["credential_id"]
+            isOneToOne: false
+            referencedRelation: "verifiable_credentials"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       credential_revocations: {
         Row: {
@@ -5383,6 +5483,7 @@ export type Database = {
           open_badge_v3_json: Json | null
           proof_jwt: string
           proof_type: string
+          public_consent: boolean
           public_share_id: string | null
           school_id: string | null
           status: string
@@ -5406,6 +5507,7 @@ export type Database = {
           open_badge_v3_json?: Json | null
           proof_jwt: string
           proof_type?: string
+          public_consent?: boolean
           public_share_id?: string | null
           school_id?: string | null
           status?: string
@@ -5429,6 +5531,7 @@ export type Database = {
           open_badge_v3_json?: Json | null
           proof_jwt?: string
           proof_type?: string
+          public_consent?: boolean
           public_share_id?: string | null
           school_id?: string | null
           status?: string
@@ -5822,6 +5925,10 @@ export type Database = {
       }
     }
     Functions: {
+      _copsoq_aggregate_school: {
+        Args: { p_school_id: string }
+        Returns: string
+      }
       activate_subscription_from_mp: {
         Args: {
           p_external_reference: string
@@ -5966,7 +6073,7 @@ export type Database = {
         }[]
       }
       get_copsoq_aggregated_scores: {
-        Args: { p_min_n?: number; p_school_id: string }
+        Args: { p_class_id?: string; p_min_n?: number; p_school_id: string }
         Returns: {
           avg_score: number
           factor: string
@@ -5976,6 +6083,44 @@ export type Database = {
           respondents: number
           risk_level: string
           std_dev: number
+        }[]
+      }
+      get_copsoq_participation: {
+        Args: never
+        Returns: {
+          responses_90d: number
+          total_responses: number
+          unique_respondents: number
+        }[]
+      }
+      get_copsoq_risk_by_class: {
+        Args: { p_min_n?: number; p_school_id?: string }
+        Returns: {
+          avg_risk: number
+          class_id: string
+          meets_min_n: boolean
+          respondents: number
+        }[]
+      }
+      get_copsoq_risk_by_school: {
+        Args: { p_min_n?: number }
+        Returns: {
+          avg_risk: number
+          meets_min_n: boolean
+          respondents: number
+          school_id: string
+        }[]
+      }
+      get_copsoq_risk_distribution: {
+        Args: { p_class_id?: string; p_min_n?: number; p_school_id?: string }
+        Returns: {
+          critical_count: number
+          high_count: number
+          last_updated: string
+          low_count: number
+          meets_min_n: boolean
+          moderate_count: number
+          total_responses: number
         }[]
       }
       get_copsoq_school_scores: {
@@ -5988,6 +6133,15 @@ export type Database = {
           respondents: number
           risk_level: string
           std_dev: number
+        }[]
+      }
+      get_copsoq_staff_waves: {
+        Args: { p_school_id?: string }
+        Returns: {
+          last_at: string
+          respondents: number
+          semester: string
+          survey_id: string
         }[]
       }
       get_invite_for_intent: { Args: { p_reference: string }; Returns: Json }
@@ -6026,7 +6180,12 @@ export type Database = {
         Args: { p_campaign_id: string }
         Returns: Json
       }
+      get_nr1_summary_v1: { Args: { p_school_id: string }; Returns: Json }
       get_org_dashboard: { Args: { p_org_id: string }; Returns: Json }
+      get_public_credential: {
+        Args: { p_credential_id: string }
+        Returns: Json
+      }
       get_school_dashboard_stats: {
         Args: { p_school_id: string }
         Returns: {
@@ -6103,6 +6262,14 @@ export type Database = {
           user_id: string
           xp_earned: number
         }[]
+      }
+      get_wellbeing_index_v1: {
+        Args: {
+          p_period_end?: string
+          p_period_start?: string
+          p_school_id: string
+        }
+        Returns: Json
       }
       has_role: {
         Args: {
@@ -6204,6 +6371,7 @@ export type Database = {
         Returns: number
       }
       sync_user_team_membership: { Args: { _user_id: string }; Returns: string }
+      trigger_health_check_manual: { Args: never; Returns: Json }
       trigger_risk_intervention: {
         Args: { p_prediction_id: string }
         Returns: Json
