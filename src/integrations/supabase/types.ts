@@ -2371,63 +2371,6 @@ export type Database = {
         }
         Relationships: []
       }
-      leads: {
-        Row: {
-          company: string
-          consent: boolean
-          consent_version: string
-          created_at: string
-          email: string
-          id: string
-          interest: string
-          name: string
-          role: string | null
-          source_page: string
-          utm_campaign: string | null
-          utm_content: string | null
-          utm_medium: string | null
-          utm_source: string | null
-          utm_term: string | null
-          whatsapp: string | null
-        }
-        Insert: {
-          company: string
-          consent: boolean
-          consent_version: string
-          created_at?: string
-          email: string
-          id?: string
-          interest: string
-          name: string
-          role?: string | null
-          source_page: string
-          utm_campaign?: string | null
-          utm_content?: string | null
-          utm_medium?: string | null
-          utm_source?: string | null
-          utm_term?: string | null
-          whatsapp?: string | null
-        }
-        Update: {
-          company?: string
-          consent?: boolean
-          consent_version?: string
-          created_at?: string
-          email?: string
-          id?: string
-          interest?: string
-          name?: string
-          role?: string | null
-          source_page?: string
-          utm_campaign?: string | null
-          utm_content?: string | null
-          utm_medium?: string | null
-          utm_source?: string | null
-          utm_term?: string | null
-          whatsapp?: string | null
-        }
-        Relationships: []
-      }
       league_transitions: {
         Row: {
           class_team_id: string
