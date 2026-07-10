@@ -104,6 +104,27 @@ const toneText: Record<DataPoint['tone'], string> = {
   high: 'text-primary',
   medium: 'text-accent',
 };
+const toneBar: Record<DataPoint['tone'], string> = {
+  critical: 'bg-destructive',
+  high: 'bg-primary',
+  medium: 'bg-accent',
+};
+
+const KpiBar: React.FC<{ value: number; tone: DataPoint['tone']; reduced: boolean }> = ({ value, tone, reduced }) => {
+  const ref = useRef<HTMLDivElement>(null);
+  const inView = useInView(ref, { once: true, margin: '-10%' });
+  const target = `${Math.min(value, 100)}%`;
+  return (
+    <div ref={ref} aria-hidden className="mt-3 h-1 w-full rounded-full bg-foreground/10 overflow-hidden">
+      <motion.div
+        className={cn('h-full rounded-full', toneBar[tone])}
+        initial={{ width: reduced ? target : 0 }}
+        animate={inView ? { width: target } : undefined}
+        transition={{ duration: 1.6, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
+      />
+    </div>
+  );
+};
 
 const KpiCard: React.FC<{ kpi: DataPoint; idx: number }> = ({ kpi, idx }) => {
   const reduced = useRM();
@@ -129,6 +150,15 @@ const KpiCard: React.FC<{ kpi: DataPoint; idx: number }> = ({ kpi, idx }) => {
         <div className={cn('font-display font-bold leading-none text-[clamp(2.5rem,6vw,4.25rem)]', toneText[kpi.tone])}>
           <Counter to={kpi.value} suffix={kpi.suffix} />
         </div>
+        {/* micro data-viz: barra proporcional ao valor (cap 100%) — leitura
+            instrucional imediata da magnitude, animada em sincronia com o
+            contador. aria-hidden: o número acima já carrega a informação.
+            Usa useInView explícito (padrão do Counter) em vez de
+            whileInView: aninhado dentro do motion.article (que já tem o
+            próprio whileInView), o observer do primeiro card nunca
+            disparava — bug reproduzido no preview, os cards 2-4 animavam
+            e o 1º ficava travado em width 0. */}
+        <KpiBar value={kpi.value} tone={kpi.tone} reduced={reduced} />
         <p className="mt-3 text-sm md:text-[15px] leading-snug text-foreground/90 font-medium">
           {kpi.label}
         </p>
@@ -173,25 +203,29 @@ interface SilentCrisisSectionProps {
    * — NÃO MUDAR sem pedido explícito, é a página congelada do fundador.
    *
    * 'florescer': sobrescreve esses MESMOS nomes de token com a paleta da
-   * marca Florescer OS (verde-mata/papel-fibra/alerta-nr1/verde-folha/
-   * ouro-selo, convertidos para HSL) só dentro desta seção — reaproveita
-   * toda a lógica de tonalidade (toneStyles/toneText/gradientes) sem
-   * duplicar componente. Resolve o "identidade visual misturada": antes
-   * a seção usava o dark genérico do app (quase preto-azulado,
-   * hsl(222 47% 5%)), diferente do verde-mata que o resto da /florescer-os
-   * usa como seu próprio "modo escuro" (ex.: selo, seção Certificação) —
-   * duas linguagens de escuro coexistindo na mesma página.
+   * marca Florescer OS só dentro desta seção — reaproveita toda a lógica
+   * de tonalidade (toneStyles/toneText/gradientes) sem duplicar componente.
+   *
+   * A 1ª iteração desta variante usava verde-mata como fundo da seção
+   * inteira (espelhando o dark da homepage). Feedback do fundador: pesado
+   * demais e sem equilíbrio com a página, que é predominantemente clara
+   * (papel-fibra). Esta 2ª iteração é CLARA — fundo papel-fibra, cards
+   * brancos, texto tinta — deixando o verde-mata para ilhas pontuais
+   * (o hope pivot no fim da seção, o selo, a seção Certificação).
    */
   variant?: 'app' | 'florescer';
 }
 
 const FLORESCER_TOKEN_OVERRIDES: React.CSSProperties = {
-  ['--background' as string]: '163 62% 14%', // verde-mata
-  ['--foreground' as string]: '42 50% 96%', // papel-fibra
-  ['--secondary' as string]: '154 30% 20%', // verde-mata mais claro (transição do gradiente)
+  ['--background' as string]: '42 50% 96%', // papel-fibra
+  ['--foreground' as string]: '156 9% 11%', // tinta
+  ['--card' as string]: '40 40% 99%', // branco quente (cards)
+  ['--secondary' as string]: '152 25% 88%', // névoa verde clara (transição do gradiente de fundo)
+  ['--muted-foreground' as string]: '155 8% 36%', // tinta suavizada
+  ['--border' as string]: '150 14% 80%', // nevoa
   ['--destructive' as string]: '10 59% 45%', // alerta-nr1
-  ['--primary' as string]: '154 46% 34%', // verde-folha
-  ['--accent' as string]: '41 56% 51%', // ouro-selo
+  ['--primary' as string]: '163 62% 14%', // verde-mata (CTAs e pivô escuros = ilhas de contraste)
+  ['--accent' as string]: '154 46% 34%', // verde-folha
   ['--primary-foreground' as string]: '42 50% 96%', // papel-fibra
 };
 

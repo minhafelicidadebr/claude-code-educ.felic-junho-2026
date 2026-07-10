@@ -35,6 +35,7 @@ import {
   brl,
 } from '@/config/nr1-exposure';
 import { useAnonymousAnalytics } from '@/hooks/useAnonymousAnalytics';
+import { PRICING_PLANS, formatSeatPrice } from '@/lib/pricing-data';
 import SilentCrisisSection from '@/components/landing/SilentCrisisSection';
 import ObservatorioAfericao from '@/components/landing/v2/ObservatorioAfericao';
 import NR1AnchorSection from '@/components/landing/v2/NR1AnchorSection';
@@ -894,46 +895,29 @@ export default function LandingV2() {
           Preço público. Como deve ser.
         </h2>
 
+        {/* Fonte única de preço: PRICING_PLANS (mesmo catálogo do checkout /contratar
+            e do backend mp-create-preference) — nunca hardcodar valores aqui. */}
         <div className="mt-14 grid md:grid-cols-2 lg:grid-cols-4 gap-5">
-          <PlanCard
-            name="Semente"
-            audience="para conhecer"
-            price="R$ 0"
-            highlight="Radar NR-1 + 1 turma"
-            ctaLabel="Começar grátis"
-            ctaTo="/auth"
-          />
-          <PlanCard
-            featured
-            name="Florescer"
-            audience="a escola"
-            price="R$ 4,90"
-            unit="/aluno/mês"
-            highlight="tudo do core + Academia + gamificação"
-            ctaLabel="Calcular meu plano"
-            ctaTo="/contratar"
-          />
-          <PlanCard
-            name="Pomar"
-            audience="a rede (5+ unidades)"
-            price="R$ 3,90"
-            unit="/aluno/mês + R$ 990/unidade"
-            highlight="painel de rede + white-label + SSO"
-            ctaLabel="Falar com especialista de redes"
-            ctaTo="/contratar"
-          />
-          <PlanCard
-            name="Floresta"
-            audience="secretarias e sistemas"
-            price="sob proposta"
-            highlight="API + laudo assinado + CS dedicado"
-            ctaLabel="Agendar conversa executiva"
-            ctaTo="/contratar"
-          />
+          {PRICING_PLANS.map((p) => {
+            const meta = PLAN_CARD_META[p.id] ?? PLAN_CARD_META.free;
+            return (
+              <PlanCard
+                key={p.id}
+                featured={p.highlight}
+                name={p.name}
+                audience={meta.audience}
+                price={formatSeatPrice(p.price_per_student)}
+                unit={p.price_per_student ? `/aluno/mês · min. ${p.min_seats?.toLocaleString('pt-BR')} usuários` : undefined}
+                highlight={meta.highlight}
+                ctaLabel={meta.ctaLabel}
+                ctaTo={p.id === 'free' ? '/auth' : `/contratar?plan=${p.id}`}
+              />
+            );
+          })}
         </div>
 
         <p className="mt-8 font-sora text-sm text-[color:var(--tinta)]/70">
-          Plano anual: 2 meses por nossa conta. Sem taxa de implantação nos planos Semente e Florescer. LGPD nativa em todos.
+          Plano anual: 2 meses por nossa conta. Sem taxa de implantação nos planos Semente e Broto. LGPD nativa em todos.
         </p>
         <p className="mt-3 font-plex text-xs tracking-wider text-[color:var(--tinta)]/50 uppercase">
           Add-ons · Escola de Pais · Devolutiva Executiva por IA · Formação docente certificada 40h
@@ -1163,9 +1147,9 @@ function SeloEscolaFloresce() {
         <motion.div
           aria-hidden
           className="absolute inset-0 -z-10 rounded-full blur-3xl"
-          style={{ background: 'radial-gradient(closest-side, rgba(199,154,59,.5), transparent)' }}
-          animate={reduced ? undefined : { opacity: [0.5, 0.9, 0.5], scale: [1, 1.08, 1] }}
-          transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}
+          style={{ background: 'radial-gradient(closest-side, rgba(199,154,59,.38), transparent)' }}
+          animate={reduced ? undefined : { opacity: [0.4, 0.65, 0.4], scale: [1, 1.05, 1] }}
+          transition={{ duration: 5, repeat: Infinity, ease: 'easeInOut' }}
         />
 
         <motion.div
@@ -1173,6 +1157,15 @@ function SeloEscolaFloresce() {
           transition={{ type: 'spring', stiffness: 120, damping: 14 }}
           style={{ transformStyle: 'preserve-3d' }}
         >
+          {/*
+           * Redesign minimal-premium (feedback do fundador: a 1ª versão
+           * ficou poluída — arcos prismáticos largos pareciam adesivos e
+           * as 6 bolinhas PERMA, confete). Linguagem nova: medalha de
+           * linha — anéis dourados FINOS, um único arco de brilho fino
+           * varrendo o perímetro, e uma flor geométrica de contorno no
+           * lugar das bolinhas. Ouro + verde-mata apenas; as cores PERMA
+           * vivem no Observatório, não no selo.
+           */}
           <svg
             viewBox="0 0 300 300"
             width={320}
@@ -1181,75 +1174,89 @@ function SeloEscolaFloresce() {
             aria-label="Exemplo ilustrativo do selo Escola que Floresce, nível Ouro"
           >
             <defs>
-              <radialGradient id="selo-g" cx="50%" cy="50%" r="50%">
+              <linearGradient id="selo-ouro" x1="0%" y1="0%" x2="100%" y2="100%">
                 <stop offset="0%" stopColor="#E8C374" />
-                <stop offset="60%" stopColor="#C79A3B" />
-                <stop offset="100%" stopColor="#7A5B1E" />
-              </radialGradient>
-              {/* prisma holográfico: varredura de cor sobre o metal, como folha iridescente */}
-              <linearGradient id="selo-holo" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stopColor="#7BD8C0" />
-                <stop offset="25%" stopColor="#E6A83B" />
-                <stop offset="50%" stopColor="#E56B8F" />
-                <stop offset="75%" stopColor="#6FA8DC" />
-                <stop offset="100%" stopColor="#7BD8C0" />
+                <stop offset="50%" stopColor="#C79A3B" />
+                <stop offset="100%" stopColor="#8A6524" />
               </linearGradient>
-              {/* highlight especular: sugere superfície de vidro/metal polido */}
-              <radialGradient id="selo-specular" cx="32%" cy="28%" r="55%">
-                <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.85" />
-                <stop offset="40%" stopColor="#FFFFFF" stopOpacity="0.12" />
-                <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0" />
+              <radialGradient id="selo-disco" cx="38%" cy="30%" r="80%">
+                <stop offset="0%" stopColor="#155440" />
+                <stop offset="100%" stopColor="#0A2C22" />
               </radialGradient>
+              {/* brilho que varre o anel — um traço fino, não uma faixa */}
+              <linearGradient id="selo-sheen" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stopColor="#FFF3D6" stopOpacity="0" />
+                <stop offset="50%" stopColor="#FFF3D6" stopOpacity="0.95" />
+                <stop offset="100%" stopColor="#FFF3D6" stopOpacity="0" />
+              </linearGradient>
             </defs>
 
-            <circle cx="150" cy="150" r="140" fill="url(#selo-g)" />
+            {/* disco central */}
+            <circle cx="150" cy="150" r="112" fill="url(#selo-disco)" />
+            <circle cx="150" cy="150" r="112" fill="none" stroke="url(#selo-ouro)" strokeWidth="1.5" />
 
-            {/* anel prismático rotativo — mix-blend-mode faz a cor se fundir ao metal por baixo */}
+            {/* anéis finos de medalha */}
+            <circle cx="150" cy="150" r="140" fill="none" stroke="url(#selo-ouro)" strokeWidth="2.5" />
+            <circle cx="150" cy="150" r="132" fill="none" stroke="url(#selo-ouro)" strokeWidth="0.75" opacity="0.55" />
+
+            {/* arco de brilho fino girando no espaço entre os anéis */}
             <motion.circle
               cx="150"
               cy="150"
-              r="140"
+              r="136"
               fill="none"
-              stroke="url(#selo-holo)"
-              strokeWidth="20"
-              strokeDasharray="70 250"
-              opacity="0.6"
-              style={{ mixBlendMode: 'color-dodge', transformOrigin: '150px 150px' }}
+              stroke="url(#selo-sheen)"
+              strokeWidth="4"
+              strokeLinecap="round"
+              strokeDasharray="90 764"
+              style={{ transformOrigin: '150px 150px' }}
               animate={reduced ? undefined : { rotate: 360 }}
-              transition={{ duration: 7, repeat: Infinity, ease: 'linear' }}
+              transition={{ duration: 9, repeat: Infinity, ease: 'linear' }}
             />
 
-            <circle cx="150" cy="150" r="140" fill="url(#selo-specular)" />
-
-            <circle cx="150" cy="150" r="122" fill="none" stroke="#0E3B2E" strokeWidth="2" opacity=".45" />
-            <circle cx="150" cy="150" r="105" fill="#0E3B2E" />
-
-            {/* pétalas com respiração sutil, defasadas entre si */}
-            {PERMA_PETALS.map((p, i) => {
-              const a = (i * 60 - 90) * Math.PI / 180;
-              const px = 150 + Math.cos(a) * 55;
-              const py = 150 + Math.sin(a) * 55;
-              return (
-                <motion.circle
-                  key={p.key}
-                  cx={px}
-                  cy={py}
-                  r="18"
-                  fill={p.color}
-                  opacity=".95"
-                  animate={reduced ? undefined : { opacity: [0.85, 1, 0.85] }}
-                  transition={{ duration: 2.4, repeat: Infinity, ease: 'easeInOut', delay: i * 0.3 }}
+            {/* flor de contorno — 6 pétalas elípticas finas em ouro */}
+            <motion.g
+              style={{ transformOrigin: '150px 112px' }}
+              animate={reduced ? undefined : { scale: [1, 1.03, 1] }}
+              transition={{ duration: 4.5, repeat: Infinity, ease: 'easeInOut' }}
+            >
+              {[0, 60, 120, 180, 240, 300].map((deg) => (
+                <ellipse
+                  key={deg}
+                  cx="150"
+                  cy="86"
+                  rx="11"
+                  ry="26"
+                  fill="rgba(232,195,116,0.10)"
+                  stroke="#E8C374"
+                  strokeWidth="1.4"
+                  transform={`rotate(${deg} 150 112)`}
                 />
-              );
-            })}
+              ))}
+              <circle cx="150" cy="112" r="6" fill="url(#selo-ouro)" />
+            </motion.g>
 
-            <text x="150" y="150" textAnchor="middle" dominantBaseline="middle" fontFamily="Fraunces" fontSize="18" fill="#FAF7F0" fontWeight="600">
+            {/* sparkles discretos, defasados */}
+            {[{ x: 218, y: 78, d: 0 }, { x: 74, y: 196, d: 1.6 }].map((s) => (
+              <motion.path
+                key={`${s.x}-${s.y}`}
+                d={`M ${s.x} ${s.y - 6} L ${s.x + 1.6} ${s.y - 1.6} L ${s.x + 6} ${s.y} L ${s.x + 1.6} ${s.y + 1.6} L ${s.x} ${s.y + 6} L ${s.x - 1.6} ${s.y + 1.6} L ${s.x - 6} ${s.y} L ${s.x - 1.6} ${s.y - 1.6} Z`}
+                fill="#FFF3D6"
+                animate={reduced ? { opacity: 0.5 } : { opacity: [0, 0.9, 0], scale: [0.6, 1, 0.6] }}
+                transition={{ duration: 3.2, repeat: Infinity, ease: 'easeInOut', delay: s.d }}
+                style={{ transformOrigin: `${s.x}px ${s.y}px` }}
+              />
+            ))}
+
+            {/* tipografia — abaixo da flor, com respiro */}
+            <text x="150" y="172" textAnchor="middle" fontFamily="Fraunces" fontSize="17" fill="#FAF7F0" fontWeight="500" letterSpacing="0.5">
               Escola que
             </text>
-            <text x="150" y="172" textAnchor="middle" dominantBaseline="middle" fontFamily="Fraunces" fontSize="22" fill="#C79A3B" fontWeight="700">
+            <text x="150" y="196" textAnchor="middle" fontFamily="Fraunces" fontSize="23" fill="#E8C374" fontWeight="700">
               Floresce™
             </text>
-            <text x="150" y="270" textAnchor="middle" fontFamily="IBM Plex Mono" fontSize="9" fill="#0E3B2E" letterSpacing="4">
+            <line x1="118" y1="212" x2="182" y2="212" stroke="#C79A3B" strokeWidth="0.75" opacity="0.6" />
+            <text x="150" y="230" textAnchor="middle" fontFamily="IBM Plex Mono" fontSize="9.5" fill="#E8C374" letterSpacing="5">
               OURO · 2027
             </text>
           </svg>
@@ -1265,6 +1272,30 @@ function SeloEscolaFloresce() {
     </div>
   );
 }
+
+/** Copy de apresentação por plano — preços/nomes vêm SEMPRE de PRICING_PLANS. */
+const PLAN_CARD_META: Record<string, { audience: string; highlight: string; ctaLabel: string }> = {
+  free: {
+    audience: 'conhecer sem risco',
+    highlight: 'Até 50 usuários · gamificação + Loop Semanal + diagnóstico PERMA+V',
+    ctaLabel: 'Começar grátis',
+  },
+  starter: {
+    audience: 'escolas em início de jornada',
+    highlight: 'Gamificação completa + AlegrIA + VIA Strengths + relatórios PDF',
+    ctaLabel: 'Calcular meu plano',
+  },
+  pro: {
+    audience: 'a escola completa (NR-1)',
+    highlight: 'NR-1/GRO/PGR + COPSOQ II + plano de ação + certificação Bronze/Prata/Ouro',
+    ctaLabel: 'Calcular meu plano',
+  },
+  rede: {
+    audience: 'redes, secretarias e mantenedoras',
+    highlight: 'Multi-escola + white-label + SSO/API + Customer Success dedicado',
+    ctaLabel: 'Falar com especialista de redes',
+  },
+};
 
 const PlanCard: React.FC<{
   name: string;
