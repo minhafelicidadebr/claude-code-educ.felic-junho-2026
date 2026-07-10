@@ -1,15 +1,24 @@
 /**
  * AlegrIA Landing Chat — Funil de conversão da página principal
- * - Sem auth (verify_jwt=false default Lovable)
+ * - Sem auth (verify_jwt=false default Lovable) — pública por design,
+ *   protegida por rate-limit de IP + guarda de crise (Onda 4)
  * - Streaming SSE via Lovable AI Gateway
  * - Voz: mentora floral, empática, técnica, com CTAs de conversão
  * - Sem alucinação: respostas dentro do escopo do ecossistema do app
  */
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.4";
+import {
+  jsonResponse, detectCrisis, crisisStreamResponse, checkIpRateLimit,
+  fetchWithTimeout,
+} from "../_shared/ai-guard.ts";
+
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers":
     "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
 };
+
+const RATE_LIMIT_PER_HOUR = 20;
 
 type ChatMsg = { role: "user" | "assistant" | "system"; content: string };
 
@@ -79,6 +88,22 @@ Deno.serve(async (req) => {
       });
     }
 
+    const lastUser = messages.filter((m) => m.role === "user").pop();
+    if (lastUser && detectCrisis(lastUser.content)) {
+      return crisisStreamResponse();
+    }
+
+    // Endpoint público (sem login) — rate-limit por IP em vez de por
+    // usuário (Onda 4). Client de service_role: não há JWT de visitante.
+    const serviceClient = createClient(
+      Deno.env.get("SUPABASE_URL")!,
+      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
+    );
+    const allowed = await checkIpRateLimit(serviceClient, req, "alegria-landing-chat", RATE_LIMIT_PER_HOUR);
+    if (!allowed) {
+      return jsonResponse({ error: "Muitas mensagens. Tente novamente em algumas horas 🌱" }, 429);
+    }
+
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
     if (!LOVABLE_API_KEY) {
       return new Response(JSON.stringify({ error: "LOVABLE_API_KEY ausente" }), {
@@ -87,14 +112,15 @@ Deno.serve(async (req) => {
       });
     }
 
-    const upstream = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
+    // Visitante anônimo → sempre o modelo mais barato (contém custo de abuso).
+    const upstream = await fetchWithTimeout("https://ai.gateway.lovable.dev/v1/chat/completions", {
       method: "POST",
       headers: {
         Authorization: `Bearer ${LOVABLE_API_KEY}`,
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        model: "google/gemini-3-flash-preview",
+        model: "google/gemini-2.5-flash-lite",
         stream: true,
         messages: [
           { role: "system", content: SYSTEM_PROMPT },

@@ -169,3 +169,38 @@ export function logAiUsage(client: SupabaseClient, entry: AiUsageLogEntry): void
 export function estimateTokens(text: string): number {
   return Math.ceil(text.length / 4);
 }
+
+// ── §7 · Rate limit por IP — functions de IA públicas (sem login) ──
+// Para widgets como alegria-landing-chat (funil de conversão, sem auth
+// por design). Mesmo padrão de radar-submit: hash do IP + tabela
+// dedicada (ai_public_rate_limits) + janela de 1h. Requer client com
+// service_role (o chamador não tem JWT de usuário).
+async function sha256(input: string): Promise<string> {
+  const buf = new TextEncoder().encode(input);
+  const hash = await crypto.subtle.digest("SHA-256", buf);
+  return Array.from(new Uint8Array(hash)).map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+export function extractIp(req: Request): string {
+  return (
+    req.headers.get("x-forwarded-for")?.split(",")[0].trim() ||
+    req.headers.get("cf-connecting-ip") ||
+    "unknown"
+  );
+}
+
+export async function checkIpRateLimit(
+  serviceClient: SupabaseClient, req: Request, namespace: string, limitPerHour: number,
+): Promise<boolean> {
+  const ipHash = await sha256(`${namespace}:${extractIp(req)}`);
+  const oneHourAgo = new Date(Date.now() - 60 * 60 * 1000).toISOString();
+  const { count } = await serviceClient
+    .from("ai_public_rate_limits")
+    .select("id", { count: "exact", head: true })
+    .eq("namespace", namespace)
+    .eq("ip_hash", ipHash)
+    .gte("created_at", oneHourAgo);
+  if ((count ?? 0) >= limitPerHour) return false;
+  await serviceClient.from("ai_public_rate_limits").insert({ namespace, ip_hash: ipHash });
+  return true;
+}
