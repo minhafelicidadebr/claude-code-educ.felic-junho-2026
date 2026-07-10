@@ -6182,6 +6182,7 @@ export type Database = {
       }
       get_nr1_summary_v1: { Args: { p_school_id: string }; Returns: Json }
       get_org_dashboard: { Args: { p_org_id: string }; Returns: Json }
+      get_platform_diagnostic_count: { Args: never; Returns: number }
       get_public_credential: {
         Args: { p_credential_id: string }
         Returns: Json
