@@ -130,6 +130,7 @@ export function makeCredential(
     proof_jwt: `jwt-${id}`,
     proof_type: "JsonWebSignature2020",
     public_share_id: null,
+    public_consent: false,
     school_id: null,
     status: "valid",
     issued_at: NOW,
