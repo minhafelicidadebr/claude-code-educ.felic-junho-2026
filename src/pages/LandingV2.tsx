@@ -832,7 +832,7 @@ export default function LandingV2() {
             },
             {
               t: 'Ciência do aprendizado',
-              d: 'Repetição espaçada (SM-2) e adaptação por TRI na formação docente. A mesma engenharia do Duolingo, a serviço do bem-estar.',
+              d: 'Repetição espaçada (SM-2) na formação docente — a mesma engenharia do Duolingo, a serviço do bem-estar.',
             },
           ].map((c) => (
             <div key={c.t} className="rounded-xl p-8" style={{ border: '1px solid var(--nevoa)' }}>
@@ -869,7 +869,7 @@ export default function LandingV2() {
               de cuidar de ranking.
             </p>
             <p className="mt-8 font-plex text-xs tracking-[0.2em] uppercase" style={{ color: 'var(--ouro-selo)' }}>
-              Turma de certificação 2027 · 22 vagas de escolas fundadoras restantes
+              Turma de certificação 2027 · inscrições abertas para escolas fundadoras
             </p>
             <div className="mt-8">
               <Link
@@ -970,7 +970,7 @@ export default function LandingV2() {
             <a href="mailto:dpo@felicidadeparatodos.com.br">Encarregado de dados</a>
           </nav>
           <span className="font-plex text-xs text-[color:var(--tinta)]/50">
-            Instituto Felicidade Para Todos · CNPJ 00.000.000/0001-00
+            Instituto Felicidade Para Todos
           </span>
         </div>
       </footer>

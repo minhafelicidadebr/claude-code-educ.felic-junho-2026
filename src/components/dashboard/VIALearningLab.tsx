@@ -103,8 +103,12 @@ const Hero: React.FC<{ stats: { completed: number; total: number; percent: numbe
       </div>
     </div>
 
-    {/* KPIs de ciência (animados) */}
-    <div className="relative z-10 mt-6 grid grid-cols-2 md:grid-cols-4 gap-3 pt-5 border-t border-border/30">
+    {/* KPIs de ciência (animados) — efeitos da LITERATURA que fundamentam
+        o desenho pedagógico, não métricas medidas nesta plataforma (Onda 2). */}
+    <p className="relative z-10 mt-6 text-[10px] text-muted-foreground/70 uppercase tracking-wider">
+      Efeitos reportados na literatura científica (não medidos nesta plataforma)
+    </p>
+    <div className="relative z-10 mt-2 grid grid-cols-2 md:grid-cols-4 gap-3 pt-5 border-t border-border/30">
       {[
         { v: 200, s: '%', label: 'Retenção SM-2', ref: 'Cepeda 2008' },
         { v: 50,  s: '%', label: 'Testing effect', ref: 'Karpicke 2008' },
