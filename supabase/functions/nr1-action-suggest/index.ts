@@ -75,26 +75,18 @@ Retorne EXATAMENTE este JSON (sem markdown, sem prosa):
   "summary": "string (resumo executivo em 2 frases)"
 }`;
 
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.1";
+import {
+  jsonResponse, requireUser, checkRateLimit, resolvePlanId, routeModel,
+  fetchWithTimeout, logAiUsage, estimateTokens,
+} from "../_shared/ai-guard.ts";
 
 Deno.serve(async (req: Request) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
 
   try {
-    const auth = req.headers.get('Authorization');
-    if (!auth) {
-      return new Response(JSON.stringify({ error: 'missing_auth' }), {
-        status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      });
-    }
-    const supabaseAuth = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_ANON_KEY")!, { global: { headers: { Authorization: auth } } });
-    const { data: { user } } = await supabaseAuth.auth.getUser();
-    if (!user) {
-      return new Response(JSON.stringify({ error: 'unauthorized' }), {
-        status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      });
-    }
-
+    const authResult = await requireUser(req);
+    if (!authResult.ok) return authResult.response;
+    const { user, client: supabaseAuth } = authResult;
 
     const body = (await req.json()) as RequestBody;
     if (!body?.schoolId || !Array.isArray(body.rows)) {
@@ -117,6 +109,18 @@ Deno.serve(async (req: Request) => {
       );
     }
 
+    // Rate limit no servidor (Onda 4). O escopo por escola do agregado já
+    // é garantido pela RPC get_copsoq_aggregated_scores que gerou body.rows;
+    // aqui só resolvemos o plano do próprio perfil para o teto de custo.
+    const { data: callerProfile } = await supabaseAuth
+      .from("profiles").select("school_id").eq("user_id", user.id).maybeSingle();
+    const planId = await resolvePlanId(supabaseAuth, callerProfile?.school_id ?? null);
+    const rate = await checkRateLimit(supabaseAuth, user.id, planId);
+    if (!rate.allowed) {
+      return jsonResponse({ error: 'rate_limited', rate_limit: rate }, 429);
+    }
+    const model = routeModel(planId, "complex");
+
     const userPayload = JSON.stringify({
       school_id: body.schoolId,
       context: body.context ?? {},
@@ -128,14 +132,14 @@ Deno.serve(async (req: Request) => {
       })),
     });
 
-    const aiResp = await fetch('https://ai.gateway.lovable.dev/v1/chat/completions', {
+    const aiResp = await fetchWithTimeout('https://ai.gateway.lovable.dev/v1/chat/completions', {
       method: 'POST',
       headers: {
         Authorization: `Bearer ${Deno.env.get('LOVABLE_API_KEY')}`,
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        model: 'google/gemini-2.5-pro',
+        model,
         response_format: { type: 'json_object' },
         messages: [
           { role: 'system', content: SYSTEM_PROMPT },
@@ -177,6 +181,15 @@ Deno.serve(async (req: Request) => {
       ...a,
       human_validation_required: a.human_validation_required || HUMAN_VAL.has(a.factor),
     }));
+
+    logAiUsage(supabaseAuth, {
+      user_id: user.id,
+      school_id: callerProfile?.school_id ?? null,
+      plan_id: planId,
+      dynamic_type: 'nr1_action_suggest',
+      model_used: model,
+      input_tokens: estimateTokens(SYSTEM_PROMPT + '\n' + userPayload),
+    });
 
     return new Response(
       JSON.stringify({ actions, summary: parsed.summary ?? '', generated_at: new Date().toISOString() }),

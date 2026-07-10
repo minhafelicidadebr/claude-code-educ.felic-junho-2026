@@ -56,17 +56,18 @@ function buildSystemPrompt(b: ReqBody): string {
     .join("\n\n");
 }
 
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.1";
+import {
+  jsonResponse, requireUser, detectCrisis, crisisStreamResponse, checkRateLimit,
+  resolvePlanId, routeModel, fetchWithTimeout, logAiUsage, estimateTokens,
+} from "../_shared/ai-guard.ts";
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
   try {
-    const authHeader = req.headers.get("Authorization");
-    if (!authHeader) return new Response(JSON.stringify({ error: "unauthorized" }), { status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" } });
-    const supabaseAuth = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_ANON_KEY")!, { global: { headers: { Authorization: authHeader } } });
-    const { data: { user } } = await supabaseAuth.auth.getUser();
-    if (!user) return new Response(JSON.stringify({ error: "unauthorized" }), { status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+    const auth = await requireUser(req);
+    if (!auth.ok) return auth.response;
+    const { user, client: supabaseAuth } = auth;
 
     const body = (await req.json()) as ReqBody;
     if (!Array.isArray(body.messages) || body.messages.length === 0) {
@@ -74,6 +75,11 @@ Deno.serve(async (req) => {
         status: 400,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
+    }
+
+    const lastUser = body.messages.filter((m) => m.role === "user").pop();
+    if (lastUser && detectCrisis(lastUser.content)) {
+      return crisisStreamResponse();
     }
 
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
@@ -84,16 +90,25 @@ Deno.serve(async (req) => {
       });
     }
 
-    const system = buildSystemPrompt(body);
+    const { data: callerProfile } = await supabaseAuth
+      .from("profiles").select("school_id").eq("user_id", user.id).maybeSingle();
+    const planId = await resolvePlanId(supabaseAuth, callerProfile?.school_id ?? null);
+    const rate = await checkRateLimit(supabaseAuth, user.id, planId);
+    if (!rate.allowed) {
+      return jsonResponse({ error: "Limite de mensagens atingido para o seu plano.", rate_limit: rate }, 429);
+    }
 
-    const upstream = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
+    const system = buildSystemPrompt(body);
+    const model = routeModel(planId, "simple");
+
+    const upstream = await fetchWithTimeout("https://ai.gateway.lovable.dev/v1/chat/completions", {
       method: "POST",
       headers: {
         Authorization: `Bearer ${LOVABLE_API_KEY}`,
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        model: "google/gemini-3-flash-preview",
+        model,
         stream: true,
         messages: [
           { role: "system", content: system },
@@ -122,6 +137,15 @@ Deno.serve(async (req) => {
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
+
+    logAiUsage(supabaseAuth, {
+      user_id: user.id,
+      school_id: callerProfile?.school_id ?? null,
+      plan_id: planId,
+      dynamic_type: `wwp_${body.driverSlug ?? "chat"}`,
+      model_used: model,
+      input_tokens: estimateTokens(system + "\n" + body.messages.map((m) => m.content).join("\n")),
+    });
 
     return new Response(upstream.body, {
       headers: { ...corsHeaders, "Content-Type": "text/event-stream" },

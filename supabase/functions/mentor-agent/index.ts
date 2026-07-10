@@ -4,6 +4,10 @@
 // ============================================================
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
+import {
+  jsonResponse, requireUser, checkRateLimit, resolvePlanId, routeModel,
+  fetchWithTimeout, logAiUsage, estimateTokens,
+} from "../_shared/ai-guard.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -205,24 +209,20 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
 
   try {
-    const authHeader = req.headers.get("Authorization");
-    if (!authHeader) {
-      return new Response(JSON.stringify({ error: "missing_auth" }), {
-        status: 401,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
-    }
+    const auth = await requireUser(req);
+    if (!auth.ok) return auth.response;
+    const { user, client: userClient } = auth;
 
+    // Ações do agente (notificações, log) precisam de service role — mantido.
     const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_KEY);
-    const userClient = createClient(SUPABASE_URL, Deno.env.get("SUPABASE_ANON_KEY")!, {
-      global: { headers: { Authorization: authHeader } },
-    });
-    const { data: { user } } = await userClient.auth.getUser();
-    if (!user) {
-      return new Response(JSON.stringify({ error: "invalid_auth" }), {
-        status: 401,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
+
+    // Rate limit no servidor (Onda 4) — plano do perfil do usuário.
+    const { data: callerProfile } = await userClient
+      .from("profiles").select("school_id").eq("user_id", user.id).maybeSingle();
+    const planId = await resolvePlanId(userClient, callerProfile?.school_id ?? null);
+    const rate = await checkRateLimit(userClient, user.id, planId);
+    if (!rate.allowed) {
+      return jsonResponse({ error: "rate_limited", rate_limit: rate }, 429);
     }
 
     const ctx = await gatherContext(supabase, user.id);
@@ -243,14 +243,15 @@ Contexto atual do usuário:
 - Humor recente (1-5): ${ctx.recentMood ?? "n/d"}
 - Metas ativas: ${ctx.activeGoals.length}`;
 
-    const aiResponse = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
+    const model = routeModel(planId, "simple");
+    const aiResponse = await fetchWithTimeout("https://ai.gateway.lovable.dev/v1/chat/completions", {
       method: "POST",
       headers: {
         Authorization: `Bearer ${LOVABLE_AI_KEY}`,
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        model: "google/gemini-2.5-flash",
+        model,
         messages: [
           { role: "system", content: systemPrompt },
           { role: "user", content: "Avalie o estado atual e execute as melhores ações." },
@@ -289,6 +290,15 @@ Contexto atual do usuário:
         console.error("[mentor-agent] tool exec failed", tc.function.name, e);
       }
     }
+
+    logAiUsage(supabase, {
+      user_id: user.id,
+      school_id: callerProfile?.school_id ?? null,
+      plan_id: planId,
+      dynamic_type: "mentor_agent",
+      model_used: model,
+      input_tokens: estimateTokens(systemPrompt),
+    });
 
     return new Response(
       JSON.stringify({

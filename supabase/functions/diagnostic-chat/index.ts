@@ -1,10 +1,8 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.1";
-
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-};
+import {
+  CORS_HEADERS as corsHeaders, jsonResponse, requireUser, checkRateLimit,
+  resolvePlanId, routeModel, fetchWithTimeout, logAiUsage, estimateTokens,
+} from "../_shared/ai-guard.ts";
 
 // ============================================================================
 // DIAGNOSTIC AI — Optimized for REPORT GENERATION (not per-question)
@@ -79,11 +77,9 @@ serve(async (req) => {
   }
 
   try {
-    const authHeader = req.headers.get("Authorization");
-    if (!authHeader) return new Response(JSON.stringify({ error: "unauthorized" }), { status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" } });
-    const supabaseAuth = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_ANON_KEY")!, { global: { headers: { Authorization: authHeader } } });
-    const { data: { user } } = await supabaseAuth.auth.getUser();
-    if (!user) return new Response(JSON.stringify({ error: "unauthorized" }), { status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+    const auth = await requireUser(req);
+    if (!auth.ok) return auth.response;
+    const { user, client: supabaseAuth } = auth;
 
     const { messages, surveyId, userContext } = await req.json();
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
@@ -97,6 +93,16 @@ serve(async (req) => {
       throw new Error(`Survey "${surveyId}" not found`);
     }
 
+    // Rate limit no servidor (Onda 4). school_id resolvido do perfil,
+    // nunca do cliente — decisão de tier de cobrança não é manipulável.
+    const { data: callerProfile } = await supabaseAuth
+      .from("profiles").select("school_id").eq("user_id", user.id).maybeSingle();
+    const planId = await resolvePlanId(supabaseAuth, callerProfile?.school_id ?? null);
+    const rate = await checkRateLimit(supabaseAuth, user.id, planId);
+    if (!rate.allowed) {
+      return jsonResponse({ error: "Limite de gerações de IA atingido para o seu plano.", rate_limit: rate }, 429);
+    }
+
     let fullPrompt = systemPrompt;
     if (userContext) {
       fullPrompt += `\n\n# CONTEXTO DO USUÁRIO
@@ -105,18 +111,18 @@ serve(async (req) => {
 - Streak: ${userContext.streak || 0} dias`;
     }
 
-    const response = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
+    const model = routeModel(planId, "simple");
+    const finalMessages = [{ role: "system", content: fullPrompt }, ...messages];
+
+    const response = await fetchWithTimeout("https://ai.gateway.lovable.dev/v1/chat/completions", {
       method: "POST",
       headers: {
         Authorization: `Bearer ${LOVABLE_API_KEY}`,
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        model: "google/gemini-3-flash-preview",
-        messages: [
-          { role: "system", content: fullPrompt },
-          ...messages,
-        ],
+        model,
+        messages: finalMessages,
         stream: true,
       }),
     });
@@ -141,6 +147,15 @@ serve(async (req) => {
         { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
     }
+
+    logAiUsage(supabaseAuth, {
+      user_id: user.id,
+      school_id: callerProfile?.school_id ?? null,
+      plan_id: planId,
+      dynamic_type: `diagnostic_report_${surveyId}`,
+      model_used: model,
+      input_tokens: estimateTokens(finalMessages.map((m: { content?: string }) => m.content ?? "").join("\n")),
+    });
 
     return new Response(response.body, {
       headers: { ...corsHeaders, "Content-Type": "text/event-stream" },
