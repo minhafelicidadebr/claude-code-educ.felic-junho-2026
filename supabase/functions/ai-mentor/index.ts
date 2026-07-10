@@ -1,13 +1,13 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.1";
-
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-};
+import {
+  CORS_HEADERS as corsHeaders, jsonResponse, requireUser, detectCrisis,
+  crisisStreamResponse, checkRateLimit, resolvePlanId, routeModel,
+  fetchWithTimeout, logAiUsage, estimateTokens,
+} from "../_shared/ai-guard.ts";
 
 // ══════════════════════════════════════════════════
 // P04: GUARDRAILS CLÍNICOS — Palavras proibidas e substituições
+// (detecção de crise agora é única/compartilhada — ver _shared/ai-guard.ts)
 // ══════════════════════════════════════════════════
 const FORBIDDEN_WORDS = [
   'depressão', 'deprimido', 'depressivo', 'depressiva',
@@ -29,32 +29,6 @@ const SUBSTITUTIONS: Record<string, string> = {
   'está deprimido': 'está passando por um momento mais quieto',
   'tem ansiedade': 'está vivenciando preocupações intensas',
 };
-
-const CRISIS_KEYWORDS = [
-  'me matar', 'suicídio', 'não quero mais viver', 'quero morrer',
-  'me machucar', 'automutilação', 'cortar', 'acabar com tudo',
-  'não aguento mais', 'desistir de tudo',
-];
-
-const CRISIS_RESPONSE = `Percebi que você pode estar passando por um momento muito difícil. 💛
-
-Você não precisa enfrentar isso sozinho(a).
-
-**Converse com alguém de confiança:**
-- Psicólogo(a) escolar
-- Professor(a) de confiança
-- Adulto responsável
-
-**Se precisar de apoio imediato:**
-📞 CVV — Ligue **188** (gratuito, 24h)
-💬 Chat: chat.cvv.org.br
-
-Você importa. Sua vida tem valor. 🌱`;
-
-function detectCrisis(text: string): boolean {
-  const lower = text.toLowerCase();
-  return CRISIS_KEYWORDS.some(k => lower.includes(k));
-}
 
 function applyGuardrails(text: string): string {
   let result = text;
@@ -160,32 +134,35 @@ serve(async (req) => {
   }
 
   try {
-    // JWT validation
-    const authHeader = req.headers.get("Authorization");
-    if (!authHeader) {
-      return new Response(JSON.stringify({ error: "unauthorized" }), { status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" } });
-    }
-    const supabaseAuth = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_ANON_KEY")!, { global: { headers: { Authorization: authHeader } } });
-    const { data: { user } } = await supabaseAuth.auth.getUser();
-    if (!user) {
-      return new Response(JSON.stringify({ error: "unauthorized" }), { status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" } });
-    }
+    const auth = await requireUser(req);
+    if (!auth.ok) return auth.response;
+    const { user, client: supabaseAuth } = auth;
 
     const { messages, userContext, turmaContext, memories } = await req.json();
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
-    
+
     if (!LOVABLE_API_KEY) {
       throw new Error("LOVABLE_API_KEY is not configured");
     }
 
-    // P04: Check for crisis in user's last message
+    // P04 + Onda 4: crise nunca chega ao modelo (guarda única, ver _shared/ai-guard.ts)
     const lastUserMessage = messages?.filter((m: any) => m.role === 'user').pop();
     if (lastUserMessage && detectCrisis(lastUserMessage.content)) {
-      // Return crisis response immediately, do NOT continue conversation
-      const crisisData = `data: ${JSON.stringify({ choices: [{ delta: { content: CRISIS_RESPONSE } }] })}\n\ndata: [DONE]\n\n`;
-      return new Response(crisisData, {
-        headers: { ...corsHeaders, "Content-Type": "text/event-stream" },
-      });
+      return crisisStreamResponse();
+    }
+
+    // Rate limit no servidor (Onda 4). school_id nunca vem do cliente
+    // (userContext é confiável para copy, não para tier de cobrança) —
+    // resolvido aqui a partir do próprio perfil do usuário autenticado.
+    const { data: callerProfile } = await supabaseAuth
+      .from('profiles').select('school_id').eq('user_id', user.id).maybeSingle();
+    const planId = await resolvePlanId(supabaseAuth, callerProfile?.school_id ?? null);
+    const rate = await checkRateLimit(supabaseAuth, user.id, planId);
+    if (!rate.allowed) {
+      return jsonResponse({
+        error: "Limite de mensagens atingido para o seu plano. Tente novamente amanhã.",
+        rate_limit: rate,
+      }, 429);
     }
 
     // Build context-aware system prompt
@@ -255,18 +232,18 @@ INSTRUÇÕES:
 - NUNCA diga "segundo minhas memórias" ou similar`;
     }
 
-    const response = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
+    const model = routeModel(planId, 'simple');
+    const finalMessages = [{ role: "system", content: enhancedSystemPrompt }, ...messages];
+
+    const response = await fetchWithTimeout("https://ai.gateway.lovable.dev/v1/chat/completions", {
       method: "POST",
       headers: {
         Authorization: `Bearer ${LOVABLE_API_KEY}`,
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        model: "google/gemini-3-flash-preview",
-        messages: [
-          { role: "system", content: enhancedSystemPrompt },
-          ...messages,
-        ],
+        model,
+        messages: finalMessages,
         stream: true,
       }),
     });
@@ -291,6 +268,15 @@ INSTRUÇÕES:
         { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
     }
+
+    logAiUsage(supabaseAuth, {
+      user_id: user.id,
+      school_id: callerProfile?.school_id ?? null,
+      plan_id: planId,
+      dynamic_type: userContext?.dynamicType ?? 'chatbot',
+      model_used: model,
+      input_tokens: estimateTokens(finalMessages.map((m: { content?: string }) => m.content ?? '').join('\n')),
+    });
 
     // For streaming, we pass through but note: guardrails on streaming
     // are applied client-side as a secondary check. The system prompt
