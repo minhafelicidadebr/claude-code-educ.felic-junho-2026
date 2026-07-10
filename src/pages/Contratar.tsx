@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { motion } from "framer-motion";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -35,7 +35,13 @@ function computeMonthly(plan: typeof PAID_PLANS[number], students: number, staff
 }
 
 export default function Contratar() {
-  const [selectedId, setSelectedId] = useState<PaidPlanId>("pro");
+  // Pré-seleciona o plano vindo do CTA da landing (?plan=starter|pro|rede)
+  const [searchParams] = useSearchParams();
+  const planParam = searchParams.get("plan");
+  const initialPlan: PaidPlanId = PAID_PLAN_IDS.includes(planParam as PaidPlanId)
+    ? (planParam as PaidPlanId)
+    : "pro";
+  const [selectedId, setSelectedId] = useState<PaidPlanId>(initialPlan);
   const [students, setStudents] = useState(180);
   const [staff, setStaff] = useState(20);
   const [submitting, setSubmitting] = useState(false);
@@ -103,7 +109,7 @@ export default function Contratar() {
           </Link>
           <div className="flex items-center gap-3 text-xs">
             <a
-              href="https://wa.me/5561999999999?text=Quero%20agendar%20uma%20apresenta%C3%A7%C3%A3o%20da%20Rede%20do%20Bem-Estar"
+              href="https://wa.me/5561933803550?text=Quero%20agendar%20uma%20apresenta%C3%A7%C3%A3o%20da%20Rede%20do%20Bem-Estar"
               target="_blank" rel="noopener noreferrer"
               className="text-muted-foreground hover:text-foreground hidden sm:inline">
               Agendar apresentação

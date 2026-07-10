@@ -19,11 +19,13 @@ export const PricingSection: React.FC = () => {
       window.open(WHATSAPP_URL, '_blank');
       return;
     }
-    const params = new URLSearchParams({
-      mode: 'signup',
-      plan: plan.id,
-      ...(plan.cta_action === 'trial' ? { trial: 'true' } : {}),
-    });
+    // Planos pagos vão direto ao checkout (/contratar) — antes o funil
+    // terminava em signup e o visitante nunca via o pagamento (Onda 1).
+    if (plan.price_per_student) {
+      navigate(`/contratar?plan=${plan.id}`);
+      return;
+    }
+    const params = new URLSearchParams({ mode: 'signup', plan: plan.id });
     navigate(`/auth?${params.toString()}`);
   };
 
