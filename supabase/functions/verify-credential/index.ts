@@ -6,11 +6,14 @@
  *   `radar_rate_limits` (coluna `action` já é genérica) em vez de criar
  *   uma tabela de rate-limit quase idêntica só para isto.
  * - A RPC get_public_credential já filtra por public_consent e nunca
- *   vaza campo fora da whitelist — esta function só adiciona rate limit
- *   (RPCs Postgres não veem IP do chamador sem um wrapper HTTP) e
- *   registra o evento `verify` em credential_public_views.
+ *   vaza campo fora da whitelist — esta function adiciona rate limit
+ *   (RPCs Postgres não veem IP do chamador sem um wrapper HTTP),
+ *   registra o evento `verify` em credential_public_views, e (Onda 5)
+ *   VERIFICA CRIPTOGRAFICAMENTE a assinatura EdDSA usando a chave
+ *   pública — a mesma que qualquer verificador externo obtém do JWKS.
  */
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { importPublicKey, derivePublicJwk, loadPrivateJwk, verifyJWS, jwsAlg } from "../_shared/vc-crypto.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -79,14 +82,47 @@ Deno.serve(async (req) => {
     if (error) return json({ error: "internal_error" }, 500);
 
     const result = data as { found: boolean };
-    if (result.found) {
-      await supabase.from("credential_public_views").insert({
-        credential_id: credentialId,
-        event_type: "verify",
-      });
+    if (!result.found) return json(result, 404);
+
+    // ── Onda 5: verificação criptográfica da assinatura ────────────────
+    // Busca o proof_jwt e valida a assinatura EdDSA com a chave pública
+    // (derivada do secret; idêntica à que o /credential-jwks publica).
+    // Credenciais legadas (HMAC/HS256) são reportadas honestamente como
+    // não verificáveis por este método, em vez de "válidas" por omissão.
+    let signature: { verified: boolean | null; proof_type: string; note?: string } = {
+      verified: null, proof_type: "unknown", note: "proof_unavailable",
+    };
+    try {
+      const { data: cred } = await supabase
+        .from("verifiable_credentials")
+        .select("proof_jwt, proof_type")
+        .eq("id", credentialId)
+        .maybeSingle();
+      if (cred?.proof_jwt) {
+        const alg = jwsAlg(cred.proof_jwt);
+        if (alg === "EdDSA") {
+          const priv = loadPrivateJwk(Deno.env.get("VC_ED25519_PRIVATE_JWK"));
+          const pub = await importPublicKey(derivePublicJwk(priv));
+          const v = await verifyJWS(cred.proof_jwt, pub);
+          signature = { verified: v.valid, proof_type: cred.proof_type ?? "Ed25519Signature2020" };
+        } else {
+          signature = {
+            verified: null, proof_type: cred.proof_type ?? "legacy",
+            note: "legacy_hmac_reissue_required",
+          };
+        }
+      }
+    } catch (e) {
+      console.error("verify-credential signature check failed", e);
+      signature = { verified: null, proof_type: "unknown", note: "verification_unavailable" };
     }
 
-    return json(result, result.found ? 200 : 404);
+    await supabase.from("credential_public_views").insert({
+      credential_id: credentialId,
+      event_type: "verify",
+    });
+
+    return json({ ...result, signature }, 200);
   } catch {
     return json({ error: "internal_error" }, 500);
   }

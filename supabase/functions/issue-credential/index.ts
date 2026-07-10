@@ -5,7 +5,7 @@
 //             https://www.imsglobal.org/spec/ob/v3p0
 // ============================================================
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.4";
-import { create as createJWT, getNumericDate } from "https://deno.land/x/djwt@v3.0.2/mod.ts";
+import { importPrivateKey, signJWS, loadPrivateJwk } from "../_shared/vc-crypto.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -15,6 +15,15 @@ const corsHeaders = {
 const ISSUER_DID = "did:web:rededobemestar.org";
 const ISSUER_NAME = "Rede do Bem-Estar";
 const PUBLIC_BASE_URL = "https://game-da-felicidade.lovable.app";
+
+const numericDate = (d: Date) => Math.floor(d.getTime() / 1000);
+
+// URL pública do JWKS — vai no `kid` do JWS para que verificadores externos
+// (OB3/VC) encontrem a chave pública e validem a assinatura EdDSA.
+function jwksUrl(): string {
+  const base = (Deno.env.get("SUPABASE_URL") ?? "").replace(/\/$/, "");
+  return `${base}/functions/v1/credential-jwks`;
+}
 
 interface IssueRequest {
   subject_user_id: string;
@@ -26,20 +35,6 @@ interface IssueRequest {
   school_id?: string;
   evidence_refs?: string[];
   expires_in_days?: number;
-}
-
-async function getOrCreateSigningKey(): Promise<CryptoKey> {
-  // In production, this should be loaded from a secure secret (HSM/KMS)
-  // For demo, derive from a server-side secret
-  const secret = Deno.env.get("VC_SIGNING_SECRET") || Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-  const keyData = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(secret));
-  return await crypto.subtle.importKey(
-    "raw",
-    keyData,
-    { name: "HMAC", hash: "SHA-256" },
-    false,
-    ["sign", "verify"],
-  );
 }
 
 Deno.serve(async (req) => {
@@ -60,6 +55,22 @@ Deno.serve(async (req) => {
     const { data: roles } = await admin.from("user_roles").select("role").eq("user_id", user.id);
     const canIssue = roles?.some((r: any) => r.role === "admin_rede" || r.role === "gestor_escolar");
     if (!canIssue) return new Response(JSON.stringify({ error: "forbidden" }), { status: 403, headers: corsHeaders });
+
+    // Fail-closed (Onda 5): sem a chave Ed25519, NÃO emitimos — nunca cair
+    // para HMAC simétrico (que se dizia "verificável" mas só o emissor validava).
+    let signingKey: CryptoKey;
+    let signingKid: string;
+    try {
+      const privJwk = loadPrivateJwk(Deno.env.get("VC_ED25519_PRIVATE_JWK"));
+      signingKey = await importPrivateKey(privJwk);
+      signingKid = privJwk.kid ?? jwksUrl();
+    } catch (e) {
+      console.error("issue-credential signing key error", e);
+      return new Response(
+        JSON.stringify({ error: "signing_key_not_configured", detail: "Defina o secret VC_ED25519_PRIVATE_JWK (ver docs)." }),
+        { status: 503, headers: { ...corsHeaders, "Content-Type": "application/json" } },
+      );
+    }
 
     const body: IssueRequest = await req.json();
     if (!body.subject_user_id || !body.achievement_id || !body.achievement_name) {
@@ -116,19 +127,19 @@ Deno.serve(async (req) => {
       type: ["VerifiableCredential", "OpenBadgeCredential"],
     };
 
-    // Sign as JWT-VC
-    const key = await getOrCreateSigningKey();
-    const proofJWT = await createJWT(
-      { alg: "HS256", typ: "JWT" },
+    // Assina como JWT-VC com EdDSA (Ed25519) — verificável por qualquer
+    // terceiro via a chave pública publicada em /credential-jwks (kid).
+    const proofJWT = await signJWS(
+      { alg: "EdDSA", typ: "JWT", kid: signingKid },
       {
         iss: ISSUER_DID,
         sub: `urn:uuid:${body.subject_user_id}`,
         jti: credentialId,
-        iat: getNumericDate(issuedAt),
-        ...(expiresAt && { exp: getNumericDate(expiresAt) }),
+        iat: numericDate(issuedAt),
+        ...(expiresAt && { exp: numericDate(expiresAt) }),
         vc,
       },
-      key,
+      signingKey,
     );
 
     // Persist
@@ -148,7 +159,7 @@ Deno.serve(async (req) => {
       issued_at: issuedAt.toISOString(),
       expires_at: expiresAt?.toISOString(),
       proof_jwt: proofJWT,
-      proof_type: "JsonWebSignature2020",
+      proof_type: "Ed25519Signature2020",
       vc_json: vc,
       open_badge_v3_json: ob3,
     }).select("id, public_share_id").single();
