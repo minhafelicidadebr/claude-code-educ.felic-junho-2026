@@ -9,6 +9,9 @@ const corsHeaders = {
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
 };
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.1';
+import {
+  requireUser, checkRateLimit, resolvePlanId, fetchWithTimeout, logAiUsage, estimateTokens,
+} from '../_shared/ai-guard.ts';
 
 interface AnalysisRequest {
   check_in_id: string;
@@ -39,34 +42,18 @@ Deno.serve(async (req: Request) => {
   }
 
   try {
-    const authHeader = req.headers.get('Authorization');
-    if (!authHeader) {
-      return new Response(JSON.stringify({ error: 'Missing authorization' }), {
-        status: 401,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      });
-    }
+    // requireUser valida o JWT e dá o client-com-auth para o rate-limit;
+    // o service client (escrita em check_ins/log) é mantido em separado.
+    const auth = await requireUser(req);
+    if (!auth.ok) return auth.response;
+    const { user, client: userClient } = auth;
+    const userId = user.id;
 
     const supabase = createClient(
       Deno.env.get('SUPABASE_URL')!,
       Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!,
       { auth: { persistSession: false } }
     );
-
-    // Validate user
-    const userClient = createClient(
-      Deno.env.get('SUPABASE_URL')!,
-      Deno.env.get('SUPABASE_ANON_KEY')!,
-      { global: { headers: { Authorization: authHeader } } }
-    );
-    const { data: userData, error: userErr } = await userClient.auth.getUser();
-    if (userErr || !userData.user) {
-      return new Response(JSON.stringify({ error: 'Invalid token' }), {
-        status: 401,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      });
-    }
-    const userId = userData.user.id;
 
     const body = (await req.json()) as AnalysisRequest;
     if (!body.check_in_id || typeof body.text !== 'string') {
@@ -84,15 +71,30 @@ Deno.serve(async (req: Request) => {
       );
     }
 
+    // Rate limit no servidor (Onda 4). Análise de sentimento roda em background
+    // a cada check-in — se o teto for atingido, NÃO chamamos o modelo (contém
+    // custo) e devolvemos resultado neutro sem quebrar o fluxo de check-in.
+    const { data: callerProfile } = await userClient
+      .from('profiles').select('school_id').eq('user_id', userId).maybeSingle();
+    const planId = await resolvePlanId(userClient, callerProfile?.school_id ?? null);
+    const rate = await checkRateLimit(userClient, userId, planId);
+    if (!rate.allowed) {
+      return new Response(
+        JSON.stringify({ sentiment_score: 0, emotion_primary: 'neutro', skipped: true, rate_limited: true }),
+        { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+
     // Call Lovable AI Gateway
-    const aiResp = await fetch('https://ai.gateway.lovable.dev/v1/chat/completions', {
+    const model = planId === 'free' ? 'google/gemini-2.5-flash-lite' : 'google/gemini-2.5-flash';
+    const aiResp = await fetchWithTimeout('https://ai.gateway.lovable.dev/v1/chat/completions', {
       method: 'POST',
       headers: {
         Authorization: `Bearer ${Deno.env.get('LOVABLE_API_KEY')}`,
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        model: 'google/gemini-2.5-flash',
+        model,
         response_format: { type: 'json_object' },
         messages: [
           { role: 'system', content: SYSTEM_PROMPT },
@@ -149,7 +151,18 @@ Deno.serve(async (req: Request) => {
       sentiment_score: score,
       emotion_primary: emotion,
       emotion_distribution: parsed.emotion_distribution || {},
-      model_used: 'gemini-2.5-flash',
+      model_used: model,
+    });
+
+    // ai_usage_log é o que alimenta o contador de check_ai_rate_limit —
+    // sem este insert o rate-limit acima nunca incrementaria (Onda 4).
+    logAiUsage(supabase, {
+      user_id: userId,
+      school_id: callerProfile?.school_id ?? null,
+      plan_id: planId,
+      dynamic_type: 'sentiment_analyze',
+      model_used: model,
+      input_tokens: estimateTokens(SYSTEM_PROMPT + '\n' + trimmed),
     });
 
     return new Response(

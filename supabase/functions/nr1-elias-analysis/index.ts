@@ -2,15 +2,16 @@
 // Lê o agregado anônimo via RPC `get_nr1_campaign_raw_responses` (que valida N≥5 e RBAC)
 // e produz leitura técnica em PT-BR usando Lovable AI Gateway.
 
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
+import {
+  jsonResponse, requireUser, checkRateLimit, resolvePlanId, routeModel,
+  fetchWithTimeout, logAiUsage, estimateTokens,
+} from "../_shared/ai-guard.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
 
-const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
-const SUPABASE_ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY")!;
 const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
 
 interface RawRow {
@@ -53,13 +54,11 @@ Deno.serve(async (req) => {
       });
     }
 
-    const authHeader = req.headers.get("Authorization");
-    if (!authHeader) {
-      return new Response(JSON.stringify({ error: "unauthorized" }), {
-        status: 401,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
-    }
+    // requireUser dá o user (para rate-limit/log) e um client com o JWT do
+    // caller — a RPC abaixo continua sendo a fonte de RBAC (manager-only, N≥5).
+    const auth = await requireUser(req);
+    if (!auth.ok) return auth.response;
+    const { user, client: supabase } = auth;
 
     const body = await req.json().catch(() => ({}));
     const campaignId = body?.campaign_id;
@@ -70,10 +69,14 @@ Deno.serve(async (req) => {
       });
     }
 
-    // Use the caller's JWT so the RPC applies its RBAC check (manager-only).
-    const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
-      global: { headers: { Authorization: authHeader } },
-    });
+    // Rate limit no servidor (Onda 4) — plano do perfil do caller.
+    const { data: callerProfile } = await supabase
+      .from("profiles").select("school_id").eq("user_id", user.id).maybeSingle();
+    const planId = await resolvePlanId(supabase, callerProfile?.school_id ?? null);
+    const rate = await checkRateLimit(supabase, user.id, planId);
+    if (!rate.allowed) {
+      return jsonResponse({ error: "rate_limited", rate_limit: rate }, 429);
+    }
 
     const { data, error } = await supabase.rpc("get_nr1_campaign_raw_responses", {
       p_campaign_id: campaignId,
@@ -115,14 +118,15 @@ Deno.serve(async (req) => {
       `4) Sugestões de próximas ações coletivas alinhadas a GRO/PGR (NR-1), sem nomes próprios;\n` +
       `5) Limitações do método e recomendação de revisão técnica.`;
 
-    const aiResp = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
+    const model = routeModel(planId, "complex");
+    const aiResp = await fetchWithTimeout("https://ai.gateway.lovable.dev/v1/chat/completions", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
         Authorization: `Bearer ${LOVABLE_API_KEY}`,
       },
       body: JSON.stringify({
-        model: "google/gemini-2.5-flash",
+        model,
         messages: [
           { role: "system", content: systemPrompt },
           { role: "user", content: userPrompt },
@@ -153,6 +157,15 @@ Deno.serve(async (req) => {
 
     const aiJson = await aiResp.json();
     const narrative = aiJson?.choices?.[0]?.message?.content ?? "";
+
+    logAiUsage(supabase, {
+      user_id: user.id,
+      school_id: callerProfile?.school_id ?? null,
+      plan_id: planId,
+      dynamic_type: "nr1_elias_analysis",
+      model_used: model,
+      input_tokens: estimateTokens(systemPrompt + "\n" + userPrompt),
+    });
 
     return new Response(
       JSON.stringify({ ok: true, campaign_id: campaignId, narrative, sample: result.response_count }),
