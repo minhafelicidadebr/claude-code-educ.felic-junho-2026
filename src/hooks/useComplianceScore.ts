@@ -21,7 +21,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useOrganization } from '@/hooks/useOrganization';
-import { ALL_COPSOQ_SURVEY_IDS } from '@/lib/copsoq-constants';
 
 export type MotorId = 1 | 2 | 3 | 4 | 5;
 export type Trend = 'up' | 'down' | 'stable';
@@ -62,20 +61,21 @@ const round = (v: number) => Math.round(v);
  * Busca métricas brutas do Supabase para alimentar as fórmulas dos motores.
  */
 async function fetchRawMetrics(orgId: string | null) {
-  // 1. Respostas COPSOQ (qualquer survey da família)
-  const { data: copsoqResponses } = await supabase
-    .from('diagnostic_results')
-    .select('id, user_id, survey_id, completed_at, scores')
-    .in('survey_id', ALL_COPSOQ_SURVEY_IDS as unknown as string[])
-    .order('completed_at', { ascending: false })
-    .limit(1000);
+  // 1-2. Participação COPSOQ agregada (Onda 3: gestor não lê mais linhas
+  // individuais de diagnostic_results — os contadores vêm da RPC k-anon
+  // get_copsoq_participation, escopada à escola do chamador no servidor).
+  // A RPC ainda não consta do types.ts gerado — cast estreito, sem `any`.
+  const { data: participationRows } = await (supabase.rpc as unknown as (
+    fn: string,
+  ) => PromiseLike<{
+    data: Array<{ total_responses: number; unique_respondents: number; responses_90d: number }> | null;
+    error: { message: string } | null;
+  }>)('get_copsoq_participation');
 
-  const totalRespondentes = copsoqResponses?.length ?? 0;
-  const respondentesUnicos = new Set(copsoqResponses?.map((r) => r.user_id) ?? []).size;
-
-  // 2. Respostas COPSOQ últimos 90 dias vs anteriores (tendência)
-  const ninetyDaysAgo = new Date(Date.now() - 90 * 86400_000).toISOString();
-  const respostasRecentes = copsoqResponses?.filter((r) => r.completed_at >= ninetyDaysAgo).length ?? 0;
+  const participation = participationRows?.[0];
+  const totalRespondentes = Number(participation?.total_responses ?? 0);
+  const respondentesUnicos = Number(participation?.unique_respondents ?? 0);
+  const respostasRecentes = Number(participation?.responses_90d ?? 0);
   const respostasAnteriores = totalRespondentes - respostasRecentes;
 
   // 3. Evidências

@@ -10,7 +10,6 @@ import {
   getCopsoqRiskLevel,
   COPSOQ_RISK_LEVELS,
 } from '@/lib/copsoq-data';
-import { ALL_COPSOQ_SURVEY_IDS } from '@/lib/copsoq-constants';
 import { MapaConexoesNR1 } from '@/components/diagnostics/MapaConexoesNR1';
 import { RiskMatrix5x5 } from '@/components/diagnostics/RiskMatrix5x5';
 import { downloadPsychosocialReport } from '@/lib/pdf-report-generator';
@@ -104,177 +103,110 @@ import { ShieldCheck, Sparkles, Briefcase, UserCog, Crown, HardHat, PlayCircle, 
  // ============================================
  // CUSTOM HOOK FOR AGGREGATED DATA
  // ============================================
+ // Onda 3 (k-anonimato sem exceção): todos os dados chegam AGREGADOS do
+ // servidor via RPCs SECURITY DEFINER com piso N≥5 — nenhuma linha
+ // individual de diagnostic_results (user_id/scores) chega ao browser.
+ // RPCs: get_copsoq_aggregated_scores · get_copsoq_risk_distribution ·
+ // get_copsoq_risk_by_class · get_copsoq_risk_by_school
+ // (migration 20260710120000_onda3_kanon_aggregate_rpcs.sql)
+ const NEGATIVE_FACTORS: CopsoqFactor[] = ['health', 'demands', 'insecurity'];
+
+ // As RPCs novas ainda não constam do types.ts gerado (Lovable regenera
+ // após aplicar a migration) — cast estreito, sem `any`.
+ type RpcCall = (
+   fn: string,
+   args?: Record<string, unknown>,
+ ) => PromiseLike<{ data: unknown; error: { message: string } | null }>;
+ const rpc = supabase.rpc.bind(supabase) as unknown as RpcCall;
+
  const useAggregatedCopsoqData = (schoolFilter?: string, classFilter?: string) => {
    return useQuery({
      queryKey: ['copsoq-aggregated', schoolFilter, classFilter],
      queryFn: async () => {
-       // Fetch all COPSOQ results with user profiles
-       let query = supabase
-         .from('diagnostic_results')
-         .select(`
-           id,
-           user_id,
-           survey_id,
-           scores,
-           overall_score,
-           completed_at
-         `)
-          .in('survey_id', ['copsoq-iii', ...ALL_COPSOQ_SURVEY_IDS] as unknown as string[])
-          .order('completed_at', { ascending: false });
- 
-       const { data: results, error } = await query;
- 
-       if (error) throw error;
-       if (!results || results.length === 0) {
-         return {
-           totalResponses: 0,
-           aggregatedBySchool: [],
-           aggregatedByClass: [],
-           overallRiskMetrics: [],
-          riskDistribution: { low: 0, moderate: 0, high: 0, critical: 0 },
-           recentTrend: [],
-           criticalAreas: [],
-          schools: [],
-          classes: [],
-          lastUpdated: new Date().toISOString(),
-         };
-       }
- 
-       // Fetch profiles for school/class info
-       const userIds = [...new Set(results.map(r => r.user_id))];
-       const { data: profiles } = await supabase
-         .from('profiles')
-         .select('user_id, school_id, class_id, name')
-         .in('user_id', userIds);
- 
-       const profileMap = new Map(profiles?.map(p => [p.user_id, p]) || []);
- 
-       // Process results with profile data
-       const enrichedResults = results.map(r => ({
-         ...r,
-         school_id: profileMap.get(r.user_id)?.school_id || 'unknown',
-         class_id: profileMap.get(r.user_id)?.class_id || 'unknown',
-       }));
- 
-       // Filter if needed
-       let filteredResults = enrichedResults;
-       if (schoolFilter && schoolFilter !== 'all') {
-         filteredResults = filteredResults.filter(r => r.school_id === schoolFilter);
-       }
-       if (classFilter && classFilter !== 'all') {
-         filteredResults = filteredResults.filter(r => r.class_id === classFilter);
-       }
- 
-       // Calculate overall risk metrics
-       const factorSums: Record<CopsoqFactor, number[]> = {
-         satisfaction: [],
-         health: [],
-         demands: [],
-         influence: [],
-         community: [],
-         leadership: [],
-         insecurity: [],
+       const p_school_id = schoolFilter && schoolFilter !== 'all' ? schoolFilter : null;
+       const p_class_id = classFilter && classFilter !== 'all' ? classFilter : null;
+
+       const [scoresRes, distRes, byClassRes, bySchoolRes] = await Promise.all([
+         rpc('get_copsoq_aggregated_scores', { p_school_id, p_min_n: 5, p_class_id }),
+         rpc('get_copsoq_risk_distribution', { p_school_id, p_class_id, p_min_n: 5 }),
+         rpc('get_copsoq_risk_by_class', { p_school_id, p_min_n: 5 }),
+         rpc('get_copsoq_risk_by_school', { p_min_n: 5 }),
+       ]);
+       const rpcError = scoresRes.error || distRes.error || byClassRes.error || bySchoolRes.error;
+       if (rpcError) throw new Error(rpcError.message);
+
+       type ScoreRow = { factor: string; avg_score: number | null; respondents: number; meets_min_n: boolean };
+       type GroupRow = { class_id?: string; school_id?: string; respondents: number; avg_risk: number | null; meets_min_n: boolean };
+       type DistRow = {
+         low_count: number; moderate_count: number; high_count: number; critical_count: number;
+         total_responses: number; last_updated: string | null; meets_min_n: boolean;
        };
- 
-       const negativeFactors: CopsoqFactor[] = ['health', 'demands', 'insecurity'];
- 
-       filteredResults.forEach(r => {
-         const scores = r.scores as Record<string, number>;
-         (Object.keys(factorSums) as CopsoqFactor[]).forEach(factor => {
-           if (scores[factor] !== undefined) {
-             // Convert to risk score
-             const riskScore = negativeFactors.includes(factor)
-               ? scores[factor]
-               : 6 - scores[factor];
-             factorSums[factor].push(riskScore);
-           }
-         });
-       });
- 
-       const overallRiskMetrics: RiskMetric[] = (Object.keys(factorSums) as CopsoqFactor[])
-         .filter(f => factorSums[f].length > 0)
-         .map(factor => {
-           const avgScore = factorSums[factor].reduce((a, b) => a + b, 0) / factorSums[factor].length;
+
+       const scoreRows = (scoresRes.data ?? []) as ScoreRow[];
+       const dist = ((distRes.data ?? []) as DistRow[])[0];
+       const byClass = (byClassRes.data ?? []) as GroupRow[];
+       const bySchool = (bySchoolRes.data ?? []) as GroupRow[];
+
+       const knownFactors = Object.keys(COPSOQ_FACTORS) as CopsoqFactor[];
+       const overallRiskMetrics: RiskMetric[] = scoreRows
+         .filter((r): r is ScoreRow & { avg_score: number } =>
+           r.meets_min_n && r.avg_score !== null && (knownFactors as string[]).includes(r.factor))
+         .map((r) => {
+           const factor = r.factor as CopsoqFactor;
+           // Mesma semântica do cálculo client-side anterior: fatores
+           // negativos já são risco; os demais invertem (6 - média).
+           const riskScore = NEGATIVE_FACTORS.includes(factor) ? r.avg_score : 6 - r.avg_score;
            return {
              factor,
-             avgScore,
-             riskLevel: getCopsoqRiskLevel(avgScore),
+             avgScore: Math.round(riskScore * 100) / 100,
+             riskLevel: getCopsoqRiskLevel(riskScore),
              trend: 'stable' as const,
-             respondents: factorSums[factor].length,
+             respondents: Number(r.respondents),
            };
          })
          .sort((a, b) => b.avgScore - a.avgScore);
- 
-       // Risk distribution
-       const riskDistribution = {
-         low: 0,
-         moderate: 0,
-         high: 0,
-         critical: 0,
-       };
- 
-       filteredResults.forEach(r => {
-         const overallScore = r.overall_score as number;
-         const riskScore = 6 - overallScore;
-         const level = getCopsoqRiskLevel(riskScore).level;
-         riskDistribution[level]++;
-       });
- 
-       // Aggregate by school
-       const schoolGroups = new Map<string, typeof filteredResults>();
-       filteredResults.forEach(r => {
-         const key = r.school_id || 'unknown';
-         if (!schoolGroups.has(key)) schoolGroups.set(key, []);
-         schoolGroups.get(key)!.push(r);
-       });
- 
-       const aggregatedBySchool = Array.from(schoolGroups.entries()).map(([school, results]) => ({
-         id: school,
-         name: school === 'unknown' ? 'Não identificado' : `Escola ${school}`,
-         responses: results.length,
-         avgRisk: results.reduce((sum, r) => sum + (6 - (r.overall_score as number)), 0) / results.length,
-       }));
- 
-       // Aggregate by class
-       const classGroups = new Map<string, typeof filteredResults>();
-       filteredResults.forEach(r => {
-         const key = r.class_id || 'unknown';
-         if (!classGroups.has(key)) classGroups.set(key, []);
-         classGroups.get(key)!.push(r);
-       });
- 
-       const aggregatedByClass = Array.from(classGroups.entries()).map(([classId, results]) => ({
-         id: classId,
-         name: classId === 'unknown' ? 'Não identificado' : classId,
-         responses: results.length,
-         avgRisk: results.reduce((sum, r) => sum + (6 - (r.overall_score as number)), 0) / results.length,
-       }));
- 
-       // Critical areas (factors with high/critical risk)
+
        const criticalAreas = overallRiskMetrics
-         .filter(m => m.riskLevel.level === 'high' || m.riskLevel.level === 'critical')
-         .map(m => ({
+         .filter((m) => m.riskLevel.level === 'high' || m.riskLevel.level === 'critical')
+         .map((m) => ({
            factor: COPSOQ_FACTORS[m.factor].name,
            shortName: COPSOQ_FACTORS[m.factor].shortName,
            score: m.avgScore,
            level: m.riskLevel,
            affected: m.respondents,
          }));
- 
-       // Get unique schools and classes for filters
-       const schools = [...new Set(enrichedResults.map(r => r.school_id).filter(Boolean))];
-       const classes = [...new Set(enrichedResults.map(r => r.class_id).filter(Boolean))];
- 
+
+       // Grupos suprimidos (N<5) aparecem com risco zerado e rótulo
+       // explícito — nunca com o valor real (k-anonimato).
+       const toGroup = (rows: GroupRow[], key: 'class_id' | 'school_id') =>
+         rows.map((r) => {
+           const rawId = r[key] ?? 'unknown';
+           const baseName = rawId === 'unknown' ? 'Não identificado' : rawId;
+           return {
+             id: rawId,
+             name: r.meets_min_n ? baseName : `${baseName} (aguardando N≥5)`,
+             responses: Number(r.respondents),
+             avgRisk: r.avg_risk ?? 0,
+           };
+         });
+
        return {
-         totalResponses: filteredResults.length,
-         aggregatedBySchool,
-         aggregatedByClass,
+         totalResponses: Number(dist?.total_responses ?? 0),
+         aggregatedBySchool: toGroup(bySchool, 'school_id'),
+         aggregatedByClass: toGroup(byClass, 'class_id'),
          overallRiskMetrics,
-         riskDistribution,
+         riskDistribution: {
+           low: Number(dist?.low_count ?? 0),
+           moderate: Number(dist?.moderate_count ?? 0),
+           high: Number(dist?.high_count ?? 0),
+           critical: Number(dist?.critical_count ?? 0),
+         },
          criticalAreas,
-         schools,
-         classes,
-         lastUpdated: filteredResults[0]?.completed_at || new Date().toISOString(),
+         schools: bySchool.map((r) => r.school_id).filter((s): s is string => !!s && s !== 'unknown'),
+         classes: byClass.map((r) => r.class_id).filter((c): c is string => !!c && c !== 'unknown'),
+         suppressedFactors: scoreRows.filter((r) => !r.meets_min_n).length,
+         distributionSuppressed: dist ? !dist.meets_min_n : false,
+         lastUpdated: dist?.last_updated || new Date().toISOString(),
        };
      },
      staleTime: 5 * 60 * 1000, // 5 minutes

@@ -125,33 +125,27 @@ export async function fetchC2(client: Client, schoolId: string): Promise<C2Facts
   const staffIds = await userIdsByRoles(client, schoolId, STAFF_ROLES);
   if (staffIds.length === 0) return { waves: [] };
 
-  const { data: results, error } = await client
-    .from("diagnostic_results")
-    .select("user_id, survey_id, completed_at")
-    .in("user_id", staffIds)
-    .ilike("survey_id", "%copsoq%");
-  if (error) throw new Error(`diagnostic_results: ${error.message}`);
-  if (!results || results.length === 0) return { waves: [] };
-
-  // Uma "onda" = um semestre-calendário com respostas. Respondente conta
-  // uma vez por onda mesmo que tenha respondido duas vezes no semestre.
-  const bySemester = new Map<string, { users: Set<string>; surveyId: string; lastAt: string }>();
-  for (const r of results) {
-    const sem = semesterOf(r.completed_at);
-    if (!bySemester.has(sem)) {
-      bySemester.set(sem, { users: new Set(), surveyId: r.survey_id, lastAt: r.completed_at });
-    }
-    const wave = bySemester.get(sem)!;
-    wave.users.add(r.user_id);
-    if (r.completed_at > wave.lastAt) wave.lastAt = r.completed_at;
-  }
+  // Onda 3: gestor não lê mais linhas individuais de diagnostic_results.
+  // As ondas semestrais (respondentes DISTINTOS do staff por semestre,
+  // mesma semântica de semesterOf + dedupe do código anterior) vêm
+  // agregadas da RPC k-anon get_copsoq_staff_waves. A RPC ainda não
+  // consta do types.ts gerado — cast estreito, sem `any`.
+  const { data: waves, error } = await (client.rpc as unknown as (
+    fn: string,
+    args: Record<string, unknown>,
+  ) => PromiseLike<{
+    data: Array<{ semester: string; respondents: number; survey_id: string; last_at: string }> | null;
+    error: { message: string } | null;
+  }>)("get_copsoq_staff_waves", { p_school_id: schoolId });
+  if (error) throw new Error(`get_copsoq_staff_waves: ${error.message}`);
+  if (!waves || waves.length === 0) return { waves: [] };
 
   return {
-    waves: [...bySemester.values()].map((w) => ({
-      completedAt: w.lastAt,
-      respondents: w.users.size,
+    waves: waves.map((w) => ({
+      completedAt: w.last_at,
+      respondents: Number(w.respondents),
       staffTotal: staffIds.length,
-      surveyId: w.surveyId,
+      surveyId: w.survey_id,
     })),
   };
 }

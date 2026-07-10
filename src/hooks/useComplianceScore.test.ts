@@ -60,7 +60,36 @@ function evidenceItems(total: number, approved: number) {
 }
 
 function setup(fixtures: Parameters<typeof createSupabaseMock>[0]) {
-  mocks.client = createSupabaseMock(fixtures) satisfies SupabaseMock;
+  const client = createSupabaseMock(fixtures) satisfies SupabaseMock;
+  // Onda 3: o hook lê participação via RPC agregada (k-anon) em vez de
+  // linhas de diagnostic_results — o mock deriva os contadores das
+  // MESMAS fixtures, então os valores esperados dos motores não mudam.
+  // Replica o filtro server-side da RPC: só a família COPSOQ conta.
+  const rows = (
+    (fixtures.diagnostic_results ?? []) as Array<{
+      user_id: string;
+      survey_id?: string;
+      completed_at: string;
+    }>
+  ).filter((r) => String(r.survey_id ?? "").toLowerCase().includes("copsoq"));
+  const ninetyDaysAgo = Date.now() - 90 * 86400_000;
+  client.rpc.mockImplementation(async (fn: string) =>
+    fn === "get_copsoq_participation"
+      ? {
+          data: [
+            {
+              total_responses: rows.length,
+              unique_respondents: new Set(rows.map((r) => r.user_id)).size,
+              responses_90d: rows.filter(
+                (r) => new Date(r.completed_at).getTime() >= ninetyDaysAgo,
+              ).length,
+            },
+          ],
+          error: null,
+        }
+      : { data: null, error: null },
+  );
+  mocks.client = client;
   return renderHook(() => useComplianceScore(), {
     wrapper: createQueryWrapper(),
   });
