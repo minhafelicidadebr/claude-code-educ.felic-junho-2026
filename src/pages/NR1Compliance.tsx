@@ -135,12 +135,24 @@ const NR1Hero = ({ globalScore, motorScores, defensabilidade, hasData }: {
 };
 
 // ── Quick Stats Strip ──
-const QuickStats = () => {
+// Onda 7 (defensabilidade): antes exibia '47 evidências / 82% participação /
+// 2.4k XP' HARDCODED como se fossem métricas reais de conformidade — risco de
+// defensabilidade num vertical regulado. Agora deriva dos hooks reais
+// (compliance + planos de ação) e mostra "—" quando não há dado real,
+// nunca um número inventado.
+const QuickStats = ({ real, evidenceCount, pendingCount, defensabilidade, globalScore }: {
+  real: boolean;
+  evidenceCount: number;
+  pendingCount: number;
+  defensabilidade: number;
+  globalScore: number;
+}) => {
+  const v = (value: string | number) => (real ? String(value) : '—');
   const stats = [
-    { icon: 'FileCheck', label: 'Evidências', value: '47', color: 'text-emerald-400', bg: 'bg-emerald-500/10' },
-    { icon: 'AlertTriangle', label: 'Pendências', value: '5', color: 'text-amber-400', bg: 'bg-amber-500/10' },
-    { icon: 'Users', label: 'Participação', value: '82%', color: 'text-sky-400', bg: 'bg-sky-500/10' },
-    { icon: 'Trophy', label: 'XP Compliance', value: '2.4k', color: 'text-violet-400', bg: 'bg-violet-500/10' },
+    { icon: 'FileCheck', label: 'Evidências', value: v(evidenceCount), color: 'text-emerald-400', bg: 'bg-emerald-500/10' },
+    { icon: 'AlertTriangle', label: 'Ações pendentes', value: v(pendingCount), color: 'text-amber-400', bg: 'bg-amber-500/10' },
+    { icon: 'ShieldCheck', label: 'Defensabilidade', value: real ? `${defensabilidade}%` : '—', color: 'text-sky-400', bg: 'bg-sky-500/10' },
+    { icon: 'Trophy', label: 'Índice NR-1', value: real ? `${globalScore}` : '—', color: 'text-violet-400', bg: 'bg-violet-500/10' },
   ];
 
   return (
@@ -531,7 +543,13 @@ const NR1Compliance = () => {
   const { profile } = useSupabaseAuth();
   const schoolId = profile?.school_id ?? null;
   const { rows: copsoqRows } = useCopsoqAggregated(schoolId, 5);
-  const { items: actionItems } = useNR1ActionPlans(schoolId);
+  const { items: actionItems, isMock: actionsAreMock } = useNR1ActionPlans(schoolId);
+
+  // KPIs reais para a QuickStats (Onda 7) — só contam como "real" quando há
+  // dado de compliance E os planos de ação não são o fallback mock.
+  const kpisReal = compliance.hasData && !actionsAreMock;
+  const evidenceCount = actionItems.reduce((n, a) => n + (a.evidences?.length ?? 0), 0);
+  const pendingCount = actionItems.filter((a) => a.status !== 'concluida').length;
 
   const aggregatedScores = useMemo(
     () =>
@@ -559,7 +577,13 @@ const NR1Compliance = () => {
           defensabilidade={compliance.defensabilidade}
           hasData={compliance.hasData}
         />
-        <QuickStats />
+        <QuickStats
+          real={kpisReal}
+          evidenceCount={evidenceCount}
+          pendingCount={pendingCount}
+          defensabilidade={compliance.defensabilidade}
+          globalScore={compliance.globalScore}
+        />
 
         <Tabs value={activeTab} onValueChange={setActiveTab}>
           <TabsList className="bg-secondary/50 border border-border flex-wrap h-auto gap-1">
