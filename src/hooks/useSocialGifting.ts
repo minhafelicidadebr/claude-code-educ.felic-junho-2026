@@ -21,7 +21,7 @@ export function useSocialGifting() {
     mutationFn: async ({ recipientId, message, giftType }: { recipientId: string; message?: string; giftType?: string }) => {
       if (!user) throw new Error('Not authenticated');
       const { data, error } = await supabase.rpc('send_social_gift', {
-        p_sender_id: user.id, p_recipient_id: recipientId, p_message: message || null, p_gift_type: giftType || 'energia'
+        p_sender_id: user.id, p_recipient_id: recipientId, p_message: message ?? undefined, p_gift_type: giftType || 'energia'
       });
       if (error) throw error;
       return data as any;

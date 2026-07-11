@@ -123,11 +123,12 @@ const CreateProjectDialog: React.FC<{ teamId: string; schoolId: string; onSucces
 
   const createMutation = useMutation({
     mutationFn: async () => {
+      if (!session?.user) throw new Error('Not authenticated');
       const { error } = await supabase.from('ods_projects').insert({
         ...form,
         team_id: teamId,
         school_id: schoolId,
-        created_by: session?.user.id,
+        created_by: session.user.id,
         status: 'draft',
       });
       if (error) throw error;

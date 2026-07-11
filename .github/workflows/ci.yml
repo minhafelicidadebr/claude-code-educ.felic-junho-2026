@@ -45,6 +45,9 @@ jobs:
           key: bun-${{ runner.os }}-${{ hashFiles('bun.lock') }}
       - run: bun install --frozen-lockfile
       - run: bun run typecheck
+      # Onda 6: strict:true (barra any implícito) + trava do any explícito.
+      # Falha se o número de `any` legado crescer — só pode encolher.
+      - run: bun run check-any
 
   test:
     name: Test + coverage (hooks/lib)

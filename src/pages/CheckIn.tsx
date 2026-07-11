@@ -316,7 +316,10 @@ const TrendAnalysis = () => {
 
   const chartData = useMemo(() => {
     const today = new Date();
-    const data = [];
+    const data: Array<{
+      date: string; fullDate: string;
+      mood: number | null; energy: number | null; average: number | null;
+    }> = [];
 
     for (let i = timeRange - 1; i >= 0; i--) {
       const date = subDays(today, i);

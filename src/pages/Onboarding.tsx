@@ -245,7 +245,7 @@ export const Onboarding = () => {
     if (!user) return;
     setIsSubmitting(true);
     try {
-      const bioLines = [];
+      const bioLines: string[] = [];
       if (contextData.school) bioLines.push(`Escola: ${contextData.school}`);
       if (contextData.classRoom) bioLines.push(`Turma: ${contextData.classRoom}`);
       if (contextData.childName) bioLines.push(`Filho(a): ${contextData.childName} (${contextData.childGrade})`);

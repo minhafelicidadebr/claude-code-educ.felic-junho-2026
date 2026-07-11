@@ -158,7 +158,7 @@ const KpiCard: React.FC<{ kpi: DataPoint; idx: number }> = ({ kpi, idx }) => {
             próprio whileInView), o observer do primeiro card nunca
             disparava — bug reproduzido no preview, os cards 2-4 animavam
             e o 1º ficava travado em width 0. */}
-        <KpiBar value={kpi.value} tone={kpi.tone} reduced={reduced} />
+        <KpiBar value={kpi.value} tone={kpi.tone} reduced={reduced ?? false} />
         <p className="mt-3 text-sm md:text-[15px] leading-snug text-foreground/90 font-medium">
           {kpi.label}
         </p>

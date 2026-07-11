@@ -21,7 +21,7 @@ export const ShareProfileCard: React.FC<ShareProfileCardProps> = ({
   const level = calculateLevel(xp);
 
   const handleShare = () => {
-    const text = `🌟 Perfil na Rede do Bem-Estar\n👤 ${userName} | ${ROLE_LABELS[role] || role}\n⚡ ${xp.toLocaleString()} XP | Nível ${level.current.level}\n🔥 ${streak} dias de streak\n🏆 ${badges} badges | 🎯 ${missions} missões\n\nJunte-se à rede! 🚀`;
+    const text = `🌟 Perfil na Rede do Bem-Estar\n👤 ${userName} | ${(ROLE_LABELS as Record<string, string>)[role] || role}\n⚡ ${xp.toLocaleString()} XP | Nível ${level.current.level}\n🔥 ${streak} dias de streak\n🏆 ${badges} badges | 🎯 ${missions} missões\n\nJunte-se à rede! 🚀`;
     navigator.clipboard.writeText(text);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
@@ -49,7 +49,7 @@ export const ShareProfileCard: React.FC<ShareProfileCardProps> = ({
           </div>
           <div>
             <p className="font-bold text-foreground text-sm">{userName}</p>
-            <p className="text-[10px] text-muted-foreground">{ROLE_LABELS[role] || role} · Nível {level.current.level}</p>
+            <p className="text-[10px] text-muted-foreground">{(ROLE_LABELS as Record<string, string>)[role] || role} · Nível {level.current.level}</p>
           </div>
         </div>
 
