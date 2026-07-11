@@ -66,7 +66,7 @@ function setup(fixtures: Parameters<typeof createSupabaseMock>[0]) {
   // MESMAS fixtures, então os valores esperados dos motores não mudam.
   // Replica o filtro server-side da RPC: só a família COPSOQ conta.
   const rows = (
-    (fixtures.diagnostic_results ?? []) as Array<{
+    (fixtures?.diagnostic_results ?? []) as Array<{
       user_id: string;
       survey_id?: string;
       completed_at: string;

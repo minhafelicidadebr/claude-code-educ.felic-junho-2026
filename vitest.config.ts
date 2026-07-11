@@ -37,12 +37,11 @@ export default defineConfig({
         "src/lib/types.ts",
       ],
       thresholds: {
-        // Meta do Bloco A: 60% em hooks/lib. Piso real hoje: 9,63%
-        // de linhas (medido em 2026-07-06). O CI (Fase 4) falha se
-        // cair abaixo disto — suba este número a cada PR que adiciona
-        // cobertura, nunca o abaixe. Chegar a 60 é um objetivo de
-        // vários PRs, não deste commit.
-        lines: 9,
+        // Meta do Bloco A: 60% em hooks/lib. Piso real: 11,36% de linhas
+        // (medido em 2026-07-11, Onda 6 — subiu de 9,63% com os testes de
+        // vc-crypto). O CI falha se cair abaixo disto — suba a cada PR que
+        // adiciona cobertura, nunca abaixe. 60 é objetivo de vários PRs.
+        lines: 11,
       },
     },
   },

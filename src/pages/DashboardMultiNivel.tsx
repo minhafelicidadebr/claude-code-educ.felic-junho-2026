@@ -542,11 +542,11 @@ const DashboardMultiNivel: React.FC = () => {
         </TabsList>
 
         <TabsContent value="turma">
-          <ClassTab classId={user?.classId} />
+          <ClassTab classId={user?.classId ?? undefined} />
         </TabsContent>
 
         <TabsContent value="escola">
-          <SchoolTab schoolId={user?.schoolId} />
+          <SchoolTab schoolId={user?.schoolId ?? undefined} />
           {/* Certification Progress - only on School tab */}
           {user?.schoolId && (
             <div className="mt-6">

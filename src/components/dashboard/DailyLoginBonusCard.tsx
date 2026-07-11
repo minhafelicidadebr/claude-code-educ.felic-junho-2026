@@ -20,7 +20,7 @@ export const DailyLoginBonusCard: React.FC = () => {
       setReward(result);
       setShowReward(true);
       toast.success(`+${result.xp} XP e +${result.coins} Moedas!`, {
-        description: BONUS_SCHEDULE[result.day - 1]?.label,
+        description: result.day ? BONUS_SCHEDULE[result.day - 1]?.label : undefined,
       });
     } else if (result?.error === 'already_claimed') {
       toast.info('Bônus de hoje já coletado!');

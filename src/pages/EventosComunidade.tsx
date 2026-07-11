@@ -226,10 +226,11 @@ const CreateEventDialog: React.FC<{ schoolId: string; onSuccess: () => void }> =
 
   const createMutation = useMutation({
     mutationFn: async () => {
+      if (!session?.user) throw new Error('Not authenticated');
       const { error } = await supabase.from('flash_events').insert({
         ...form,
         school_id: schoolId,
-        created_by: session?.user.id,
+        created_by: session.user.id,
         status: 'scheduled',
       });
       if (error) throw error;
@@ -403,10 +404,11 @@ const EventosComunidade: React.FC = () => {
   // Participate mutation
   const participateMutation = useMutation({
     mutationFn: async (eventId: string) => {
+      if (!session?.user) throw new Error('Not authenticated');
       const { error } = await supabase.from('event_participations').insert({
         event_id: eventId,
-        user_id: session?.user.id,
-        team_id: team?.id,
+        user_id: session.user.id,
+        team_id: team?.id ?? null,
       });
       if (error) throw error;
       

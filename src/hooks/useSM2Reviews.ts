@@ -21,7 +21,7 @@ export function useSM2Reviews() {
     mutationFn: async ({ cardId, quality, responseTimeMs }: { cardId: string; quality: number; responseTimeMs?: number }) => {
       if (!user) throw new Error('Not authenticated');
       const { data, error } = await supabase.rpc('sm2_review_card', {
-        p_user_id: user.id, p_card_id: cardId, p_quality: quality, p_response_time_ms: responseTimeMs || null
+        p_user_id: user.id, p_card_id: cardId, p_quality: quality, p_response_time_ms: responseTimeMs ?? undefined
       });
       if (error) throw error;
       return data;

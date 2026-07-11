@@ -396,7 +396,7 @@ export const Profile = () => {
     checkInHistory: []
   };
 
-  const diagnostics = []; // This would typically come from an API
+  const diagnostics: unknown[] = []; // This would typically come from an API
 
   return (
     <div className="space-y-6 md:space-y-8 max-w-5xl mx-auto pb-12">
