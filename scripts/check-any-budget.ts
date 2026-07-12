@@ -13,8 +13,9 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-// Piso medido em 2026-07-11 (Onda 6). NUNCA subir — só descer.
-const BUDGET = 281;
+// Piso medido em 2026-07-11 (Onda 6: 281 → Onda 8: 278, placar coletivo
+// removeu `any[]` do Scoreboard). NUNCA subir — só descer.
+const BUDGET = 278;
 
 const SRC = resolve(fileURLToPath(new URL(".", import.meta.url)), "../src");
 const RE = /: any\b|as any\b|<any>|any\[\]|Record<string, any>|Array<any>/;
