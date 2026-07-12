@@ -48,6 +48,10 @@ jobs:
       # Onda 6: strict:true (barra any implícito) + trava do any explícito.
       # Falha se o número de `any` legado crescer — só pode encolher.
       - run: bun run check-any
+      # Onda 10: sem Postgres em CI para testar RLS de verdade — análise
+      # estática das migrations trava as 3 regressões que este projeto já
+      # cometeu (tenant leak, gestor lendo diagnóstico cru, k-anon sem clamp).
+      - run: bun run check-rls
 
   test:
     name: Test + coverage (hooks/lib)
