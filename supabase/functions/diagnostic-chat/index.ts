@@ -71,6 +71,26 @@ Tom protetor e profissional. +500 XP. Máximo 400 palavras.
 Referência: Bounassar (2024).`,
 };
 
+// Onda 11 · Segurança clínica ancorada no DADO, não em keyword.
+// Nota deliberada: NÃO usamos detectCrisis()/crisisStreamResponse() aqui —
+// diferente dos chatbots, o diagnostic-chat não recebe texto livre do
+// usuário (o frontend envia uma mensagem sintética só com os scores, ver
+// DiagnosticChatbot.tsx:315). Detecção de palavra-chave nunca casaria e
+// seria teatro. O sinal de risco REAL neste fluxo é um score na faixa
+// crítica/elevada — então a salvaguarda vive no prompt: se os dados
+// indicarem sofrimento significativo, o relatório orienta buscar apoio,
+// sem alarmismo e sem diagnóstico individual (mesmo protocolo CVV do resto
+// do app — docs/ai/ai-governance-contract.md, nível clinical_guard).
+const CLINICAL_SAFETY_DIRECTIVE = `
+
+# SALVAGUARDA CLÍNICA (prioridade máxima)
+Se QUALQUER dimensão de sofrimento estiver na faixa crítica/elevada (ex.: COPSOQ
+burnout/estresse/sintomas em risco alto; PERMA/FIB muito baixos em bem-estar
+emocional), encerre o relatório com uma nota curta e acolhedora orientando a
+pessoa a buscar apoio agora — **CVV 188 (24h, gratuito)** e um adulto de
+confiança / psicólogo(a) / SESMT. Nunca alarmista, nunca diagnóstico individual,
+nunca minimize. Se os scores forem saudáveis, NÃO inclua esta nota.`;
+
 serve(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
@@ -103,7 +123,7 @@ serve(async (req) => {
       return jsonResponse({ error: "Limite de gerações de IA atingido para o seu plano.", rate_limit: rate }, 429);
     }
 
-    let fullPrompt = systemPrompt;
+    let fullPrompt = systemPrompt + CLINICAL_SAFETY_DIRECTIVE;
     if (userContext) {
       fullPrompt += `\n\n# CONTEXTO DO USUÁRIO
 - Nome: ${userContext.userName || 'Estudante'}
