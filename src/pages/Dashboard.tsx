@@ -4,7 +4,7 @@ import { DailyLoginBonusCard } from '@/components/dashboard/DailyLoginBonusCard'
 import { StreakRepairCard } from '@/components/dashboard/StreakRepairCard';
 import { RiskPredictionCard } from '@/components/risk/RiskPredictionCard';
 import { useGamification } from '@/contexts/GamificationContext';
-import { useWeeklyLeaderboard } from '@/hooks/useWeeklyLeaderboard';
+import { useTeamLeaderboard } from '@/hooks/useTeamLeaderboard';
 import { useActiveSeason } from '@/hooks/useActiveSeason';
 import { useCurrentChapter } from '@/hooks/useCurrentChapter';
 import { calculateLevel } from '@/lib/gamification-data';
@@ -374,31 +374,25 @@ const WellbeingPulse = () => {
   );
 };
 
-// ─── Real Leaderboard ───
+// ─── Placar coletivo (Onda 8) — top-3 turmas, sem ranking individual ───
 const MiniLeaderboard = () => {
-  const { leaderboard, loading } = useWeeklyLeaderboard();
-  const { user } = useSupabaseAuth();
+  const { teamBoard, myTeamId, loading } = useTeamLeaderboard();
   const navigate = useNavigate();
 
-  const AVATAR_EMOJIS: Record<string, string> = {
-    'av1': '🦊', 'av2': '🐼', 'av3': '🦁', 'av4': '🐸',
-    'av5': '🦉', 'av6': '🐱', 'av7': '🐶', 'av8': '🦄',
-  };
-
-  const top3 = leaderboard.slice(0, 3);
+  const top3 = teamBoard.slice(0, 3);
 
   return (
     <div className="bg-card rounded-2xl p-5 border border-border h-full">
       <div className="flex justify-between items-center mb-4">
         <h3 className="font-bold text-foreground flex items-center gap-2 text-sm">
           <Trophy className="h-4 w-4 text-xp" />
-          Ranking Semanal
+          Placar das Turmas
         </h3>
         <button onClick={() => navigate('/scoreboard')} className="text-xs text-muted-foreground hover:text-foreground transition-colors">
           Ver tudo
         </button>
       </div>
-      
+
       {loading ? (
         <div className="flex items-center justify-center py-8">
           <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
@@ -406,10 +400,10 @@ const MiniLeaderboard = () => {
       ) : top3.length > 0 ? (
         <div className="space-y-2">
           {top3.map((entry, idx) => (
-            <div key={entry.user_id} className={`flex items-center justify-between p-2.5 rounded-lg transition-colors group
-              ${user?.id === entry.user_id ? 'bg-primary/10 border border-primary/20' : 'hover:bg-secondary'}`}
+            <div key={entry.id} className={`flex items-center justify-between p-2.5 rounded-lg transition-colors group
+              ${myTeamId === entry.id ? 'bg-primary/10 border border-primary/20' : 'hover:bg-secondary'}`}
             >
-              <div className="flex items-center gap-3">
+              <div className="flex items-center gap-3 min-w-0">
                 <div className={`h-7 w-7 rounded-md flex items-center justify-center text-xs font-bold ${
                   idx === 0 ? 'bg-xp/20 text-xp border border-xp/30' :
                   idx === 1 ? 'bg-muted text-muted-foreground' :
@@ -417,18 +411,18 @@ const MiniLeaderboard = () => {
                 }`}>
                   {idx + 1}
                 </div>
-                <span className="text-sm">{AVATAR_EMOJIS[entry.avatar_id || ''] || '👤'}</span>
-                <span className="text-sm font-medium text-muted-foreground group-hover:text-foreground truncate max-w-[100px]">
+                <Users className="h-4 w-4 text-primary shrink-0" />
+                <span className="text-sm font-medium text-muted-foreground group-hover:text-foreground truncate max-w-[120px]">
                   {entry.name}
                 </span>
               </div>
-              <span className="text-xs font-mono font-bold text-xp">{entry.xp_earned}</span>
+              <span className="text-xs font-mono font-bold text-xp">{entry.xp.toLocaleString()}</span>
             </div>
           ))}
         </div>
       ) : (
         <div className="py-6 text-center text-sm text-muted-foreground">
-          Nenhum XP esta semana.<br/>Seja o primeiro!
+          Nenhuma turma pontuou ainda.<br/>Floresçam juntos!
         </div>
       )}
     </div>
