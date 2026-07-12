@@ -53,8 +53,9 @@ Deno.serve(async (req) => {
 
     // Authorization: only admin_rede or gestor_escolar can issue
     const { data: roles } = await admin.from("user_roles").select("role").eq("user_id", user.id);
-    const canIssue = roles?.some((r: any) => r.role === "admin_rede" || r.role === "gestor_escolar");
-    if (!canIssue) return new Response(JSON.stringify({ error: "forbidden" }), { status: 403, headers: corsHeaders });
+    const isAdminRede = roles?.some((r: any) => r.role === "admin_rede");
+    const isGestor = roles?.some((r: any) => r.role === "gestor_escolar");
+    if (!isAdminRede && !isGestor) return new Response(JSON.stringify({ error: "forbidden" }), { status: 403, headers: corsHeaders });
 
     // Fail-closed (Onda 5): sem a chave Ed25519, NÃO emitimos — nunca cair
     // para HMAC simétrico (que se dizia "verificável" mas só o emissor validava).
@@ -83,6 +84,22 @@ Deno.serve(async (req) => {
       .select("name, email, school_id")
       .eq("user_id", body.subject_user_id)
       .single();
+
+    // Onda 7: gestor_escolar só emite para aluno da PRÓPRIA escola —
+    // antes o gate era só de papel, permitindo emissão cross-tenant
+    // (gestor da escola A emitindo credencial para aluno da escola B).
+    // admin_rede (operador da plataforma) segue emitindo para qualquer escola.
+    if (!isAdminRede) {
+      const { data: issuer } = await admin
+        .from("profiles").select("school_id").eq("user_id", user.id).single();
+      const targetSchool = body.school_id || subject?.school_id;
+      if (!issuer?.school_id || issuer.school_id !== targetSchool) {
+        return new Response(
+          JSON.stringify({ error: "forbidden_cross_school", detail: "Gestor só emite credencial para a própria escola." }),
+          { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" } },
+        );
+      }
+    }
 
     const issuedAt = new Date();
     const expiresAt = body.expires_in_days
