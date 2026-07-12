@@ -2,8 +2,9 @@
 // COPSOQ II — Versão Portuguesa (Silva, C. et al., 2011)
 // Instrumento oficial para Gestão de Riscos Psicossociais (NR-1)
 // 
-// Versão Curta (41 itens) — padrão para triagem
-// Versão Média (76 itens) — recomendada para PGR (Pro/Rede)
+// Versão Curta (41 itens) — padrão para triagem. ÚNICO banco validado aqui.
+// Versão Média (76 itens) — EM CURADORIA: aguarda texto integral validado
+// (ver `available` em src/lib/instruments/copsoq-registry.ts)
 //
 // Fonte: Manual COPSOQ Portugal 2013 (FCT, PTDC/SAU-ESA/66163/2006)
 // Curado em: docs/rag/copsoq-ii-manual-pt.md

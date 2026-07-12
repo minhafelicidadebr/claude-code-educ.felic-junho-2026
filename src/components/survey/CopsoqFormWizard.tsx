@@ -17,8 +17,11 @@ const QUESTIONS_PER_PAGE = 6;
 const SKIP_VALUE = -1;
 
 export function CopsoqFormWizard({ version, draftKey, onSubmit }: Props) {
-  const instrument = COPSOQ_INSTRUMENTS[version];
-  // Sprint 1-3: usa banco curta. Médio/longo virão em sprint futura.
+  // Só a Curta tem banco de itens validado (copsoq2-data). Campanhas legadas
+  // criadas como Média/Longa caem para a Curta TAMBÉM no rótulo — o cabeçalho
+  // nunca pode anunciar uma versão diferente da que o respondente responde.
+  const requested = COPSOQ_INSTRUMENTS[version];
+  const instrument = requested.available ? requested : COPSOQ_INSTRUMENTS.short;
   const questions: CopsoqIIQuestion[] = COPSOQ_II_SHORT;
 
   const [answers, setAnswers] = useState<Record<string, number>>(() => {

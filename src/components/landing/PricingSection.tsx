@@ -10,7 +10,10 @@ const WHATSAPP_URL = 'https://wa.me/5561933803550?text=Olá,%20quero%20agendar%2
 const ANNUAL_DISCOUNT_PCT = 17;
 
 export const PricingSection: React.FC = () => {
-  const [annual, setAnnual] = useState(true);
+  // Padrão MENSAL: é o preço que o checkout (/contratar, Mercado Pago) cobra
+  // de fato. A condição anual existe, mas é fechada na proposta comercial —
+  // exibi-la por padrão seria anunciar um preço não-contratável online.
+  const [annual, setAnnual] = useState(false);
   const [seats, setSeats] = useState(300);
   const navigate = useNavigate();
 
@@ -90,6 +93,12 @@ export const PricingSection: React.FC = () => {
               </Badge>
             </span>
           </div>
+          {annual && (
+            <p className="mt-2 text-xs text-muted-foreground max-w-md mx-auto">
+              Condição anual (2 meses por nossa conta) fechada na proposta comercial —
+              o checkout online cobra mensal, sem fidelidade.
+            </p>
+          )}
 
           {/* Calculadora de seats */}
           <div className="mt-6 max-w-md mx-auto bg-card/60 backdrop-blur border border-border rounded-2xl p-4">

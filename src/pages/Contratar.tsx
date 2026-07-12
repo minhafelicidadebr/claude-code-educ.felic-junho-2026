@@ -298,6 +298,16 @@ export default function Contratar() {
                   <p className="text-[10px] text-muted-foreground">/mês · sem fidelidade</p>
                 </div>
               </div>
+              <p className="text-[11px] text-muted-foreground">
+                Prefere condição anual (2 meses por nossa conta)?{' '}
+                <a
+                  href="https://wa.me/5561933803550?text=Quero%20uma%20proposta%20anual%20da%20Rede%20do%20Bem-Estar"
+                  target="_blank" rel="noopener noreferrer"
+                  className="underline underline-offset-2 hover:text-foreground"
+                >
+                  Peça uma proposta
+                </a>.
+              </p>
               {!meetsMin && (
                 <div className="rounded-md border border-amber-500/30 bg-amber-500/5 px-3 py-2 text-[11px] text-amber-700 dark:text-amber-300 flex items-start gap-2">
                   <ShieldAlert className="h-3.5 w-3.5 mt-0.5 shrink-0" />
