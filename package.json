@@ -11,6 +11,7 @@
     "build:dev": "vite build --mode development",
     "check-env": "bun run scripts/check-env.ts",
     "check-any": "bun run scripts/check-any-budget.ts",
+    "check-hex": "bun run scripts/check-hex-budget.ts",
     "check-rls": "bun run scripts/check-rls-invariants.ts",
     "lint": "eslint .",
     "preview": "vite preview",

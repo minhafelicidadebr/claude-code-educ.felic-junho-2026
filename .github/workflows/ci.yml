@@ -52,6 +52,9 @@ jobs:
       # estática das migrations trava as 3 regressões que este projeto já
       # cometeu (tenant leak, gestor lendo diagnóstico cru, k-anon sem clamp).
       - run: bun run check-rls
+      # Onda 13: trava de cores hex hardcoded fora do design system —
+      # cor nova entra por token HSL, nunca por hex. Só pode encolher.
+      - run: bun run check-hex
 
   test:
     name: Test + coverage (hooks/lib)
