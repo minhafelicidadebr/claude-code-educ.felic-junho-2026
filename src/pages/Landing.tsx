@@ -527,7 +527,7 @@ const AnimatedCounter = ({ value, suffix = "", duration = 2 }: { value: number; 
 
   return (
     <span ref={ref}>
-      {count.toLocaleString()}{suffix}
+      {count.toLocaleString('pt-BR')}{suffix}
     </span>
   );
 };
