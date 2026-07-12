@@ -15,7 +15,12 @@ interface Devolutiva {
   tone: string;
 }
 
-const MOCK_DEVOLUTIVAS: Devolutiva[] = [
+// Onda 9 (defensabilidade): estes são EXEMPLOS ILUSTRATIVOS do formato das
+// devolutivas — não há pipeline de geração real ainda, então nunca podem ser
+// exibidos como resultado real de uma turma. A UI rotula cada card como
+// "Exemplo" e o banner do topo explica que a devolutiva real aparece após a
+// turma completar uma fase. (Antes: apresentados como dados reais.)
+const EXEMPLO_DEVOLUTIVAS: Devolutiva[] = [
   {
     id: '1',
     teamName: 'Turma 3A — Nó da Esperança',
@@ -71,7 +76,7 @@ const PERMA_COLORS: Record<string, string> = {
 };
 
 const DevolutivasIA = () => {
-  const [expanded, setExpanded] = useState<string | null>(MOCK_DEVOLUTIVAS[0].id);
+  const [expanded, setExpanded] = useState<string | null>(EXEMPLO_DEVOLUTIVAS[0].id);
 
   return (
     <div className="space-y-6 max-w-4xl mx-auto">
@@ -81,22 +86,35 @@ const DevolutivasIA = () => {
           Devolutivas da IA Mentora
         </h1>
         <p className="text-sm text-muted-foreground mt-1">
-          Relatórios personalizados por turma gerados após cada fase — reconhecimento, padrões e recomendações
+          Como serão os relatórios por turma gerados após cada fase — reconhecimento, padrões e recomendações
         </p>
+      </div>
+
+      {/* Onda 9: banner de prévia — os cards abaixo são exemplos do formato,
+          nunca dados reais de uma turma (não há pipeline de geração ainda). */}
+      <div className="bg-amber-500/10 border border-amber-500/30 rounded-2xl p-4">
+        <div className="flex items-start gap-3">
+          <Sparkles className="h-5 w-5 text-amber-500 shrink-0 mt-0.5" />
+          <p className="text-xs text-foreground/90">
+            <strong className="text-amber-600 dark:text-amber-400">Prévia ilustrativa.</strong> Os exemplos abaixo mostram o
+            <strong> formato</strong> das devolutivas. A devolutiva real da sua turma aparece aqui automaticamente
+            após ela concluir a primeira fase — com base nos dados agregados reais (nunca individuais).
+          </p>
+        </div>
       </div>
 
       <div className="bg-card rounded-2xl border border-border p-4">
         <div className="flex items-center gap-3">
           <Shield className="h-5 w-5 text-accent" />
           <p className="text-xs text-muted-foreground">
-            <strong className="text-foreground">Guardrails ativos:</strong> A IA nunca diz "vocês estão tristes/deprimidos". Sempre foca em práticas e potencial. 
+            <strong className="text-foreground">Guardrails ativos:</strong> A IA nunca diz "vocês estão tristes/deprimidos". Sempre foca em práticas e potencial.
             Dados são sempre agregados por turma, nunca individuais.
           </p>
         </div>
       </div>
 
       <div className="space-y-4">
-        {MOCK_DEVOLUTIVAS.map((dev) => {
+        {EXEMPLO_DEVOLUTIVAS.map((dev) => {
           const isExpanded = expanded === dev.id;
           return (
             <motion.div key={dev.id} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}
@@ -109,7 +127,12 @@ const DevolutivasIA = () => {
                   <Sparkles className="h-5 w-5" />
                 </div>
                 <div className="flex-1">
-                  <p className="font-bold text-foreground">{dev.teamName}</p>
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <p className="font-bold text-foreground">{dev.teamName}</p>
+                    <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30">
+                      Exemplo
+                    </span>
+                  </div>
                   <p className="text-xs text-muted-foreground flex items-center gap-2">
                     <Calendar className="h-3 w-3" /> {dev.date} • {dev.phase}
                   </p>
