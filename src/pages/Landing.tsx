@@ -527,7 +527,7 @@ const AnimatedCounter = ({ value, suffix = "", duration = 2 }: { value: number; 
 
   return (
     <span ref={ref}>
-      {count.toLocaleString()}{suffix}
+      {count.toLocaleString('pt-BR')}{suffix}
     </span>
   );
 };
@@ -1851,11 +1851,13 @@ const InstituteSection = () => {
     }
   ];
 
+  // Mesmos claims institucionais de EntryLanding (institute[]) — manter em
+  // sincronia. "13k+" era 10× o número publicado lá (+1.300).
   const stats = [
     { value: 110, suffix: "k+", label: "PARTICIPANTES (FIB)" },
     { value: 219, suffix: "", label: "MUNICÍPIOS" },
     { value: 700, suffix: "+", label: "ORGANIZAÇÕES" },
-    { value: 13, suffix: "k+", label: "PROJETOS ODS" },
+    { value: 1300, suffix: "+", label: "PROJETOS ODS" },
   ];
 
   return (

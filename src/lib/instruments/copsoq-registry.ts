@@ -21,6 +21,15 @@ export interface CopsoqInstrumentConfig {
   requiresTechnicalReview: boolean;
   individualFeedbackAllowed: boolean;
   disclaimer: string;
+  /**
+   * true somente quando o banco de itens VALIDADO (Silva et al., 2011) da
+   * versão existe em copsoq2-data.ts. O manual curado (docs/rag) traz a
+   * estrutura da Média/Longa mas NÃO o texto integral dos itens — e a regra
+   * do RAG é "não inventar dados fora deste arquivo". Enquanto available for
+   * false, nenhuma superfície pode vender/aplicar a versão.
+   */
+  available: boolean;
+  availabilityNote?: string;
 }
 
 const BASE_SCALE = {
@@ -46,6 +55,7 @@ export const COPSOQ_INSTRUMENTS: Record<CopsoqVersion, CopsoqInstrumentConfig> =
     requiresTechnicalReview: true,
     individualFeedbackAllowed: false,
     disclaimer: BASE_DISCLAIMER,
+    available: true,
   },
   medium: {
     instrumentId: 'copsoq-ii',
@@ -60,6 +70,9 @@ export const COPSOQ_INSTRUMENTS: Record<CopsoqVersion, CopsoqInstrumentConfig> =
     requiresTechnicalReview: true,
     individualFeedbackAllowed: false,
     disclaimer: BASE_DISCLAIMER,
+    available: false,
+    availabilityNote:
+      'Em curadoria: aguarda incorporação do texto integral validado dos 76 itens (Silva et al., 2011). Campanhas usam a Versão Curta.',
   },
   long: {
     instrumentId: 'copsoq-ii',
@@ -74,6 +87,9 @@ export const COPSOQ_INSTRUMENTS: Record<CopsoqVersion, CopsoqInstrumentConfig> =
     requiresTechnicalReview: true,
     individualFeedbackAllowed: false,
     disclaimer: BASE_DISCLAIMER,
+    available: false,
+    availabilityNote:
+      'Em curadoria: aguarda incorporação do texto integral validado dos 119 itens (Silva et al., 2011).',
   },
 };
 

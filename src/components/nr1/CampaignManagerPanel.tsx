@@ -87,8 +87,8 @@ export function CampaignManagerPanel({ orgId }: Props) {
                   <SelectTrigger><SelectValue /></SelectTrigger>
                   <SelectContent>
                     {Object.values(COPSOQ_INSTRUMENTS).map((i) => (
-                      <SelectItem key={i.version} value={i.version}>
-                        {i.label} · ~{i.estimatedMinutes} min
+                      <SelectItem key={i.version} value={i.version} disabled={!i.available}>
+                        {i.label} · {i.available ? `~${i.estimatedMinutes} min` : 'em curadoria'}
                       </SelectItem>
                     ))}
                   </SelectContent>

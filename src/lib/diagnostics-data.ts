@@ -116,34 +116,13 @@ export const SURVEYS_DATA: Survey[] = [
     scientificBasis: 'Baseado no FIB-T de Furtado (2020), adaptado do Gross National Happiness Index do Butão.',
     reference: 'Furtado, C. A. (2020). FIB-T: Felicidade Interna Bruta do Trabalhador.',
   },
-  {
-    id: 'copsoq-ii-short',
-    title: 'COPSOQ II · Versão Curta',
-    description: 'Triagem de riscos psicossociais (NR-1) — 41 itens, ~12 min.',
-    longDescription: 'Versão Curta do COPSOQ II Português (Silva et al., 2011), com 41 itens cobrindo 8 domínios: exigências, organização do trabalho, relações sociais e liderança, interface trabalho-indivíduo, valores, personalidade, saúde e comportamentos ofensivos. Indicada para triagem rápida e diagnóstico inicial alinhado à NR-1 (GRO/PGR).',
-    duration: '12 min',
-    xpReward: 600,
-    icon: 'ShieldCheck',
-    color: 'text-emerald-500',
-    bgColor: 'bg-emerald-500/10',
-    questions: [], // populado dinamicamente a partir de src/lib/copsoq2-data.ts
-    scientificBasis: 'COPSOQ II (Copenhagen Psychosocial Questionnaire) — Versão Portuguesa adaptada por Silva, C. F. et al. (2011), FCT PTDC/SAU-ESA/66163/2006.',
-    reference: 'Silva, C. et al. (2011). Manual COPSOQ II Portugal. Curado em docs/rag/copsoq-ii-manual-pt.md.',
-  },
-  {
-    id: 'copsoq-ii-medium',
-    title: 'COPSOQ II · Versão Média',
-    description: 'Diagnóstico organizacional completo para PGR (NR-1) — 76 itens.',
-    longDescription: 'Versão Média do COPSOQ II Português, recomendada para o Programa de Gerenciamento de Riscos (PGR) e para construção do Inventário de Riscos Psicossociais sob a NR-1. Cobre 26 subescalas com maior granularidade. Disponível nos planos Pro e Rede.',
-    duration: '20 min',
-    xpReward: 900,
-    icon: 'ClipboardList',
-    color: 'text-cyan-600',
-    bgColor: 'bg-cyan-500/10',
-    questions: [], // populado dinamicamente a partir de src/lib/copsoq2-data.ts
-    scientificBasis: 'COPSOQ II — Versão Média (medium). Recomendada pela ANACT, EU-OSHA e referenciada no Guia MTE NR-1 2026 como instrumento válido de avaliação.',
-    reference: 'Silva, C. et al. (2011); MTE/SIT (2026). Guia de Aplicação do Capítulo 1.5 da NR-1. Curados em docs/rag/.',
-  },
+  // Onda 12: os cards 'copsoq-ii-short'/'copsoq-ii-medium' foram REMOVIDOS
+  // deste catálogo self-serve. Tinham questions:[] (fluxo quebrava com 0
+  // perguntas), anunciavam "76 itens" sem banco validado e — por não terem
+  // entrada em SURVEY_ACCESS_RULES — apareciam até para estudantes, violando
+  // a política "COPSOQ é ocupacional". O caminho real do COPSOQ II é o fluxo
+  // de campanhas (CampaignManagerPanel → SurveyPublicPage → CopsoqFormWizard),
+  // que usa o banco validado de 41 itens em copsoq2-data.ts.
 ];
 
 // Score interpretation

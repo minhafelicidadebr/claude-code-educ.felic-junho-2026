@@ -917,7 +917,8 @@ export default function LandingV2() {
         </div>
 
         <p className="mt-8 font-sora text-sm text-[color:var(--tinta)]/70">
-          Plano anual: 2 meses por nossa conta. Sem taxa de implantação nos planos Semente e Broto. LGPD nativa em todos.
+          Plano anual (2 meses por nossa conta) disponível na proposta comercial — o checkout online é mensal.
+          Sem taxa de implantação nos planos Semente e Broto. LGPD nativa em todos.
         </p>
         <p className="mt-3 font-plex text-xs tracking-wider text-[color:var(--tinta)]/50 uppercase">
           Add-ons · Escola de Pais · Devolutiva Executiva por IA · Formação docente certificada 40h
