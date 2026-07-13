@@ -198,7 +198,7 @@ const DevolutivasIA = () => {
                   {/* Closing tone */}
                   <div className="bg-primary/5 border border-primary/20 rounded-xl p-4 text-center">
                     <p className="text-sm text-foreground italic">{dev.tone}</p>
-                    <p className="text-[10px] text-muted-foreground mt-2">— IA Mentora da Rede do Bem-Estar</p>
+                    <p className="text-[10px] text-muted-foreground mt-2">— IA Mentora da Game da Felicidade</p>
                   </div>
                 </motion.div>
               )}

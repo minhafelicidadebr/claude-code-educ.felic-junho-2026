@@ -5,7 +5,7 @@ import { Loader2, Sparkles, Heart, Brain, Users, Star } from 'lucide-react';
 const MESSAGES = [
   { text: "Carregando sua jornada de bem-estar...", icon: Heart },
   { text: "Preparando seus dados de forma segura...", icon: Brain },
-  { text: "Conectando você à Rede do Bem-Estar...", icon: Users },
+  { text: "Conectando você à Game da Felicidade...", icon: Users },
   { text: "Florescimento em andamento...", icon: Sparkles },
   { text: "Construindo um futuro mais saudável...", icon: Star },
 ];

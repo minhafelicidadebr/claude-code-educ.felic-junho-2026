@@ -1,5 +1,5 @@
 // ============================================
-// REDE DO BEM-ESTAR - SEASON & NARRATIVE DATA
+// GAME DA FELICIDADE - SEASON & NARRATIVE DATA
 // Temporada "Brasília Viva – A Rede que Conecta"
 // ============================================
 
@@ -32,7 +32,7 @@ export const SEASON_CHAPTERS: SeasonChapter[] = [
     arcEmocional: 'Curiosidade → Esperança',
     description: 'A Rede está se formando e sua escola foi escolhida para ser um dos primeiros nós. A Desconexão tenta manter tudo no escuro.',
     missionHint: 'Cerimônia de Lançamento: Escolha o Nome de Nó da sua escola.',
-    phraseCombat: 'Juntos, somos a Rede do Bem-Estar!',
+    phraseCombat: 'Juntos, somos a Game da Felicidade!',
   },
   {
     number: 1,
@@ -153,7 +153,7 @@ export const SEASON_CHAPTERS: SeasonChapter[] = [
     arcEmocional: 'Comparação → Admiração → Solidariedade',
     description: 'Todas as escolas compartilham aprendizados. Cada escola apresenta 1 boa prática.',
     missionHint: 'Prepare a apresentação da boa prática da sua escola.',
-    phraseCombat: 'Juntos, somos a Rede do Bem-Estar.',
+    phraseCombat: 'Juntos, somos a Game da Felicidade.',
   },
   {
     number: 12,

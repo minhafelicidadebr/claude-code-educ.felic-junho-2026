@@ -251,7 +251,7 @@ const Relatorios: React.FC = () => {
       doc.text('Relatório Executivo', W / 2, 18, { align: 'center' });
       doc.setFontSize(11);
       doc.setFont('helvetica', 'normal');
-      doc.text('Rede do Bem-Estar · Missão Escola Viva', W / 2, 28, { align: 'center' });
+      doc.text('Game da Felicidade · Missão Escola Viva', W / 2, 28, { align: 'center' });
       doc.text(`Gerado em ${today} · Escola: ${user.schoolId || 'N/A'}`, W / 2, 36, { align: 'center' });
 
       // ── MÉTRICAS GERAIS ──

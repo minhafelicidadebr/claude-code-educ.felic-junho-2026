@@ -439,7 +439,7 @@ export const AccountabilityBuddy: React.FC = () => {
   };
 
   const share = () => {
-    const text = `Quero praticar bem-estar com você todos os dias na Rede do Bem-Estar 🌱`;
+    const text = `Quero praticar bem-estar com você todos os dias na Game da Felicidade 🌱`;
     if (navigator.share) navigator.share({ title: 'Convite', text }).catch(() => {});
     else {
       navigator.clipboard.writeText(text);

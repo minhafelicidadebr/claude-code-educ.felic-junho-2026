@@ -1,4 +1,4 @@
-# Runtime Contract — Rede do Bem-Estar
+# Runtime Contract — Game da Felicidade
 
 ## Package Manager
 - **Official**: npm (v10+)

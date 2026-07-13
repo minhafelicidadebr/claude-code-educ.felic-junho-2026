@@ -1,5 +1,5 @@
 # 🌻 SUPER-PROMPT MASTER — Geração de PDF de Resultados de Diagnósticos
-## Instituto Felicidade para Todos · Rede do Bem-Estar Escolar
+## Instituto Felicidade para Todos · Game da Felicidade Escolar
 
 > **Versão:** 1.0 · **Framework:** Tree of Thoughts (ToT) + Anti-Hallucination Guardrails
 > **Aplicação:** Geração determinística de relatórios PDF científicos em primeira pessoa

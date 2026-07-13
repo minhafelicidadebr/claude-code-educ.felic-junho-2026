@@ -578,7 +578,7 @@ const Navigation = () => {
               className="h-12 w-12 md:h-14 md:w-14 object-contain"
               loading="eager"
             />
-            <span className="font-display font-bold text-xl hidden sm:block">Rede do Bem-Estar</span>
+            <span className="font-display font-bold text-xl hidden sm:block">Game da Felicidade</span>
           </motion.div>
 
           {/* Nav Items - Desktop */}
@@ -2125,7 +2125,7 @@ const CTASection = () => {
           viewport={{ once: true }}
           transition={{ delay: 0.1 }}
         >
-          A Rede do Bem-Estar não é só um jogo.
+          A Game da Felicidade não é só um jogo.
         </motion.h2>
 
         <motion.p

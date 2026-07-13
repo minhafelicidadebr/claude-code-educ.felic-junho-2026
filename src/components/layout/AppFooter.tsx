@@ -19,7 +19,7 @@ export const AppFooter: React.FC = () => {
             <div className="flex items-center gap-3">
               <img
                 src={appFlowerIcon}
-                alt="Ícone Rede do Bem-Estar"
+                alt="Ícone Game da Felicidade"
                 className="h-10 w-10 object-contain"
                 loading="lazy"
               />

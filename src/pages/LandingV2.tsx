@@ -1,5 +1,5 @@
 // ==========================================================================
-// FLORESCER OS — Landing Premium (Bloco C)
+// GAME DA FELICIDADE — Landing Premium (Bloco C, ex-"Florescer OS")
 // Sistema Operacional do Florescimento Educacional
 // ==========================================================================
 import React, { useEffect, useMemo, useRef, useState } from 'react';
@@ -503,7 +503,7 @@ function StickyBar() {
         >
           <div className="flex items-center gap-2 font-fraunces text-lg">
             <Leaf className="h-4 w-4" style={{ color: 'var(--verde-folha)' }} />
-            <span>Florescer <span className="font-plex text-sm">OS</span></span>
+            <span>Game da Felicidade</span>
           </div>
           <Link
             to={RADAR_CTA_TO}
@@ -544,12 +544,12 @@ export default function LandingV2() {
   return (
     <div className="florescer-scope font-sora min-h-screen">
       <Helmet>
-        <title>Florescer OS — o sistema operacional do florescimento educacional | NR-1 ready</title>
+        <title>Game da Felicidade — o sistema operacional do florescimento educacional | NR-1 ready</title>
         <meta
           name="description"
           content="A plataforma que transforma a NR-1 em cultura de florescimento — ciência PERMA+V, diagnóstico COPSOQ II e engajamento real."
         />
-        <meta property="og:title" content="Florescer OS — Sistema Operacional do Florescimento Educacional" />
+        <meta property="og:title" content="Game da Felicidade — Sistema Operacional do Florescimento Educacional" />
         <meta property="og:description" content="Compliance é o mínimo. Florescer é o padrão." />
         <link rel="canonical" href="/florescer-os" />
         <script type="application/ld+json">{JSON.stringify({
@@ -746,7 +746,7 @@ export default function LandingV2() {
       <Section id="dia" className="py-32">
         <Eyebrow>Um dia. Três telas.</Eyebrow>
         <h2 className="mt-5 font-fraunces font-semibold text-[color:var(--verde-mata)] leading-[1.05]" style={{ fontSize: 'clamp(2rem, 4vw, 3rem)' }}>
-          Como o Florescer OS acontece na prática.
+          Como o Game da Felicidade acontece na prática.
         </h2>
 
         <div className="mt-16 space-y-24">
@@ -962,7 +962,7 @@ export default function LandingV2() {
         <div className="mx-auto max-w-6xl flex flex-wrap items-center justify-between gap-6">
           <div className="flex items-center gap-2 font-fraunces text-xl">
             <Leaf className="h-4 w-4" style={{ color: 'var(--verde-folha)' }} />
-            Florescer <span className="font-plex text-sm">OS</span>
+            Game da Felicidade
           </div>
           <nav className="flex flex-wrap gap-6 font-sora text-sm text-[color:var(--tinta)]/70">
             <Link to="/admin/fairness">IA Responsável</Link>

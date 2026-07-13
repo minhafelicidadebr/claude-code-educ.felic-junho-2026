@@ -50,7 +50,7 @@ export default function NR1AnchorSection() {
             </p>
 
             <p className="mt-4 font-sora text-[15px] leading-relaxed text-[color:var(--tinta)]/70 max-w-xl">
-              A boa notícia: o Florescer OS já opera o pipeline inteiro. Você começa
+              A boa notícia: o Game da Felicidade já opera o pipeline inteiro. Você começa
               pelo Radar gratuito — 3 minutos, sem cadastro, PDF executivo na hora.
             </p>
 

@@ -30,12 +30,12 @@ export const Sidebar: React.FC = () => {
       <div className="p-5 border-b border-border flex items-center gap-3">
         <img
           src={appFlowerIcon}
-          alt="Ícone Rede do Bem-Estar"
+          alt="Ícone Game da Felicidade"
           className="h-10 w-10 object-contain"
         />
         <div className="flex flex-col">
-          <span className="text-sm font-bold text-foreground leading-tight tracking-wide font-display">REDE DO</span>
-          <span className="text-xs font-bold text-primary tracking-wider font-display">BEM-ESTAR</span>
+          <span className="text-sm font-bold text-foreground leading-tight tracking-wide font-display">GAME DA</span>
+          <span className="text-xs font-bold text-primary tracking-wider font-display">FELICIDADE</span>
         </div>
       </div>
 

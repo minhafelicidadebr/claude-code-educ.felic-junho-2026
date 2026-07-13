@@ -838,7 +838,7 @@ const AdminUsers: React.FC = () => {
               Matriz de Permissões por Perfil
             </h2>
             <p className="text-sm text-muted-foreground mb-6">
-              Visão completa de acessos, ações e módulos disponíveis para cada papel na Rede do Bem-Estar.
+              Visão completa de acessos, ações e módulos disponíveis para cada papel na Game da Felicidade.
             </p>
           </div>
 

@@ -44,7 +44,7 @@ const EntryLanding: React.FC = () => {
         <div className="max-w-[1240px] mx-auto px-6 h-16 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <img src={INSTITUTE_MARK} alt="Instituto Felicidade Para Todos" className="h-9 w-9 rounded-full object-cover" />
-            <span className="font-serif text-base font-semibold tracking-tight">Rede do Bem-Estar</span>
+            <span className="font-serif text-base font-semibold tracking-tight">Game da Felicidade</span>
           </div>
           <nav className="hidden md:flex items-center gap-7 text-[11px] uppercase tracking-widest text-white/60">
             <a href="#valor" className="hover:text-white">Proposta</a>
@@ -72,7 +72,7 @@ const EntryLanding: React.FC = () => {
               SaaS Premium · Educação Pública & Privada
             </span>
             <h1 className="font-serif text-4xl md:text-6xl font-extrabold leading-[1.05] tracking-tight mb-6">
-              A primeira <span className="text-amber-400">Rede do Bem-Estar</span> que une o Game da Felicidade
+              A primeira <span className="text-amber-400">Game da Felicidade</span> que une o Game da Felicidade
               à conformidade <span className="text-amber-400">NR-1</span> nas escolas.
             </h1>
             <p className="text-white/75 text-lg leading-relaxed mb-4 max-w-xl">
@@ -316,7 +316,7 @@ const EntryLanding: React.FC = () => {
         <div className="max-w-[1240px] mx-auto px-6 flex flex-wrap items-center justify-between gap-4 text-[11px] uppercase tracking-widest text-white/40">
           <div className="flex items-center gap-3">
             <img src={INSTITUTE_MARK} alt="" className="h-7 w-7 rounded-full" />
-            <span>© Instituto Felicidade Para Todos · Rede do Bem-Estar</span>
+            <span>© Instituto Felicidade Para Todos · Game da Felicidade</span>
           </div>
           <div className="flex items-center gap-5">
             <Link to="/privacidade" className="hover:text-white">Privacidade · LGPD</Link>

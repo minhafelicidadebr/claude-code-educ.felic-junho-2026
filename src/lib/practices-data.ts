@@ -1,6 +1,6 @@
 // ============================================
 // CATÁLOGO DE PRÁTICAS - 12 MÓDULOS PERMA+V
-// Rede do Bem-Estar — Missão Escola Viva
+// Game da Felicidade — Missão Escola Viva
 // ============================================
 
 export type PermaFactor = 'P' | 'E' | 'R' | 'M' | 'A' | 'V';

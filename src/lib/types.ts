@@ -1,5 +1,5 @@
 // ============================================
-// REDE DO BEM-ESTAR - TYPE DEFINITIONS
+// GAME DA FELICIDADE - TYPE DEFINITIONS
 // ============================================
 
 export enum Role {

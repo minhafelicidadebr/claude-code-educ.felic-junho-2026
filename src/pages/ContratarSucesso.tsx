@@ -45,7 +45,7 @@ export default function ContratarSucesso() {
     <div className="min-h-screen bg-background flex items-center justify-center px-4 py-10">
       <Card className="max-w-xl w-full">
         <CardHeader className="text-center space-y-2">
-          <img src={logo} alt="Rede do Bem-Estar" className="h-14 w-14 mx-auto" />
+          <img src={logo} alt="Game da Felicidade" className="h-14 w-14 mx-auto" />
           {state.loading || state.status !== "paid" ? (
             <>
               <Clock className="h-10 w-10 text-primary mx-auto" />

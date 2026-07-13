@@ -261,7 +261,7 @@ const NoTeamState: React.FC = () => {
       </div>
       <h2 className="text-2xl font-bold text-foreground mb-2 font-display">Você ainda não faz parte de uma turma</h2>
       <p className="text-muted-foreground text-center max-w-md mb-8">
-        Para participar da Rede do Bem-Estar, você precisa ser adicionado a uma turma pelo seu professor ou gestor escolar.
+        Para participar da Game da Felicidade, você precisa ser adicionado a uma turma pelo seu professor ou gestor escolar.
       </p>
       <div className="flex gap-3">
         <Button variant="outline" onClick={() => navigate('/dashboard')}>

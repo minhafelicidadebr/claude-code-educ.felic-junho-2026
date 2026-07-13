@@ -456,7 +456,7 @@ const EventosComunidade: React.FC = () => {
               Eventos & Missões Família
             </h1>
             <p className="text-muted-foreground max-w-xl">
-              Participe de eventos relâmpago, semanas temáticas e missões familiares. Cada participação fortalece a Rede do Bem-Estar.
+              Participe de eventos relâmpago, semanas temáticas e missões familiares. Cada participação fortalece a Game da Felicidade.
             </p>
           </div>
           

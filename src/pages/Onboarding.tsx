@@ -560,7 +560,7 @@ export const Onboarding = () => {
                 <div className="text-center">
                   <h2 className="text-2xl font-bold text-foreground font-display">Escolha seu Avatar</h2>
                   <p className="text-muted-foreground mt-2 text-sm">
-                    Este símbolo representará você na Rede do Bem-Estar
+                    Este símbolo representará você na Game da Felicidade
                   </p>
                 </div>
 

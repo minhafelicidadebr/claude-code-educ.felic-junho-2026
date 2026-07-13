@@ -204,7 +204,7 @@ const ImpactCards: React.FC<{ assignedModule: any; stats: any }> = ({ assignedMo
           <div>
             <h3 className="font-bold text-foreground text-sm">Impacto</h3>
             <p className="text-xs text-muted-foreground mt-0.5">
-              Seus conteúdos são consumidos por todas as turmas da Rede do Bem-Estar.
+              Seus conteúdos são consumidos por todas as turmas da Game da Felicidade.
             </p>
           </div>
         </div>
@@ -460,7 +460,7 @@ const Embaixadoria: React.FC = () => {
                 </h2>
                 <p className="text-sm text-muted-foreground max-w-md mx-auto mb-4">
                   Cada turma recebe um módulo PERMA+V para se aprofundar e criar conteúdos
-                  originais que serão compartilhados com toda a Rede do Bem-Estar.
+                  originais que serão compartilhados com toda a Game da Felicidade.
                 </p>
                 <Button onClick={handleRunLottery} disabled={isAssigning} size="lg" className="gap-2">
                   <Shuffle className={isAssigning ? "animate-spin h-5 w-5" : "h-5 w-5"} />

@@ -19,7 +19,7 @@ export const LoadingScreen = () => (
   <div className="min-h-screen bg-background flex items-center justify-center">
     <div className="flex flex-col items-center gap-4">
       <Loader2 className="h-12 w-12 text-primary animate-spin" />
-      <p className="text-muted-foreground">Carregando Rede do Bem-Estar...</p>
+      <p className="text-muted-foreground">Carregando Game da Felicidade...</p>
     </div>
   </div>
 );

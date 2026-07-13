@@ -95,7 +95,7 @@ export function useVerifiableCredentials() {
 
   const buildShareURL = (credential: VerifiableCredential, platform: SharePlatform): string => {
     const verifyUrl = `${window.location.origin}/c/${credential.id}`;
-    const text = `🏅 Acabei de conquistar "${credential.achievement_name}" na Rede do Bem-Estar! Verifique:`;
+    const text = `🏅 Acabei de conquistar "${credential.achievement_name}" na Game da Felicidade! Verifique:`;
     switch (platform) {
       case "linkedin":
         return `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(verifyUrl)}`;
