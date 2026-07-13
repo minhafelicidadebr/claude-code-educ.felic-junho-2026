@@ -96,7 +96,7 @@ export const PRICING_PLANS: PricingPlan[] = [
     features: [
       { label: 'A partir de 150 seats', included: true },
       { label: 'Conformidade NR-1 / GRO / PGR completa', included: true, highlight: true },
-      { label: 'COPSOQ II validado (Curta · 41 itens)', included: true, highlight: true },
+      { label: 'COPSOQ II validado (Curta 41 · Média 76 itens)', included: true, highlight: true },
       { label: 'AlegrIA com Gemini Pro · contexto longo', included: true },
       { label: 'Action Plan automático + Matriz 5×5', included: true },
       { label: 'Certificação Bronze / Prata / Ouro', included: true },

@@ -32,7 +32,7 @@ export const NR1_MOTORS: NR1Motor[] = [
     borderColor: 'border-amber-500/30',
     comoAtende: 'A NR-1 exige que a organização identifique perigos e fatores de risco no ambiente de trabalho, incluindo riscos psicossociais. O motor Mensurar operacionaliza essa exigência através do COPSOQ II (Versão Portuguesa, Silva et al., 2011) — instrumento validado internacionalmente e referenciado pelo Guia MTE NR-1 — com tratamento confidencial das respostas, agregação estatística com célula mínima (N≥5) que protege contra reidentificação individual, governança de campanha e leitura estritamente organizacional (nunca individual).',
     funcionalidades: [
-      'Questionário COPSOQ II validado (Versão Curta · 41 itens)',
+      'Questionário COPSOQ II validado (Curta 41 · Média 76 itens)',
       'Confidencialidade rigorosa com agregação estatística e célula mínima configurável (N≥5) que impede reidentificação individual',
       '8 domínios e 26 subescalas psicossociais mapeadas cientificamente',
       'Segmentação por unidade, área, cargo e turno',
