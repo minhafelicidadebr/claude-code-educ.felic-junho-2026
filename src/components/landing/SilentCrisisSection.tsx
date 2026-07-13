@@ -202,8 +202,8 @@ interface SilentCrisisSectionProps {
    * --destructive/--primary/--accent), o mesmo visual de sempre na homepage
    * — NÃO MUDAR sem pedido explícito, é a página congelada do fundador.
    *
-   * 'florescer': sobrescreve esses MESMOS nomes de token com a paleta da
-   * marca Florescer OS só dentro desta seção — reaproveita toda a lógica
+   * 'florescer': sobrescreve esses MESMOS nomes de token com a paleta
+   * "florescimento" (verde-mata) só dentro desta seção — reaproveita toda a lógica
    * de tonalidade (toneStyles/toneText/gradientes) sem duplicar componente.
    *
    * A 1ª iteração desta variante usava verde-mata como fundo da seção

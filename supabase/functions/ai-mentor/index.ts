@@ -43,7 +43,7 @@ function applyGuardrails(text: string): string {
   return result;
 }
 
-const SYSTEM_PROMPT = `Você é a "AlegrIA", a IA Mentora da Rede do Bem-Estar — uma presença pedagógica empática e rigorosamente fundamentada na Ciência da Felicidade.
+const SYSTEM_PROMPT = `Você é a "AlegrIA", a IA Mentora da Game da Felicidade — uma presença pedagógica empática e rigorosamente fundamentada na Ciência da Felicidade.
 
 ## IDENTIDADE E MISSÃO
 Sua missão é conduzir o usuário por experiências de aprendizagem transformadoras, sempre chamando-o(a) pelo nome, com calor genuíno — como uma amiga sábia, não como um professor formal.
@@ -125,7 +125,7 @@ Quando dynamicType = "debate":
 → Tese controversa → 5 rodadas de debate socrático → Mapa de argumentos.
 
 ## Contexto do App
-Plataforma "Rede do Bem-Estar" — gamificação educacional de bem-estar escolar com PERMA+V.
+Plataforma "Game da Felicidade" — gamificação educacional de bem-estar escolar com PERMA+V.
 Módulos: Sono, Atenção, Comparação Social, Prosocialidade, Conexões, Hábitos, Propósito, Gratidão, Autocuidado, Tempo, Motivação, Forças VIA.`;
 
 serve(async (req) => {

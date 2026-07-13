@@ -162,7 +162,7 @@ export default function BaseCientificaV2Section() {
         >
           <p className="font-sora text-[15px] md:text-[16px] leading-relaxed">
             Isso não fica preso num artigo acadêmico. Cada um dos 12 caminhos vira uma{' '}
-            <strong>ação prática dentro do Florescer OS</strong> — ligada ao diagnóstico real da sua escola,
+            <strong>ação prática dentro do Game da Felicidade</strong> — ligada ao diagnóstico real da sua escola,
             com responsável e prazo definidos. Ciência que sai do papel.
           </p>
         </motion.div>

@@ -82,7 +82,7 @@ export const SystemHealthDashboard: React.FC = () => {
             Observabilidade do Sistema
           </h1>
           <p className="text-sm text-muted-foreground mt-1">
-            Saúde e métricas da Rede do Bem-Estar
+            Saúde e métricas da Game da Felicidade
           </p>
         </div>
         <div className="flex items-center gap-3">

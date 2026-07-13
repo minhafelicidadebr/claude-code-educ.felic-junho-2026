@@ -126,7 +126,7 @@ export function makeCredential(
     open_badge_v3_json: null,
     evidence_refs: null,
     issuer_id: "issuer-florescer-os",
-    issuer_name: "Florescer OS",
+    issuer_name: "Game da Felicidade",
     proof_jwt: `jwt-${id}`,
     proof_type: "JsonWebSignature2020",
     public_share_id: null,

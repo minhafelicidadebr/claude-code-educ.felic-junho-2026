@@ -160,7 +160,7 @@ function drawCover(doc: jsPDF, input: DiagnosticPdfInput) {
   doc.setFont('helvetica', 'bold').setFontSize(11);
   doc.text('INSTITUTO FELICIDADE PARA TODOS', PAGE.margin, 22);
   doc.setFontSize(9).setFont('helvetica', 'normal');
-  doc.text('Rede do Bem-Estar · Missão Escola Viva', PAGE.margin, 28);
+  doc.text('Game da Felicidade · Missão Escola Viva', PAGE.margin, 28);
 
   doc.setFont('helvetica', 'bold').setFontSize(26);
   const titleLines = wrap(doc, 'Relatório Pessoal de Florescimento', PAGE.w - PAGE.margin * 2 - 30);

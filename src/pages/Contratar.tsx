@@ -104,12 +104,12 @@ export default function Contratar() {
       <header className="border-b border-border bg-card/50 backdrop-blur sticky top-0 z-20">
         <div className="container max-w-6xl mx-auto px-4 py-3 flex items-center justify-between">
           <Link to="/" className="flex items-center gap-2">
-            <img src={logo} alt="Rede do Bem-Estar" className="h-9 w-9" />
-            <span className="font-bold font-display tracking-tight">Rede do Bem-Estar</span>
+            <img src={logo} alt="Game da Felicidade" className="h-9 w-9" />
+            <span className="font-bold font-display tracking-tight">Game da Felicidade</span>
           </Link>
           <div className="flex items-center gap-3 text-xs">
             <a
-              href="https://wa.me/5561933803550?text=Quero%20agendar%20uma%20apresenta%C3%A7%C3%A3o%20da%20Rede%20do%20Bem-Estar"
+              href="https://wa.me/5561933803550?text=Quero%20agendar%20uma%20apresenta%C3%A7%C3%A3o%20da%20Game%20da%20Felicidade"
               target="_blank" rel="noopener noreferrer"
               className="text-muted-foreground hover:text-foreground hidden sm:inline">
               Agendar apresentação
@@ -138,7 +138,7 @@ export default function Contratar() {
             </Badge>
           </div>
           <h1 className="text-3xl sm:text-4xl font-bold font-display tracking-tight">
-            Contrate a <span className="gradient-text-primary">Rede do Bem-Estar</span> para sua escola
+            Contrate a <span className="gradient-text-primary">Game da Felicidade</span> para sua escola
           </h1>
           <p className="text-muted-foreground text-base leading-relaxed">
             Modelo justo <strong>por usuário ativo</strong>: você paga só pelo que usa, com desconto progressivo
@@ -301,7 +301,7 @@ export default function Contratar() {
               <p className="text-[11px] text-muted-foreground">
                 Prefere condição anual (2 meses por nossa conta)?{' '}
                 <a
-                  href="https://wa.me/5561933803550?text=Quero%20uma%20proposta%20anual%20da%20Rede%20do%20Bem-Estar"
+                  href="https://wa.me/5561933803550?text=Quero%20uma%20proposta%20anual%20da%20Game%20da%20Felicidade"
                   target="_blank" rel="noopener noreferrer"
                   className="underline underline-offset-2 hover:text-foreground"
                 >

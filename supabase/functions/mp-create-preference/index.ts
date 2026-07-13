@@ -31,7 +31,7 @@ function computeMonthlyBRL(plan: string, students: number, staff: number) {
   const discountedCents = Math.round(rawCents * (1 - volumeDiscount(totalSeats)));
   return {
     price: Math.round(discountedCents) / 100,
-    title: `Rede do Bem-Estar — Plano ${p.name} (${totalSeats} usuários)`,
+    title: `Game da Felicidade — Plano ${p.name} (${totalSeats} usuários)`,
     totalSeats,
   };
 }

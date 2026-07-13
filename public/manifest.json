@@ -1,6 +1,6 @@
 {
-  "name": "Rede do Bem-Estar",
-  "short_name": "Bem-Estar",
+  "name": "Game da Felicidade",
+  "short_name": "Game Felicidade",
   "description": "Plataforma gamificada de ciência da felicidade para escolas",
   "start_url": "/",
   "display": "standalone",

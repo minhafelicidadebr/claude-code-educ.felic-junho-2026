@@ -317,7 +317,7 @@ export const Auth = () => {
                   <div className="mb-4 p-3 rounded-xl bg-amber-500/10 border border-amber-500/30">
                     <p className="text-xs font-bold text-amber-300 mb-1">⚠ Acesso restrito a escolas contratantes</p>
                     <p className="text-[11px] text-amber-200/80 mb-2">
-                      A Rede do Bem-Estar é um SaaS B2B. Só é possível criar perfis (estudantes, professores, famílias, funcionários) dentro de uma escola que já contratou a plataforma. Se você é um <strong>gestor</strong>, contrate o plano da sua escola. Se foi convidado, peça ao gestor um link de convite.
+                      A Game da Felicidade é um SaaS B2B. Só é possível criar perfis (estudantes, professores, famílias, funcionários) dentro de uma escola que já contratou a plataforma. Se você é um <strong>gestor</strong>, contrate o plano da sua escola. Se foi convidado, peça ao gestor um link de convite.
                     </p>
                     <div className="flex gap-2">
                       <a href="/contratar" className="flex-1 text-center text-xs font-bold bg-primary text-primary-foreground py-2 px-3 rounded-lg hover:bg-primary/90 transition">

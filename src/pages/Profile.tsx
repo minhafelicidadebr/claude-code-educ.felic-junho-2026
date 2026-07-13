@@ -408,7 +408,7 @@ export const Profile = () => {
             Meu Perfil
           </h1>
           <p className="text-muted-foreground text-sm mt-1">
-            Sua identidade e progresso na Rede do Bem-Estar
+            Sua identidade e progresso na Game da Felicidade
           </p>
         </div>
       </div>

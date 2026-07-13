@@ -34,7 +34,7 @@ export const BottomNav: React.FC = () => {
                     ? "bg-gradient-to-br from-primary to-accent shadow-primary/30 scale-105"
                     : "bg-gradient-to-br from-primary/80 to-accent/80 shadow-primary/20"
                 )}>
-                  <img src={appFlowerIcon} alt="Ícone Rede do Bem-Estar" className="h-6 w-6 object-contain" />
+                  <img src={appFlowerIcon} alt="Ícone Game da Felicidade" className="h-6 w-6 object-contain" />
                 </div>
                 <span className={cn(
                   "text-[10px] font-bold mt-1",

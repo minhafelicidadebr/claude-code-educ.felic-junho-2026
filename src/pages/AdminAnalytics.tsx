@@ -93,7 +93,7 @@ const AdminAnalytics = () => {
       {/* Header */}
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div>
-          <p className="text-xs text-muted-foreground font-mono tracking-wider uppercase">Rede do Bem-Estar</p>
+          <p className="text-xs text-muted-foreground font-mono tracking-wider uppercase">Game da Felicidade</p>
           <h1 className="text-2xl font-bold text-foreground flex items-center gap-2">
             <BarChart3 className="h-6 w-6 text-primary" />
             Product Analytics
