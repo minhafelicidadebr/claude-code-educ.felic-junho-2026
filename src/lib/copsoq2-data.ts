@@ -2,9 +2,14 @@
 // COPSOQ II — Versão Portuguesa (Silva, C. et al., 2011)
 // Instrumento oficial para Gestão de Riscos Psicossociais (NR-1)
 // 
-// Versão Curta (41 itens) — padrão para triagem. ÚNICO banco validado aqui.
-// Versão Média (76 itens) — EM CURADORIA: aguarda texto integral validado
-// (ver `available` em src/lib/instruments/copsoq-registry.ts)
+// Versão Curta (41 itens) — padrão para triagem.
+// Versão Média (76 itens) — banco validado incorporado na Onda 14 a partir
+// do anexo "Versão Média com designação das subescalas" do Manual 2013
+// (texto integral + mapeamento item→subescala do próprio manual).
+//
+// Ortografia: normalização pt-BR APENAS dos encontros consonantais mudos
+// (exactamente→exatamente, afecta→afeta, objectivos→objetivos,
+// directa→direta, quotidianas→cotidianas) — nenhuma reformulação de item.
 //
 // Fonte: Manual COPSOQ Portugal 2013 (FCT, PTDC/SAU-ESA/66163/2006)
 // Curado em: docs/rag/copsoq-ii-manual-pt.md
@@ -68,7 +73,7 @@ export const COPSOQ_II_SUBSCALES: Record<string, CopsoqIISubscale> = {
   rewards:              { id: 'rewards', name: 'Reconhecimento', domain: 'social_leadership', direction: 'resource', shortVersionItems: 2, mediumVersionItems: 3, description: 'Ser visto, valorizado e justamente tratado.' },
   role_clarity:         { id: 'role_clarity', name: 'Transparência do papel', domain: 'social_leadership', direction: 'resource', shortVersionItems: 1, mediumVersionItems: 3, description: 'Clareza sobre responsabilidades.' },
   role_conflicts:       { id: 'role_conflicts', name: 'Conflitos de papéis', domain: 'social_leadership', direction: 'demand', shortVersionItems: 0, mediumVersionItems: 3, description: 'Tarefas/expectativas contraditórias.' },
-  leadership_quality:   { id: 'leadership_quality', name: 'Qualidade da liderança', domain: 'social_leadership', direction: 'resource', shortVersionItems: 1, mediumVersionItems: 4, description: 'Capacidade da chefia em planejar, desenvolver e apoiar.' },
+  leadership_quality:   { id: 'leadership_quality', name: 'Qualidade da liderança', domain: 'social_leadership', direction: 'resource', shortVersionItems: 2, mediumVersionItems: 4, description: 'Capacidade da chefia em planejar, desenvolver e apoiar.' },
   social_support_sup:   { id: 'social_support_sup', name: 'Apoio social de superiores', domain: 'social_leadership', direction: 'resource', shortVersionItems: 1, mediumVersionItems: 3, description: 'Ajuda concreta da chefia.' },
   social_support_col:   { id: 'social_support_col', name: 'Apoio social de colegas', domain: 'social_leadership', direction: 'resource', shortVersionItems: 0, mediumVersionItems: 3, description: 'Ajuda dos pares.' },
 
@@ -115,7 +120,10 @@ export const COPSOQ_II_SHORT: CopsoqIIQuestion[] = [
   { id: 'q11', number: 11, text: 'Recebe toda a informação de que necessita para fazer bem o seu trabalho?', subscale: 'predictability', scale: 'frequency', reverse: true, versions: ['short','medium','long'] },
   { id: 'q12', number: 12, text: 'Sabe exatamente quais as suas responsabilidades?', subscale: 'role_clarity', scale: 'frequency', reverse: true, versions: ['short','medium','long'] },
   { id: 'q13', number: 13, text: 'O seu trabalho é reconhecido e apreciado pela gerência?', subscale: 'rewards', scale: 'frequency', reverse: true, versions: ['short','medium','long'] },
-  { id: 'q14', number: 14, text: 'É tratado de forma justa no seu local de trabalho?', subscale: 'justice', scale: 'frequency', reverse: true, versions: ['short','medium','long'] },
+  // Onda 14: q14 pertence a RECOMPENSAS, não a justiça — o anexo "Versão
+  // Média com subescalas" do Manual designa este item (m23) em Recompensas,
+  // e as contagens declaradas (rewards=2, justice=2 na Curta) confirmam.
+  { id: 'q14', number: 14, text: 'É tratado de forma justa no seu local de trabalho?', subscale: 'rewards', scale: 'frequency', reverse: true, versions: ['short','medium','long'] },
   { id: 'q15', number: 15, text: 'Com que frequência tem ajuda e apoio do seu superior imediato?', subscale: 'social_support_sup', scale: 'frequency', reverse: true, versions: ['short','medium','long'] },
   { id: 'q16', number: 16, text: 'Existe um bom ambiente de trabalho entre si e os seus colegas?', subscale: 'community', scale: 'frequency', reverse: true, versions: ['short','medium','long'] },
 
@@ -158,6 +166,135 @@ export const COPSOQ_II_SHORT: CopsoqIIQuestion[] = [
   { id: 'q40', number: 40, text: 'Tem sido exposto a ameaças de violência?', subscale: 'offensive_behaviors', scale: 'frequency', reverse: false, versions: ['short','medium','long'] },
   { id: 'q41', number: 41, text: 'Tem sido exposto a violência física?', subscale: 'offensive_behaviors', scale: 'frequency', reverse: false, versions: ['short','medium','long'] },
 ];
+
+// ============================================
+// QUESTÕES — VERSÃO MÉDIA (76 itens) — Silva et al. 2011
+// Transcrição do anexo "Versão Média com designação das subescalas" do
+// Manual COPSOQ Portugal 2013. Ids m1..m76 (disjuntos de q1..q41 para as
+// respostas das duas versões coexistirem sem colisão na agregação).
+// Cotação (`reverse`): recurso ⇒ true (inverte para "alto = problema"),
+// exigência ⇒ false. EXCEÇÃO validada: m40/m41/m45 ("ocultam informação")
+// são formulados NEGATIVAMENTE dentro de subescalas-recurso de confiança —
+// o valor bruto já aponta na direção do risco, logo reverse: false.
+// ============================================
+export const COPSOQ_II_MEDIUM: CopsoqIIQuestion[] = [
+  // Exigências quantitativas
+  { id: 'm1',  number: 1,  text: 'A sua carga de trabalho acumula-se por ser mal distribuída?', subscale: 'quantitative_demands', scale: 'frequency', reverse: false, versions: ['medium','long'] },
+  { id: 'm2',  number: 2,  text: 'Com que frequência não tem tempo para completar todas as tarefas do seu trabalho?', subscale: 'quantitative_demands', scale: 'frequency', reverse: false, versions: ['medium','long'] },
+  { id: 'm3',  number: 3,  text: 'Precisa fazer horas-extra?', subscale: 'quantitative_demands', scale: 'frequency', reverse: false, versions: ['medium','long'] },
+  // Ritmo de trabalho
+  { id: 'm4',  number: 4,  text: 'Precisa trabalhar muito rapidamente?', subscale: 'work_pace', scale: 'frequency', reverse: false, versions: ['medium','long'] },
+  // Exigências cognitivas
+  { id: 'm5',  number: 5,  text: 'O seu trabalho exige a sua atenção constante?', subscale: 'cognitive_demands', scale: 'frequency', reverse: false, versions: ['medium','long'] },
+  { id: 'm6',  number: 6,  text: 'O seu trabalho requer que seja bom a propor novas ideias?', subscale: 'cognitive_demands', scale: 'frequency', reverse: false, versions: ['medium','long'] },
+  { id: 'm7',  number: 7,  text: 'O seu trabalho exige que tome decisões difíceis?', subscale: 'cognitive_demands', scale: 'frequency', reverse: false, versions: ['medium','long'] },
+  // Exigências emocionais
+  { id: 'm8',  number: 8,  text: 'O seu trabalho exige emocionalmente de si?', subscale: 'emotional_demands', scale: 'frequency', reverse: false, versions: ['medium','long'] },
+  // Influência no trabalho
+  { id: 'm9',  number: 9,  text: 'Tem um elevado grau de influência no seu trabalho?', subscale: 'influence', scale: 'frequency', reverse: true, versions: ['medium','long'] },
+  { id: 'm10', number: 10, text: 'Participa na escolha das pessoas com quem trabalha?', subscale: 'influence', scale: 'frequency', reverse: true, versions: ['medium','long'] },
+  { id: 'm11', number: 11, text: 'Pode influenciar a quantidade de trabalho que lhe compete a si?', subscale: 'influence', scale: 'frequency', reverse: true, versions: ['medium','long'] },
+  { id: 'm12', number: 12, text: 'Tem alguma influência sobre o tipo de tarefas que faz?', subscale: 'influence', scale: 'frequency', reverse: true, versions: ['medium','long'] },
+  // Possibilidades de desenvolvimento
+  { id: 'm13', number: 13, text: 'O seu trabalho exige que tenha iniciativa?', subscale: 'development', scale: 'frequency', reverse: true, versions: ['medium','long'] },
+  { id: 'm14', number: 14, text: 'O seu trabalho permite-lhe aprender coisas novas?', subscale: 'development', scale: 'frequency', reverse: true, versions: ['medium','long'] },
+  { id: 'm15', number: 15, text: 'O seu trabalho permite-lhe usar as suas habilidades ou perícias?', subscale: 'development', scale: 'frequency', reverse: true, versions: ['medium','long'] },
+  // Previsibilidade
+  { id: 'm16', number: 16, text: 'No seu local de trabalho, é informado com antecedência sobre decisões importantes, mudanças ou planos para o futuro?', subscale: 'predictability', scale: 'frequency', reverse: true, versions: ['medium','long'] },
+  { id: 'm17', number: 17, text: 'Recebe toda a informação de que necessita para fazer bem o seu trabalho?', subscale: 'predictability', scale: 'frequency', reverse: true, versions: ['medium','long'] },
+  // Transparência do papel laboral desempenhado
+  { id: 'm18', number: 18, text: 'O seu trabalho apresenta objetivos claros?', subscale: 'role_clarity', scale: 'frequency', reverse: true, versions: ['medium','long'] },
+  { id: 'm19', number: 19, text: 'Sabe exatamente quais as suas responsabilidades?', subscale: 'role_clarity', scale: 'frequency', reverse: true, versions: ['medium','long'] },
+  { id: 'm20', number: 20, text: 'Sabe exatamente o que é esperado de si?', subscale: 'role_clarity', scale: 'frequency', reverse: true, versions: ['medium','long'] },
+  // Recompensas (Reconhecimento)
+  { id: 'm21', number: 21, text: 'O seu trabalho é reconhecido e apreciado pela gerência?', subscale: 'rewards', scale: 'frequency', reverse: true, versions: ['medium','long'] },
+  { id: 'm22', number: 22, text: 'A gerência do seu local de trabalho respeita-o?', subscale: 'rewards', scale: 'frequency', reverse: true, versions: ['medium','long'] },
+  { id: 'm23', number: 23, text: 'É tratado de forma justa no seu local de trabalho?', subscale: 'rewards', scale: 'frequency', reverse: true, versions: ['medium','long'] },
+  // Conflitos de papéis laborais
+  { id: 'm24', number: 24, text: 'Faz coisas no seu trabalho que uns concordam mas outros não?', subscale: 'role_conflicts', scale: 'frequency', reverse: false, versions: ['medium','long'] },
+  { id: 'm25', number: 25, text: 'Por vezes tem que fazer coisas que deveriam ser feitas de outra maneira?', subscale: 'role_conflicts', scale: 'frequency', reverse: false, versions: ['medium','long'] },
+  { id: 'm26', number: 26, text: 'Por vezes tem que fazer coisas que considera desnecessárias?', subscale: 'role_conflicts', scale: 'frequency', reverse: false, versions: ['medium','long'] },
+  // Apoio social de colegas
+  { id: 'm27', number: 27, text: 'Com que frequência tem ajuda e apoio dos seus colegas de trabalho?', subscale: 'social_support_col', scale: 'frequency', reverse: true, versions: ['medium','long'] },
+  { id: 'm28', number: 28, text: 'Com que frequência os seus colegas estão dispostos a ouvi-lo(a) sobre os seus problemas de trabalho?', subscale: 'social_support_col', scale: 'frequency', reverse: true, versions: ['medium','long'] },
+  { id: 'm29', number: 29, text: 'Com que frequência os seus colegas falam consigo acerca do seu desempenho laboral?', subscale: 'social_support_col', scale: 'frequency', reverse: true, versions: ['medium','long'] },
+  // Apoio social de superiores
+  { id: 'm30', number: 30, text: 'Com que frequência o seu superior imediato fala consigo sobre como está a decorrer o seu trabalho?', subscale: 'social_support_sup', scale: 'frequency', reverse: true, versions: ['medium','long'] },
+  { id: 'm31', number: 31, text: 'Com que frequência tem ajuda e apoio do seu superior imediato?', subscale: 'social_support_sup', scale: 'frequency', reverse: true, versions: ['medium','long'] },
+  { id: 'm32', number: 32, text: 'Com que frequência é que o seu superior imediato fala consigo em relação ao seu desempenho laboral?', subscale: 'social_support_sup', scale: 'frequency', reverse: true, versions: ['medium','long'] },
+  // Comunidade social no trabalho
+  { id: 'm33', number: 33, text: 'Existe um bom ambiente de trabalho entre si e os seus colegas?', subscale: 'community', scale: 'frequency', reverse: true, versions: ['medium','long'] },
+  { id: 'm34', number: 34, text: 'Existe uma boa cooperação entre os colegas de trabalho?', subscale: 'community', scale: 'frequency', reverse: true, versions: ['medium','long'] },
+  { id: 'm35', number: 35, text: 'No seu local de trabalho sente-se parte de uma comunidade?', subscale: 'community', scale: 'frequency', reverse: true, versions: ['medium','long'] },
+  // Qualidade da liderança
+  { id: 'm36', number: 36, text: 'A sua chefia oferece aos indivíduos e ao grupo boas oportunidades de desenvolvimento?', subscale: 'leadership_quality', scale: 'frequency', reverse: true, introContext: 'Em relação à sua chefia direta…', versions: ['medium','long'] },
+  { id: 'm37', number: 37, text: 'A sua chefia dá prioridade à satisfação no trabalho?', subscale: 'leadership_quality', scale: 'frequency', reverse: true, versions: ['medium','long'] },
+  { id: 'm38', number: 38, text: 'A sua chefia é boa no planeamento do trabalho?', subscale: 'leadership_quality', scale: 'frequency', reverse: true, versions: ['medium','long'] },
+  { id: 'm39', number: 39, text: 'A sua chefia é boa a resolver conflitos?', subscale: 'leadership_quality', scale: 'frequency', reverse: true, versions: ['medium','long'] },
+  // Confiança horizontal — m40/m41 formulados negativamente (ver nota acima)
+  { id: 'm40', number: 40, text: 'Os funcionários ocultam informações uns dos outros?', subscale: 'horizontal_trust', scale: 'frequency', reverse: false, introContext: 'As questões seguintes referem-se ao seu local de trabalho no seu todo…', versions: ['medium','long'] },
+  { id: 'm41', number: 41, text: 'Os funcionários ocultam informação à gerência?', subscale: 'horizontal_trust', scale: 'frequency', reverse: false, versions: ['medium','long'] },
+  { id: 'm42', number: 42, text: 'Os funcionários confiam uns nos outros de um modo geral?', subscale: 'horizontal_trust', scale: 'frequency', reverse: true, versions: ['medium','long'] },
+  // Confiança vertical — m45 formulado negativamente
+  { id: 'm43', number: 43, text: 'A gerência confia nos seus funcionários para fazerem o seu trabalho bem?', subscale: 'vertical_trust', scale: 'frequency', reverse: true, versions: ['medium','long'] },
+  { id: 'm44', number: 44, text: 'Confia na informação que lhe é transmitida pela gerência?', subscale: 'vertical_trust', scale: 'frequency', reverse: true, versions: ['medium','long'] },
+  { id: 'm45', number: 45, text: 'A gerência oculta informação aos seus funcionários?', subscale: 'vertical_trust', scale: 'frequency', reverse: false, versions: ['medium','long'] },
+  // Justiça e respeito
+  { id: 'm46', number: 46, text: 'Os conflitos são resolvidos de uma forma justa?', subscale: 'justice', scale: 'frequency', reverse: true, versions: ['medium','long'] },
+  { id: 'm47', number: 47, text: 'As sugestões dos funcionários são tratadas de forma séria pela gerência?', subscale: 'justice', scale: 'frequency', reverse: true, versions: ['medium','long'] },
+  { id: 'm48', number: 48, text: 'O trabalho é igualmente distribuído pelos funcionários?', subscale: 'justice', scale: 'frequency', reverse: true, versions: ['medium','long'] },
+  // Auto-eficácia
+  { id: 'm49', number: 49, text: 'Sou sempre capaz de resolver problemas, se tentar o suficiente.', subscale: 'self_efficacy', scale: 'frequency', reverse: true, versions: ['medium','long'] },
+  { id: 'm50', number: 50, text: 'É-me fácil seguir os meus planos e atingir os meus objetivos.', subscale: 'self_efficacy', scale: 'frequency', reverse: true, versions: ['medium','long'] },
+  // Significado do trabalho (bloco Intensidade)
+  { id: 'm51', number: 51, text: 'O seu trabalho tem algum significado para si?', subscale: 'meaning', scale: 'intensity', reverse: true, versions: ['medium','long'] },
+  { id: 'm52', number: 52, text: 'Sente que o seu trabalho é importante?', subscale: 'meaning', scale: 'intensity', reverse: true, versions: ['medium','long'] },
+  { id: 'm53', number: 53, text: 'Sente-se motivado e envolvido com o seu trabalho?', subscale: 'meaning', scale: 'intensity', reverse: true, versions: ['medium','long'] },
+  // Compromisso face ao local de trabalho
+  { id: 'm54', number: 54, text: 'Gosta de falar com os outros sobre o seu local de trabalho?', subscale: 'commitment', scale: 'intensity', reverse: true, versions: ['medium','long'] },
+  { id: 'm55', number: 55, text: 'Sente que os problemas do seu local de trabalho são seus também?', subscale: 'commitment', scale: 'intensity', reverse: true, versions: ['medium','long'] },
+  // Satisfação no trabalho
+  { id: 'm56', number: 56, text: 'Quão satisfeito está com as suas perspectivas de trabalho?', subscale: 'satisfaction', scale: 'intensity', reverse: true, introContext: 'Em relação ao seu trabalho em geral…', versions: ['medium','long'] },
+  { id: 'm57', number: 57, text: 'Quão satisfeito está com as condições físicas do seu local de trabalho?', subscale: 'satisfaction', scale: 'intensity', reverse: true, versions: ['medium','long'] },
+  { id: 'm58', number: 58, text: 'Quão satisfeito está com a forma como as suas capacidades são utilizadas?', subscale: 'satisfaction', scale: 'intensity', reverse: true, versions: ['medium','long'] },
+  { id: 'm59', number: 59, text: 'Quão satisfeito está com o seu trabalho de uma forma global?', subscale: 'satisfaction', scale: 'intensity', reverse: true, versions: ['medium','long'] },
+  // Insegurança laboral
+  { id: 'm60', number: 60, text: 'Sente-se preocupado em ficar desempregado?', subscale: 'insecurity', scale: 'intensity', reverse: false, versions: ['medium','long'] },
+  // Saúde geral (escala própria)
+  { id: 'm61', number: 61, text: 'Em geral, sente que a sua saúde é:', subscale: 'general_health', scale: 'health_general', reverse: false, versions: ['medium','long'] },
+  // Conflito trabalho/família
+  { id: 'm62', number: 62, text: 'Sente que o seu trabalho lhe exige muita energia que acaba por afetar a sua vida privada negativamente?', subscale: 'work_family', scale: 'intensity', reverse: false, introContext: 'Como o seu trabalho afeta a sua vida privada…', versions: ['medium','long'] },
+  { id: 'm63', number: 63, text: 'Sente que o seu trabalho lhe exige muito tempo que acaba por afetar a sua vida privada negativamente?', subscale: 'work_family', scale: 'intensity', reverse: false, versions: ['medium','long'] },
+  { id: 'm64', number: 64, text: 'A sua família e os seus amigos dizem-lhe que trabalha demais?', subscale: 'work_family', scale: 'intensity', reverse: false, versions: ['medium','long'] },
+  // Problemas em dormir (últimas 4 semanas)
+  { id: 'm65', number: 65, text: 'Dificuldade a adormecer?', subscale: 'sleep', scale: 'frequency', reverse: false, introContext: 'Com que frequência durante as últimas 4 semanas sentiu…', versions: ['medium','long'] },
+  { id: 'm66', number: 66, text: 'Acordou várias vezes durante a noite e depois não conseguia adormecer novamente?', subscale: 'sleep', scale: 'frequency', reverse: false, versions: ['medium','long'] },
+  // Burnout
+  { id: 'm67', number: 67, text: 'Fisicamente exausto?', subscale: 'burnout', scale: 'frequency', reverse: false, versions: ['medium','long'] },
+  { id: 'm68', number: 68, text: 'Emocionalmente exausto?', subscale: 'burnout', scale: 'frequency', reverse: false, versions: ['medium','long'] },
+  // Stress
+  { id: 'm69', number: 69, text: 'Irritado?', subscale: 'stress', scale: 'frequency', reverse: false, versions: ['medium','long'] },
+  { id: 'm70', number: 70, text: 'Ansioso?', subscale: 'stress', scale: 'frequency', reverse: false, versions: ['medium','long'] },
+  // Sintomas depressivos
+  { id: 'm71', number: 71, text: 'Triste?', subscale: 'depressive', scale: 'frequency', reverse: false, versions: ['medium','long'] },
+  { id: 'm72', number: 72, text: 'Falta de interesse por coisas cotidianas?', subscale: 'depressive', scale: 'frequency', reverse: false, versions: ['medium','long'] },
+  // Comportamentos ofensivos (últimos 12 meses)
+  { id: 'm73', number: 73, text: 'Tem sido alvo de insultos ou provocações verbais?', subscale: 'offensive_behaviors', scale: 'frequency', reverse: false, introContext: 'Nos últimos 12 meses, no seu local de trabalho…', versions: ['medium','long'] },
+  { id: 'm74', number: 74, text: 'Tem sido exposto a assédio sexual indesejado?', subscale: 'offensive_behaviors', scale: 'frequency', reverse: false, versions: ['medium','long'] },
+  { id: 'm75', number: 75, text: 'Tem sido exposto a ameaças de violência?', subscale: 'offensive_behaviors', scale: 'frequency', reverse: false, versions: ['medium','long'] },
+  { id: 'm76', number: 76, text: 'Tem sido exposto a violência física?', subscale: 'offensive_behaviors', scale: 'frequency', reverse: false, versions: ['medium','long'] },
+];
+
+/** Banco de questões por versão do instrumento. Longa ainda sem banco → Curta. */
+export function getCopsoqQuestions(version: 'short' | 'medium' | 'long'): CopsoqIIQuestion[] {
+  return version === 'medium' ? COPSOQ_II_MEDIUM : COPSOQ_II_SHORT;
+}
+
+/** Índice id→questão (Curta + Média). Ids disjuntos (q1..q41 vs m1..m76) —
+ *  permite agregar respostas de versões diferentes sem ambiguidade. */
+export const COPSOQ_QUESTION_BY_ID: Record<string, CopsoqIIQuestion> = Object.fromEntries(
+  [...COPSOQ_II_SHORT, ...COPSOQ_II_MEDIUM].map((q) => [q.id, q]),
+);
 
 // ============================================
 // ESCALAS DE RESPOSTA
@@ -245,16 +382,23 @@ export function computeSubscaleMean(
   return { mean: Number(mean.toFixed(2)), n: values.length, tercil: getCopsoqIITercil(mean) };
 }
 
+export interface SubscaleComputation {
+  mean: number;
+  n: number;
+  tercil: TercilLevel;
+  subscale: CopsoqIISubscale;
+}
+
 /**
- * Computa todas as subescalas de uma resposta completa.
+ * Computa todas as subescalas de uma resposta completa,
+ * usando o banco de questões da versão respondida.
  */
 export function computeAllSubscales(
   answers: Record<string, number>,
   version: 'short' | 'medium' = 'short'
-): Record<string, { mean: number; n: number; tercil: TercilLevel; subscale: CopsoqIISubscale }> {
-  const result: Record<string, ReturnType<typeof computeSubscaleMean> & { subscale: CopsoqIISubscale } | any> = {};
-  const questions = COPSOQ_II_SHORT; // medium quando expandido
-  void version;
+): Record<string, SubscaleComputation> {
+  const result: Record<string, SubscaleComputation> = {};
+  const questions = getCopsoqQuestions(version);
   for (const subscale of Object.values(COPSOQ_II_SUBSCALES)) {
     const computed = computeSubscaleMean(answers, subscale.id, questions);
     if (computed) {

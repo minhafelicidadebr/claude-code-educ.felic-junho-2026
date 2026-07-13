@@ -6,7 +6,7 @@
  * Skipped values (-1) are excluded.
  */
 
-import { COPSOQ_II_SHORT, COPSOQ_II_SUBSCALES, type CopsoqIISubscale } from '@/lib/copsoq2-data';
+import { COPSOQ_QUESTION_BY_ID, COPSOQ_II_SUBSCALES, type CopsoqIISubscale } from '@/lib/copsoq2-data';
 
 export interface SubscaleScore {
   id: string;
@@ -53,16 +53,19 @@ function computeSubscaleScores(answersList: Array<Record<string, number>>): Subs
   // Aggregate by subscale across all respondents
   const buckets: Record<string, { sum: number; count: number; respondents: Set<number>; items: Set<string> }> = {};
 
+  // Onda 14: resolve cada resposta pelo índice de ids (q* = Curta, m* = Média)
+  // em vez de iterar um banco fixo — respostas da Média deixam de ser
+  // silenciosamente ignoradas, e campanhas de versões mistas agregam certo.
   answersList.forEach((answers, idx) => {
-    COPSOQ_II_SHORT.forEach((q) => {
-      const v = answers[q.id];
-      if (v === undefined || v === null || v < 1 || v > 5) return;
+    for (const [qid, v] of Object.entries(answers)) {
+      const q = COPSOQ_QUESTION_BY_ID[qid];
+      if (!q || typeof v !== 'number' || v < 1 || v > 5) continue;
       const b = buckets[q.subscale] ?? (buckets[q.subscale] = { sum: 0, count: 0, respondents: new Set(), items: new Set() });
       b.sum += toRisk(v, q.reverse);
       b.count += 1;
       b.respondents.add(idx);
       b.items.add(q.id);
-    });
+    }
   });
 
   return Object.entries(buckets)

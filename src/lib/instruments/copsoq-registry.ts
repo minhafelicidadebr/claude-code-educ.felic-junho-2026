@@ -70,9 +70,9 @@ export const COPSOQ_INSTRUMENTS: Record<CopsoqVersion, CopsoqInstrumentConfig> =
     requiresTechnicalReview: true,
     individualFeedbackAllowed: false,
     disclaimer: BASE_DISCLAIMER,
-    available: false,
-    availabilityNote:
-      'Em curadoria: aguarda incorporação do texto integral validado dos 76 itens (Silva et al., 2011). Campanhas usam a Versão Curta.',
+    // Onda 14: banco validado dos 76 itens incorporado em copsoq2-data.ts
+    // (anexo "Versão Média com designação das subescalas", Manual 2013).
+    available: true,
   },
   long: {
     instrumentId: 'copsoq-ii',

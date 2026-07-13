@@ -15,7 +15,7 @@
 export const COPSOQ_SURVEY_IDS = {
   /** Versão Curta — 41 itens, 26 subescalas. Padrão para triagem rápida. */
   CURTA: 'copsoq-ii-short',
-  /** Versão Média — 76 itens, 29 subescalas. EM CURADORIA (registry.available=false). */
+  /** Versão Média — 76 itens, 29 subescalas. Recomendada para PGR (Pro/Rede). */
   MEDIA: 'copsoq-ii-medium',
   /** Versão Longa — 119 itens, 35 subescalas. Pesquisa científica. */
   LONGA: 'copsoq-ii-long',

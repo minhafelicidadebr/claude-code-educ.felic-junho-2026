@@ -3,7 +3,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
 import { Label } from '@/components/ui/label';
-import { COPSOQ_II_SHORT, COPSOQ_II_SCALES, type CopsoqIIQuestion } from '@/lib/copsoq2-data';
+import { getCopsoqQuestions, COPSOQ_II_SCALES, type CopsoqIIQuestion } from '@/lib/copsoq2-data';
 import { COPSOQ_INSTRUMENTS, type CopsoqVersion } from '@/lib/instruments/copsoq-registry';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 
@@ -17,12 +17,12 @@ const QUESTIONS_PER_PAGE = 6;
 const SKIP_VALUE = -1;
 
 export function CopsoqFormWizard({ version, draftKey, onSubmit }: Props) {
-  // Só a Curta tem banco de itens validado (copsoq2-data). Campanhas legadas
-  // criadas como Média/Longa caem para a Curta TAMBÉM no rótulo — o cabeçalho
-  // nunca pode anunciar uma versão diferente da que o respondente responde.
+  // Versão indisponível (ex.: Longa, sem banco validado) cai para a Curta
+  // TAMBÉM no rótulo — o cabeçalho nunca anuncia versão diferente da
+  // respondida. O banco servido vem SEMPRE da mesma versão do rótulo.
   const requested = COPSOQ_INSTRUMENTS[version];
   const instrument = requested.available ? requested : COPSOQ_INSTRUMENTS.short;
-  const questions: CopsoqIIQuestion[] = COPSOQ_II_SHORT;
+  const questions: CopsoqIIQuestion[] = getCopsoqQuestions(instrument.version);
 
   const [answers, setAnswers] = useState<Record<string, number>>(() => {
     try {
@@ -91,6 +91,11 @@ export function CopsoqFormWizard({ version, draftKey, onSubmit }: Props) {
               const scale = COPSOQ_II_SCALES[q.scale] ?? COPSOQ_II_SCALES.frequency;
               return (
                 <fieldset key={q.id} className="space-y-3">
+                  {q.introContext && (
+                    <p className="text-sm font-semibold text-muted-foreground border-l-2 border-primary/40 pl-3">
+                      {q.introContext}
+                    </p>
+                  )}
                   <legend className="text-base font-medium leading-snug">
                     {page * QUESTIONS_PER_PAGE + idx + 1}. {q.text}
                   </legend>
