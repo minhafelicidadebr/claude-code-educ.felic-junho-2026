@@ -21,6 +21,7 @@ import { BaseCientificaSection } from '@/components/landing/BaseCientificaSectio
 import { AlegrIAChatWidget } from '@/components/landing/AlegrIAChatWidget';
 import { HoloWellbeingDeck } from '@/components/landing/HoloWellbeingDeck';
 import institutoFlowerLogo from '@/assets/instituto-felicidade-flower.png';
+import { useAnonymousAnalytics } from '@/hooks/useAnonymousAnalytics';
 
 // ============================================
 // PROFILE ACTIONS DATA - Conteúdo narrativo dos perfis
@@ -624,6 +625,7 @@ const Navigation = () => {
 // ============================================
 const StickyCTA = () => {
   const [open, setOpen] = useState(false);
+  const { trackEvent } = useAnonymousAnalytics('/');
   const WHATSAPP = 'https://wa.me/5561933803550?text=Olá,%20quero%20agendar%20uma%20apresentação';
   return (
     <div className="fixed bottom-5 right-5 z-50 flex flex-col items-end gap-2">
@@ -633,12 +635,12 @@ const StickyCTA = () => {
           animate={{ opacity: 1, y: 0, scale: 1 }}
           className="flex flex-col gap-2 mb-1"
         >
-          <a href="#pricing" onClick={() => setOpen(false)}>
+          <a href="#pricing" onClick={() => { trackEvent('pricing_cta_click', { placement: 'sticky' }); setOpen(false); }}>
             <Button size="sm" className="shadow-xl shadow-primary/30 gap-2 w-48 justify-start bg-gradient-to-r from-primary to-accent">
               <Sparkles className="h-4 w-4" /> Contratar agora
             </Button>
           </a>
-          <a href={WHATSAPP} target="_blank" rel="noopener noreferrer">
+          <a href={WHATSAPP} target="_blank" rel="noopener noreferrer" onClick={() => trackEvent('whatsapp_cta_click', { placement: 'sticky' })}>
             <Button size="sm" variant="outline" className="shadow-xl gap-2 w-48 justify-start bg-card/95 backdrop-blur">
               <MessageCircle className="h-4 w-4" /> Agendar apresentação
             </Button>
@@ -663,6 +665,7 @@ const StickyCTA = () => {
 // ============================================
 const HeroSection = () => {
   const ref = useRef(null);
+  const { trackEvent } = useAnonymousAnalytics('/');
   const { scrollYProgress } = useScroll({
     target: ref,
     offset: ["start start", "end start"]
@@ -730,7 +733,7 @@ const HeroSection = () => {
               transition={{ delay: 0.5 }}
               className="flex flex-wrap gap-4"
             >
-              <Link to="/auth">
+              <Link to="/auth" onClick={() => trackEvent('signup_cta_click', { placement: 'hero' })}>
                 <Button size="lg" className="bg-gradient-to-r from-primary to-accent hover:opacity-90 glow-primary text-lg px-8 h-14">
                   Cadastrar Escola
                   <ArrowRight className="ml-2 w-5 h-5" />
@@ -2103,6 +2106,7 @@ const RegistrationSection = () => {
 // CTA SECTION
 // ============================================
 const CTASection = () => {
+  const { trackEvent } = useAnonymousAnalytics('/');
   return (
     <Section className="relative overflow-hidden">
       <GradientOrb className="w-[600px] h-[600px] top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2" color="primary" />
@@ -2144,7 +2148,7 @@ const CTASection = () => {
           viewport={{ once: true }}
           transition={{ delay: 0.3 }}
         >
-          <Link to="/auth?mode=signup">
+          <Link to="/auth?mode=signup" onClick={() => trackEvent('signup_cta_click', { placement: 'final' })}>
             <Button size="lg" className="bg-white text-background hover:bg-white/90 text-lg px-8 h-14">
               Cadastrar Escola
             </Button>
@@ -2253,6 +2257,11 @@ const Footer = () => {
 // MAIN LANDING PAGE
 // ============================================
 const Landing = () => {
+  const { trackEvent } = useAnonymousAnalytics('/');
+  useEffect(() => {
+    trackEvent('landing_view');
+  }, [trackEvent]);
+
   return (
     <div className="min-h-screen bg-background text-foreground overflow-x-hidden">
       <Navigation />
