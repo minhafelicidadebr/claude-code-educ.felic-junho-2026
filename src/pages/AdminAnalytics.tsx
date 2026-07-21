@@ -76,16 +76,16 @@ const AdminAnalytics = () => {
   // não o /florescer-os legado. Conta anon_id ÚNICO por tipo de evento, já
   // que um mesmo visitante pode gerar múltiplas linhas (reload, dedupe só
   // roda em memória por sessão de aba).
-  const { data: acquisitionData = [] } = useQuery({
+  const { data: acquisitionData = [] } = useQuery<Array<{ type: string; label: string; count: number }>>({
     queryKey: ['acquisition-funnel'],
     queryFn: async () => {
-      const { data } = await (supabase as any)
+      const { data } = await supabase
         .from('landing_events')
         .select('anon_id, event_type')
         .eq('page', '/');
       if (!data) return [];
       const uniqueByType: Record<string, Set<string>> = {};
-      data.forEach((row: any) => {
+      data.forEach((row) => {
         if (!uniqueByType[row.event_type]) uniqueByType[row.event_type] = new Set();
         uniqueByType[row.event_type].add(row.anon_id);
       });
@@ -116,7 +116,7 @@ const AdminAnalytics = () => {
   }, {});
 
   const signupCount = funnelData.find((f: any) => f.type === 'signup')?.count || 1;
-  const landingViews = acquisitionData.find((f: any) => f.type === 'landing_view')?.count || 0;
+  const landingViews = acquisitionData.find((f) => f.type === 'landing_view')?.count || 0;
 
   const getScoreColor = (score: number) => {
     if (score < 40) return 'bg-rose-500';
@@ -261,7 +261,7 @@ const AdminAnalytics = () => {
             </div>
           ) : (
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-              {acquisitionData.map((event: any, i: number) => {
+              {acquisitionData.map((event, i) => {
                 const pct = landingViews > 0 ? Math.round((event.count / landingViews) * 100) : 0;
                 return (
                   <motion.div
