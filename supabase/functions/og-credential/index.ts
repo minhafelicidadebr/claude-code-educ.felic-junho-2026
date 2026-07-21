@@ -92,7 +92,7 @@ Deno.serve(async (req) => {
     const svg = renderSvg({
       name: "Credencial não encontrada",
       achievementName: "Verifique o link em /verificar",
-      issuerName: "Florescer OS",
+      issuerName: "Game da Felicidade",
       isInstitutional: false,
     });
     return new Response(svg, {
@@ -103,8 +103,8 @@ Deno.serve(async (req) => {
 
   const svg = renderSvg({
     name: result.subject_display_name ?? "Titular da credencial",
-    achievementName: result.achievement_name ?? "Credencial Florescer OS",
-    issuerName: result.issuer_name ?? "Florescer OS",
+    achievementName: result.achievement_name ?? "Credencial Game da Felicidade",
+    issuerName: result.issuer_name ?? "Game da Felicidade",
     isInstitutional: result.credential_type === "school_certification",
   });
 

@@ -1,5 +1,20 @@
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { BRAND } from "@/lib/brand";
+
+// Onda 16: o domínio canônico de produção é first-party — sem isso, mover o
+// app para gamedafelicidade.com.br faria o hook tratá-lo como custom_domain
+// de tenant e pular o branding por school_id.
+const CANONICAL_HOST = new URL(BRAND.domain).hostname;
+
+function isFirstPartyHost(host: string): boolean {
+  return (
+    host === CANONICAL_HOST ||
+    host.endsWith(`.${CANONICAL_HOST}`) ||
+    host.includes("lovable.app") ||
+    host.includes("localhost")
+  );
+}
 
 export interface TenantBranding {
   school_id: string;
@@ -32,7 +47,7 @@ export function useTenantBranding(schoolId?: string) {
       const host = typeof window !== "undefined" ? window.location.hostname : null;
 
       let query = supabase.from("tenant_branding").select("*").eq("is_active", true).limit(1);
-      if (host && !host.includes("lovable.app") && !host.includes("localhost")) {
+      if (host && !isFirstPartyHost(host)) {
         query = query.eq("custom_domain", host);
       } else if (schoolId) {
         query = query.eq("school_id", schoolId);

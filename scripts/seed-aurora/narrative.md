@@ -1,6 +1,6 @@
 # Colégio Aurora — o roteiro por trás dos dados
 
-Tenant de demonstração do Florescer OS. Brasília-DF, fundado em 1987,
+Tenant de demonstração do Game da Felicidade. Brasília-DF, fundado em 1987,
 480 alunos (Fund. II + Médio, 16 turmas), 36 funcionários (24 docentes,
 12 administrativo). Todos os nomes são gerados por `faker` com seed fixo
 (`20260705`) — nenhuma pessoa real.

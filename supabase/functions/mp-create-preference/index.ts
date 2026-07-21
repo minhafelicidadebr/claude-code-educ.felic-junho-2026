@@ -103,7 +103,7 @@ Deno.serve(async (req) => {
       .single();
     if (ierr) throw ierr;
 
-    const origin = req.headers.get("origin") || "https://app-educ-felicidade-nr1.lovable.app";
+    const origin = req.headers.get("origin") || "https://gamedafelicidade.com.br";
     const projectId = Deno.env.get("SUPABASE_URL")!.split("//")[1].split(".")[0];
     const webhookUrl = `https://${projectId}.supabase.co/functions/v1/mp-webhook`;
 
