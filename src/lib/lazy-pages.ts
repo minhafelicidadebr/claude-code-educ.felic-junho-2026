@@ -67,7 +67,6 @@ export const Onboarding = lazy(() => import("@/pages/Onboarding"));
 export const Profile = lazy(() => import("@/pages/Profile"));
 export const Landing = lazy(() => import("@/pages/Landing"));
 export const LandingV2 = lazy(() => import("@/pages/LandingV2"));
-export const EntryLanding = lazy(() => import("@/pages/EntryLanding"));
 export const Radar = lazy(() => import("@/pages/Radar"));
 export const NotFound = lazy(() => import("@/pages/NotFound"));
 
