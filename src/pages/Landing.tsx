@@ -1851,8 +1851,7 @@ const InstituteSection = () => {
     }
   ];
 
-  // Mesmos claims institucionais de EntryLanding (institute[]) — manter em
-  // sincronia. "13k+" era 10× o número publicado lá (+1.300).
+  // "13k+" era 10× o valor correto de projetos ODS (+1.300) — corrigido.
   const stats = [
     { value: 110, suffix: "k+", label: "PARTICIPANTES (FIB)" },
     { value: 219, suffix: "", label: "MUNICÍPIOS" },
