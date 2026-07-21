@@ -9,9 +9,9 @@ O CI (`.github/workflows/ci.yml`) usa `oven-sh/setup-bun` + `bun install --froze
 Os scripts em `package.json` chamam `bun run`. **Use `bun` para tudo.**
 Não rodar `npm install` / `yarn` / `pnpm` — geraria lockfile divergente.
 
-> ⚠️ Há 3 lockfiles no repo: `bun.lock` (ativo — o CI faz hash dele), `bun.lockb` (binário legado)
-> e `package-lock.json` (npm, órfão). Recomendação P1: remover `bun.lockb` e `package-lock.json`
-> em PR próprio. **Não remover nesta Sprint 0** (é mudança que precisa de aprovação).
+> `bun.lock` é o único lockfile do repo (ativo — o CI faz hash dele). Os órfãos `bun.lockb`
+> (binário legado) e `package-lock.json` (npm) foram removidos na Onda 6 (PR #12) e agora
+> estão no `.gitignore` — não devem voltar.
 
 Node: `.nvmrc` = 20 (ambiente local atual usa 24 — o bun tolera, mas o alvo declarado é 20).
 

@@ -39,3 +39,8 @@ dist-ssr
 
 # TypeScript build info (tsc --build)
 *.tsbuildinfo
+
+# Lockfiles órfãos removidos na Onda 6 (PR #12) — bun.lock é o único ativo,
+# hasheado pelo CI. Trava para não voltarem por instalação acidental com npm/yarn.
+bun.lockb
+package-lock.json
