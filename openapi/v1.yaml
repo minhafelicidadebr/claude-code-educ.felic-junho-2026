@@ -1,6 +1,6 @@
 openapi: 3.1.0
 info:
-  title: Florescer OS — API pública v1
+  title: Game da Felicidade — API pública v1
   version: "1.0.0"
   description: |
     API somente-leitura (exceto onde indicado) escopada por escola.

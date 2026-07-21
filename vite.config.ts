@@ -67,9 +67,9 @@ export default defineConfig(({ mode }) => ({
         ],
       },
       manifest: {
-        name: "Rede do Bem-Estar",
-        short_name: "BemEstar",
-        description: "Plataforma gamificada de bem-estar escolar",
+        name: "Game da Felicidade",
+        short_name: "Game Felicidade",
+        description: "Plataforma gamificada de ciência da felicidade para escolas",
         theme_color: "#0D9488",
         background_color: "#0B0F14",
         display: "standalone",

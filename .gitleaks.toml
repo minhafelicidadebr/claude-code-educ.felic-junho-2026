@@ -1,4 +1,4 @@
-# Gitleaks config — Rede do Bem-Estar
+# Gitleaks config — Game da Felicidade
 # Run locally:   gitleaks protect --staged -v
 # Run on repo:   gitleaks detect -v
 

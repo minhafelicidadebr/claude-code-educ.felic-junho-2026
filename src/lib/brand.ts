@@ -22,5 +22,5 @@ export const BRAND = {
   institute: "Instituto Felicidade para Todos",
   instituteUrl: "https://www.felicidadeparatodos.com.br",
   /** Domínio canônico de produção. */
-  domain: "https://game-da-felicidade.lovable.app",
+  domain: "https://gamedafelicidade.com.br",
 } as const;

@@ -12,8 +12,8 @@ import type { Database, Json } from '../../src/integrations/supabase/types';
 
 type CredentialInsert = Database['public']['Tables']['verifiable_credentials']['Insert'];
 
-const ISSUER_ID = 'issuer-florescer-os';
-const ISSUER_NAME = 'Florescer OS · Instituto Felicidade Para Todos';
+const ISSUER_ID = 'issuer-game-da-felicidade';
+const ISSUER_NAME = 'Game da Felicidade · Instituto Felicidade para Todos';
 
 function fakeProofJwt(rng: ReturnType<typeof makeRng>, subjectId: string): string {
   // Placeholder determinístico, NUNCA um JWT assinado de verdade — dado

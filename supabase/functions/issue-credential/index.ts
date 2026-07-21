@@ -12,9 +12,13 @@ const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
 
-const ISSUER_DID = "did:web:rededobemestar.org";
-const ISSUER_NAME = "Rede do Bem-Estar";
-const PUBLIC_BASE_URL = "https://game-da-felicidade.lovable.app";
+// Onda 16: identidade do emissor alinhada à marca única (decisão do founder,
+// 2026-07-20). Credenciais já emitidas preservam o emissor antigo no vc_json —
+// imutáveis por design. A verificação criptográfica resolve via JWKS (`kid`),
+// não via resolução did:web; publicar /.well-known/did.json é follow-up.
+const ISSUER_DID = "did:web:gamedafelicidade.com.br";
+const ISSUER_NAME = "Game da Felicidade · Instituto Felicidade para Todos";
+const PUBLIC_BASE_URL = "https://gamedafelicidade.com.br";
 
 const numericDate = (d: Date) => Math.floor(d.getTime() / 1000);
 
