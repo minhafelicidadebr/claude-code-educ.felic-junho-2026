@@ -30,6 +30,17 @@ const FUNNEL_EVENTS = [
   { type: 'onboarding_complete', label: 'Onboarding OK' },
 ];
 
+// Onda 21 — eventos da home (/) instrumentados nesta mesma leva (Landing.tsx).
+// Contagem por VISITANTE ÚNICO (anon_id), não por linha — um visitante que
+// recarrega a página não deve inflar o clique. Sem esses 4 nomes de evento
+// existir dado antes desta onda; zero é o valor honesto até a promoção começar.
+const ACQUISITION_EVENTS = [
+  { type: 'landing_view', label: 'Visualizações' },
+  { type: 'signup_cta_click', label: 'Clique · Cadastrar Escola' },
+  { type: 'pricing_cta_click', label: 'Clique · Contratar agora' },
+  { type: 'whatsapp_cta_click', label: 'Clique · Agendar (WhatsApp)' },
+];
+
 const AdminAnalytics = () => {
   const queryClient = useQueryClient();
 
@@ -61,6 +72,30 @@ const AdminAnalytics = () => {
     },
   });
 
+  // Funil de aquisição (visitante anônimo, pré-cadastro) — home real ("/"),
+  // não o /florescer-os legado. Conta anon_id ÚNICO por tipo de evento, já
+  // que um mesmo visitante pode gerar múltiplas linhas (reload, dedupe só
+  // roda em memória por sessão de aba).
+  const { data: acquisitionData = [] } = useQuery({
+    queryKey: ['acquisition-funnel'],
+    queryFn: async () => {
+      const { data } = await (supabase as any)
+        .from('landing_events')
+        .select('anon_id, event_type')
+        .eq('page', '/');
+      if (!data) return [];
+      const uniqueByType: Record<string, Set<string>> = {};
+      data.forEach((row: any) => {
+        if (!uniqueByType[row.event_type]) uniqueByType[row.event_type] = new Set();
+        uniqueByType[row.event_type].add(row.anon_id);
+      });
+      return ACQUISITION_EVENTS.map(e => ({
+        ...e,
+        count: uniqueByType[e.type]?.size || 0,
+      }));
+    },
+  });
+
   const recalculate = useMutation({
     mutationFn: async () => {
       const schools = networkScores.map((s: any) => s.school_id);
@@ -81,6 +116,7 @@ const AdminAnalytics = () => {
   }, {});
 
   const signupCount = funnelData.find((f: any) => f.type === 'signup')?.count || 1;
+  const landingViews = acquisitionData.find((f: any) => f.type === 'landing_view')?.count || 0;
 
   const getScoreColor = (score: number) => {
     if (score < 40) return 'bg-rose-500';
@@ -204,6 +240,47 @@ const AdminAnalytics = () => {
                   })}
                 </tbody>
               </table>
+            </div>
+          )}
+        </CardContent>
+      </Card>
+
+      {/* Acquisition Funnel — home real ("/"), pré-cadastro (Onda 21) */}
+      <Card>
+        <CardContent className="p-4">
+          <h2 className="text-sm font-semibold text-foreground flex items-center gap-2 mb-1">
+            <TrendingUp className="h-4 w-4 text-primary" />
+            Funil de Aquisição — Home
+          </h2>
+          <p className="text-xs text-muted-foreground mb-4">
+            Visitante anônimo em gamedafelicidade.com.br, antes de qualquer cadastro.
+          </p>
+          {landingViews === 0 ? (
+            <div className="p-6 text-center text-muted-foreground text-sm rounded-xl bg-muted/30 border border-border/50">
+              Ainda sem visitas registradas nesta instrumentação — normal antes do início da promoção.
+            </div>
+          ) : (
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              {acquisitionData.map((event: any, i: number) => {
+                const pct = landingViews > 0 ? Math.round((event.count / landingViews) * 100) : 0;
+                return (
+                  <motion.div
+                    key={event.type}
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: i * 0.05 }}
+                    className="text-center p-3 rounded-xl bg-muted/30 border border-border/50"
+                  >
+                    <p className="text-xl font-bold text-foreground">{event.count}</p>
+                    <p className="text-[10px] text-muted-foreground mt-1">{event.label}</p>
+                    {i > 0 && (
+                      <Badge variant="outline" className="mt-2 text-[9px]">
+                        {pct}% dos visitantes
+                      </Badge>
+                    )}
+                  </motion.div>
+                );
+              })}
             </div>
           )}
         </CardContent>
