@@ -1833,6 +1833,9 @@ const PermaSection = () => {
 // INSTITUTE SECTION
 // ============================================
 const InstituteSection = () => {
+  // Testemunhos nominais: consentimento/fonte documentados — proveniência
+  // registrada em docs/product/testimonials-provenance.md (regra de ouro do
+  // nr1-copsoq-defensibility-guard aplicada ao marketing, não só a diagnósticos).
   const testimonials = [
     {
       quote: "Uma ferramenta construída cientificamente. Temos um material muito rico para definir desafios.",

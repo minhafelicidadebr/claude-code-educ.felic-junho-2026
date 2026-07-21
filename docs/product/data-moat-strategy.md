@@ -9,7 +9,7 @@
 
 ### 2. Adaptive Learning Graphs
 - SM-2 spaced repetition personalization
-- IRT-based quiz difficulty adaptation
+- Pseudo-IRT (simplified theta) quiz difficulty adaptation
 - Concept mastery knowledge graphs
 
 ### 3. Engagement Behavioral Data
