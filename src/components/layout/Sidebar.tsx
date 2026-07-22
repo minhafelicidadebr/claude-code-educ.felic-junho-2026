@@ -1,6 +1,13 @@
 import React, { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import * as LucideIcons from 'lucide-react';
+import {
+  LayoutGrid, Heart, CalendarCheck, Bell, ClipboardList, GraduationCap,
+  LayoutTemplate, Sparkles, Tv, Brain, Users, Target, Award, Globe, Zap,
+  Lightbulb, Trophy, Shield, MessageCircle, ShoppingBag, HeartHandshake,
+  RefreshCw, Calendar, ShieldCheck, TrendingUp, BarChart3, FileText,
+  RotateCcw, Activity, ScrollText, CreditCard, Network, Settings2,
+  MailPlus, Circle, type LucideIcon,
+} from 'lucide-react';
 import { useSupabaseAuth } from '@/hooks/useAuth';
 import { SIDEBAR_SECTIONS, hasRole } from '@/lib/rbac';
 import { useNotifications } from '@/hooks/useNotifications';
@@ -10,10 +17,20 @@ import { cn } from '@/lib/utils';
 import appFlowerIcon from '@/assets/logo-rede-bem-estar.png';
 import AcolhimentoModal from './AcolhimentoModal';
 
+// Conjunto fechado dos ícones usados em SIDEBAR_SECTIONS (src/lib/rbac.ts) —
+// import nomeado em vez de `import * as` evita puxar o pacote inteiro do
+// lucide-react (era ~770 KB do chunk principal só por isso).
+const ICON_MAP: Record<string, LucideIcon> = {
+  LayoutGrid, Heart, CalendarCheck, Bell, ClipboardList, GraduationCap,
+  LayoutTemplate, Sparkles, Tv, Brain, Users, Target, Award, Globe, Zap,
+  Lightbulb, Trophy, Shield, MessageCircle, ShoppingBag, HeartHandshake,
+  RefreshCw, Calendar, ShieldCheck, TrendingUp, BarChart3, FileText,
+  RotateCcw, Activity, ScrollText, CreditCard, Network, Settings2, MailPlus,
+};
+
 const Icon = ({ name, className }: { name: string; className?: string }) => {
-  // @ts-ignore
-  const IconComponent = LucideIcons[name];
-  return IconComponent ? <IconComponent className={className} /> : <LucideIcons.Circle className={className} />;
+  const IconComponent = ICON_MAP[name] || Circle;
+  return <IconComponent className={className} />;
 };
 
 export const Sidebar: React.FC = () => {
@@ -104,7 +121,7 @@ export const Sidebar: React.FC = () => {
           className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/20 hover:border-emerald-500/40 transition-all duration-200 group"
         >
           <div className="p-1.5 rounded-lg bg-emerald-500/20">
-            <LucideIcons.HeartHandshake className="h-[18px] w-[18px] text-emerald-400 group-hover:scale-110 transition-transform" />
+            <HeartHandshake className="h-[18px] w-[18px] text-emerald-400 group-hover:scale-110 transition-transform" />
           </div>
           <span className="text-sm font-bold text-emerald-400 tracking-wide uppercase">
             Acolhimento
