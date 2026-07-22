@@ -9,6 +9,11 @@ export default defineConfig({
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "./src"),
+      // Edge functions (Deno) importam supabase-js via esm.sh — Node/Vitest só
+      // resolve file:/data:, nunca https:. Redireciona pro pacote já instalado
+      // (mesma família 2.x) só para o ambiente de teste; o runtime Deno real
+      // continua usando o import esm.sh original, intocado.
+      "https://esm.sh/@supabase/supabase-js@2.49.4": "@supabase/supabase-js",
     },
   },
   test: {
