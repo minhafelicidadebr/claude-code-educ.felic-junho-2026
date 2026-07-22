@@ -7,9 +7,10 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import { Skeleton } from '@/components/ui/skeleton';
+import { EmptyState } from '@/components/ui/empty-state';
 import {
   TrendingUp, AlertTriangle, Users, Activity, RefreshCw, BarChart3,
-  Loader2, ShieldAlert, ShieldCheck, Shield
+  Loader2, ShieldAlert, ShieldCheck, Shield, Eye, School
 } from 'lucide-react';
 import { motion } from 'framer-motion';
 
@@ -189,9 +190,11 @@ const AdminAnalytics = () => {
               {[1,2,3].map(i => <Skeleton key={i} className="h-12 w-full" />)}
             </div>
           ) : networkScores.length === 0 ? (
-            <div className="p-8 text-center text-muted-foreground text-sm">
-              Nenhuma escola calculada ainda. Clique em "Recalcular Scores".
-            </div>
+            <EmptyState
+              icon={School}
+              title="Nenhuma escola na rede ainda"
+              description="Os scores de saúde aparecem aqui assim que a primeira escola se cadastrar na plataforma."
+            />
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
@@ -256,9 +259,11 @@ const AdminAnalytics = () => {
             Visitante anônimo em gamedafelicidade.com.br, antes de qualquer cadastro.
           </p>
           {landingViews === 0 ? (
-            <div className="p-6 text-center text-muted-foreground text-sm rounded-xl bg-muted/30 border border-border/50">
-              Ainda sem visitas registradas nesta instrumentação — normal antes do início da promoção.
-            </div>
+            <EmptyState
+              icon={Eye}
+              title="Ainda sem visitas registradas"
+              description="Normal antes do início da promoção — os números aparecem aqui assim que o tráfego começar a chegar em gamedafelicidade.com.br."
+            />
           ) : (
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
               {acquisitionData.map((event, i) => {
