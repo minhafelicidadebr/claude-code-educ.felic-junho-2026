@@ -4,7 +4,7 @@
  */
 import { useState } from 'react';
 import { motion } from 'framer-motion';
-import * as Lucide from 'lucide-react';
+import { Target, X, BookOpen, Sparkles } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -54,10 +54,10 @@ export function MicroActionForge({
       <CardContent className="p-5 space-y-4">
         <div className="flex items-center justify-between">
           <Badge variant="outline" className="text-[10px]">
-            <Lucide.Target className="h-3 w-3 mr-1" /> Implementation Intentions · Gollwitzer
+            <Target className="h-3 w-3 mr-1" /> Implementation Intentions · Gollwitzer
           </Badge>
           <Button variant="ghost" size="sm" onClick={onCancel} className="text-xs h-7">
-            <Lucide.X className="h-3 w-3 mr-1" /> Sair
+            <X className="h-3 w-3 mr-1" /> Sair
           </Button>
         </div>
 
@@ -72,7 +72,7 @@ export function MicroActionForge({
         {/* Evidência ancora */}
         <div>
           <p className="text-xs font-bold text-foreground mb-1.5 flex items-center gap-1">
-            <Lucide.BookOpen className="h-3.5 w-3.5 text-primary" /> Ancore em evidência
+            <BookOpen className="h-3.5 w-3.5 text-primary" /> Ancore em evidência
           </p>
           <div className="grid sm:grid-cols-2 gap-1.5">
             {evidences.map((e) => (
@@ -186,7 +186,7 @@ export function MicroActionForge({
         )}
 
         <Button onClick={finish} disabled={!isValid} className="w-full" size="sm">
-          <Lucide.Sparkles className="h-3.5 w-3.5 mr-1.5" /> Forjar micro-ação
+          <Sparkles className="h-3.5 w-3.5 mr-1.5" /> Forjar micro-ação
         </Button>
       </CardContent>
     </Card>

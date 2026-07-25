@@ -4,7 +4,7 @@
  */
 import { useMemo, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import * as Lucide from 'lucide-react';
+import { Layers, Eye, X } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -74,7 +74,7 @@ export function FlashcardDeck({
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <Badge variant="outline" className="text-[10px]">
-              <Lucide.Layers className="h-3 w-3 mr-1" /> SM-2 Spaced Repetition
+              <Layers className="h-3 w-3 mr-1" /> SM-2 Spaced Repetition
             </Badge>
             <Badge variant="secondary" className="text-[10px]">{current.card.tag}</Badge>
           </div>
@@ -145,14 +145,14 @@ export function FlashcardDeck({
         ) : (
           <div className="flex justify-center">
             <Button onClick={() => setFlipped(true)} size="sm">
-              <Lucide.Eye className="h-3.5 w-3.5 mr-1.5" /> Revelar resposta
+              <Eye className="h-3.5 w-3.5 mr-1.5" /> Revelar resposta
             </Button>
           </div>
         )}
 
         <div className="flex justify-between pt-1">
           <Button variant="ghost" size="sm" onClick={onCancel} className="text-xs">
-            <Lucide.X className="h-3 w-3 mr-1" /> Sair
+            <X className="h-3 w-3 mr-1" /> Sair
           </Button>
           <span className="text-[10px] text-muted-foreground self-center">
             EF atual: {current.ef.toFixed(2)} · próx. intervalo: {current.intervalDays}d

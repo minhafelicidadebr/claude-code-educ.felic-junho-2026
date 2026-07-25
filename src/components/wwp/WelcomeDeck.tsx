@@ -4,7 +4,7 @@
  */
 import { useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import * as Lucide from 'lucide-react';
+import { Sparkles, Coins, ShieldCheck, ChevronLeft, ChevronRight, X } from 'lucide-react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { WWP_DRIVERS } from '@/lib/wwp/drivers';
@@ -155,7 +155,7 @@ function SlideCaminhos() {
         style={{ left: cx - 90, top: cy - 90, width: 180, height: 180 }}
       >
         <div className="w-full h-full rounded-full bg-gradient-to-br from-amber-400 via-amber-500 to-amber-700 flex items-center justify-center shadow-2xl border-4 border-amber-200/40">
-          <Lucide.Sparkles className="h-20 w-20 text-white" strokeWidth={2} />
+          <Sparkles className="h-20 w-20 text-white" strokeWidth={2} />
         </div>
         <p className="text-center text-3xl font-bold text-white mt-4">VOCÊ</p>
       </div>
@@ -227,19 +227,19 @@ function SlideComece() {
       </h2>
       <div className="flex items-center gap-16 mt-12">
         <div className="text-center">
-          <Lucide.Coins className="h-16 w-16 text-amber-300 mx-auto mb-3" />
+          <Coins className="h-16 w-16 text-amber-300 mx-auto mb-3" />
           <p className="text-4xl font-bold text-white">+50 IFT</p>
           <p className="text-xl text-white/70">no primeiro caminho</p>
         </div>
         <div className="w-px h-32 bg-white/20" />
         <div className="text-center">
-          <Lucide.Sparkles className="h-16 w-16 text-teal-200 mx-auto mb-3" />
+          <Sparkles className="h-16 w-16 text-teal-200 mx-auto mb-3" />
           <p className="text-4xl font-bold text-white">9 jornadas</p>
           <p className="text-xl text-white/70">por caminho</p>
         </div>
         <div className="w-px h-32 bg-white/20" />
         <div className="text-center">
-          <Lucide.ShieldCheck className="h-16 w-16 text-emerald-300 mx-auto mb-3" />
+          <ShieldCheck className="h-16 w-16 text-emerald-300 mx-auto mb-3" />
           <p className="text-4xl font-bold text-white">Privacidade</p>
           <p className="text-xl text-white/70">sem leaderboard pessoal</p>
         </div>
@@ -298,7 +298,7 @@ export function WelcomeDeck({ open, onClose }: { open: boolean; onClose: () => v
               disabled={i === 0}
               aria-label="Slide anterior"
             >
-              <Lucide.ChevronLeft className="h-4 w-4" />
+              <ChevronLeft className="h-4 w-4" />
             </Button>
             {SLIDES.map((_, idx) => (
               <button
@@ -315,7 +315,7 @@ export function WelcomeDeck({ open, onClose }: { open: boolean; onClose: () => v
               disabled={i === SLIDES.length - 1}
               aria-label="Próximo slide"
             >
-              <Lucide.ChevronRight className="h-4 w-4" />
+              <ChevronRight className="h-4 w-4" />
             </Button>
             <span className="text-[10px] text-white/60 ml-2 tracking-wider uppercase">
               {String(i + 1).padStart(2, '0')} / {String(SLIDES.length).padStart(2, '0')} · {TITLES[i]}
@@ -328,7 +328,7 @@ export function WelcomeDeck({ open, onClose }: { open: boolean; onClose: () => v
             onClick={onClose}
             aria-label="Fechar apresentação"
           >
-            <Lucide.X className="h-4 w-4 mr-1" /> Fechar (Esc)
+            <X className="h-4 w-4 mr-1" /> Fechar (Esc)
           </Button>
         </div>
       </DialogContent>
