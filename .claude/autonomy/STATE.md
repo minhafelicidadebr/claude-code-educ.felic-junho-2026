@@ -6,30 +6,31 @@
 ## Posição atual
 
 - **Branch**: `feat/mvp-saas-masterplus`
-- **Último commit**: (Onda 0 ainda não commitada — ver "Próxima tarefa exata")
-- **Onda**: 0 (espinha de execução) → concluindo, entrando na Onda 1
-- **Subfase**: Onda 1, Frente A (Claim Registry)
+- **Último commit**: `fb96db1` — "feat(claims): Onda 1 Frente A — Claim Registry + correção de 15 violações"
+- **Onda**: 1 (MVP comercial defensável, release-alvo R0)
+- **Subfase**: Frente B (ProductModeProvider) — iniciando
 
 ## Tarefas concluídas
 
-- [x] Confirmado repo/remote/branch/HEAD/working tree (Onda 0 §7.1.1)
-- [x] Branch `feat/mvp-saas-masterplus` criada a partir de `main` (`fbfcfa8`)
-- [x] `bun install --frozen-lockfile` + baseline completo rodado e salvo em `QUALITY_LEDGER.md`
-- [x] 6 arquivos de `.claude/autonomy/` criados (`MASTER_PLAN.md`, `STATE.md`,
-      `DECISIONS.md`, `EXTERNAL_ACTIONS.md`, `QUALITY_LEDGER.md`, `RELEASE_GATES.md`)
-- [x] Matriz de dependências externas mapeada preventivamente (`EXTERNAL_ACTIONS.md`)
-- [x] `RELEASE_GATES.md` inicializado com checklist de R0-R4
+- [x] Onda 0 completa e commitada (`ded1be1`) — branch, `.claude/autonomy/`, baseline
+- [x] Onda 1 Frente A completa e commitada (`fb96db1`):
+  - `src/lib/claims/claimRegistry.ts` + `claimRegistry.test.ts` (8 testes)
+  - `scripts/check-claims.ts` (`bun run check-claims`, wired no CI job Typecheck)
+  - `docs/product/claim-registry.md`
+  - 15 violações reais corrigidas (landing/pricing/contratar) — ver DECISIONS.md
+    DEC-001/002/003 para as decisões materiais (registry central, não renomear
+    `surveyId copsoq-iii`, heurística de negação do scanner)
+  - Achado factual: copy citava "COPSOQ III (NRCWE Dinamarca)" mas o item bank
+    implementado é COPSOQ II (Rodrigues 2020) — corrigido em 5 locais
 
 ## Próxima tarefa exata
 
-1. Commitar a Onda 0 (arquivos de `.claude/autonomy/`).
-2. Iniciar Onda 1 Frente A: criar `src/lib/claims/claimRegistry.ts` +
-   `claimRegistry.test.ts` + `docs/product/claim-registry.md`.
-3. Auditar landing/pricing/contratar/NR-1/COPSOQ/testemunhos por claims proibidos
-   conhecidos (lista no plano original §8.1) e migrar pro registry.
-4. Seguir para Frente B (`ProductModeProvider`: demo/pilot/production).
-5. Seguir para Frente C (CTAs seguros + `VITE_PUBLIC_SELF_SERVICE_CHECKOUT=false`).
-6. Seguir para Frente D (2 pacotes comercializáveis — validar contra runtime real).
+1. Frente B: criar `ProductModeProvider` (demo | pilot | production) —
+   provider centralizado, badge discreto em demo, bloqueio de ações
+   destrutivas/cobrança em demo, rotulagem de dados simulados.
+2. Frente C: CTAs de captação assistida + `VITE_PUBLIC_SELF_SERVICE_CHECKOUT=false`.
+3. Frente D: validar/documentar os 2 pacotes comercializáveis contra runtime real.
+4. Gates finais da Onda 1 (Anel 3) + relatório de onda + marcar R0 em RELEASE_GATES.md.
 
 ## Arquivos em foco
 

@@ -4,10 +4,13 @@ Critérios completos no `MASTER_PLAN.md` §Releases e no documento original §18
 Atualizar só quando um critério muda de estado — não reescrever tudo a cada onda.
 
 ## R0 — Promoção segura
-**Status: EM PROGRESSO (Onda 1)**
+**Status: EM PROGRESSO (Onda 1, Frente A concluída)**
 
-- [ ] Claim Registry criado e cobrindo landing/pricing/contratação/NR-1/COPSOQ/IA/testemunhos
-- [ ] Nenhum claim proibido conhecido nas rotas públicas prioritárias
+- [x] Claim Registry criado (`src/lib/claims/claimRegistry.ts`) cobrindo
+      landing/pricing/contratação/NR-1/COPSOQ/IA — testemunhos continuam em
+      `testimonials-provenance.md` (não duplicado)
+- [x] Nenhum claim proibido conhecido nas rotas públicas prioritárias auditadas
+      (landing, pricing, contratar, NR-1) — `bun run check-claims` verde, 0/17
 - [ ] Modos `demo | pilot | production` implementados e centralizados
 - [ ] Dados mockados/demo claramente rotulados na UI
 - [ ] Checkout self-service atrás de `VITE_PUBLIC_SELF_SERVICE_CHECKOUT=false`

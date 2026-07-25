@@ -17,3 +17,28 @@ escala para as próximas frentes que também precisam consultar status de claim
 do repo já mostrou (proveniência dispersa, sem registro único).
 
 ---
+
+DEC-002 — Escolha: Caminho A (correção mínima reversível) para o achado
+"COPSOQ III" vs "COPSOQ II" — corrigir só a copy pública, não renomear o
+`surveyId: 'copsoq-iii'` interno usado em `copsoq-data.ts`/`diagnostic-access.ts`/
+`Diagnosticos.tsx`. Motivo: segurança alta (copy errada citando fonte errada é o
+risco real — resolvido), reversível, baixo custo, e renomear o identificador
+interno tocaria gamificação/dashboard/diagnóstico sem ganho de defensabilidade
+(é só um nome de variável, não aparece pro usuário). Alternativa descartada:
+Caminho B (renomear `copsoq-iii` → `copsoq-ii` em todo o codebase) — mais
+"correto" estruturalmente, mas escopo de refactor não pedido nesta frente e risco
+de regressão em fluxo de gamificação/XP que não foi tocado.
+
+---
+
+DEC-003 — Escolha: Caminho A (correção mínima reversível) para o guard de
+negação do `check-claims.ts` — janela curta (15 chars, só "não"/"nunca"
+imediatamente antes do match) em vez de NLP real. Motivo: resolve os 2 casos
+reais conhecidos (TRANSPARENCY_NOTE negado, comentário de código) sem
+falso-negativar claims genuínos na mesma linha — provado ao vivo (janela de 30
+chars + marcador "sem " tinha engolido 2 violações reais por acidente antes do
+ajuste). Alternativa descartada: Caminho B (parser semântico de frase) — esforço
+desproporcional a um scanner de regressão, mesmo espírito de simplicidade do
+check-hex-budget.ts/check-any-budget.ts já existentes no repo.
+
+---
