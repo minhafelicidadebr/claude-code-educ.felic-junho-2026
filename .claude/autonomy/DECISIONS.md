@@ -42,3 +42,18 @@ desproporcional a um scanner de regressão, mesmo espírito de simplicidade do
 check-hex-budget.ts/check-any-budget.ts já existentes no repo.
 
 ---
+
+DEC-004 — Escolha: Caminho A (correção mínima reversível) para o fallback do
+checkout desabilitado em `Contratar.tsx` — quando `VITE_PUBLIC_SELF_SERVICE_
+CHECKOUT=false`, o submit do formulário monta uma mensagem de WhatsApp
+pré-preenchida (nome da escola, plano, seats) e abre o MESMO número já usado
+em outros CTAs da própria página, em vez de chamar `mp-create-preference`.
+Motivo: zero backend/schema novo (alto valor imediato, baixo custo), 100%
+reversível (flip do flag restaura o checkout real), coerente com a filosofia
+do plano ("venda consultiva" > automação prematura). Alternativa descartada:
+Caminho B (tabela de leads/purchase_intent dedicada com edge function) — é
+exatamente o escopo da Onda 3 ("Purchase intent segura"), que ainda não
+rodou nesta execução; construir agora seria fora de sequência e dobraria o
+custo desta frente sem necessidade.
+
+---
