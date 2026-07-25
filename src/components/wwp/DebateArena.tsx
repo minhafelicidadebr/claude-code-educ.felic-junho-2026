@@ -5,7 +5,10 @@
  */
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import * as Lucide from 'lucide-react';
+import {
+  MessagesSquare, X, ArrowLeftCircle, ArrowRightCircle, ArrowLeft,
+  ChevronRight, Sparkles, Check,
+} from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -91,10 +94,10 @@ export function DebateArena({
       <CardContent className="p-5 space-y-4">
         <div className="flex items-center justify-between">
           <Badge variant="outline" className="text-[10px]">
-            <Lucide.MessagesSquare className="h-3 w-3 mr-1" /> Argumentação · Toulmin (1958)
+            <MessagesSquare className="h-3 w-3 mr-1" /> Argumentação · Toulmin (1958)
           </Badge>
           <Button variant="ghost" size="sm" onClick={onCancel} className="text-xs h-7">
-            <Lucide.X className="h-3 w-3 mr-1" /> Sair
+            <X className="h-3 w-3 mr-1" /> Sair
           </Button>
         </div>
 
@@ -124,14 +127,14 @@ export function DebateArena({
                     onClick={() => pick('a')}
                     className="p-3 rounded-lg border-2 border-border hover:border-primary hover:bg-primary/5 transition-all text-left"
                   >
-                    <Lucide.ArrowLeftCircle className="h-4 w-4 text-primary mb-1" />
+                    <ArrowLeftCircle className="h-4 w-4 text-primary mb-1" />
                     <p className="text-sm font-bold text-foreground">{debate.optionA}</p>
                   </button>
                   <button
                     onClick={() => pick('b')}
                     className="p-3 rounded-lg border-2 border-border hover:border-primary hover:bg-primary/5 transition-all text-left"
                   >
-                    <Lucide.ArrowRightCircle className="h-4 w-4 text-primary mb-1" />
+                    <ArrowRightCircle className="h-4 w-4 text-primary mb-1" />
                     <p className="text-sm font-bold text-foreground">{debate.optionB}</p>
                   </button>
                 </div>
@@ -184,10 +187,10 @@ export function DebateArena({
 
               <div className="flex justify-between pt-1">
                 <Button variant="ghost" size="sm" onClick={() => setStage('pick')}>
-                  <Lucide.ArrowLeft className="h-3 w-3 mr-1" /> Voltar
+                  <ArrowLeft className="h-3 w-3 mr-1" /> Voltar
                 </Button>
                 <Button size="sm" onClick={() => setStage('rebut')} disabled={!claim || !grounds || !warrant}>
-                  Próximo: enfrentar contraponto <Lucide.ChevronRight className="h-3 w-3 ml-1" />
+                  Próximo: enfrentar contraponto <ChevronRight className="h-3 w-3 ml-1" />
                 </Button>
               </div>
             </motion.div>
@@ -220,10 +223,10 @@ export function DebateArena({
 
               <div className="flex justify-between pt-1">
                 <Button variant="ghost" size="sm" onClick={() => setStage('build')}>
-                  <Lucide.ArrowLeft className="h-3 w-3 mr-1" /> Voltar
+                  <ArrowLeft className="h-3 w-3 mr-1" /> Voltar
                 </Button>
                 <Button size="sm" onClick={() => setStage('meta')} disabled={rebuttal.length < 30}>
-                  Próximo: metacognição <Lucide.ChevronRight className="h-3 w-3 ml-1" />
+                  Próximo: metacognição <ChevronRight className="h-3 w-3 ml-1" />
                 </Button>
               </div>
             </motion.div>
@@ -288,10 +291,10 @@ export function DebateArena({
 
               <div className="flex justify-between pt-1">
                 <Button variant="ghost" size="sm" onClick={() => setStage('rebut')}>
-                  <Lucide.ArrowLeft className="h-3 w-3 mr-1" /> Voltar
+                  <ArrowLeft className="h-3 w-3 mr-1" /> Voltar
                 </Button>
                 <Button size="sm" onClick={finish} disabled={r.score < 50}>
-                  <Lucide.Sparkles className="h-3.5 w-3.5 mr-1.5" /> Concluir debate · {r.score} pts
+                  <Sparkles className="h-3.5 w-3.5 mr-1.5" /> Concluir debate · {r.score} pts
                 </Button>
               </div>
             </motion.div>
@@ -312,7 +315,7 @@ function ToulminField({
     <div>
       <div className="flex items-center justify-between mb-1">
         <label className="text-[11px] font-bold text-foreground">{label}</label>
-        {ok && <Lucide.Check className="h-3 w-3 text-emerald-600" />}
+        {ok && <Check className="h-3 w-3 text-emerald-600" />}
       </div>
       {multiline ? (
         <Textarea

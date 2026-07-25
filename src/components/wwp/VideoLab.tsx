@@ -4,7 +4,10 @@
  */
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import * as Lucide from 'lucide-react';
+import {
+  Video, X, Brain, Play, PauseCircle, Lightbulb, CheckCircle2,
+  HelpCircle, Check, Target, Sparkles,
+} from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -57,10 +60,10 @@ export function VideoLab({
       <CardContent className="p-5 space-y-4">
         <div className="flex items-center justify-between">
           <Badge variant="outline" className="text-[10px]">
-            <Lucide.Video className="h-3 w-3 mr-1" /> VideoLab · Mayer Multimodal
+            <Video className="h-3 w-3 mr-1" /> VideoLab · Mayer Multimodal
           </Badge>
           <Button variant="ghost" size="sm" onClick={onCancel} className="text-xs h-7">
-            <Lucide.X className="h-3 w-3 mr-1" /> Sair
+            <X className="h-3 w-3 mr-1" /> Sair
           </Button>
         </div>
 
@@ -93,7 +96,7 @@ export function VideoLab({
               <Card className="border-amber-500/30 bg-amber-500/5">
                 <CardContent className="p-4 space-y-3">
                   <div className="flex items-start gap-2">
-                    <Lucide.Brain className="h-4 w-4 text-amber-600 shrink-0 mt-0.5" />
+                    <Brain className="h-4 w-4 text-amber-600 shrink-0 mt-0.5" />
                     <div>
                       <p className="text-xs font-bold text-foreground mb-1">Ativação prévia (pré-pergunta)</p>
                       <p className="text-sm text-foreground">{video.prePrompt}</p>
@@ -106,7 +109,7 @@ export function VideoLab({
                     className="min-h-[70px] text-sm"
                   />
                   <Button size="sm" onClick={() => setStage('watch-1')} disabled={preNote.trim().length < 10}>
-                    Começar vídeo <Lucide.Play className="h-3 w-3 ml-1.5" />
+                    Começar vídeo <Play className="h-3 w-3 ml-1.5" />
                   </Button>
                 </CardContent>
               </Card>
@@ -120,7 +123,7 @@ export function VideoLab({
                 <iframe src={ytSrc} title={video.title} className="w-full h-full" allow="accelerometer; encrypted-media; picture-in-picture" allowFullScreen />
               </div>
               <Button onClick={() => setStage('mid')} className="w-full" size="sm">
-                <Lucide.PauseCircle className="h-3.5 w-3.5 mr-1.5" /> Cheguei aos ~50% — pausar e refletir
+                <PauseCircle className="h-3.5 w-3.5 mr-1.5" /> Cheguei aos ~50% — pausar e refletir
               </Button>
             </motion.div>
           )}
@@ -131,7 +134,7 @@ export function VideoLab({
               <Card className="border-sky-500/30 bg-sky-500/5">
                 <CardContent className="p-4 space-y-3">
                   <div className="flex items-start gap-2">
-                    <Lucide.Lightbulb className="h-4 w-4 text-sky-600 shrink-0 mt-0.5" />
+                    <Lightbulb className="h-4 w-4 text-sky-600 shrink-0 mt-0.5" />
                     <div>
                       <p className="text-xs font-bold text-foreground mb-1">Pause-prompt · metacognição interleaved</p>
                       <p className="text-sm text-foreground">{video.midPrompt}</p>
@@ -158,7 +161,7 @@ export function VideoLab({
                 <iframe src={ytSrc} title={video.title} className="w-full h-full" allow="accelerometer; encrypted-media; picture-in-picture" allowFullScreen />
               </div>
               <Button onClick={() => setStage('quiz')} className="w-full" size="sm">
-                <Lucide.CheckCircle2 className="h-3.5 w-3.5 mr-1.5" /> Terminei — ir ao quiz
+                <CheckCircle2 className="h-3.5 w-3.5 mr-1.5" /> Terminei — ir ao quiz
               </Button>
             </motion.div>
           )}
@@ -169,7 +172,7 @@ export function VideoLab({
               <Card>
                 <CardContent className="p-4 space-y-3">
                   <p className="text-xs font-bold text-foreground flex items-center gap-1.5">
-                    <Lucide.HelpCircle className="h-4 w-4 text-primary" /> Recuperação ativa (testing effect)
+                    <HelpCircle className="h-4 w-4 text-primary" /> Recuperação ativa (testing effect)
                   </p>
                   <p className="text-sm text-foreground">{video.postQuiz.q}</p>
                   <div className="space-y-1.5">
@@ -193,7 +196,7 @@ export function VideoLab({
                           }`}
                         >
                           {opt}
-                          {showResult && isCorrect && <Lucide.Check className="h-4 w-4 inline ml-2" />}
+                          {showResult && isCorrect && <Check className="h-4 w-4 inline ml-2" />}
                         </button>
                       );
                     })}
@@ -214,7 +217,7 @@ export function VideoLab({
               <Card className="border-emerald-500/30 bg-emerald-500/5">
                 <CardContent className="p-4 space-y-3">
                   <div className="flex items-start gap-2">
-                    <Lucide.Target className="h-4 w-4 text-emerald-600 shrink-0 mt-0.5" />
+                    <Target className="h-4 w-4 text-emerald-600 shrink-0 mt-0.5" />
                     <div>
                       <p className="text-xs font-bold text-foreground mb-1">ActionLog · intenção de implementação (Gollwitzer)</p>
                       <p className="text-xs text-muted-foreground italic">Sugestão: {video.actionPromptPt}</p>
@@ -227,7 +230,7 @@ export function VideoLab({
                     className="min-h-[80px] text-sm"
                   />
                   <Button size="sm" onClick={finish} disabled={actionPlan.trim().length < 15} className="w-full">
-                    Concluir VideoLab <Lucide.Sparkles className="h-3.5 w-3.5 ml-1.5" />
+                    Concluir VideoLab <Sparkles className="h-3.5 w-3.5 ml-1.5" />
                   </Button>
                 </CardContent>
               </Card>
