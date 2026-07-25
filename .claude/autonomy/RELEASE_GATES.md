@@ -4,20 +4,28 @@ Critérios completos no `MASTER_PLAN.md` §Releases e no documento original §18
 Atualizar só quando um critério muda de estado — não reescrever tudo a cada onda.
 
 ## R0 — Promoção segura
-**Status: EM PROGRESSO (Onda 1, Frente A concluída)**
+**Status: PASS COM RESSALVAS (Onda 1 completa — ver ressalva única abaixo)**
 
 - [x] Claim Registry criado (`src/lib/claims/claimRegistry.ts`) cobrindo
       landing/pricing/contratação/NR-1/COPSOQ/IA — testemunhos continuam em
       `testimonials-provenance.md` (não duplicado)
 - [x] Nenhum claim proibido conhecido nas rotas públicas prioritárias auditadas
       (landing, pricing, contratar, NR-1) — `bun run check-claims` verde, 0/17
-- [ ] Modos `demo | pilot | production` implementados e centralizados
-- [ ] Dados mockados/demo claramente rotulados na UI
-- [ ] Checkout self-service atrás de `VITE_PUBLIC_SELF_SERVICE_CHECKOUT=false`
-- [ ] CTAs comerciais levam a captação assistida (não a ativação automática)
-- [ ] Pacote Escola Florescer e Pacote Gestão Psicossocial com escopo defensável (reflete runtime real)
-- [ ] `typecheck`, testes de claims e `build` verdes
-- [ ] Busca automatizada não encontra variantes proibidas conhecidas
+- [x] Modos `demo | pilot | production` implementados e centralizados
+      (`ProductModeContext.tsx`, `ProductModeBadge.tsx`, `assertActionAllowed`)
+- [ ] **RESSALVA**: dados mockados/demo claramente rotulados na UI — infraestrutura
+      pronta (badge + hook), mas **não há dado sintético concreto pra rotular
+      ainda** (a Onda 2 ainda não criou o tenant "Colégio Aurora"). Reabrir este
+      item quando a Onda 2 rodar.
+- [x] Checkout self-service atrás de `VITE_PUBLIC_SELF_SERVICE_CHECKOUT=false`
+      (`src/lib/feature-flags.ts`, default fail-safe false)
+- [x] CTAs comerciais levam a captação assistida (Contratar.tsx → WhatsApp
+      pré-preenchido quando flag off; landing "Contratar agora" → "Ver planos")
+- [x] Pacote Escola Florescer e Pacote Gestão Psicossocial com escopo defensável
+      (`docs/product/commercial-packages.md`, zero GAP encontrado)
+- [x] `typecheck`, testes de claims e `build` verdes
+- [x] Busca automatizada não encontra variantes proibidas conhecidas
+      (`bun run check-claims`, wired no CI)
 
 ## R1 — Demo/staging confiáveis
 **Status: NÃO INICIADO**

@@ -6,31 +6,42 @@
 ## Posição atual
 
 - **Branch**: `feat/mvp-saas-masterplus`
-- **Último commit**: `fb96db1` — "feat(claims): Onda 1 Frente A — Claim Registry + correção de 15 violações"
-- **Onda**: 1 (MVP comercial defensável, release-alvo R0)
-- **Subfase**: Frente B (ProductModeProvider) — iniciando
+- **Último commit**: `b58b5ad` — "docs(commercial): Onda 1 Frente D — 2 pacotes comercializáveis grounded no runtime"
+- **Onda**: 1 **COMPLETA** — R0 = PASS COM RESSALVAS (ver RELEASE_GATES.md)
+- **Subfase**: encerrada. Próxima: Onda 2 (staging real, dados sintéticos, release-alvo R1)
 
 ## Tarefas concluídas
 
-- [x] Onda 0 completa e commitada (`ded1be1`) — branch, `.claude/autonomy/`, baseline
-- [x] Onda 1 Frente A completa e commitada (`fb96db1`):
-  - `src/lib/claims/claimRegistry.ts` + `claimRegistry.test.ts` (8 testes)
-  - `scripts/check-claims.ts` (`bun run check-claims`, wired no CI job Typecheck)
-  - `docs/product/claim-registry.md`
-  - 15 violações reais corrigidas (landing/pricing/contratar) — ver DECISIONS.md
-    DEC-001/002/003 para as decisões materiais (registry central, não renomear
-    `surveyId copsoq-iii`, heurística de negação do scanner)
-  - Achado factual: copy citava "COPSOQ III (NRCWE Dinamarca)" mas o item bank
-    implementado é COPSOQ II (Rodrigues 2020) — corrigido em 5 locais
+- [x] Onda 0 completa (`ded1be1`) — branch, `.claude/autonomy/`, baseline
+- [x] Onda 1 Frente A (`fb96db1`) — Claim Registry, `check-claims` no CI,
+      15 violações corrigidas (incl. achado factual COPSOQ III→II)
+- [x] Onda 1 Frente B (`363dc06`) — `ProductModeContext` (demo/pilot/production),
+      badge, `assertActionAllowed` guard
+- [x] Onda 1 Frente C (`77a3fa3`) — checkout self-service atrás de
+      `VITE_PUBLIC_SELF_SERVICE_CHECKOUT` (default false), fallback WhatsApp em
+      `Contratar.tsx`, CTA da landing corrigido
+- [x] Onda 1 Frente D (`b58b5ad`) — `docs/product/commercial-packages.md`,
+      2 pacotes grounded no runtime real, zero GAP
+- [x] Gates finais (Anel 3): typecheck ✓ coverage 11.48%≥11% ✓ build ✓
+      check-any 278=278 ✓ check-rls ✓ check-hex ✓ check-claims 0/17 ✓
 
-## Próxima tarefa exata
+## Ressalva única de R0 (não bloqueia, registrada)
 
-1. Frente B: criar `ProductModeProvider` (demo | pilot | production) —
-   provider centralizado, badge discreto em demo, bloqueio de ações
-   destrutivas/cobrança em demo, rotulagem de dados simulados.
-2. Frente C: CTAs de captação assistida + `VITE_PUBLIC_SELF_SERVICE_CHECKOUT=false`.
-3. Frente D: validar/documentar os 2 pacotes comercializáveis contra runtime real.
-4. Gates finais da Onda 1 (Anel 3) + relatório de onda + marcar R0 em RELEASE_GATES.md.
+"Dados mockados claramente rotulados" — infraestrutura pronta (badge +
+`useProductMode`), mas não há dado sintético concreto pra rotular ainda.
+Resolve naturalmente quando a Onda 2 criar o tenant "Colégio Aurora".
+
+## Próxima tarefa exata (Onda 2 — staging real, release-alvo R1)
+
+1. Config de ambientes tipada (`VITE_SUPABASE_URL`/`PROJECT_ID` validados).
+2. `scripts/assert-non-production.ts` — guard antes de seed/E2E-escrita/reset.
+3. Seed idempotente do tenant sintético "Colégio Aurora" (zero dado real).
+4. Script de paridade de migrations + smoke test de health check.
+5. Workflow `deploy-staging.yml` funcional a nível build+artifact (host fica
+   como variável externa — ver `EXTERNAL_ACTIONS.md` #1/#2/#3).
+6. Tudo isso é preparo LOCAL, sem depender do projeto Supabase de staging
+   existir ainda — só a validação final (§9.3 do plano) depende da ação
+   externa do founder.
 
 ## Arquivos em foco
 
