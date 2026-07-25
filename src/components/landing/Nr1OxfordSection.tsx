@@ -36,8 +36,8 @@ const DRIVER_LETTERS = [
 ] as const;
 
 const NR1_PILLARS = [
-  { icon: Scale, title: 'Inventário de Riscos Psicossociais', body: 'COPSOQ III mapeado em 1:1 com fatores de risco do PGR — exigência da NR-1 atualizada (vigência maio/2026, MTE).', tag: 'PGR · GRO' },
-  { icon: FileText, title: 'Plano de Ação Rastreável', body: 'Cada subescala em risco vira ação com responsável, prazo e evidência — pronto para fiscalização do trabalho e CIPA.', tag: 'Auditável' },
+  { icon: Scale, title: 'Inventário de Riscos Psicossociais', body: 'COPSOQ II mapeado em 1:1 com fatores de risco do PGR — exigência da NR-1 atualizada (vigência maio/2026, MTE).', tag: 'PGR · GRO' },
+  { icon: FileText, title: 'Plano de Ação Rastreável', body: 'Cada subescala em risco vira ação com responsável, prazo e evidência — trilha auditável para apoiar a fiscalização do trabalho e a CIPA.', tag: 'Auditável' },
   { icon: Users, title: 'Participação dos Trabalhadores', body: 'Canal seguro, anônimo e LGPD-compliant para escuta ativa, com representação quando não há CIPA.', tag: 'LGPD-ready' },
   { icon: Award, title: 'Evidências para Compliance', body: 'Trilha probatória versionada: relatórios, certificados, atas — exportáveis em PDF para auditoria.', tag: 'Probatório' },
 ];
@@ -73,13 +73,13 @@ const DEEP_DIVES: Record<Exclude<DeepDiveKey, null>, {
     title: 'O que o seu app entrega para a NR-1',
     intro: 'A nova redação da NR-1 (Portaria MTE 1.419/2024, vigência maio/2026) obriga toda organização — incluindo escolas — a identificar, avaliar e controlar riscos psicossociais dentro do Programa de Gerenciamento de Riscos (PGR). Implementamos isso operacionalmente em 7 etapas.',
     sections: [
-      { icon: Target, title: '1. Identificação de Perigos', body: 'Aplicação do COPSOQ III (instrumento dinamarquês validado, padrão-ouro internacional) com agregação anônima e mínimo N=5 por LGPD.' },
+      { icon: Target, title: '1. Identificação de Perigos', body: 'Aplicação do COPSOQ II (Silva et al., 2011 — validação brasileira) com agregação anônima e mínimo N=5 por LGPD.' },
       { icon: Scale, title: '2. Avaliação de Riscos', body: 'Matriz de severidade × probabilidade por subescala, classificação Baixo/Moderado/Alto/Crítico conforme o Guia MTE 2026.' },
       { icon: FileText, title: '3. Inventário no PGR', body: 'Cada subescala em risco gera fator de risco psicossocial no Inventário, com rastreabilidade documental.' },
       { icon: CheckCircle2, title: '4-6. Plano de Ação, Monitoramento e Reavaliação', body: 'Ações vinculadas a drivers Oxford, monitoramento contínuo via dashboards e reavaliação anual ou após incidentes.' },
       { icon: Award, title: '7. Análise Crítica e Relatório Anual', body: 'Relatório PDF auditável, disponível a trabalhadores, CIPA e fiscalização — exatamente como exige o Capítulo 13 do Guia MTE.' },
     ],
-    sources: ['Portaria MTE 1.419/2024', 'Guia Oficial MTE 2026 — GRO/PGR', 'COPSOQ III (NRCWE Dinamarca)', 'Lei 14.831/2024 — Empresa Promotora da Saúde Mental'],
+    sources: ['Portaria MTE 1.419/2024', 'Guia Oficial MTE 2026 — GRO/PGR', 'COPSOQ II (Rodrigues, 2020 — validação brasileira; Burr et al., 2019)', 'Lei 14.831/2024 — Empresa Promotora da Saúde Mental'],
     cta: { label: 'Ver módulo NR-1 no app', href: '/auth' },
   },
   playbook: {
@@ -99,7 +99,7 @@ const DEEP_DIVES: Record<Exclude<DeepDiveKey, null>, {
   integration: {
     badge: 'Integração · COPSOQ × DRIVER',
     title: 'Como NR-1 e Oxford se conversam no seu app',
-    intro: 'Não basta cumprir a NR-1 marcando caixinhas. Cada subescala do COPSOQ III foi mapeada para um ou mais drivers Oxford. Resultado: o mesmo diagnóstico que satisfaz o auditor da NR-1 já vem com o playbook de intervenção cientificamente curado.',
+    intro: 'Não basta cumprir a NR-1 marcando caixinhas. Cada subescala do COPSOQ II foi mapeada para um ou mais drivers Oxford. Resultado: o mesmo diagnóstico que apoia a fiscalização da NR-1 já vem com o playbook de intervenção cientificamente curado.',
     sections: [
       { icon: Scale, title: 'Demandas Quantitativas → Workload Pressures', body: 'Subescala COPSOQ vira driver Oxford, que traz intervenções como work redesign, no-meeting blocks e calibração de carga.' },
       { icon: Users, title: 'Apoio Social → Support · Inclusion & Belonging', body: 'Risco identificado vira ritual de equipe: peer support circles, mentoria reversa, escuta ativa quinzenal.' },
@@ -340,7 +340,7 @@ export const Nr1OxfordSection: React.FC = () => {
               Um diagnóstico. <span className="underline decoration-white/40 decoration-[3px] underline-offset-8">Dois mundos</span> resolvidos.
             </h3>
             <p className="mt-4 text-sm md:text-base opacity-90 leading-relaxed max-w-2xl mx-auto">
-              Cada subescala do COPSOQ III mapeia 1:1 para um driver Oxford. Você cumpre a NR-1{' '}
+              Cada subescala do COPSOQ II mapeia 1:1 para um driver Oxford. Você apoia a conformidade com a NR-1{' '}
               <strong>e</strong> aciona a intervenção que a ciência já provou funcionar — na mesma plataforma, no mesmo clique.
             </p>
             <div className="mt-7 flex flex-col sm:flex-row gap-3 justify-center items-center">

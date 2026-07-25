@@ -14,6 +14,7 @@
     "check-hex": "bun run scripts/check-hex-budget.ts",
     "check-rls": "bun run scripts/check-rls-invariants.ts",
     "check-did": "bun run scripts/check-did-key-parity.ts",
+    "check-claims": "bun run scripts/check-claims.ts",
     "lint": "eslint .",
     "preview": "vite preview",
     "test": "vitest run",

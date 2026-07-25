@@ -31,7 +31,7 @@ export const HoloWellbeingDeck: React.FC = () => {
       label: 'AÇÕES INTENCIONAIS',
       value: 40,
       description:
-        'É aqui que o game atua: construção de hábitos cientificamente comprovados que elevam a felicidade aplicados com consciência.',
+        'É aqui que o game atua: construção de hábitos baseados em ciência do bem-estar, aplicados com consciência.',
       tone: 'accent' as const,
       accent: 'hsl(var(--accent))',
       highlight: 'SEU PODER: 40%',

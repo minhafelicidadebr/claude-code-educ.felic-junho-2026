@@ -19,7 +19,7 @@ type Msg = { role: 'user' | 'assistant'; content: string };
 
 const FAQ_CHIPS = [
   { label: 'O que é o GameDaFelicidade?', q: 'O que é o GameDaFelicidade e como ele funciona?' },
-  { label: 'Como ele atende a NR-1?', q: 'Como o app garante conformidade com a NR-1 do MTE?' },
+  { label: 'Como ele atende a NR-1?', q: 'Como o app apoia a conformidade com a NR-1 do MTE?' },
   { label: 'Como é a gamificação?', q: 'Como funciona a gamificação para alunos e professores?' },
   { label: 'Tem plano para escolas?', q: 'Quais planos vocês têm para redes de ensino?' },
   { label: 'Como começo?', q: 'Como faço para começar agora? É grátis?' },

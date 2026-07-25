@@ -148,7 +148,7 @@ export default function Contratar() {
           {/* Faixa de prova social */}
           <div className="flex flex-wrap justify-center gap-x-6 gap-y-2 text-xs text-muted-foreground pt-2">
             <span className="flex items-center gap-1.5"><Lock className="h-3.5 w-3.5 text-emerald-500" /> LGPD · dados no Brasil</span>
-            <span className="flex items-center gap-1.5"><Award className="h-3.5 w-3.5 text-violet-500" /> COPSOQ II validado</span>
+            <span className="flex items-center gap-1.5"><Award className="h-3.5 w-3.5 text-violet-500" /> COPSOQ II (Silva et al., 2011)</span>
             <span className="flex items-center gap-1.5"><Sparkles className="h-3.5 w-3.5 text-primary" /> IA AlegrIA com Gemini Pro</span>
             <span className="flex items-center gap-1.5"><ShieldCheck className="h-3.5 w-3.5 text-orange-500" /> Trilha NR-1 / GRO / PGR</span>
           </div>
@@ -400,7 +400,7 @@ export default function Contratar() {
         <div className="max-w-3xl mx-auto grid sm:grid-cols-3 gap-3 text-center">
           {[
             { icon: Clock, title: "30 dias para testar", desc: "Sem fidelidade. Cancele com 1 clique." },
-            { icon: ShieldCheck, title: "NR-1 sem riscos", desc: "Evite multas e processos psicossociais." },
+            { icon: ShieldCheck, title: "Gestão NR-1 defensável", desc: "Trilha auditável e apoio estruturado à gestão de riscos psicossociais." },
             { icon: Lock, title: "LGPD by design", desc: "Dados no Brasil · agregação N≥5." },
           ].map((g, i) => (
             <div key={i} className="rounded-xl border border-border bg-card/40 p-4">

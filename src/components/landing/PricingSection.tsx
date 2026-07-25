@@ -62,7 +62,7 @@ export const PricingSection: React.FC = () => {
             Invista no florescimento da sua escola
           </h2>
           <p className="text-muted-foreground max-w-2xl mx-auto text-base">
-            Bem-estar mensurável, gamificação validada e <strong className="text-foreground">conformidade NR-1 automática</strong> —
+            Bem-estar mensurável, gamificação validada e <strong className="text-foreground">apoio estruturado à gestão NR-1</strong> —
             num único sistema. <span className="text-primary font-semibold">30 dias grátis</span> · Sem cartão · Cancele quando quiser.
           </p>
 
@@ -70,7 +70,7 @@ export const PricingSection: React.FC = () => {
               Removidos "+12.000 alunos"/"+38% engajamento": números de
               tração sem fonte no banco (Onda 2, nr1-copsoq-defensibility-guard). */}
           <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 mt-5 text-xs text-muted-foreground">
-            <span className="flex items-center gap-1.5"><Award className="h-3.5 w-3.5 text-primary" /> COPSOQ II validado (Silva 2011)</span>
+            <span className="flex items-center gap-1.5"><Award className="h-3.5 w-3.5 text-primary" /> COPSOQ II (Silva et al., 2011)</span>
             <span className="flex items-center gap-1.5"><Shield className="h-3.5 w-3.5 text-primary" /> LGPD · Dados no Brasil</span>
           </div>
 
@@ -251,12 +251,12 @@ export const PricingSection: React.FC = () => {
             </div>
             <div className="flex-1">
               <h3 className="text-lg md:text-xl font-bold text-foreground mb-1">
-                NR-1 não é despesa. É blindagem jurídica e ROI psicossocial.
+                NR-1 não é despesa. É gestão de risco com trilha auditável.
               </h3>
               <p className="text-sm text-muted-foreground">
                 A NR-1 atualizada (2024) exige avaliação de riscos psicossociais no GRO/PGR.
                 Multas: <strong className="text-foreground">R$ 4.025 a R$ 402.502 por infração</strong>.
-                Nosso sistema entrega COPSOQ II validado, matriz 5×5, plano de ação e auditoria — pronto para fiscal.
+                Nosso sistema entrega COPSOQ II, matriz 5×5, plano de ação e trilha auditável para apoiar a fiscalização do trabalho.
               </p>
             </div>
             <Button
