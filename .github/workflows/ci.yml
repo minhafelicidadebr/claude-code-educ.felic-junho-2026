@@ -59,6 +59,9 @@ jobs:
       # proibidos (conformidade automática, blindagem jurídica, etc.) —
       # fonte única em src/lib/claims/claimRegistry.ts.
       - run: bun run check-claims
+      # Plano Master Plus, Onda 2: verificação estática (read-only, sem
+      # DB live) da convenção de nomes/ordem das migrations.
+      - run: bun run check-migration-parity
 
   test:
     name: Test + coverage (hooks/lib)
