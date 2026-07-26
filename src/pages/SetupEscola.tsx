@@ -230,9 +230,12 @@ const SetupEscola = () => {
       const newCorrelationId = crypto.randomUUID();
       const { data, error } = await supabase.functions.invoke('import-members-csv', {
         body: { mode: 'dry_run', rows: csvRows, correlation_id: newCorrelationId },
+        // Onda 6: correlaciona a jornada inteira (dry-run → commit →
+        // retry) numa única trilha de log server-side.
+        headers: { 'x-correlation-id': newCorrelationId },
       });
       if (error) throw error;
-      if (!data?.success) throw new Error(data?.error || 'Falha ao validar o arquivo');
+      if (!data?.success) throw new Error(data?.message || 'Falha ao validar o arquivo');
       setCorrelationId(newCorrelationId);
       setDryRunResult(data.batch);
     } catch (err: any) {
@@ -248,9 +251,10 @@ const SetupEscola = () => {
     try {
       const { data, error } = await supabase.functions.invoke('import-members-csv', {
         body: { mode: 'commit', rows: csvRows, correlation_id: correlationId },
+        headers: { 'x-correlation-id': correlationId },
       });
       if (error) throw error;
-      if (!data?.success) throw new Error(data?.error || 'Falha ao confirmar a importação');
+      if (!data?.success) throw new Error(data?.message || 'Falha ao confirmar a importação');
       setCommitResult(data.batch);
       toast.success(data.idempotent ? 'Esta importação já havia sido confirmada — nada foi duplicado.' : `${data.batch.created_count} membro(s) importado(s).`);
       if (schoolId && data.batch.created_count > 0) await advanceStep(schoolId, 'members_added');

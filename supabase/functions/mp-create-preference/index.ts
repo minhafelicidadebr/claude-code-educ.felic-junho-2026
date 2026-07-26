@@ -1,6 +1,9 @@
 // Mercado Pago — Create Preference (Checkout Pro)
 // Público (sem JWT) para permitir compra antes do cadastro.
 import { createClient } from "npm:@supabase/supabase-js@2.45.0";
+import {
+  CORRELATION_HEADER, logEvent, resolveCorrelationId, toSafeErrorBody, errorStatus,
+} from "../_shared/observability.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -178,7 +181,15 @@ Deno.serve(async (req) => {
       mode: useSandbox ? "sandbox" : "production",
     });
   } catch (e) {
-    console.error(e);
-    return jsonResponse({ error: (e as Error).message }, 500);
+    // Onda 6: nunca ecoar a mensagem interna (podia conter detalhe de
+    // schema/credencial). Log estruturado guarda o detalhe; o cliente
+    // recebe só um código e o correlation ID pra citar no suporte.
+    const correlationId = resolveCorrelationId(req.headers.get(CORRELATION_HEADER));
+    logEvent("error", {
+      service: "mp-create-preference", operation: "unhandled", correlationId,
+      provider: "mercadopago", result: "failure", errorCode: "INTERNAL_ERROR",
+      extra: { message: e instanceof Error ? e.message : String(e) },
+    });
+    return jsonResponse(toSafeErrorBody("INTERNAL_ERROR", correlationId), errorStatus("INTERNAL_ERROR"));
   }
 });
