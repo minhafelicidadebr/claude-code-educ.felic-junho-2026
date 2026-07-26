@@ -171,3 +171,67 @@ hoje (sem cadastro de responsável legal, sem verificação de identidade),
 e a orientação explícita do founder foi não inventar regra jurídica.
 
 ---
+
+DEC-011 — Escolha: Caminho B (fundação reutilizável) para o catálogo de
+planos — `plan_catalog_versions` (nunca editado, só nova versão) +
+`compute_purchase_quote` como ÚNICO lugar que calcula preço, em vez de
+manter o preço espalhado (achado real: 3 cópias já divergentes —
+mp-create-preference, pricing-data.ts, e os CASE hardcoded de seats em
+activate_subscription_from_mp/get_school_seat_usage, com números
+diferentes entre si). Motivo: segurança alta (cliente nunca mais define
+preço/seats — servidor sempre recalcula do catálogo), reversível
+(aditivo, versão nova nunca quebra cotação antiga), fecha divergência
+real medida, não hipotética. Alternativa descartada: Caminho A (só
+sincronizar manualmente os 3 lugares) — resolveria hoje e voltaria a
+divergir no primeiro reajuste de preço esquecido em algum dos três.
+
+---
+
+DEC-012 — Escolha: Caminho B (fundação reutilizável) para a segurança de
+`transition_subscription_status` — a função NÃO tem `GRANT EXECUTE` pra
+`authenticated`/`anon`, só é chamável de dentro de outra função
+`SECURITY DEFINER` (que herda o contexto do OWNER da função, não do
+caller original). RPCs administrativas (`admin_provision_pilot`,
+`admin_cancel_subscription_now`, `request_subscription_cancellation`)
+ganham `GRANT` próprio, com `origin` FIXO no corpo da função — nunca um
+parâmetro repassado do cliente. Motivo: segurança alta — se o parâmetro
+`p_origin` fosse a fonte de autorização e a função tivesse `GRANT` pra
+`authenticated`, qualquer usuário logado chamaria
+`transition_subscription_status(minha_sub, 'active', 'x', 'webhook')` e
+se auto-promoveria de graça (a checagem de `is_admin()` só roda pro
+branch `p_origin='admin'`). Nunca confiar em autodeclaração do cliente
+sobre sua própria autoridade. Alternativa descartada: Caminho A
+(confiar em `p_origin` + só documentar "não chame isso do cliente") —
+documentação não é controle de acesso.
+
+---
+
+DEC-013 — Escolha: Caminho A (correção mínima reversível) para o
+vocabulário de status da state machine — mantidos `trial`/`active`/
+`cancelled`/`suspended` (grafia já em uso em `check_feature_access`,
+`useSubscription.ts`, `AdminBilling.tsx`) em vez das sugestões do brief
+(`trialing`/`canceled`, grafia americana). Adicionados 5 estados novos
+aditivos (`draft`, `pending_payment`, `past_due`, `expired`, `refunded`).
+Motivo: o brief pediu explicitamente "estados sugeridos, ajustando-os ao
+modelo existente" — trocar a grafia quebraria 3 consumidores reais sem
+ganho nenhum. Alternativa descartada: adotar a grafia do brief e migrar
+os 3 consumidores — trabalho extra sem valor de segurança/produto,
+puramente estético.
+
+---
+
+DEC-014 — Escolha: Caminho A (correção mínima reversível) para
+provisionamento de piloto sem Mercado Pago — reusa a coluna
+`subscriptions.contract_type` já existente (`'subscription'` por
+padrão), setando `'assisted_manual'` em vez de criar uma tabela nova de
+"contratos externos". Motivo: a coluna já existe, já é lida em
+`get_subscription_summary`, e o único requisito real do brief era
+"diferenciar contrato externo de pagamento processado pela plataforma"
+— um valor de enum-like já resolve isso pra reconciliação
+(`reconcile-billing.ts` usa exatamente esse valor pra não marcar
+piloto assistido como "assinatura ativa sem pagamento"). Alternativa
+descartada: Caminho B (tabela `assisted_contracts` própria) — mais
+"correta" estruturalmente, mas nenhum caso de uso desta onda precisa de
+mais do que uma flag de origem.
+
+---
