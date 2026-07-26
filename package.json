@@ -19,6 +19,7 @@
     "check-typecheck-gate": "bun run scripts/check-typecheck-gate.ts",
     "security-test:cross-tenant": "bun run scripts/security-tests/cross-tenant-adversarial.ts",
     "security-test:billing": "bun run scripts/security-tests/billing-adversarial.ts",
+    "security-test:is-admin": "bun run scripts/security-tests/is-admin-adversarial.ts",
     "billing:reconcile": "bun run scripts/billing/reconcile-billing.ts",
     "lint": "eslint .",
     "preview": "vite preview",

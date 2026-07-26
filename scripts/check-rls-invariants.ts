@@ -139,6 +139,45 @@ if (!copsoqFn) {
   violations.push(`get_copsoq_aggregated_scores (${copsoqFn.file}): clamp de N≥5 não encontrado no corpo — regressão da Onda 3 (k-anon LGPD).`);
 }
 
+// ── Invariante 4: is_admin permanece fail-closed e não-escalável ────────
+// Plano Master Plus, Onda 6. is_admin() é a raiz de confiança de TODA
+// operação administrativa (admin_provision_pilot, admin_cancel_
+// subscription_now, transition_subscription_status origin='admin', além
+// das policies de leitura global). Um enfraquecimento aqui não aparece
+// como erro em lugar nenhum — só abre privilégio silenciosamente.
+const isAdminFn = lastFunctionBody("is_admin");
+if (!isAdminFn) {
+  violations.push("is_admin: função não encontrada em nenhuma migration — raiz de confiança administrativa ausente.");
+} else {
+  const b = isAdminFn.body;
+  // (a) EXISTS garante boolean puro: is_admin(NULL) → false, nunca NULL.
+  // Sem isso, um NULL propagaria pra dentro de `IF NOT (is_admin(...) OR ...)`
+  // em PL/pgSQL, onde condição NULL é tratada como FALSE — exatamente o
+  // bug de nulidade já corrigido na Onda 3 (DEC-007).
+  if (!/SELECT\s+EXISTS\s*\(/i.test(b)) {
+    violations.push(`is_admin (${isAdminFn.file}): não usa SELECT EXISTS — pode retornar NULL em vez de false e quebrar guards fail-closed.`);
+  }
+  // (b) privilégio vem de user_roles (RLS restritiva), NUNCA de profiles,
+  // que o próprio usuário consegue atualizar — seria auto-promoção.
+  if (!/FROM\s+public\.user_roles/i.test(b)) {
+    violations.push(`is_admin (${isAdminFn.file}): não lê de public.user_roles — privilégio administrativo não pode derivar de tabela editável pelo próprio usuário.`);
+  }
+  if (/FROM\s+public\.profiles/i.test(b)) {
+    violations.push(`is_admin (${isAdminFn.file}): lê de public.profiles — o usuário pode atualizar o próprio profile, isso permitiria auto-promoção a admin.`);
+  }
+  // (c) papel exigido continua sendo admin_rede especificamente.
+  if (!/role\s*=\s*'admin_rede'/i.test(b)) {
+    violations.push(`is_admin (${isAdminFn.file}): não exige role = 'admin_rede' — escopo de privilégio pode ter sido alargado.`);
+  }
+  // (d) hardening padrão do repo para SECURITY DEFINER.
+  if (!/SECURITY\s+DEFINER/i.test(b)) {
+    violations.push(`is_admin (${isAdminFn.file}): perdeu SECURITY DEFINER — não conseguiria ler user_roles sob RLS.`);
+  }
+  if (!/SET\s+search_path\s*=/i.test(b)) {
+    violations.push(`is_admin (${isAdminFn.file}): perdeu SET search_path — vulnerável a search_path hijacking.`);
+  }
+}
+
 if (violations.length > 0) {
   console.error(`❌ check-rls-invariants: ${violations.length} violação(ões) de invariante de segurança:\n`);
   violations.forEach((v) => console.error(`   • ${v}`));
@@ -148,4 +187,4 @@ if (violations.length > 0) {
   process.exit(1);
 }
 
-console.log(`✅ check-rls-invariants ok: ${TENANT_TABLES.length} tabelas de tenant escopadas, diagnostic_results só titular, k-anon N≥5 presente.`);
+console.log(`✅ check-rls-invariants ok: ${TENANT_TABLES.length} tabelas de tenant escopadas, diagnostic_results só titular, k-anon N≥5 presente, is_admin fail-closed e não-escalável.`);
