@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useSupabaseAuth } from '@/hooks/useAuth';
 import { supabase } from '@/integrations/supabase/client';
@@ -13,10 +13,65 @@ import { CheckCircle2, ChevronRight, Copy, Upload, Users, Calendar, School, Load
 
 const STEPS = [
   { num: 1, label: 'Identidade', icon: School },
-  { num: 2, label: 'Temporada', icon: Calendar },
+  { num: 2, label: 'Turma', icon: Calendar },
   { num: 3, label: 'Convites', icon: Users },
   { num: 4, label: 'Importar', icon: Upload },
 ];
+
+interface CsvRow { name: string; email: string; class_name?: string; }
+interface ImportBatch {
+  mode: 'dry_run' | 'commit';
+  created_count: number;
+  skipped_count: number;
+  failed_count: number;
+  row_results: Array<{ row: number; email: string; outcome: string; detail?: string }>;
+}
+interface ActiveSeason { id: string; name: string; end_date: string; chapter_title: string | null; }
+
+const OUTCOME_LABELS: Record<string, string> = {
+  missing_name: 'Nome ausente',
+  invalid_email: 'E-mail inválido',
+  duplicate_in_file: 'Duplicado no arquivo',
+  exists_same_school: 'Já existe nesta escola',
+  exists_other_school: 'Pertence a outra instituição',
+  class_not_found: 'Turma não encontrada',
+  error: 'Erro ao criar',
+};
+
+// Passos rastreados pelo motor de onboarding (advance_onboarding_step) —
+// best-effort: falha aqui nunca deve travar o fluxo real (escola/turma/
+// convite/importação já se confirmam pelo próprio resultado da operação).
+const advanceStep = async (schoolId: string, step: string) => {
+  try {
+    const { error } = await (supabase as any).rpc('advance_onboarding_step', { p_school_id: schoolId, p_step: step });
+    if (error) console.error(`advance_onboarding_step(${step}) falhou:`, error.message);
+  } catch (e) {
+    console.error(`advance_onboarding_step(${step}) falhou:`, e);
+  }
+};
+
+const ImportSummary = ({ batch }: { batch: ImportBatch }) => {
+  const problems = batch.row_results.filter(r => r.outcome !== 'would_create' && r.outcome !== 'created');
+  return (
+    <div className="bg-muted rounded-lg p-3 space-y-2 text-xs">
+      <div className="flex flex-wrap gap-x-4 gap-y-1 font-medium text-foreground">
+        <span>{batch.created_count} {batch.mode === 'commit' ? 'criado(s)' : 'será(ão) criado(s)'}</span>
+        <span className="text-muted-foreground">{batch.skipped_count} ignorado(s)</span>
+        <span className="text-muted-foreground">{batch.failed_count} com problema</span>
+      </div>
+      {problems.length > 0 && (
+        <div className="max-h-40 overflow-y-auto space-y-1 border-t border-border pt-2">
+          {problems.map((r) => (
+            <div key={r.row} className="flex justify-between gap-2 text-muted-foreground">
+              <span className="truncate">L{r.row} · {r.email || '(sem e-mail)'}</span>
+              <span className="shrink-0">{OUTCOME_LABELS[r.outcome] ?? r.outcome}{r.detail ? ` · ${r.detail}` : ''}</span>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+};
 
 const SetupEscola = () => {
   const { user, refreshProfile } = useSupabaseAuth();
@@ -32,24 +87,41 @@ const SetupEscola = () => {
   const [state, setState] = useState('DF');
   const [inep, setInep] = useState('');
 
-  // Step 2 state
-  const [seasonName, setSeasonName] = useState('');
-  const [startDate, setStartDate] = useState('');
-  const [endDate, setEndDate] = useState('');
+  // Step 2 state — "seasons" é uma tabela global de temporada da
+  // plataforma (só admin cria/edita, confirmado via RLS); a escola só
+  // participa dela. O que a escola de fato configura aqui é sua
+  // primeira turma.
+  const [activeSeason, setActiveSeason] = useState<ActiveSeason | null | undefined>(undefined);
+  const [turmaCode, setTurmaCode] = useState('');
 
   // Step 3 state
   const [emails, setEmails] = useState('');
   const [inviteLinks, setInviteLinks] = useState<string[]>([]);
 
-  // Step 4 state
-  const [csvFile, setCsvFile] = useState<File | null>(null);
-  const [csvPreview, setCsvPreview] = useState<string[][]>([]);
+  // Step 4 state — pipeline real de importação (dry-run + commit)
+  const [csvRows, setCsvRows] = useState<CsvRow[]>([]);
+  const [correlationId, setCorrelationId] = useState<string | null>(null);
+  const [dryRunResult, setDryRunResult] = useState<ImportBatch | null>(null);
+  const [commitResult, setCommitResult] = useState<ImportBatch | null>(null);
+  const [importing, setImporting] = useState(false);
+
+  useEffect(() => {
+    if (step !== 2) return;
+    supabase
+      .from('seasons')
+      .select('id, name, end_date, chapter_title')
+      .eq('is_active', true)
+      .order('created_at', { ascending: false })
+      .limit(1)
+      .maybeSingle()
+      .then(({ data }: { data: ActiveSeason | null }) => setActiveSeason(data ?? null));
+  }, [step]);
 
   const handleCreateSchool = async () => {
     if (!schoolName.trim()) { toast.error('Nome da escola é obrigatório'); return; }
     setLoading(true);
     try {
-      const { data, error } = await (supabase as any).rpc('create_school_with_admin', {
+      const { data, error } = await supabase.rpc('create_school_with_admin', {
         p_school_name: schoolName.trim(),
         p_school_motto: motto || null,
         p_city: city, p_state: state,
@@ -60,22 +132,10 @@ const SetupEscola = () => {
         setSchoolId(data.school_id);
         setSchoolName(schoolName.trim());
         await refreshProfile();
-
-        // Apply pending plan upgrade from pricing CTA
-        const pending = localStorage.getItem('pending_plan_upgrade');
-        if (pending && data.school_id) {
-          try {
-            const { plan, trial_ends_at } = JSON.parse(pending);
-            await (supabase as any).from('subscriptions').update({
-              plan,
-              status: 'trial',
-              trial_ends_at,
-              current_period_end: trial_ends_at,
-            }).eq('school_id', data.school_id);
-            localStorage.removeItem('pending_plan_upgrade');
-          } catch {}
-        }
-
+        await Promise.all([
+          advanceStep(data.school_id, 'identity_configured'),
+          advanceStep(data.school_id, 'admin_linked'),
+        ]);
         toast.success('Escola criada com sucesso!');
         setStep(2);
       } else {
@@ -88,16 +148,27 @@ const SetupEscola = () => {
     }
   };
 
-  const handleCreateSeason = async () => {
-    if (!seasonName || !startDate || !endDate) { toast.error('Preencha todos os campos'); return; }
+  const handleCreateTurma = async () => {
+    if (!turmaCode.trim()) { toast.error('Informe o código da turma (ex: 9A)'); return; }
+    if (!schoolId) { toast.error('Crie a escola antes de continuar'); return; }
     setLoading(true);
     try {
-      const { error } = await supabase.from('seasons' as any).insert({
-        name: seasonName, phase: 'mensurar', chapter_number: 0,
-        start_date: startDate, end_date: endDate, is_active: true,
+      const code = turmaCode.trim();
+      const { error } = await supabase.from('class_teams').insert({
+        school_id: schoolId, class_id: code, name: code,
       });
-      if (error) throw error;
-      toast.success('Temporada criada!');
+      // 23505 = já existe (retomando um setup interrompido) — não é falha.
+      if (error && error.code !== '23505') throw error;
+
+      await advanceStep(schoolId, 'first_unit_created');
+      if (activeSeason) {
+        await Promise.all([
+          advanceStep(schoolId, 'first_campaign_configured'),
+          advanceStep(schoolId, 'first_campaign_published'),
+        ]);
+      }
+
+      toast.success(error ? 'Turma já existia — seguindo em frente.' : 'Turma criada!');
       setStep(3);
     } catch (err: any) {
       toast.error(err.message);
@@ -107,20 +178,21 @@ const SetupEscola = () => {
   };
 
   const handleGenerateInvites = async () => {
-    const emailList = emails.split('\n').map(e => e.trim()).filter(Boolean).slice(0, 20);
+    const emailList = Array.from(new Set(emails.split('\n').map(e => e.trim().toLowerCase()).filter(Boolean))).slice(0, 20);
     if (emailList.length === 0) { toast.error('Adicione pelo menos um email'); return; }
+    if (!schoolId) { toast.error('Crie a escola antes de continuar'); return; }
     setLoading(true);
     try {
-      const links: string[] = [];
-      for (const email of emailList) {
-        const { data, error } = await supabase.from('invite_tokens' as any).insert({
-          school_id: schoolId, email, role: 'professor_mentor', invited_by: user!.id,
-        }).select('token').single();
-        if (error) throw error;
-        links.push(`${window.location.origin}/convite/${(data as any).token}`);
-      }
-      setInviteLinks(links);
-      toast.success(`${links.length} convites gerados!`);
+      const { data, error } = await supabase.rpc('bulk_create_invites', {
+        p_school_id: schoolId, p_emails: emailList, p_role: 'professor_mentor',
+      });
+      if (error) throw error;
+      if (!data?.success) throw new Error(data?.error || 'Erro ao gerar convites');
+      const created = (data.created ?? []) as Array<{ email: string; token: string }>;
+      const skipped = (data.skipped ?? []) as Array<{ email: string; reason: string }>;
+      setInviteLinks(created.map((c) => `${window.location.origin}/convite/${c.token}`));
+      toast.success(`${created.length} convite(s) gerado(s)${skipped.length ? ` · ${skipped.length} ignorado(s)` : ''}`);
+      if (created.length > 0) await advanceStep(schoolId, 'members_added');
     } catch (err: any) {
       toast.error(err.message);
     } finally {
@@ -131,14 +203,58 @@ const SetupEscola = () => {
   const handleCsvChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    setCsvFile(file);
+    setCorrelationId(null);
+    setDryRunResult(null);
+    setCommitResult(null);
     const reader = new FileReader();
     reader.onload = (ev) => {
       const text = ev.target?.result as string;
-      const lines = text.split('\n').map(l => l.split(',').map(c => c.trim())).filter(l => l.length >= 2);
-      setCsvPreview(lines.slice(0, 6));
+      const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      const rows = lines.slice(1).map((line) => {
+        const [name, email, className] = line.split(',').map(c => c.trim());
+        return { name, email, class_name: className || undefined };
+      });
+      setCsvRows(rows);
     };
     reader.readAsText(file);
+  };
+
+  const handleDryRun = async () => {
+    if (csvRows.length === 0) { toast.error('Selecione um CSV com pelo menos uma linha de dados'); return; }
+    setImporting(true);
+    try {
+      const newCorrelationId = crypto.randomUUID();
+      const { data, error } = await supabase.functions.invoke('import-members-csv', {
+        body: { mode: 'dry_run', rows: csvRows, correlation_id: newCorrelationId },
+      });
+      if (error) throw error;
+      if (!data?.success) throw new Error(data?.error || 'Falha ao validar o arquivo');
+      setCorrelationId(newCorrelationId);
+      setDryRunResult(data.batch);
+    } catch (err: any) {
+      toast.error(err.message || 'Falha ao validar o arquivo');
+    } finally {
+      setImporting(false);
+    }
+  };
+
+  const handleCommitImport = async () => {
+    if (!correlationId) return;
+    setImporting(true);
+    try {
+      const { data, error } = await supabase.functions.invoke('import-members-csv', {
+        body: { mode: 'commit', rows: csvRows, correlation_id: correlationId },
+      });
+      if (error) throw error;
+      if (!data?.success) throw new Error(data?.error || 'Falha ao confirmar a importação');
+      setCommitResult(data.batch);
+      toast.success(data.idempotent ? 'Esta importação já havia sido confirmada — nada foi duplicado.' : `${data.batch.created_count} membro(s) importado(s).`);
+      if (schoolId && data.batch.created_count > 0) await advanceStep(schoolId, 'members_added');
+    } catch (err: any) {
+      toast.error(err.message || 'Falha ao confirmar a importação');
+    } finally {
+      setImporting(false);
+    }
   };
 
   return (
@@ -180,17 +296,28 @@ const SetupEscola = () => {
               )}
               {step === 2 && (
                 <>
-                  <h2 className="text-lg font-bold text-foreground">Configurar Temporada</h2>
-                  <div className="space-y-3">
-                    <div><Label>Nome da Temporada *</Label><Input value={seasonName} onChange={e => setSeasonName(e.target.value)} placeholder="Ex: Temporada 2026.1" /></div>
-                    <div className="grid grid-cols-2 gap-3">
-                      <div><Label>Início *</Label><Input type="date" value={startDate} onChange={e => setStartDate(e.target.value)} /></div>
-                      <div><Label>Fim *</Label><Input type="date" value={endDate} onChange={e => setEndDate(e.target.value)} /></div>
-                    </div>
-                  </div>
-                  <Button onClick={handleCreateSeason} disabled={loading} className="w-full gap-2">
+                  <h2 className="text-lg font-bold text-foreground">Primeira Turma</h2>
+                  {activeSeason === undefined && (
+                    <p className="text-xs text-muted-foreground">Carregando temporada ativa…</p>
+                  )}
+                  {activeSeason === null && (
+                    <p className="text-xs text-muted-foreground">
+                      Nenhuma temporada está ativa na plataforma agora — você pode criar a turma normalmente;
+                      a participação na campanha começa quando a próxima temporada abrir.
+                    </p>
+                  )}
+                  {activeSeason && (
+                    <p className="text-xs text-muted-foreground">
+                      Temporada ativa: <span className="font-medium text-foreground">{activeSeason.name}</span>
+                      {activeSeason.chapter_title ? ` · ${activeSeason.chapter_title}` : ''} · encerra em{' '}
+                      {new Date(activeSeason.end_date).toLocaleDateString('pt-BR')}
+                    </p>
+                  )}
+                  <div><Label>Código da Turma *</Label><Input value={turmaCode} onChange={e => setTurmaCode(e.target.value)} maxLength={20} placeholder="Ex: 9A" /></div>
+                  <p className="text-xs text-muted-foreground">Use este mesmo código na coluna "turma" ao importar alunos por CSV.</p>
+                  <Button onClick={handleCreateTurma} disabled={loading} className="w-full gap-2">
                     {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <ChevronRight className="h-4 w-4" />}
-                    Criar Temporada
+                    Criar Turma
                   </Button>
                 </>
               )}
@@ -220,23 +347,45 @@ const SetupEscola = () => {
               {step === 4 && (
                 <>
                   <h2 className="text-lg font-bold text-foreground">Importar Alunos (opcional)</h2>
-                  <p className="text-xs text-muted-foreground">Formato CSV: nome,email,turma</p>
+                  <p className="text-xs text-muted-foreground">
+                    Arquivo CSV com cabeçalho: <code>nome,email,turma</code>. A coluna turma é opcional e deve
+                    usar o mesmo código cadastrado no passo anterior.
+                  </p>
                   <Input type="file" accept=".csv" onChange={handleCsvChange} />
-                  {csvPreview.length > 0 && (
-                    <div className="bg-muted rounded-lg p-3 overflow-x-auto">
-                      <table className="text-xs w-full">
-                        <tbody>
-                          {csvPreview.map((row, i) => (
-                            <tr key={i} className={i === 0 ? 'font-bold text-foreground' : 'text-muted-foreground'}>
-                              {row.map((cell, j) => <td key={j} className="py-1 px-2">{cell}</td>)}
-                            </tr>
-                          ))}
-                        </tbody>
-                      </table>
+
+                  {csvRows.length > 0 && !dryRunResult && (
+                    <Button onClick={handleDryRun} disabled={importing} className="w-full gap-2">
+                      {importing ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />}
+                      Pré-visualizar importação ({csvRows.length} linha{csvRows.length === 1 ? '' : 's'})
+                    </Button>
+                  )}
+
+                  {dryRunResult && !commitResult && (
+                    <div className="space-y-3">
+                      <ImportSummary batch={dryRunResult} />
+                      <p className="text-xs text-muted-foreground">Nenhum dado foi salvo ainda — confirme para criar os acessos.</p>
+                      <div className="flex gap-2">
+                        <Button variant="outline" onClick={() => { setDryRunResult(null); setCorrelationId(null); }} className="flex-1">
+                          Ajustar arquivo
+                        </Button>
+                        <Button onClick={handleCommitImport} disabled={importing || dryRunResult.created_count === 0} className="flex-1 gap-2">
+                          {importing ? <Loader2 className="h-4 w-4 animate-spin" /> : <CheckCircle2 className="h-4 w-4" />}
+                          Confirmar importação
+                        </Button>
+                      </div>
                     </div>
                   )}
-                  <Button onClick={() => { toast.success('Setup concluído!'); navigate('/dashboard'); }} className="w-full gap-2">
-                    <CheckCircle2 className="h-4 w-4" /> Concluir Setup
+
+                  {commitResult && (
+                    <div className="space-y-2">
+                      <ImportSummary batch={commitResult} />
+                      <p className="text-xs text-primary font-medium">Importação confirmada pelo servidor.</p>
+                    </div>
+                  )}
+
+                  <Button onClick={() => navigate('/setup/lancamento')} className="w-full gap-2">
+                    <CheckCircle2 className="h-4 w-4" />
+                    {commitResult ? 'Ir para o Painel de Ativação' : 'Concluir sem importar agora'}
                   </Button>
                 </>
               )}

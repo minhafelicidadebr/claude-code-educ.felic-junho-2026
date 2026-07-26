@@ -14,8 +14,13 @@ import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 // Piso medido em 2026-07-11 (Onda 6: 281 → Onda 8: 278, placar coletivo
-// removeu `any[]` do Scoreboard). NUNCA subir — só descer.
-const BUDGET = 278;
+// removeu `any[]` do Scoreboard). Onda 4 Master Plus (2026-07-25):
+// 278 → 277 — SetupEscola.tsx religado a RPCs/tabelas já tipadas em
+// types.ts (create_school_with_admin, bulk_create_invites, class_teams,
+// seasons); os `as any` que sobraram são só para RPCs novos ainda fora
+// do types.ts gerado (advance_onboarding_step, get_onboarding_progress).
+// NUNCA subir — só descer.
+const BUDGET = 277;
 
 const SRC = resolve(fileURLToPath(new URL(".", import.meta.url)), "../src");
 const RE = /: any\b|as any\b|<any>|any\[\]|Record<string, any>|Array<any>/;

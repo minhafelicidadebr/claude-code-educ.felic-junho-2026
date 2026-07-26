@@ -11,7 +11,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Role } from '@/lib/types';
 import { ROLE_LABELS } from '@/lib/rbac';
-import { ConsentStep, ConsentState, isConsentValid } from '@/components/onboarding/ConsentStep';
+import { ConsentStep, ConsentState, isConsentValid, isMinorAgeBand } from '@/components/onboarding/ConsentStep';
 import { supabase } from '@/integrations/supabase/client';
 import { 
   Sparkles, ChevronRight, ChevronLeft, Check, Loader2,
@@ -253,10 +253,12 @@ export const Onboarding = () => {
       if (contextData.function) bioLines.push(`Função: ${contextData.function}`);
       if (contextData.bio) bioLines.push(contextData.bio);
 
+      const isMinorBand = isMinorAgeBand(consents.age_band);
       const consentPayload = {
         ...consents,
         consented_at: new Date().toISOString(),
         version: '1.0',
+        review_status: isMinorBand ? 'REVIEW_REQUIRED' : undefined,
       };
 
       await updateProfile({
@@ -267,6 +269,22 @@ export const Onboarding = () => {
         bio: bioLines.join(' | ') || null,
         consents: consentPayload,
       });
+
+      // Sinaliza para revisão institucional — não bloqueia, não aplica
+      // nenhuma regra jurídica automática (essa decisão é da escola).
+      if (isMinorBand && user) {
+        try {
+          await supabase.from('audit_log').insert({
+            user_id: user.id,
+            action: 'minor_consent_review_required',
+            resource: 'onboarding_consent',
+            metadata: { age_band: consents.age_band, role },
+          });
+        } catch (e) {
+          console.warn('minor_consent_review_required audit insert failed', e);
+        }
+      }
+
       navigate('/dashboard', { replace: true });
     } catch (error) {
       console.error('Error completing onboarding:', error);
