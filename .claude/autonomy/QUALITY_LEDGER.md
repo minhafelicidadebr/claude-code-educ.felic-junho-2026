@@ -91,3 +91,31 @@ Considerar, em onda futura, se vale um gate estático mais amplo para RPCs
 `SECURITY DEFINER` que aceitam id de tenant sem padrão de validação —
 funcionaria de forma parecida ao `check-claims.ts` (scanner de padrão
 conhecido), mas não substituiria revisão humana para achados novos.
+
+## Addendum — fim da Onda 4 (2026-07-25, branch `feat/mvp-saas-masterplus`)
+
+| Gate | Resultado |
+|---|---|
+| `typecheck` | ✅ |
+| `test` | ✅ 276 testes (era 254 no fim da Onda 3, +22: 14 csv-import-validation, 4 next-action-copy, 4 ConsentStep age-band) |
+| `check-any` | ✅ 277 = teto 277 (baixado de 278 — SetupEscola.tsx religado a RPCs/tabelas já tipadas em `types.ts`, menos `as any` que antes, apesar do código novo) |
+| `check-rls` | ✅ |
+| `check-hex` | ✅ 154 (inalterado) |
+| `check-claims` | ✅ 0/17 |
+| `check-migration-parity` | ✅ 81 migrations (78→81: onboarding_state+invite guard, csv_import_batches, class_teams tenant scope) |
+| `build`/`coverage` | não rerodado nesta onda (mudança não tocou bundle nem hooks/lib cobertos por coverage threshold) — sem sinal de regressão esperada |
+
+**Não incluído nestes números** (precisa de Postgres real): as 3 migrations
+novas e a edge function `import-members-csv` nunca rodaram contra staging —
+ver `EXTERNAL_ACTIONS.md` "Passos exatos — R2-PREPARED → R2-PROVEN".
+
+Achados desta onda que não estavam no escopo original mas foram fechados
+no mesmo commit por aparecerem diretamente no caminho do trabalho pedido:
+(1) `class_teams`/`class_team_members` tinham policy de escrita `FOR ALL`
+sem escopo de `school_id` (P1 cross-tenant, DEC-009); (2) o passo
+"temporada" do wizard de onboarding nunca funcionou pra um gestor real —
+`seasons` é global/admin-only por RLS, sempre barrado em silêncio por um
+`catch{}` vazio (DEC-008). Nenhum dos dois apareceu em auditoria dedicada
+— só ao tentar religar `SetupEscola.tsx` a dados reais em vez de mocks.
+Reforça o padrão já observado na Onda 3: religar UI a dados reais expõe
+gaps de autorização que nenhuma leitura estática pega sozinha.

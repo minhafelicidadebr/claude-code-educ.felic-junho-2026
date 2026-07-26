@@ -101,6 +101,41 @@ contra o projeto de staging (nunca produção):
    que exige autorização explícita do founder mesmo depois de PROVEN em
    staging (nunca `push`/`merge`/`deploy` autônomo).
 
+## Passos exatos — R2-PREPARED → R2-PROVEN (Onda 4)
+
+Três migrations novas (`20260725150000` onboarding_state + invite role
+guard, `20260725160000` csv_import_batches, `20260725170000` class_teams
+tenant scope) e a edge function `import-members-csv` estão **R2-PREPARED**:
+escritas, versionadas, aprovadas pelos gates estáticos locais
+(`check-migration-parity`, `check-rls`, `typecheck`, 276 testes). Só vira
+**R2-PROVEN** depois destes passos, em ordem, contra staging (nunca produção):
+
+1. **Aplicar as 3 migrations em staging** (mesmo fluxo de
+   `supabase link && supabase db push` já documentado na seção Onda 3
+   acima) e **fazer deploy da edge function**:
+   ```sh
+   supabase functions deploy import-members-csv --project-ref <ref-do-staging>
+   ```
+2. **Criar uma escola sintética de teste** (via UI real, conta de teste
+   — não a `SUPABASE_SERVICE_ROLE_KEY`) e percorrer o wizard completo:
+   identidade → turma → convites → importação CSV com um arquivo de
+   exemplo pequeno (3-5 linhas, incluindo 1 duplicada e 1 e-mail inválido
+   de propósito, pra confirmar que o dry-run reporta certo antes do commit).
+3. **Confirmar idempotência de verdade**: repetir a chamada de commit
+   com o MESMO `correlation_id` (ex.: reenviar a mesma requisição via
+   `curl`/Postman) e confirmar que `idempotent: true` volta, sem novas
+   linhas em `profiles`/`auth.users`.
+4. **Confirmar o fechamento dos 2 gaps cross-tenant** (P1 de convite e o
+   de `class_teams`) com 2 contas de gestor de escolas DIFERENTES:
+   gestor da escola A tentando `bulk_create_invites` com `p_role=
+   'admin_rede'` deve falhar; gestor da escola A tentando
+   `INSERT/UPDATE` em `class_teams` com `school_id` da escola B deve
+   ser bloqueado pelo RLS (não só pela UI).
+5. **Registrar o resultado** em `QUALITY_LEDGER.md`, seção "Onda 4 —
+   validação em staging", com data e `git rev-parse --short HEAD`.
+6. **Só depois de tudo verde**: marcar `R2-PROVEN` em `RELEASE_GATES.md`
+   e `STATE.md`.
+
 ## Itens resolvidos
 
 _(nenhum ainda)_
