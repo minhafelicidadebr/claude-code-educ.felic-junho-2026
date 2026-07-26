@@ -10,13 +10,35 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  # Informativo, NÃO bloqueia merge. O repo tem 337 erros de lint
+  # ══════════════════════════════════════════════════════════════════
+  # Classificação dos gates (Plano Master Plus, Onda 6J). A fonte da
+  # verdade é scripts/lib/release-indicator.ts (GATE_CATALOG) — este
+  # YAML deve refletir aquela classificação, nunca divergir dela:
+  #
+  #   CRÍTICO     bloqueia sempre. Segurança, billing, isolamento de
+  #               tenant, integridade de migration, build e typecheck.
+  #   REGRESSÃO   não pode piorar a baseline (ratchets any/hex/coverage).
+  #               Hoje bloqueia junto com os críticos por serem baratos
+  #               e já estarem verdes; se algum dia atrapalhar, rebaixar
+  #               conscientemente, não por acidente.
+  #   INFORMATIVO dívida histórica documentada — reporta, não bloqueia.
+  #
+  # Regra permanente: nenhum gate crítico pode ter `continue-on-error`
+  # nem `|| true`. Um gate que não pode falhar não é um gate.
+  # ══════════════════════════════════════════════════════════════════
+
+  # INFORMATIVO — não bloqueia merge. O repo tem ~337 erros de lint
   # pré-existentes (majoritariamente @typescript-eslint/no-explicit-any
-  # em código anterior ao Bloco A) — torná-lo bloqueante hoje deixaria
-  # o CI vermelho desde o primeiro push. Vira gate real assim que essa
-  # dívida for zerada (remover o continue-on-error abaixo).
+  # em código anterior ao Bloco A); torná-lo bloqueante hoje deixaria o
+  # CI vermelho desde o primeiro push, e um CI cronicamente vermelho
+  # ensina todo mundo a ignorar o CI.
+  #
+  # CONDIÇÃO DE PROMOÇÃO A BLOQUEANTE (Onda 6J): quando `bun run lint`
+  # chegar a zero erro, remover `continue-on-error` daqui E mudar `lint`
+  # para 'regression' em GATE_CATALOG. O ratchet check-any já impede a
+  # dívida de crescer no meio-tempo — ela só pode diminuir.
   lint:
-    name: Lint (informativo)
+    name: Lint (informativo — ver condição de promoção no comentário)
     runs-on: ubuntu-latest
     continue-on-error: true
     steps:
@@ -70,6 +92,9 @@ jobs:
       # Plano Master Plus, Onda 2: verificação estática (read-only, sem
       # DB live) da convenção de nomes/ordem das migrations.
       - run: bun run check-migration-parity
+      # Plano Master Plus, Onda 6J: garante que a classificação de gates
+      # do CI não divergiu de GATE_CATALOG (release-indicator.ts).
+      - run: bunx vitest run scripts/lib/release-indicator.test.ts
 
   test:
     name: Test + coverage (hooks/lib)
@@ -87,6 +112,11 @@ jobs:
       # Threshold vive em vitest.config.ts (piso real medido, sobe por
       # PR — ver comentário lá). Meta declarada do Bloco A: 60%.
       - run: bun run coverage
+      # Plano Master Plus, Onda 6J: o vitest só falha sozinho quando
+      # NENHUM arquivo é encontrado. Perder metade das suítes (include
+      # editado, arquivo renomeado, import quebrado) passa em silêncio —
+      # a suíte fica verde tendo rodado menos. Piso só sobe.
+      - run: bun run check-test-floor
       - name: Upload coverage report
         if: always()
         uses: actions/upload-artifact@v4
