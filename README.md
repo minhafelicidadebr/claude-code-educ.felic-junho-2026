@@ -81,7 +81,14 @@ em `docs/engineering/environments.md` e `docs/security/environment-policy.md`.
 bun run test        # suíte unitária (Vitest) — hooks e utilitários puros
 bun run test:watch  # mesma suíte em modo watch
 bun run coverage    # suíte + relatório de cobertura (piso configurado em vitest.config.ts)
-bun run typecheck   # tsc --noEmit
+bun run typecheck   # tsc --build --force — comando CANÔNICO, único válido.
+                     # NUNCA use `tsc --noEmit` solto: o tsconfig.json raiz
+                     # só tem "files": [] + references, e sem --build o tsc
+                     # não segue as referências — checa ZERO arquivos e sai
+                     # com código 0 sempre. `bun run check-typecheck-gate`
+                     # existe justamente para provar que este gate verifica.
+bun run check-typecheck-gate # prova que o typecheck REALMENTE falha diante
+                     # de erro real, em cada projeto do tsconfig
 bun run lint        # ESLint (hoje informativo no CI — ver .github/workflows/ci.yml)
 bun run e2e         # Playwright — 8 fluxos críticos (e2e/); a maioria exige
                      # E2E_ALLOW_WRITES=true + E2E_EMAIL/E2E_PASSWORD contra

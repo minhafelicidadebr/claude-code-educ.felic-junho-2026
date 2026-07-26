@@ -235,3 +235,45 @@ descartada: Caminho B (tabela `assisted_contracts` própria) — mais
 mais do que uma flag de origem.
 
 ---
+
+DEC-015 — Escolha: Caminho B (fundação reutilizável) para o gate de
+TypeScript, após o incidente de processo das Ondas 4-5.
+
+**Causa raiz** (confirmada empiricamente, não suposta): o `tsconfig.json`
+raiz deste repo tem `"files": []` + `references` pros projetos reais.
+`tsc --noEmit` NÃO segue `references` — só `tsc --build` segue. Rodar
+`bunx tsc --noEmit` na raiz portanto checa ZERO arquivos e sai com
+código 0 SEMPRE, com ou sem erro no projeto. O CI nunca teve esse bug
+(sempre chamou `bun run typecheck` = `tsc --build --force`); o problema
+foi eu usar o comando errado nas verificações manuais e tratar "exit 0"
+como prova. Isso escondeu um erro de tipo real em `SetupEscola.tsx` por
+uma onda inteira.
+
+**Correção, em 4 partes** (nenhuma sozinha seria suficiente):
+1. `scripts/check-typecheck-gate.ts` — teste de sanidade DO GATE:
+   injeta um erro de tipo temporário em cada projeto do tsconfig e exige
+   que `bun run typecheck` o rejeite; falha se algum projeto passar. Foi
+   verificado ao vivo que ele detecta a regressão exata (troquei o script
+   `typecheck` de volta pra `tsc --noEmit` e o gate acusou).
+2. Wired no CI, no mesmo job do typecheck — a prova roda a cada PR.
+3. `tsconfig.edge.json` novo — `supabase/functions/_shared/**` não era
+   coberto por NENHUM projeto (área cega descoberta ao auditar isto:
+   erro de tipo ali passava em silêncio, inclusive na lógica de billing
+   e de importação CSV das Ondas 4-5). Inclui um `deno-shim.d.ts` com a
+   superfície mínima real do `Deno` usada, e `paths` apontando o import
+   `https://esm.sh/@supabase/supabase-js@*` pro MESMO `.d.mts` que o bare
+   specifier resolve (mapear pro diretório resolveria `index.d.cts` e
+   criaria uma segunda identidade de tipo incompatível).
+4. O próprio `check-typecheck-gate` falha se `tsconfig.json` ganhar uma
+   `reference` nova sem probe correspondente — área cega nova não passa
+   despercebida.
+
+Motivo: segurança alta (um gate que não verifica é pior que não ter
+gate — dá falsa confiança e foi exatamente isso que aconteceu),
+reversível, barato, e o teste do gate é a única forma de garantir que a
+correção não se perca numa refatoração futura de tsconfig. Alternativa
+descartada: Caminho A (só trocar o comando nas minhas verificações e
+documentar "use `bun run typecheck`") — foi precisamente o tipo de
+salvaguarda-por-disciplina que já falhou; documentação não é gate.
+
+---

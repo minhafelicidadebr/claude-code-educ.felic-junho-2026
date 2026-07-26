@@ -44,7 +44,15 @@ jobs:
           path: ~/.bun/install/cache
           key: bun-${{ runner.os }}-${{ hashFiles('bun.lock') }}
       - run: bun install --frozen-lockfile
+      # Comando CANÔNICO (tsc --build --force). Não trocar por
+      # `tsc --noEmit`: o tsconfig raiz só tem "files": [] + references,
+      # e sem --build o tsc checa ZERO arquivos e sai 0 sempre.
       - run: bun run typecheck
+      # Plano Master Plus, Onda 6: prova que o gate acima verifica de
+      # verdade — injeta um erro de tipo em CADA projeto do tsconfig e
+      # exige que o typecheck o rejeite. Sem isto, "typecheck ✓" pode
+      # voltar a significar nada (foi o que aconteceu nas Ondas 4-5).
+      - run: bun run check-typecheck-gate
       # Onda 6: strict:true (barra any implícito) + trava do any explícito.
       # Falha se o número de `any` legado crescer — só pode encolher.
       - run: bun run check-any

@@ -1,0 +1,29 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2023", "DOM"],
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "allowImportingTsExtensions": true,
+    "isolatedModules": true,
+    "moduleDetection": "force",
+    "noEmit": true,
+    "strict": true,
+    "noUnusedLocals": false,
+    "noUnusedParameters": false,
+    "noFallthroughCasesInSwitch": true,
+    "skipLibCheck": true,
+    "paths": {
+      // Aponta para o MESMO .d.mts que o bare specifier
+      // `@supabase/supabase-js` resolve sob moduleResolution:bundler.
+      // Mapear para o diretório resolveria via "types" (index.d.cts) e
+      // criaria uma segunda identidade de tipo — SupabaseClient do
+      // ai-guard.ts ficaria incompatível com o do ai-guard.test.ts
+      // mesmo sendo estruturalmente idêntico (membros protected são
+      // comparados nominalmente).
+      "https://esm.sh/@supabase/supabase-js@2.49.4": ["./node_modules/@supabase/supabase-js/dist/index.d.mts"],
+      "https://esm.sh/@supabase/supabase-js@2.57.4": ["./node_modules/@supabase/supabase-js/dist/index.d.mts"]
+    }
+  },
+  "include": ["supabase/functions/_shared/**/*.ts"]
+}
