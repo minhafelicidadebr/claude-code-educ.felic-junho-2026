@@ -49,19 +49,40 @@ existentes confiavam em UMA flag auto-declarada cada (`SEED_TARGET=staging`,
 seed rodar de verdade contra staging (R1-PROVEN) e a UI mostrar esse dado
 sintético identificável.
 
+## Onda 3 — em andamento (iniciada, itens independentes de staging)
+
+Auditoria via skill `supabase-rls-security-definer-auditor` das 4 RPCs
+pedidas encontrou **P0 confirmado** (2 achados): `get_subscription_summary`
+e `check_feature_access` são `SECURITY DEFINER`, `GRANT TO authenticated`,
+sem validar que o caller pertence ao `p_school_id` recebido — qualquer
+usuário autenticado de qualquer escola lia plano/seats/trial de qualquer
+outra escola. `consume_invite_token` **já estava corrigido** por uma
+hardening anterior do próprio repo (Onda 0 do histórico de commits).
+`get_invite_for_intent` é aceitável (gated por token de 144 bits, não
+sequencial). Detalhes completos e evidência em `DEC-007`.
+
+**Fix escrito** (não aplicado — sem staging pra testar):
+`supabase/migrations/20260725120000_masterplus_onda3_close_subscription_rpc_leak.sql`
+— guard `is_admin() OR school_id = get_user_school_id()` reusando padrão já
+testado no repo; bônus: removida policy de INSERT público redundante em
+`purchase_intents`. `check-migration-parity` e `check-rls` confirmam a
+migration é sintaticamente íntegra (78 migrations agora), mas isto é
+**PREPARED, não PROVEN** — só validado contra banco real quando staging existir.
+
+**Achado lateral, não corrigido nesta onda** (é Onda 5, billing):
+`activate_subscription_from_mp` usa contagem de seats HARDCODED por plano
+(`CASE plan WHEN 'starter' THEN 100...`) em vez da quantidade realmente
+comprada em `Contratar.tsx` — exatamente o gap que o plano já previa em
+"Onda 5 §12.3 Corrigir seat provisioning". Registrado, não implementado.
+
 ## Próxima tarefa exata
 
-Onda 3 (isolamento multi-tenant, RLS real, LGPD) tem itens que dependem de
-staging real (testes de integração contra banco) e itens que NÃO dependem
-(revisão de código das RPCs, LGPD operacional mínima nos fluxos já
-existentes). Seguir pelos independentes primeiro:
-1. Revisar `get_subscription_summary`, `check_feature_access`,
-   `get_invite_for_intent`, `consume_invite_token` — o caller escolhe
-   tenant livremente sem validação?
-2. `purchase_intents` — confirmar se já é edge-function-only ou se aceita
-   escrita pública direta (achado de auditoria anterior do próprio repo).
-3. LGPD operacional mínima — inventariar o que já existe
-   (`lgpd-export-data` foi citado no histórico do repo) vs. o checklist do plano.
+1. LGPD operacional mínima — inventariar o que já existe (`lgpd-export-data`
+   citado no histórico do repo) vs. checklist do plano (exportação, correção,
+   exclusão/anonimização, trilha de solicitação, incidente).
+2. Se sobrar escopo: mais RPCs `SECURITY DEFINER` que aceitam id de tenant do
+   payload sem validar (grep `SECURITY DEFINER` + `p_school_id\|p_org_id` nas
+   migrations não cobertas ainda).
 
 ## Arquivos em foco
 

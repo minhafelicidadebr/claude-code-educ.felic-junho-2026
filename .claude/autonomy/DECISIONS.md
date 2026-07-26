@@ -86,3 +86,25 @@ direta que quebre referências históricas (linhas já gravadas em
 código nesta onda — só registro de intenção pra priorização futura.
 
 ---
+
+DEC-007 — Escolha: Caminho A (correção mínima reversível) para o P0
+cross-tenant confirmado em `get_subscription_summary`/`check_feature_access`
+(auditoria via skill `supabase-rls-security-definer-auditor`) — nova
+migration forward-only reusando o guard `is_admin(auth.uid()) OR
+school_id = get_user_school_id(auth.uid())` já estabelecido em
+`20260709180000`, em vez de desenhar um mecanismo novo. Motivo: segurança
+alta (fecha um vazamento real confirmado por evidência, não suspeita),
+reversível (migration aditiva, `CREATE OR REPLACE` preserva assinatura),
+zero risco pro único consumidor real (`useSubscription.ts` sempre passa o
+próprio `school_id`), coerente com o padrão já testado/em produção no
+resto do repo. Bônus no mesmo commit: removida a policy de INSERT público
+irrestrito em `purchase_intents` (não tinha consumidor legítimo — a
+escrita real é via edge function com `service_role`). Alternativa
+descartada: Caminho B (view/RPC nova com allowlist) — reinventaria um
+padrão que já existe e está testado em outro lugar do mesmo schema.
+**Não aplicada em nenhum banco** (não existe staging/produção acessível
+daqui) — fica PREPARED, não PROVEN, até alguém rodar `supabase db push`
+contra um projeto real e validar com os testes adversariais colados no
+rodapé da própria migration.
+
+---
