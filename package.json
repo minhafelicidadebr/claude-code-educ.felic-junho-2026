@@ -17,6 +17,7 @@
     "check-claims": "bun run scripts/check-claims.ts",
     "check-migration-parity": "bun run scripts/check-migration-parity.ts",
     "check-typecheck-gate": "bun run scripts/check-typecheck-gate.ts",
+    "check-release-gate": "bun run scripts/check-release-gate.ts",
     "security-test:cross-tenant": "bun run scripts/security-tests/cross-tenant-adversarial.ts",
     "security-test:billing": "bun run scripts/security-tests/billing-adversarial.ts",
     "security-test:is-admin": "bun run scripts/security-tests/is-admin-adversarial.ts",
