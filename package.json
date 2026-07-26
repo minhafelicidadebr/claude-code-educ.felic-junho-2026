@@ -23,6 +23,8 @@
     "security-test:billing": "bun run scripts/security-tests/billing-adversarial.ts",
     "security-test:is-admin": "bun run scripts/security-tests/is-admin-adversarial.ts",
     "billing:reconcile": "bun run scripts/billing/reconcile-billing.ts",
+    "smoke:staging": "bun run scripts/staging/smoke-test.ts",
+    "restore:verify": "bun run scripts/staging/restore-verify.ts",
     "lint": "eslint .",
     "preview": "vite preview",
     "test": "vitest run",
