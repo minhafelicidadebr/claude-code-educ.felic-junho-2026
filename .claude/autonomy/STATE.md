@@ -6,42 +6,62 @@
 ## Posição atual
 
 - **Branch**: `feat/mvp-saas-masterplus`
-- **Último commit**: `b58b5ad` — "docs(commercial): Onda 1 Frente D — 2 pacotes comercializáveis grounded no runtime"
-- **Onda**: 1 **COMPLETA** — R0 = PASS COM RESSALVAS (ver RELEASE_GATES.md)
-- **Subfase**: encerrada. Próxima: Onda 2 (staging real, dados sintéticos, release-alvo R1)
+- **Onda**: 2 **COMPLETA** — R1 = **R1-PREPARED** (não PROVEN — ver `EXTERNAL_ACTIONS.md`
+  para os passos exatos que faltam, todos dependentes do founder)
+- **Subfase**: encerrada. Próxima: itens da Onda 3 independentes de staging real
 
 ## Tarefas concluídas
 
-- [x] Onda 0 completa (`ded1be1`) — branch, `.claude/autonomy/`, baseline
-- [x] Onda 1 Frente A (`fb96db1`) — Claim Registry, `check-claims` no CI,
-      15 violações corrigidas (incl. achado factual COPSOQ III→II)
-- [x] Onda 1 Frente B (`363dc06`) — `ProductModeContext` (demo/pilot/production),
-      badge, `assertActionAllowed` guard
-- [x] Onda 1 Frente C (`77a3fa3`) — checkout self-service atrás de
-      `VITE_PUBLIC_SELF_SERVICE_CHECKOUT` (default false), fallback WhatsApp em
-      `Contratar.tsx`, CTA da landing corrigido
-- [x] Onda 1 Frente D (`b58b5ad`) — `docs/product/commercial-packages.md`,
-      2 pacotes grounded no runtime real, zero GAP
-- [x] Gates finais (Anel 3): typecheck ✓ coverage 11.48%≥11% ✓ build ✓
-      check-any 278=278 ✓ check-rls ✓ check-hex ✓ check-claims 0/17 ✓
+- [x] Onda 0 (`ded1be1`) e Onda 1 completas (Frentes A-D, `fb96db1`..`b58b5ad`) —
+  R0 = PASS COM RESSALVAS
+- [x] Testes de regressão do checkout (leftover pedido antes de fechar Onda 2):
+  `src/lib/contratar-checkout.ts` (lógica extraída, testável) + 4 testes
+  provando os dois comportamentos (flag off → WhatsApp, sem tocar MP; flag
+  on → shape do checkout preservado)
+- [x] `scripts/lib/assert-non-production.ts` — guard fail-closed com 3 sinais
+  independentes (project ref, allowlist explícita, modo de produto) + 10 testes
+- [x] Guard conectado por composição em `scripts/seed-aurora/00-guard.ts` e
+  `e2e/support/env.ts` (E2E_ALLOW_WRITES agora exige TAMBÉM o guard passar,
+  não só a flag auto-declarada) — 23 testes pré-existentes do seed continuam
+  passando, nada quebrado
+- [x] `scripts/check-migration-parity.ts` (novo gate no CI) — 77 migrations,
+  convenção íntegra, read-only, sem depender de DB live
+- [x] `docs/engineering/environments.md` estendido com runbook de
+  execução/limpeza seletiva (`--wipe`, já existia)/rollback do seed
+- [x] DEC-005 (arquitetura do guard) e DEC-006 (reforço de DEC-002 — copsoq-iii
+  vira dívida de compatibilidade formal, plano de alias futuro) em DECISIONS.md
+- [x] Gates finais (Anel 3): typecheck ✓ 254 testes ✓ coverage 11.61%≥11% ✓
+  build ✓ check-any 278=278 ✓ check-rls ✓ check-hex ✓ check-claims 0/17 ✓
+  check-migration-parity ✓
 
-## Ressalva única de R0 (não bloqueia, registrada)
+## Achado importante desta onda
 
-"Dados mockados claramente rotulados" — infraestrutura pronta (badge +
-`useProductMode`), mas não há dado sintético concreto pra rotular ainda.
-Resolve naturalmente quando a Onda 2 criar o tenant "Colégio Aurora".
+Grande parte da infraestrutura de staging (seed "Colégio Aurora" completo e
+idempotente, `deploy-staging.yml` esqueleto, `docs/engineering/environments.md`)
+**já existia**, de um esforço anterior do próprio repo não relacionado a este
+plano. O trabalho real foi fechar o gap que o founder apontou: os guards
+existentes confiavam em UMA flag auto-declarada cada (`SEED_TARGET=staging`,
+`E2E_ALLOW_WRITES=true`) sem checagem cruzada contra a URL/ref real — resolvido.
 
-## Próxima tarefa exata (Onda 2 — staging real, release-alvo R1)
+## Ressalva de R0 (herdada, ainda não fechada)
 
-1. Config de ambientes tipada (`VITE_SUPABASE_URL`/`PROJECT_ID` validados).
-2. `scripts/assert-non-production.ts` — guard antes de seed/E2E-escrita/reset.
-3. Seed idempotente do tenant sintético "Colégio Aurora" (zero dado real).
-4. Script de paridade de migrations + smoke test de health check.
-5. Workflow `deploy-staging.yml` funcional a nível build+artifact (host fica
-   como variável externa — ver `EXTERNAL_ACTIONS.md` #1/#2/#3).
-6. Tudo isso é preparo LOCAL, sem depender do projeto Supabase de staging
-   existir ainda — só a validação final (§9.3 do plano) depende da ação
-   externa do founder.
+"Dados mockados claramente rotulados" — ainda pendente. Só fecha quando o
+seed rodar de verdade contra staging (R1-PROVEN) e a UI mostrar esse dado
+sintético identificável.
+
+## Próxima tarefa exata
+
+Onda 3 (isolamento multi-tenant, RLS real, LGPD) tem itens que dependem de
+staging real (testes de integração contra banco) e itens que NÃO dependem
+(revisão de código das RPCs, LGPD operacional mínima nos fluxos já
+existentes). Seguir pelos independentes primeiro:
+1. Revisar `get_subscription_summary`, `check_feature_access`,
+   `get_invite_for_intent`, `consume_invite_token` — o caller escolhe
+   tenant livremente sem validação?
+2. `purchase_intents` — confirmar se já é edge-function-only ou se aceita
+   escrita pública direta (achado de auditoria anterior do próprio repo).
+3. LGPD operacional mínima — inventariar o que já existe
+   (`lgpd-export-data` foi citado no histórico do repo) vs. o checklist do plano.
 
 ## Arquivos em foco
 

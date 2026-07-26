@@ -28,13 +28,20 @@ Atualizar só quando um critério muda de estado — não reescrever tudo a cada
       (`bun run check-claims`, wired no CI)
 
 ## R1 — Demo/staging confiáveis
-**Status: NÃO INICIADO**
+**Status: R1-PREPARED** (não PROVEN — distinção deliberada, ver `EXTERNAL_ACTIONS.md`)
 
-- [ ] Configuração de ambientes tipada + guard `assert-non-production`
-- [ ] Staging usa projeto Supabase distinto de produção (**depende de ação externa do founder**)
-- [ ] Seed sintético idempotente ("Colégio Aurora") sem dado real
-- [ ] Workflow de deploy staging funcional (build+artifact; host é variável externa)
-- [ ] Fluxos críticos (login, setup, dashboard) rodam em staging
+- [x] Guard `assert-non-production` multi-sinal (project ref + allowlist +
+      modo de produto), fail-closed, conectado em seed e E2E
+- [x] Seed sintético idempotente ("Colégio Aurora") sem dado real — já existia,
+      verificado e documentado nesta onda (nomes RNG, domínio `.exemplo.br`,
+      `--wipe` para limpeza seletiva)
+- [x] `check-migration-parity` — convenção estática das 77 migrations íntegra
+- [x] Workflow de deploy staging funcional a nível build+artifact
+      (`deploy-staging.yml`, esqueleto pré-existente, host é variável externa)
+- [ ] **Staging usa projeto Supabase distinto de produção** — depende de ação
+      externa do founder (`EXTERNAL_ACTIONS.md`, passos exatos listados)
+- [ ] Fluxos críticos (login, setup, dashboard) rodam em staging **de verdade**
+      — só vira PROVEN depois do projeto existir e os 8 specs E2E rodarem contra ele
 
 ## R2 — Piloto pago operacional
 **Status: NÃO INICIADO** (pré-condição: R1 + Onda 3 + Onda 4)
