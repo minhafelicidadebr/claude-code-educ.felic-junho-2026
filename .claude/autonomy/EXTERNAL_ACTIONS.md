@@ -44,6 +44,63 @@ em ordem:
    "Deploy (placeholder)" pelo deploy real).
 7. Só então marcar R1 como `PROVEN` em `RELEASE_GATES.md`.
 
+## Passos exatos — SECURITY-PREPARED → SECURITY-PROVEN (Onda 3)
+
+A migration `20260725120000_masterplus_onda3_close_subscription_rpc_leak.sql`
+fecha o P0 cross-tenant em `get_subscription_summary`/`check_feature_access`
+(ver DEC-007, STATE.md). Está **SECURITY-PREPARED**: escrita, versionada,
+aprovada pelos gates estáticos locais (`check-migration-parity`, `check-rls`,
+`typecheck`). Só vira **SECURITY-PROVEN** depois destes passos, em ordem,
+contra o projeto de staging (nunca produção):
+
+1. **Aplicar a migration em staging**:
+   ```sh
+   supabase link --project-ref <ref-do-staging>
+   supabase db push
+   ```
+   Confirma que aplicou (não só que não deu erro):
+   ```sql
+   SELECT has_function_privilege('authenticated', 'public.get_subscription_summary(text)', 'EXECUTE'); -- true
+   SELECT count(*) FROM pg_policies WHERE tablename='purchase_intents' AND policyname='Qualquer um cria intent'; -- 0
+   ```
+
+2. **Rodar a suíte adversarial executável** (cria e limpa os próprios
+   usuários/tenants sintéticos de 2 escolas distintas — não precisa criar
+   nada manualmente antes):
+   ```sh
+   SEED_TARGET=staging VITE_PRODUCT_MODE=demo \
+   NON_PRODUCTION_PROJECT_REFS=<ref-do-staging> \
+   SUPABASE_SERVICE_ROLE_KEY=<secret-do-staging> \
+   VITE_SUPABASE_URL=<url-do-staging> \
+   VITE_SUPABASE_PUBLISHABLE_KEY=<anon-key-do-staging> \
+   bun run security-test:cross-tenant
+   ```
+   Cobre os 9 cenários adversariais pedidos (cross-tenant, sem escola,
+   auto-elevação de papel, assinatura inexistente, RPC direto,
+   `purchase_intent` anônimo, exportação por outro usuário, alteração de
+   `lgpd_data_requests` fora do escopo, gestor lendo `diagnostic_results`
+   individual). Sai com exit code 0 só se os 9 passarem.
+
+3. **Registrar o resultado** — copiar a saída do comando acima
+   (9/9 PASS ou lista de falhas) para `QUALITY_LEDGER.md`, seção "Onda 3
+   — validação em staging", com data e commit hash (`git rev-parse --short HEAD`).
+
+4. **Se qualquer cenário falhar**: **não promover a migration**. Reverter
+   o staging para o estado anterior:
+   ```sh
+   supabase db reset --db-url <url-do-staging>   # reaplica migrations do zero
+   ```
+   Depois investigar a falha, corrigir com uma NOVA migration (nunca editar
+   a `20260725120000` depois de aplicada — a partir do momento em que
+   `supabase db push` rodou contra staging, ela conta como "aplicada" pela
+   regra de imutabilidade deste repo), reaplicar, re-rodar a suíte.
+
+5. **Só depois de 9/9 PASS registrado**: marcar `SECURITY-PROVEN` em
+   `RELEASE_GATES.md` e `STATE.md`. Isto NÃO autoriza aplicar em produção
+   automaticamente — aplicar em produção é uma decisão própria, separada,
+   que exige autorização explícita do founder mesmo depois de PROVEN em
+   staging (nunca `push`/`merge`/`deploy` autônomo).
+
 ## Itens resolvidos
 
 _(nenhum ainda)_

@@ -67,3 +67,27 @@ desta onda foi fechar o gap específico que o founder apontou: os guards
 existentes (seed e E2E) confiavam cada um numa única flag auto-declarada,
 sem verificação cruzada contra a URL/ref real — resolvido com o guard
 compartilhado multi-sinal.
+
+## Addendum — fim da Onda 3 (2026-07-25, branch `feat/mvp-saas-masterplus`)
+
+Anel 3 completo, mesmos 9 gates da Onda 2, todos ✅ (typecheck, 254 testes,
+coverage 11.61%≥11%, build, check-any 278=278, check-rls, check-hex,
+check-claims 0/17, check-migration-parity 78 migrations).
+
+**Não incluído nestes números** (não roda em CI, precisa de Postgres real):
+a suíte `scripts/security-tests/cross-tenant-adversarial.ts` — escrita,
+`typecheck` limpo, mas nunca executada. A migration de segurança
+`20260725120000` está PREPARED (aprovada pelos gates estáticos), não PROVEN
+(nunca aplicada em nenhum banco). Ver `EXTERNAL_ACTIONS.md` para os passos
+exatos que fecham essa lacuna quando staging existir.
+
+Achado desta onda: um P0 cross-tenant real (RPCs de assinatura) e um botão
+de LGPD inteiramente falso (`Privacidade.tsx`, exclusão de conta que não
+escrevia nada) — nenhum dos dois foi pego pelos gates estáticos existentes
+(`check-rls` só audita 3 invariantes específicos, não faz varredura geral de
+autorização de RPC; não existe gate que detecte "botão sem efeito real").
+Ambos só apareceram por leitura manual guiada pela skill de auditoria.
+Considerar, em onda futura, se vale um gate estático mais amplo para RPCs
+`SECURITY DEFINER` que aceitam id de tenant sem padrão de validação —
+funcionaria de forma parecida ao `check-claims.ts` (scanner de padrão
+conhecido), mas não substituiria revisão humana para achados novos.
