@@ -162,7 +162,77 @@ bug do SetupEscola.tsx), mas o processo de verificação estava
 estruturalmente quebrado desde então. A partir de agora, todo relatório
 de onda usa `bun run typecheck`, nunca `tsc --noEmit` solto.
 
-Achados de billing desta onda: seats-per-plano tinha 3 fontes
+## Addendum — fim da Onda 6 (2026-07-26, branch `feat/mvp-saas-masterplus`)
+
+| Gate | Resultado |
+|---|---|
+| `check-release-gate` (roda os 9 abaixo e deriva o estado) | ✅ **GREEN** |
+| `typecheck` (`tsc --build --force`) | ✅ |
+| `check-typecheck-gate` (novo — prova que o typecheck verifica) | ✅ 3 projetos |
+| `test` | ✅ 349 testes / 146 suítes (era 282 na Onda 5; +67) |
+| `check-test-floor` (novo) | ✅ piso 349/146 |
+| `check-rls` (+ invariante `is_admin`) | ✅ |
+| `check-claims` | ✅ 0/17 |
+| `check-migration-parity` | ✅ 86 migrations (inalterado — Onda 6 não criou migration) |
+| `check-any` / `check-hex` | ✅ 277=277 / 154 |
+| `build` | ✅ |
+
+**Não incluído** (precisa de staging): `smoke:staging`, `restore:verify`,
+`security-test:is-admin`, e os scripts das Ondas 3/5. Todos NOT_PROVEN.
+
+### O achado de processo da Onda 5, resolvido de verdade
+
+A Onda 5 registrou que `bunx tsc --noEmit` não verificava nada. Nesta
+onda a causa raiz foi confirmada empiricamente (não suposta):
+`tsconfig.json` raiz tem `"files": []` + `references`, e `tsc` só segue
+`references` com `--build`. O CI **nunca** teve o bug — sempre chamou
+`bun run typecheck`. O defeito era do meu procedimento de verificação.
+
+Três coisas que só apareceram ao consertar isso de verdade:
+1. **`supabase/functions/_shared/**` não era coberto por NENHUM projeto
+   do tsconfig** — erro de tipo ali passava em silêncio, inclusive na
+   lógica de billing (Onda 5) e de importação CSV (Onda 4). Fechado com
+   `tsconfig.edge.json`.
+2. O mapeamento do import `esm.sh` precisava apontar para o MESMO
+   `.d.mts` que o bare specifier resolve; mapear para o diretório
+   resolvia `index.d.cts` e criava uma segunda identidade de tipo
+   (membros `protected` são comparados nominalmente).
+3. Um gate que só *diz* que verifica não basta: `check-typecheck-gate`
+   injeta um erro real em cada projeto e exige rejeição. Foi verificado
+   ao vivo revertendo o script para `tsc --noEmit` — o gate acusou.
+
+### Vazamentos reais corrigidos nesta onda
+
+- `mp-webhook` logava `console.log("activation result", data)` com o
+  `data` **inteiro**, que inclui `invite_token` — credencial portadora
+  que concede `gestor_escolar` na escola recém-criada.
+- `mp-webhook` e `mp-create-preference` devolviam `(e as Error).message`
+  cru ao cliente (detalhe interno de schema/credencial).
+
+Nenhum dos dois foi encontrado por auditoria dedicada — apareceram ao
+instrumentar as funções com log estruturado. Mesmo padrão das Ondas 3/4/5:
+**tocar no código com uma disciplina nova expõe o que a leitura estática
+não pega**.
+
+### Erro meu no meio da onda, corrigido antes de commitar
+
+Ao introduzir o correlation ID de observabilidade em
+`import-members-csv`, quase substituí o `correlation_id` do corpo (que é
+a **chave de idempotência do lote**, contrato da Onda 4) pelo id da
+requisição no lookup de idempotência. Isso faria **todo retry
+reprocessar o CSV inteiro**. Pego na releitura do próprio diff; os dois
+ids agora convivem com nomes distintos e o `audit_log` guarda ambos.
+
+### Ajuste de design revertido por ser inútil na prática
+
+A primeira versão do `check-release-gate` omitia `test`/`build` por
+padrão e por isso reportava **RED sempre**. Tecnicamente correto
+(veredito sem esses gates não é veredito) e praticamente inútil — um
+gate que sempre falha é um gate que todos aprendem a ignorar. Refeito:
+padrão roda tudo e dá veredito real; `--fast` é pré-checagem explícita
+que nunca imprime GREEN.
+
+Achados de billing da Onda 5: seats-per-plano tinha 3 fontes
 divergentes com números DIFERENTES entre si (não just duplicadas —
 divergentes de verdade: starter 100 vs 150, pro 500 vs 600, rede 2000
 vs 5000) — o limite realmente APLICADO no convite nunca era o limite

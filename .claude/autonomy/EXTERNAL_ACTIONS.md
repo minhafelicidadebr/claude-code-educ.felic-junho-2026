@@ -184,6 +184,27 @@ estão **BILLING-PREPARED**. Só vira **BILLING-SANDBOX-PROVEN** com:
    `RELEASE_GATES.md`), incluindo observabilidade e backup/restore que
    ainda não existem.
 
+## Passos exatos — PREPARED → PROVEN da Onda 6
+
+Tudo da Onda 6 é local e verificável, EXCETO o que precisa de um
+ambiente real. Quando staging existir:
+
+1. **OBSERVABILITY-PROVEN**: deployar `health` + as 3 funções
+   instrumentadas; confirmar que `GET /health` responde e que
+   `?probe=live` responde mesmo com o banco fora; confirmar que as
+   linhas de log chegam ao coletor **e** que nenhuma contém e-mail
+   completo, nome de pessoa, token ou conteúdo de CSV (grep na saída).
+2. **RELIABILITY-PROVEN**: `bun run smoke:staging` verde (13 passos).
+   Depois `bun run security-test:is-admin` e `security-test:billing`.
+3. **CONTINUITY-PROVEN**: restaurar um backup num projeto **novo e
+   isolado**, rodar `bun run restore:verify`, **cronometrar** — o tempo
+   medido substitui o RTO estimado de 4h em
+   `docs/operations/continuity.md`. Destruir o projeto depois.
+4. **RELEASE-PROVEN**: executar o checklist de 16 itens de
+   `docs/operations/release-policy.md` numa promoção real de staging,
+   incluindo um rollback de frontend ensaiado.
+5. Registrar cada resultado em `QUALITY_LEDGER.md` com data e commit.
+
 ## Itens resolvidos
 
 _(nenhum ainda)_
