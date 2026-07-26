@@ -35,6 +35,7 @@ const OUTCOME_LABELS: Record<string, string> = {
   exists_same_school: 'Já existe nesta escola',
   exists_other_school: 'Pertence a outra instituição',
   class_not_found: 'Turma não encontrada',
+  seat_limit_reached: 'Limite de assentos do plano atingido',
   error: 'Erro ao criar',
 };
 

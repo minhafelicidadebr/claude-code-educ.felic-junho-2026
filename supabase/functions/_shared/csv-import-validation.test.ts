@@ -2,6 +2,7 @@ import { describe, it, expect } from "vitest";
 import {
   validateImportRow,
   validateImportFile,
+  processImportRows,
   MAX_ROWS,
   type ValidationContext,
 } from "./csv-import-validation";
@@ -13,6 +14,7 @@ function ctx(overrides: Partial<ValidationContext> = {}): ValidationContext {
     classByName: new Map(),
     seenInFile: new Set(),
     mode: "dry_run",
+    remainingSeats: Infinity,
     ...overrides,
   };
 }
@@ -102,5 +104,58 @@ describe("validateImportRow", () => {
     const r = validateImportRow({ name: "  Ana  ", email: "  Ana@X.COM  " }, 1, ctx());
     expect(r.email).toBe("ana@x.com");
     expect(r.outcome).toBe("would_create");
+  });
+
+  it("nunca cria alem do limite de assentos disponivel — nem em dry_run", () => {
+    const shared = ctx({ remainingSeats: 1 });
+    const first = validateImportRow({ name: "A", email: "a@x.com" }, 1, shared);
+    const second = validateImportRow({ name: "B", email: "b@x.com" }, 2, shared);
+    expect(first.outcome).toBe("would_create");
+    expect(second.outcome).toBe("seat_limit_reached");
+  });
+
+  it("linha rejeitada por outro motivo nao consome assento", () => {
+    const shared = ctx({ remainingSeats: 1 });
+    const invalid = validateImportRow({ name: "A" }, 1, shared); // sem email
+    expect(invalid.outcome).toBe("invalid_email");
+    const valid = validateImportRow({ name: "B", email: "b@x.com" }, 2, shared);
+    expect(valid.outcome).toBe("would_create"); // ainda havia 1 assento
+  });
+
+  it("zero assentos disponiveis bloqueia mesmo a primeira linha", () => {
+    const r = validateImportRow({ name: "A", email: "a@x.com" }, 1, ctx({ remainingSeats: 0 }));
+    expect(r.outcome).toBe("seat_limit_reached");
+  });
+});
+
+describe("processImportRows", () => {
+  it("decrementa remainingSeats ao longo do arquivo com UM contexto compartilhado", () => {
+    // Regressão: a edge function chegou a montar um ValidationContext
+    // NOVO a cada linha, o que fazia remainingSeats nunca decrementar de
+    // verdade (cada linha via o mesmo valor inicial) — importação sem
+    // limite algum na prática, mesmo com a checagem "implementada".
+    const rows = [
+      { name: "A", email: "a@x.com" },
+      { name: "B", email: "b@x.com" },
+      { name: "C", email: "c@x.com" },
+    ];
+    const summary = processImportRows(rows, ctx({ remainingSeats: 2 }));
+    expect(summary.results.map((r) => r.outcome)).toEqual(["would_create", "would_create", "seat_limit_reached"]);
+    expect(summary.created).toBe(2);
+    expect(summary.skipped).toBe(1);
+    expect(summary.failed).toBe(0);
+  });
+
+  it("classifica outcomes de dados invalidos como failed, nao skipped", () => {
+    const rows = [{ email: "a@x.com" }, { name: "B" }]; // sem nome / sem email
+    const summary = processImportRows(rows, ctx());
+    expect(summary.failed).toBe(2);
+    expect(summary.skipped).toBe(0);
+    expect(summary.created).toBe(0);
+  });
+
+  it("arquivo vazio retorna summary vazio sem lancar erro", () => {
+    const summary = processImportRows([], ctx());
+    expect(summary).toEqual({ results: [], created: 0, skipped: 0, failed: 0 });
   });
 });

@@ -16,7 +16,8 @@ export interface ImportRow {
 export type RowOutcome =
   | 'would_create' | 'created'
   | 'missing_name' | 'invalid_email' | 'duplicate_in_file'
-  | 'exists_same_school' | 'exists_other_school' | 'class_not_found' | 'error';
+  | 'exists_same_school' | 'exists_other_school' | 'class_not_found'
+  | 'seat_limit_reached' | 'error';
 
 export interface RowResult {
   row: number;
@@ -34,6 +35,14 @@ export interface ValidationContext {
   /** mutado a cada linha — mesmo Set entre chamadas da mesma importação */
   seenInFile: Set<string>;
   mode: 'dry_run' | 'commit';
+  /**
+   * Assentos disponíveis AGORA (get_school_seat_usage.available) — Onda 5,
+   * fecha o gap em que a importação criava contas sem limite nenhum.
+   * Mutado a cada linha aprovada (decrementa), mesmo objeto entre
+   * chamadas da mesma importação. Use Infinity só em teste, nunca em
+   * produção — o valor real sempre vem do servidor.
+   */
+  remainingSeats: number;
 }
 
 /** Decide o outcome de UMA linha — não executa nenhum efeito colateral. */
@@ -56,6 +65,11 @@ export function validateImportRow(row: ImportRow, rowNum: number, ctx: Validatio
     if (!classId) return { row: rowNum, email, outcome: 'class_not_found', detail: className };
   }
 
+  if (ctx.remainingSeats <= 0) {
+    return { row: rowNum, email, outcome: 'seat_limit_reached' };
+  }
+  ctx.remainingSeats -= 1;
+
   return { row: rowNum, email, outcome: ctx.mode === 'dry_run' ? 'would_create' : 'created' };
 }
 
@@ -74,4 +88,35 @@ export function validateImportFile(rows: ImportRow[], correlationId: unknown): F
   if (rows.length === 0) return { ok: false, error: 'empty_file' };
   if (rows.length > MAX_ROWS) return { ok: false, error: 'too_many_rows', limit: MAX_ROWS, received: rows.length };
   return { ok: true };
+}
+
+export interface ImportRunSummary {
+  results: RowResult[];
+  created: number;
+  skipped: number;
+  failed: number;
+}
+
+const SKIPPED_OUTCOMES = new Set<RowOutcome>(['duplicate_in_file', 'exists_same_school', 'exists_other_school', 'seat_limit_reached']);
+
+/**
+ * Processa o arquivo inteiro com UM contexto compartilhado — a edge
+ * function nunca deve montar o ValidationContext dentro do loop (uma
+ * cópia por linha quebraria a mutação de seenInFile/remainingSeats
+ * silenciosamente, deixando o limite de assentos sem efeito nenhum).
+ * Centralizar aqui é testável no Vitest e evita reintroduzir esse bug.
+ */
+export function processImportRows(rows: ImportRow[], ctx: ValidationContext): ImportRunSummary {
+  const results: RowResult[] = [];
+  let created = 0, skipped = 0, failed = 0;
+
+  rows.forEach((row, i) => {
+    const decision = validateImportRow(row, i + 1, ctx);
+    results.push(decision);
+    if (decision.outcome === 'would_create' || decision.outcome === 'created') created++;
+    else if (SKIPPED_OUTCOMES.has(decision.outcome)) skipped++;
+    else failed++;
+  });
+
+  return { results, created, skipped, failed };
 }

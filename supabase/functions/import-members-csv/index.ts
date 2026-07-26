@@ -14,7 +14,7 @@
 //   - audit_log recebe só contagens/correlation_id, nunca o CSV inteiro
 //     nem e-mails individuais.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.4";
-import { validateImportFile, validateImportRow, type ImportRow, type RowResult } from "../_shared/csv-import-validation.ts";
+import { validateImportFile, processImportRows, type ImportRow } from "../_shared/csv-import-validation.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -87,47 +87,48 @@ Deno.serve(async (req) => {
     const { data: existingProfiles } = await admin.from("profiles").select("email, school_id").not("email", "is", null);
     const emailToSchool = new Map((existingProfiles ?? []).map((p) => [String(p.email).toLowerCase(), p.school_id]));
 
+    // Plano Master Plus, Onda 5 — assento é limite real do plano, não
+    // ilimitado. Mesma fonte que bulk_create_invites usa, nunca um
+    // número recalculado aqui.
+    const { data: seatUsage } = await admin.rpc("get_school_seat_usage", { p_school_id: schoolId });
+    const remainingSeats: number = typeof seatUsage?.available === "number" ? seatUsage.available : 0;
+
+    // Contexto construído UMA vez, passado pro orquestrador puro — nunca
+    // reconstruído por linha (isso já quebrou o limite de assentos numa
+    // versão anterior: uma cópia nova por iteração nunca decrementa de
+    // verdade). validateImportRow/processImportRows são testados em
+    // csv-import-validation.test.ts.
     const seenInFile = new Set<string>();
-    const results: RowResult[] = [];
-    let created = 0, skipped = 0, failed = 0;
+    const validationCtx = { schoolId, emailToSchool, classByName, seenInFile, mode, remainingSeats };
+    const { results, created: createdCount, skipped, failed: preFailed } = processImportRows(rows, validationCtx);
+    let created = createdCount, failed = preFailed;
 
-    for (let i = 0; i < rows.length; i++) {
-      const rowNum = i + 1;
-      const decision = validateImportRow(rows[i], rowNum, { schoolId, emailToSchool, classByName, seenInFile, mode });
-
-      if (decision.outcome === "would_create") {
-        results.push(decision);
-        created++;
-        continue;
+    if (mode === "commit") {
+      for (let i = 0; i < results.length; i++) {
+        if (results[i].outcome !== "created") continue;
+        const rowNum = results[i].row;
+        const email = results[i].email;
+        // commit: cria de verdade — auth user + profile + role fixo
+        // 'estudante' (nunca vindo do CSV) + gamification_stats, mesmo
+        // padrão de consume_invite_token (Onda 0 do histórico do repo).
+        const name = (rows[rowNum - 1].name ?? "").trim();
+        const className = (rows[rowNum - 1].class_name ?? "").trim();
+        const classId = className ? (classByName.get(className.toLowerCase()) ?? null) : null;
+        const { data: newAuthUser, error: authErr } = await admin.auth.admin.createUser({
+          email, email_confirm: true, password: crypto.randomUUID(),
+        });
+        if (authErr || !newAuthUser.user) {
+          results[i] = { row: rowNum, email, outcome: "error", detail: authErr?.message ?? "auth_create_failed" };
+          created--; failed++;
+          continue;
+        }
+        await admin.from("profiles").insert({
+          user_id: newAuthUser.user.id, name, email, school_id: schoolId, class_id: classId,
+        });
+        await admin.from("user_roles").insert({ user_id: newAuthUser.user.id, role: "estudante" });
+        await admin.from("gamification_stats").insert({ user_id: newAuthUser.user.id }).select().maybeSingle();
+        // outcome já é "created" (processImportRows) — nada a mudar aqui.
       }
-      if (decision.outcome !== "created") {
-        results.push(decision);
-        if (decision.outcome === "duplicate_in_file" || decision.outcome === "exists_same_school" || decision.outcome === "exists_other_school") skipped++;
-        else failed++;
-        continue;
-      }
-
-      // commit: cria de verdade — auth user + profile + role fixo
-      // 'estudante' (nunca vindo do CSV) + gamification_stats, mesmo
-      // padrão de consume_invite_token (Onda 0 do histórico do repo).
-      const name = (rows[i].name ?? "").trim();
-      const className = (rows[i].class_name ?? "").trim();
-      const classId = className ? (classByName.get(className.toLowerCase()) ?? null) : null;
-      const { data: newAuthUser, error: authErr } = await admin.auth.admin.createUser({
-        email: decision.email, email_confirm: true, password: crypto.randomUUID(),
-      });
-      if (authErr || !newAuthUser.user) {
-        results.push({ row: rowNum, email: decision.email, outcome: "error", detail: authErr?.message ?? "auth_create_failed" });
-        failed++;
-        continue;
-      }
-      await admin.from("profiles").insert({
-        user_id: newAuthUser.user.id, name, email: decision.email, school_id: schoolId, class_id: classId,
-      });
-      await admin.from("user_roles").insert({ user_id: newAuthUser.user.id, role: "estudante" });
-      await admin.from("gamification_stats").insert({ user_id: newAuthUser.user.id }).select().maybeSingle();
-      results.push({ row: rowNum, email: decision.email, outcome: "created" });
-      created++;
     }
 
     const { data: batch, error: batchErr } = await admin
