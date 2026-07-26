@@ -5,6 +5,7 @@ import { Check, X, Zap, MessageCircle, ArrowRight, Shield, Sparkles, Award } fro
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { PRICING_PLANS, formatSeatPrice, volumeDiscount } from '@/lib/pricing-data';
+import { isPaidPlanTrialOfferEnabled } from '@/lib/feature-flags';
 
 const WHATSAPP_URL = 'https://wa.me/5561933803550?text=Olá,%20quero%20agendar%20uma%20apresentação%20do%20Game%20da%20Felicidade%20para%20minha%20escola';
 const ANNUAL_DISCOUNT_PCT = 17;
@@ -63,7 +64,12 @@ export const PricingSection: React.FC = () => {
           </h2>
           <p className="text-muted-foreground max-w-2xl mx-auto text-base">
             Bem-estar mensurável, gamificação validada e <strong className="text-foreground">apoio estruturado à gestão NR-1</strong> —
-            num único sistema. <span className="text-primary font-semibold">30 dias grátis</span> · Sem cartão · Cancele quando quiser.
+            num único sistema.{' '}
+            {/* Onda 6: promessa de trial em plano pago atrás de flag
+                (default false) — não existe mecanismo real de trial pago. */}
+            {isPaidPlanTrialOfferEnabled()
+              ? <><span className="text-primary font-semibold">30 dias grátis</span> · Sem cartão · Cancele quando quiser.</>
+              : <>Plano <span className="text-primary font-semibold">Semente gratuito</span> para começar · Planos pagos com proposta assistida.</>}
           </p>
 
           {/* Prova social / trust strip — só claims com lastro verificável.

@@ -16,6 +16,8 @@ em paralelo em outras frentes.
 | 6 | Decisão jurídica/contratual sobre textos de LGPD definitivos (política de privacidade, DPA, retenção) | Onda 3 | Não iniciado | Implementar os fluxos técnicos (exportar/excluir/corrigir); marcar texto legal como `REVIEW_REQUIRED`, nunca inventar |
 | 7 | Provedor de observabilidade externo (Sentry, OpenTelemetry ou equivalente) | Onda 6 | Não iniciado | Criar adapters/eventos locais prontos para conectar; arquitetura não trava nisso |
 | 8 | Escolha e priorização da **cohort fundadora** (quais instituições, quantas, quando) | Onda 8 | Não iniciado — decisão comercial do founder | Preparar a estrutura de registro (segmento, champion, contrato, seats etc.) |
+| 9 | **Decisão comercial: existe trial em plano pago?** Se sim, definir quem pode iniciar, duração, o que acontece no vencimento (converte? bloqueia? vira free?), se pode repetir, e como prevenir abuso | Onda 6 | **Contido, não resolvido** — promessa removida da UI pública atrás de `VITE_PUBLIC_PAID_PLAN_TRIAL=false` | Flag + testes de invariante prontos (`src/lib/commercial-invariants.test.ts`); ligar a flag exige implementar o ciclo real ANTES, não só inverter o valor |
+| 10 | **Decisão comercial: entitlements do plano `enterprise`.** Hoje `plan_features` não tem NENHUMA linha para ele — uma escola nesse plano teria todas as features desabilitadas (`COALESCE(enabled,false)`) | Onda 6 | **Contido, não resolvido** — enterprise não é contratável self-service (fora de `PRICING_PLANS`, fora de `PAID_PLANS` em `mp-create-preference`, sem linha em `plan_catalog_versions`) | Invariantes travadas por teste; atribuir features a enterprise é decisão do founder, não pode ser inventada |
 
 ## Passos exatos — R1-PREPARED → R1-PROVEN (Onda 2)
 
