@@ -72,6 +72,8 @@ const COLUMN_ORDER: ActionStatus[] = [
   'em_andamento',
   'evidenciada',
   'concluida',
+  'blocked',
+  'cancelled',
 ];
 
 export function NR1ActionPlanBoard({ schoolId, highlightedActionId, items: itemsOverride }: Props) {
@@ -112,7 +114,13 @@ export function NR1ActionPlanBoard({ schoolId, highlightedActionId, items: items
       toast({ title: 'Status atualizado', description: ACTION_STATUS_META[status].label });
       setOpenItem((prev) => (prev ? { ...prev, status } : prev));
     } catch (e: any) {
-      toast({ title: 'Não foi possível atualizar', description: e.message, variant: 'destructive' });
+      // Guarda de dados (Onda 7): concluir sem evidência é rejeitado no
+      // servidor, não só na UI — traduz o código técnico pra uma
+      // mensagem que orienta a próxima ação em vez de expor a exceção crua.
+      const description = e.message?.includes('nr1_action_completion_requires_evidence')
+        ? 'Anexe pelo menos 1 evidência antes de marcar esta ação como concluída.'
+        : e.message;
+      toast({ title: 'Não foi possível atualizar', description, variant: 'destructive' });
     } finally {
       setBusy(false);
       setPendingStatus(null);

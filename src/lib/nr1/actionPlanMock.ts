@@ -11,7 +11,7 @@
  *   nr1_action_evidences (id, action_id, kind, url, validated_by, validated_at)
  */
 
-export type ActionStatus = 'backlog' | 'planejada' | 'em_andamento' | 'evidenciada' | 'concluida';
+export type ActionStatus = 'backlog' | 'planejada' | 'em_andamento' | 'evidenciada' | 'concluida' | 'blocked' | 'cancelled';
 export type ActionPriority = 'P1' | 'P2' | 'P3';
 export type EvidenceKind = 'documento' | 'foto' | 'ata' | 'metrica' | 'observacao_humana';
 
@@ -68,6 +68,16 @@ export const ACTION_STATUS_META: Record<ActionStatus, { label: string; color: st
     label: 'Concluída',
     color: 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30',
     description: 'Validada por papel habilitado.',
+  },
+  blocked: {
+    label: 'Bloqueada',
+    color: 'bg-red-500/15 text-red-600 dark:text-red-400 border-red-500/30',
+    description: 'Execução impedida por dependência externa — motivo registrado na ação.',
+  },
+  cancelled: {
+    label: 'Cancelada',
+    color: 'bg-muted text-muted-foreground border-border',
+    description: 'Não será mais executada — motivo registrado, histórico preservado.',
   },
 };
 
@@ -234,21 +244,33 @@ export const MOCK_NR1_ACTIONS: NR1ActionItem[] = [
   },
 ];
 
+const OPEN_STATUSES: ActionStatus[] = ['backlog', 'planejada', 'em_andamento', 'evidenciada', 'blocked'];
+const CLOSED_STATUSES: ActionStatus[] = ['concluida', 'cancelled'];
+
 export function summarizeActionPlan(items: NR1ActionItem[]) {
   const byStatus = items.reduce<Record<ActionStatus, number>>(
     (acc, it) => {
       acc[it.status] = (acc[it.status] ?? 0) + 1;
       return acc;
     },
-    { backlog: 0, planejada: 0, em_andamento: 0, evidenciada: 0, concluida: 0 },
+    { backlog: 0, planejada: 0, em_andamento: 0, evidenciada: 0, concluida: 0, blocked: 0, cancelled: 0 },
   );
   const total = items.length || 1;
   const completion = Math.round((byStatus.concluida / total) * 100);
   const evidenceCoverage = Math.round(
     (items.filter((i) => i.evidences.length > 0).length / total) * 100,
   );
+  // Canceladas não contam como atrasadas — não vão mais acontecer.
   const overdue = items.filter(
-    (i) => i.status !== 'concluida' && new Date(i.dueAt).getTime() < Date.now(),
+    (i) => i.status !== 'concluida' && i.status !== 'cancelled' && new Date(i.dueAt).getTime() < Date.now(),
   ).length;
-  return { byStatus, completion, evidenceCoverage, overdue, total: items.length };
+  const open = items.filter((i) => OPEN_STATUSES.includes(i.status)).length;
+  return { byStatus, completion, evidenceCoverage, overdue, open, total: items.length };
+}
+
+export function isOpenActionStatus(status: ActionStatus): boolean {
+  return OPEN_STATUSES.includes(status);
+}
+export function isClosedActionStatus(status: ActionStatus): boolean {
+  return CLOSED_STATUSES.includes(status);
 }

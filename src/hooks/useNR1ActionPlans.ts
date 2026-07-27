@@ -155,6 +155,10 @@ export function useNR1ActionPlans(schoolId: string | null | undefined) {
       const dueAt = new Date(Date.now() + dueInDays * 86_400_000).toISOString();
       const priority: ActionPriority =
         r.priority >= 70 ? 'P1' : r.priority >= 40 ? 'P2' : 'P3';
+      // status: ActionStatus (app-level) inclui 'blocked'/'cancelled' desde
+      // a Onda 7 (migration 20260727100000); types.ts gerado ainda reflete
+      // só os 5 estados originais (sem staging pra rodar `supabase gen
+      // types`) — cast local, mesmo padrão de scripts/security-tests.
       const { data, error: insErr } = await supabase
         .from('nr1_action_plans')
         .insert({
@@ -173,7 +177,7 @@ export function useNR1ActionPlans(schoolId: string | null | undefined) {
           requires_human_validation: r.requiresHumanValidation,
           validation_role: validationRole ?? null,
           source_recommendation_id: r.id,
-        })
+        } as never)
         .select()
         .single();
       if (insErr) throw insErr;
@@ -188,7 +192,7 @@ export function useNR1ActionPlans(schoolId: string | null | undefined) {
       if (isMock) throw new Error('Modo exemplo: crie a primeira ação real para habilitar edições.');
       const { error: uErr } = await supabase
         .from('nr1_action_plans')
-        .update({ status })
+        .update({ status } as never)
         .eq('id', id);
       if (uErr) throw uErr;
       refresh();
