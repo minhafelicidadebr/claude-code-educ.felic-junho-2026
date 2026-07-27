@@ -6,95 +6,87 @@
 ## Posição atual
 
 - **Branch**: `feat/mvp-saas-masterplus`
-- **Onda**: 6 **COMPLETA** — OBSERVABILITY / RELIABILITY / CONTINUITY /
-  RELEASE todos **PREPARED**, nenhum PROVEN (nada rodou contra staging)
-- **Release indicator**: **GREEN** (`bun run check-release-gate`, 9/9 gates)
-- **Próxima**: Onda 7 (experiência premium, R4) — só com autorização explícita
+- **Onda**: 7 **COMPLETA** — PREMIUM-UX / EVIDENCE-TO-ACTION /
+  ACCESSIBILITY / PERFORMANCE todos **PREPARED**, nenhum PROVEN (sem
+  staging nem browser real)
+- **Release indicator**: **GREEN** (`bun run check-release-gate`)
+- **Próxima**: Onda 8 (lançamento controlado) — só com autorização explícita
 
-## Comando canônico de verificação (regra permanente)
+## Comando canônico de verificação (regra permanente, desde Onda 6)
 
-`bun run typecheck` — **nunca** `tsc --noEmit` solto. O tsconfig raiz só
-tem `references`, que exigem `--build`; sem isso o tsc checa ZERO
-arquivos e sai 0 sempre. `bun run check-typecheck-gate` prova, a cada
-execução, que o gate realmente rejeita erro real. Detalhe: DEC-015.
+`bun run typecheck` — **nunca** `tsc --noEmit` solto. Ver DEC-015.
 
-## Tarefas concluídas — Onda 6
+## Tarefas concluídas — Onda 7
 
-- [x] **Checkpoint**: gate de typecheck corrigido em 4 frentes (teste do
-  próprio gate + CI + `tsconfig.edge.json` para a área cega de
-  `supabase/functions/_shared/**` + trava contra reference nova sem probe)
-- [x] **Pendências comerciais contidas**: trial de plano pago atrás de
-  `VITE_PUBLIC_PAID_PLAN_TRIAL=false` (CTAs também corrigidos, pois o
-  rótulo vem do dado); enterprise confirmado inalcançável por construção
-  e travado por teste
-- [x] **`is_admin`**: invariante estático no `check-rls` (EXISTS →
-  fail-closed; privilégio de `user_roles`, nunca de `profiles`, que o
-  usuário edita) + 6 cenários de runtime (NOT_PROVEN)
-- [x] **6A/6B** `_shared/observability.ts` — padrão único de log e 11
-  códigos de erro (30 testes)
-- [x] **6C/6D** `health` com liveness/readiness/dependency (16 testes) +
-  catálogo de métricas derivado do log/SQL, sem sistema paralelo
-- [x] **6E/6F** release indicator GREEN/YELLOW/RED derivado dos gates
-  (14 testes) + matriz SEV-0..3
-- [x] **6G/6H** 12 runbooks + mapa de backup + `restore:verify`
-- [x] **6I/6J/6K** política de release + CI com 3 níveis de gate +
-  `check-test-floor` + `smoke:staging`
-- [x] **6L** custos: instrumentado só o de IA; o resto marcado como **não
-  disponível**, nunca estimado sem base
+- [x] **7B Mission Control** — `LancamentoEscola.tsx` evoluído: seats
+  reais, temporada ativa, ações abertas/atrasadas, riscos/pendências
+  (só aparece quando há algo real). **Bug real corrigido**:
+  `subscriptions.seats_used` nunca era escrito (sempre 0) —
+  `AdminBilling.tsx` mostrava "0 usados" desde sempre; ambas as telas
+  agora usam `get_school_seat_usage` (`useSeatUsage` hook novo,
+  compartilhado). `get_subscription_summary` ganha
+  `cancel_at_period_end` no retorno (existia, nunca era exposto).
+- [x] **7C Evidence-to-Action** — reusa `nr1_action_plans`/
+  `nr1_action_evidences` (já tenant-scoped desde antes deste plano),
+  não duplica domínio. Trigger bloqueia concluir sem evidência; trigger
+  grava histórico automático em `nr1_action_transitions`. Estados
+  `blocked`/`cancelled` aditivos (DEC-016 explica por que trigger em
+  vez de RPC-com-origin-fixo como na Onda 5 — aqui não há vetor de
+  escalação de privilégio a fechar).
+- [x] **7F/7G** — labels/htmlFor, `<h1>`, indicador de passo semântico
+  (`aria-current`, `sr-only` em vez de `hidden`), botão ícone-só com
+  `aria-label`, `prefers-reduced-motion` respeitado (4 arquivos) —
+  reusa `useReducedMotion`/`safeTransition` já existente, não cria padrão novo.
+- [x] **7A/7D/7H/7L verificados sem mudança**: navegação por perfil já
+  existe; motor de recomendação NR-1 já é determinístico-primeiro por
+  desenho; dashboards/modos já cobertos por infra anterior.
+- [x] **7K** — `docs/product/glossario-canonico.md`.
+- [x] `scripts/security-tests/action-plan-adversarial.ts` — 6 cenários,
+  escrito/typecheck limpo, não executado.
+- [x] Gates finais: `bun run check-release-gate` GREEN, 363 testes
+  (+14 desta onda), check-any 277=277, 88 migrations.
 
-## Achados reais desta onda (não eram hipóteses)
+## Achado de processo desta onda
 
-1. **`supabase/functions/_shared/**` não era typecheckado por nenhum
-   projeto** — erro de tipo passava em silêncio na lógica de billing
-   (Onda 5) e de importação CSV (Onda 4).
-2. **`mp-webhook` logava `invite_token`** — credencial portadora que
-   concede `gestor_escolar` na escola criada.
-3. **`mp-webhook` e `mp-create-preference` devolviam a mensagem de erro
-   interna ao cliente.**
-4. **`vitest` só falha sozinho com ZERO arquivos** — perder metade das
-   suítes ficava verde. Fechado por `check-test-floor`.
+Preview embutido não conseguiu anexar a este repositório (erro de
+`cwd`) — mesma limitação já registrada na Onda 4. Responsividade/
+acessibilidade das rotas prioritárias foram corrigidas por revisão de
+código (achados reais, listados acima), **nunca verificadas
+visualmente**. Ver `EXTERNAL_ACTIONS.md` "Passos exatos — PREPARED →
+PROVEN da Onda 7" para o que fazer quando houver acesso a browser real.
 
-Nenhum apareceu em auditoria dedicada: todos surgiram ao aplicar uma
-disciplina nova sobre código existente. Mesmo padrão das Ondas 3/4/5.
+## Achados laterais, registrados, não corrigidos (fora de escopo desta onda)
 
-## Erro meu, pego antes do commit
-
-Ao introduzir o correlation ID em `import-members-csv`, quase troquei o
-`correlation_id` do corpo (chave de idempotência do LOTE) pelo id da
-requisição no lookup — o que faria todo retry reprocessar o CSV inteiro.
-Os dois ids agora convivem com nomes distintos; `audit_log` guarda ambos.
-
-## Pendências registradas, não resolvidas
-
-- 20 das 24 edge functions ainda usam `console.*` livre (migração
-  mecânica, deixada para onda futura — 24 arquivos numa onda só daria um
-  diff irrevisável).
-- `lint` segue informativo (~337 erros herdados), agora com **condição de
-  promoção explícita** no `ci.yml` em vez de "algum dia".
-- Trial de plano pago e entitlements de enterprise: decisões comerciais
-  do founder (`EXTERNAL_ACTIONS.md` #9 e #10).
-- Provedor de observabilidade externo não conectado (#7).
+- `plan_features` continua sem nenhuma linha pro plano `enterprise`
+  (achado na Onda 6, ainda não é decisão comercial do founder).
+- Trial de plano pago segue contido atrás de
+  `VITE_PUBLIC_PAID_PLAN_TRIAL=false` (Onda 6).
+- `check_ai_rate_limit` continua com CASE hardcoded próprio, fora do
+  catálogo único (não é billing central, não tocado).
+- Acessibilidade AA foi verificada só nas 3 rotas prioritárias
+  (Mission Control, SetupEscola, AdminBilling) — resto do app não auditado.
 
 ## Ressalvas herdadas (ainda abertas)
 
 - R0: dados demo rotulados — depende de staging.
-- R1: staging real depende do founder (#1-3).
+- R1: staging real depende do founder (`EXTERNAL_ACTIONS.md` #1-3).
 - Ondas 3/4/5: migrations e suítes adversariais nunca rodaram contra Postgres real.
+- Onda 6: health/smoke/restore/logs nunca rodaram contra ambiente real.
 - `surveyId` interno `copsoq-iii` (DEC-006).
-- 5 gaps LGPD (`docs/security/lgpd-operational-audit.md`), incluindo
-  eliminação/anonimização sem processador.
+- 5 gaps LGPD (`docs/security/lgpd-operational-audit.md`).
 
 ## Riscos em aberto
 
-1. **Tudo da Onda 6 é PREPARED, nada PROVEN.** Health, smoke, restore e
-   logs nunca rodaram contra ambiente real. Prioridade #1 quando houver staging.
-2. RTO de 4h é **estimativa não medida** — só vira número real com um
-   restore cronometrado.
-3. Nenhum SLI tem histórico; os SLOs são objetivos iniciais, **não SLA**.
-4. Riscos das Ondas 3/4/5 seguem abertos.
+1. **Tudo da Onda 7 é PREPARED, nada PROVEN** — nenhuma verificação
+   visual/dispositivo real aconteceu. Prioridade #1 quando houver
+   acesso a staging + browser real.
+2. O trigger de guarda de evidência (`guard_nr1_action_completion`)
+   nunca rodou contra Postgres real — só análise estática + leitura do
+   próprio SQL. Mesma ressalva de toda migration deste plano.
+3. Riscos das Ondas 3/4/5/6 seguem abertos (ver acima).
 
 ## Regra de retomada
 
 Nova sessão: ler este arquivo + `DECISIONS.md` + `QUALITY_LEDGER.md`.
-Não reler o documento original do Plano Master Plus — `MASTER_PLAN.md` é
-a versão condensada suficiente. Docs operacionais em `docs/operations/`.
+Não reler o documento original do Plano Master Plus — `MASTER_PLAN.md`
+é a versão condensada suficiente. Docs operacionais em `docs/operations/`.

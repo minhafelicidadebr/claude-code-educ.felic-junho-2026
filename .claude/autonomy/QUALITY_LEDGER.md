@@ -240,3 +240,41 @@ realmente PROVISIONADO na compra. E a importação CSV (Onda 4) nunca
 teve limite de assentos nenhum até esta onda. Nenhum dos dois apareceu
 em auditoria dedicada — só ao construir o catálogo único é que a
 comparação ficou possível.
+
+## Addendum — fim da Onda 7 (2026-07-27, branch `feat/mvp-saas-masterplus`)
+
+| Gate | Resultado |
+|---|---|
+| `bun run typecheck` | ✅ |
+| `test` | ✅ 363 testes / 33 arquivos (era 349/146 no fim da Onda 6 —
+nota: a contagem de "suítes" mudou de convenção entre ondas, ver texto
+do próprio `vitest run`; +14 testes novos: 7 `actionPlanMock.test.ts`,
+7 `mission-control-risks.test.ts`) |
+| `check-any` | ✅ 277 = teto (inalterado) |
+| `check-rls` | ✅ |
+| `check-hex` | ✅ 154 (inalterado) |
+| `check-claims` | ✅ 0/17 |
+| `check-migration-parity` | ✅ 88 migrations (86→88: guarda+histórico
+de ação, `cancel_at_period_end` exposto) |
+| `check-release-gate` | ✅ GREEN — rodado no fechamento |
+
+**Não incluído nestes números** (precisa de browser/dispositivo real,
+NÃO de Postgres): responsividade e acessibilidade das rotas
+prioritárias nunca foram verificadas visualmente — o preview embutido
+não conseguiu anexar a este repositório na sessão (mesma limitação de
+`cwd` já registrada na Onda 4). As correções (labels, foco, reduced
+motion, heading hierarchy) são revisão de código, não prova visual.
+`scripts/security-tests/action-plan-adversarial.ts` nunca rodou contra
+Postgres real.
+
+Achados desta onda que não estavam no escopo original mas apareceram
+no caminho: (1) `subscriptions.seats_used` nunca é escrito em lugar
+nenhum — `AdminBilling.tsx` mostrava "0 usados" desde a criação da
+tela, nunca pego porque ninguém tinha comparado contra
+`get_school_seat_usage` antes; (2) `nr1_action_plans` podia ser marcada
+"concluída" sem nenhuma evidência anexada — a UI não impedia, e nada
+no banco impedia também; (3) `get_subscription_summary` nunca expunha
+`cancel_at_period_end` apesar da coluna existir desde a Onda 5E.
+Nenhum apareceu em auditoria dedicada — todos surgiram ao integrar
+telas existentes com dados reais pro Mission Control, reforçando o
+padrão já observado em toda onda anterior deste plano.

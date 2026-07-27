@@ -205,6 +205,33 @@ ambiente real. Quando staging existir:
    incluindo um rollback de frontend ensaiado.
 5. Registrar cada resultado em `QUALITY_LEDGER.md` com data e commit.
 
+## Passos exatos — PREPARED → PROVEN da Onda 7
+
+Diferente das ondas anteriores, o principal bloqueio aqui não é banco
+real — é **browser/dispositivo real**. O preview embutido nesta sessão
+não conseguiu anexar a este repositório (erro de resolução de `cwd`,
+mesma limitação já registrada na Onda 4). Quando houver acesso a
+staging + browser:
+
+1. **PREMIUM-UX-PROVEN / RESPONSIVENESS-PROVEN**: abrir Mission
+   Control, SetupEscola e importação CSV em 320/375/768/1024/1440px;
+   confirmar ausência de conteúdo cortado, tabelas tratadas, ações
+   acessíveis. Screenshot por largura, registrado como evidência.
+2. **ACCESSIBILITY-PROVEN**: rodar um scanner automatizado (axe-core
+   ou equivalente) contra as mesmas 3 rotas; navegar cada uma só de
+   teclado (Tab/Shift+Tab/Enter/Esc) confirmando ordem de foco e foco
+   visível; testar com leitor de tela (NVDA/VoiceOver) que o indicador
+   de passo e o resumo de importação são anunciados corretamente.
+   **Nunca declarar WCAG AA "alcançado"** — só "sem regressão
+   conhecida nas rotas testadas".
+3. **EVIDENCE-TO-ACTION-PROVEN**: aplicar a migration
+   `20260727100000` em staging e rodar
+   `bun run security-test:action-plan` (6 cenários).
+4. **PERFORMANCE-PROVEN**: medir bundle real (`bun run build` já
+   reporta tamanho por chunk) e Core Web Vitals da rota de ativação
+   (Mission Control) num Lighthouse real, não estimado.
+5. Registrar cada resultado em `QUALITY_LEDGER.md` com data e commit.
+
 ## Itens resolvidos
 
 _(nenhum ainda)_

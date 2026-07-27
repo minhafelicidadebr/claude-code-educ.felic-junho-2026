@@ -277,3 +277,30 @@ documentar "use `bun run typecheck`") — foi precisamente o tipo de
 salvaguarda-por-disciplina que já falhou; documentação não é gate.
 
 ---
+
+DEC-016 — Escolha: Caminho A (correção mínima reversível) para o
+Evidence-to-Action Loop (Onda 7C) — reusa `nr1_action_plans`/
+`nr1_action_evidences` (já tenant-scoped desde `20260430042221`) em vez
+de desenhar um domínio novo, e implementa a guarda "não concluir sem
+evidência" + o histórico de transição via TRIGGER (`BEFORE`/`AFTER
+UPDATE`), não via uma RPC nova que o hook precisaria passar a chamar.
+Motivo: segurança alta (a guarda funciona mesmo se algo além do hook
+escrever na tabela direto — RLS já permite `UPDATE` pra managers; uma
+guarda só em RPC dependeria de todo write futuro lembrar de passar por
+ela), zero mudança exigida em `useNR1ActionPlans.ts`/
+`NR1ActionPlanBoard.tsx` (o `UPDATE` que já existia continua idêntico,
+só passa a ser validado/auditado por baixo), reversível (trigger é só
+mais uma migration forward-only). Estados `blocked`/`cancelled`
+aditivos ao enum (`ALTER TYPE ADD VALUE`), nomeados em inglês por não
+ter tradução natural pros 5 originais em português sem invadir copy —
+tratados como identificador técnico, o board mapeia rótulo em
+`ACTION_STATUS_META`. Alternativa descartada: Caminho B (RPC
+`transition_nr1_action_status` nova, mesmo padrão de
+`transition_subscription_status` da Onda 5) — correto pra billing
+(onde o `origin` precisa ser fixo no código por risco de escalação de
+privilégio real), mas desproporcional aqui: não há nenhum caminho onde
+`p_origin` poderia ser abusado pra ganho financeiro/de acesso, e a
+migração exigiria reescrever o hook e o board existentes sem ganho de
+segurança adicional sobre o trigger.
+
+---
