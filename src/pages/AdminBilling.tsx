@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
+import { useReducedMotion, safeTransition } from '@/hooks/useReducedMotion';
 import { useSubscription } from '@/hooks/useSubscription';
 import { useSeatUsage } from '@/hooks/useSeatUsage';
 import { useSupabaseAuth } from '@/hooks/useAuth';
@@ -46,6 +47,7 @@ const AdminBilling = () => {
   const { plan, status, daysLeft, isLoading, summary } = useSubscription();
   const { user } = useSupabaseAuth();
   const { seatUsage } = useSeatUsage(user?.schoolId);
+  const prefersReduced = useReducedMotion();
   const planInfo = PLAN_LABELS[plan] || PLAN_LABELS.free;
   const statusInfo = STATUS_LABELS[status] || STATUS_LABELS.trial;
   // subscriptions.seats_used nunca é escrito (sempre 0) — get_school_seat_usage
@@ -81,7 +83,7 @@ const AdminBilling = () => {
   return (
     <div className="p-4 md:p-6 space-y-6 max-w-5xl mx-auto">
       {/* Hero */}
-      <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
+      <motion.div initial={prefersReduced ? {} : { opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={safeTransition(prefersReduced)}>
         <Card className="overflow-hidden border-border bg-gradient-to-br from-card via-card to-primary/5">
           <CardContent className="p-6 md:p-8">
             <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
@@ -120,7 +122,7 @@ const AdminBilling = () => {
       </motion.div>
 
       {/* Feature Matrix */}
-      <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}>
+      <motion.div initial={prefersReduced ? {} : { opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={safeTransition(prefersReduced, { delay: 0.1 })}>
         <Card>
           <CardContent className="p-6">
             <h2 className="text-lg font-bold text-foreground mb-4 flex items-center gap-2">
@@ -158,7 +160,7 @@ const AdminBilling = () => {
       </motion.div>
 
       {/* Invoices */}
-      <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }}>
+      <motion.div initial={prefersReduced ? {} : { opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={safeTransition(prefersReduced, { delay: 0.2 })}>
         <Card>
           <CardContent className="p-6">
             <h2 className="text-lg font-bold text-foreground mb-4">Histórico de Faturas</h2>
@@ -188,7 +190,7 @@ const AdminBilling = () => {
 
       {/* Upgrade CTA */}
       {!['pro', 'rede', 'enterprise'].includes(plan) && (
-        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }}>
+        <motion.div initial={prefersReduced ? {} : { opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={safeTransition(prefersReduced, { delay: 0.3 })}>
           <Card className="border-primary/30 bg-gradient-to-r from-primary/5 to-primary/10">
             <CardContent className="p-6 flex flex-col md:flex-row items-center justify-between gap-4">
               <div>

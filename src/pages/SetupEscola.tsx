@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { useReducedMotion, safeTransition } from '@/hooks/useReducedMotion';
 import { useSupabaseAuth } from '@/hooks/useAuth';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
@@ -54,7 +55,7 @@ const advanceStep = async (schoolId: string, step: string) => {
 const ImportSummary = ({ batch }: { batch: ImportBatch }) => {
   const problems = batch.row_results.filter(r => r.outcome !== 'would_create' && r.outcome !== 'created');
   return (
-    <div className="bg-muted rounded-lg p-3 space-y-2 text-xs">
+    <div className="bg-muted rounded-lg p-3 space-y-2 text-xs" role="status" aria-live="polite">
       <div className="flex flex-wrap gap-x-4 gap-y-1 font-medium text-foreground">
         <span>{batch.created_count} {batch.mode === 'commit' ? 'criado(s)' : 'será(ão) criado(s)'}</span>
         <span className="text-muted-foreground">{batch.skipped_count} ignorado(s)</span>
@@ -77,6 +78,7 @@ const ImportSummary = ({ batch }: { batch: ImportBatch }) => {
 const SetupEscola = () => {
   const { user, refreshProfile } = useSupabaseAuth();
   const navigate = useNavigate();
+  const prefersReduced = useReducedMotion();
   const [step, setStep] = useState(user?.schoolId ? 2 : 1);
   const [schoolId, setSchoolId] = useState(user?.schoolId || null);
   const [schoolName, setSchoolName] = useState('');
@@ -267,34 +269,47 @@ const SetupEscola = () => {
 
   return (
     <div className="p-4 md:p-6 max-w-2xl mx-auto space-y-6">
+      <h1 className="sr-only">Configuração da escola</h1>
+
       {/* Step Indicator */}
-      <div className="flex items-center justify-center gap-2">
-        {STEPS.map((s, i) => (
-          <React.Fragment key={s.num}>
-            <div className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium transition-all ${step >= s.num ? 'bg-primary/10 text-primary' : 'bg-muted text-muted-foreground'}`}>
-              {step > s.num ? <CheckCircle2 className="h-3.5 w-3.5" /> : <s.icon className="h-3.5 w-3.5" />}
-              <span className="hidden sm:inline">{s.label}</span>
-            </div>
-            {i < STEPS.length - 1 && <div className={`w-6 h-px ${step > s.num ? 'bg-primary' : 'bg-border'}`} />}
-          </React.Fragment>
-        ))}
-      </div>
+      <nav aria-label="Progresso do cadastro" className="flex items-center justify-center gap-2">
+        <ol className="flex items-center gap-2">
+          {STEPS.map((s, i) => (
+            <li key={s.num} className="flex items-center gap-2">
+              <div
+                aria-current={step === s.num ? 'step' : undefined}
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium transition-all ${step >= s.num ? 'bg-primary/10 text-primary' : 'bg-muted text-muted-foreground'}`}
+              >
+                {step > s.num ? <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" /> : <s.icon className="h-3.5 w-3.5" aria-hidden="true" />}
+                <span className="sr-only sm:not-sr-only">{s.label}</span>
+              </div>
+              {i < STEPS.length - 1 && <div aria-hidden="true" className={`w-6 h-px ${step > s.num ? 'bg-primary' : 'bg-border'}`} />}
+            </li>
+          ))}
+        </ol>
+      </nav>
 
       <AnimatePresence mode="wait">
-        <motion.div key={step} initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }}>
+        <motion.div
+          key={step}
+          initial={prefersReduced ? {} : { opacity: 0, x: 20 }}
+          animate={{ opacity: 1, x: 0 }}
+          exit={prefersReduced ? {} : { opacity: 0, x: -20 }}
+          transition={safeTransition(prefersReduced)}
+        >
           <Card>
             <CardContent className="p-6 space-y-4">
               {step === 1 && (
                 <>
                   <h2 className="text-lg font-bold text-foreground">Identidade da Escola</h2>
                   <div className="space-y-3">
-                    <div><Label>Nome da Escola *</Label><Input value={schoolName} onChange={e => setSchoolName(e.target.value)} maxLength={100} placeholder="Ex: Escola Parque" /></div>
-                    <div><Label>Lema</Label><Input value={motto} onChange={e => setMotto(e.target.value)} maxLength={80} placeholder="Ex: Educando para a vida" /></div>
+                    <div><Label htmlFor="school-name">Nome da Escola *</Label><Input id="school-name" value={schoolName} onChange={e => setSchoolName(e.target.value)} maxLength={100} placeholder="Ex: Escola Parque" /></div>
+                    <div><Label htmlFor="school-motto">Lema</Label><Input id="school-motto" value={motto} onChange={e => setMotto(e.target.value)} maxLength={80} placeholder="Ex: Educando para a vida" /></div>
                     <div className="grid grid-cols-2 gap-3">
-                      <div><Label>Cidade</Label><Input value={city} onChange={e => setCity(e.target.value)} /></div>
-                      <div><Label>Estado</Label><Input value={state} onChange={e => setState(e.target.value)} maxLength={2} /></div>
+                      <div><Label htmlFor="school-city">Cidade</Label><Input id="school-city" value={city} onChange={e => setCity(e.target.value)} /></div>
+                      <div><Label htmlFor="school-state">Estado</Label><Input id="school-state" value={state} onChange={e => setState(e.target.value)} maxLength={2} /></div>
                     </div>
-                    <div><Label>Código INEP</Label><Input value={inep} onChange={e => setInep(e.target.value)} maxLength={8} placeholder="Opcional" /></div>
+                    <div><Label htmlFor="school-inep">Código INEP</Label><Input id="school-inep" value={inep} onChange={e => setInep(e.target.value)} maxLength={8} placeholder="Opcional" /></div>
                   </div>
                   <Button onClick={handleCreateSchool} disabled={loading} className="w-full gap-2">
                     {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <ChevronRight className="h-4 w-4" />}
@@ -321,7 +336,7 @@ const SetupEscola = () => {
                       {new Date(activeSeason.end_date).toLocaleDateString('pt-BR')}
                     </p>
                   )}
-                  <div><Label>Código da Turma *</Label><Input value={turmaCode} onChange={e => setTurmaCode(e.target.value)} maxLength={20} placeholder="Ex: 9A" /></div>
+                  <div><Label htmlFor="turma-code">Código da Turma *</Label><Input id="turma-code" value={turmaCode} onChange={e => setTurmaCode(e.target.value)} maxLength={20} placeholder="Ex: 9A" /></div>
                   <p className="text-xs text-muted-foreground">Use este mesmo código na coluna "turma" ao importar alunos por CSV.</p>
                   <Button onClick={handleCreateTurma} disabled={loading} className="w-full gap-2">
                     {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <ChevronRight className="h-4 w-4" />}
@@ -332,7 +347,7 @@ const SetupEscola = () => {
               {step === 3 && (
                 <>
                   <h2 className="text-lg font-bold text-foreground">Convidar Professores</h2>
-                  <div><Label>Emails (um por linha, até 20)</Label><Textarea value={emails} onChange={e => setEmails(e.target.value)} rows={5} placeholder="professor1@escola.com&#10;professor2@escola.com" /></div>
+                  <div><Label htmlFor="invite-emails">Emails (um por linha, até 20)</Label><Textarea id="invite-emails" value={emails} onChange={e => setEmails(e.target.value)} rows={5} placeholder="professor1@escola.com&#10;professor2@escola.com" /></div>
                   <Button onClick={handleGenerateInvites} disabled={loading} className="w-full gap-2">
                     {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Users className="h-4 w-4" />}
                     Gerar Links de Convite
@@ -342,8 +357,8 @@ const SetupEscola = () => {
                       {inviteLinks.map((link, i) => (
                         <div key={i} className="flex items-center gap-2 p-2 bg-muted rounded-lg">
                           <code className="flex-1 text-xs text-foreground truncate">{link}</code>
-                          <Button size="sm" variant="ghost" onClick={() => { navigator.clipboard.writeText(link); toast.success('Link copiado!'); }}>
-                            <Copy className="h-3.5 w-3.5" />
+                          <Button size="sm" variant="ghost" aria-label="Copiar link de convite" onClick={() => { navigator.clipboard.writeText(link); toast.success('Link copiado!'); }}>
+                            <Copy className="h-3.5 w-3.5" aria-hidden="true" />
                           </Button>
                         </div>
                       ))}
@@ -359,7 +374,8 @@ const SetupEscola = () => {
                     Arquivo CSV com cabeçalho: <code>nome,email,turma</code>. A coluna turma é opcional e deve
                     usar o mesmo código cadastrado no passo anterior.
                   </p>
-                  <Input type="file" accept=".csv" onChange={handleCsvChange} />
+                  <Label htmlFor="csv-file">Arquivo CSV</Label>
+                  <Input id="csv-file" type="file" accept=".csv" onChange={handleCsvChange} />
 
                   {csvRows.length > 0 && !dryRunResult && (
                     <Button onClick={handleDryRun} disabled={importing} className="w-full gap-2">

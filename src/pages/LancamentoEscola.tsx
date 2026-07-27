@@ -110,7 +110,7 @@ const LancamentoEscola = () => {
         <Card>
           <CardContent className="p-6 text-center space-y-3">
             <School className="h-10 w-10 mx-auto text-muted-foreground" aria-hidden="true" />
-            <h2 className="text-lg font-bold text-foreground">Sua escola ainda não foi configurada</h2>
+            <h1 className="text-lg font-bold text-foreground">Sua escola ainda não foi configurada</h1>
             <p className="text-sm text-muted-foreground">Comece pelo passo de identidade da instituição.</p>
             <Button onClick={() => navigate('/setup/escola')} className="gap-2">
               Configurar escola <ArrowRight className="h-4 w-4" aria-hidden="true" />
