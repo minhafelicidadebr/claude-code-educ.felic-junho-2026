@@ -317,3 +317,37 @@ ver acima; falta prova em staging/browser real e Onda 8)
 - [ ] Acessibilidade AA nas jornadas críticas — PREPARED só nas rotas
       prioritárias auditadas nesta onda, não no app inteiro
 - [ ] Aquisição→ativação→renovação→offboarding automatizados
+
+## GA — Disponibilidade Geral
+**Status: NÃO INICIADO** (pré-condição: R0-R4 todos PROVEN, não só
+PREPARED — nada neste repo chegou a PROVEN ainda, ver ressalva em todo
+gate acima). Onda 8 (preparação, 2026-07-27): esta seção é a checklist
+formal do que precisa ser verdade antes de abrir o produto ao público
+sem gate de piloto assistido. Nenhum item aqui pode ser marcado sem
+evidência registrada em `QUALITY_LEDGER.md` com data e commit.
+
+- [ ] R0-R4 todos **PROVEN** (não PREPARED) — staging real, security
+      real, billing sandbox real, observability real, premium UX real
+- [ ] Pelo menos 1 ciclo completo da cohort fundadora rodado do início
+      ao fim (contratação assistida → onboarding → primeiro resultado →
+      relatório) sem intervenção manual de engenharia pra contornar um bug
+- [ ] `VITE_PUBLIC_SELF_SERVICE_CHECKOUT=true` ligado deliberadamente,
+      só depois de TODOS os itens de billing do R3 provados (não antes)
+- [ ] Reconciliação de billing (`billing:reconcile`) rodando via
+      scheduler real (não execução manual) — não existe scheduler
+      neste repo ainda; é um blocker técnico real, não só um "nice to have"
+- [ ] Runbooks (Onda 6) exercitados em pelo menos 1 incidente real ou
+      simulação cronometrada — nenhum foi usado de verdade ainda
+- [ ] RTO/RPO medidos (não estimados) — ver `docs/operations/continuity.md`
+- [ ] 5 gaps de LGPD documentados (`docs/security/lgpd-operational-audit.md`)
+      fechados ou formalmente aceitos como risco pelo founder
+- [ ] Decisão comercial de enterprise entitlements e trial de plano
+      pago resolvidas (`EXTERNAL_ACTIONS.md` #9, #10) — hoje contidas,
+      não resolvidas
+- [ ] Suporte humano dimensionado pro volume real esperado da cohort
+- [ ] `surveyId` `copsoq-iii` — alias canônico implementado (DEC-006) ou
+      aceito como dívida permanente por decisão explícita
+
+**Este gate nunca é auto-declarado.** Só o founder decide quando abrir
+para o público — a lista acima é o que a engenharia consegue provar
+tecnicamente, não uma autorização de negócio.

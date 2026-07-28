@@ -6,11 +6,14 @@
 ## Posição atual
 
 - **Branch**: `feat/mvp-saas-masterplus`
-- **Onda**: 7 **COMPLETA** — PREMIUM-UX / EVIDENCE-TO-ACTION /
-  ACCESSIBILITY / PERFORMANCE todos **PREPARED**, nenhum PROVEN (sem
-  staging nem browser real)
+- **Onda**: 7 completa; **Onda 8 em PREPARAÇÃO** (não execução — cohort
+  fundadora continua decisão comercial do founder, ninguém foi
+  selecionado). Autorizada via cláusula de auto-continuação do próprio
+  brief da Onda 7 ("prossiga automaticamente para a preparação da Onda
+  8" — condições confirmadas satisfeitas), confirmado pelo founder.
 - **Release indicator**: **GREEN** (`bun run check-release-gate`)
-- **Próxima**: Onda 8 (lançamento controlado) — só com autorização explícita
+- **Próxima**: aguardando o founder decidir cohort real (fora do meu
+  escopo) ou autorizar Onda 8 completa / outra frente
 
 ## Comando canônico de verificação (regra permanente, desde Onda 6)
 
@@ -45,6 +48,19 @@
   escrito/typecheck limpo, não executado.
 - [x] Gates finais: `bun run check-release-gate` GREEN, 363 testes
   (+14 desta onda), check-any 277=277, 88 migrations.
+
+## Onda 8 — preparação (2026-07-27, sem código, só docs)
+
+- [x] Gate de GA formal em `RELEASE_GATES.md` (10 critérios, nenhum
+  satisfeito ainda — todos exigem PROVEN real, não PREPARED)
+- [x] `docs/product/mvp-metrics.md` — reorganiza métricas já existentes
+  (Onda 6/7) pela pergunta do founder, não da engenharia; 1 query nova
+  sugerida (tempo até primeiro valor), nenhuma métrica nova instrumentada
+- [x] `docs/product/founding-cohort-template.md` — estrutura de
+  registro (documento, não tabela — é artefato de planejamento
+  comercial); zero instituição real listada
+- [x] `EXTERNAL_ACTIONS.md` #8 atualizado: preparo local pronto, escolha
+  real continua do founder
 
 ## Achado de processo desta onda
 
