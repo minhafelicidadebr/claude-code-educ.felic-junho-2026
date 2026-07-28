@@ -24,6 +24,7 @@
     "security-test:action-plan": "bun run scripts/security-tests/action-plan-adversarial.ts",
     "security-test:is-admin": "bun run scripts/security-tests/is-admin-adversarial.ts",
     "billing:reconcile": "bun run scripts/billing/reconcile-billing.ts",
+    "lgpd:purge-exports": "bun run scripts/lgpd/purge-expired-exports.ts",
     "smoke:staging": "bun run scripts/staging/smoke-test.ts",
     "restore:verify": "bun run scripts/staging/restore-verify.ts",
     "lint": "eslint .",

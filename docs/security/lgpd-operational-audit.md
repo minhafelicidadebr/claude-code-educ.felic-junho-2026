@@ -53,16 +53,38 @@ clara, documentei o gap em vez de inventar um fluxo novo, conforme instruído.
 
 ## 4. Retenção e descarte
 
-**Status: GAP — zero automação.**
+**Status: PARCIALMENTE FECHADO (Onda 8) — artefatos de export têm purga
+preparada; retenção de dados de ORIGEM continua `REVIEW_REQUIRED`.**
 
-- **Interface**: nenhuma.
-- **Backend**: `lgpd_data_requests.expires_at` existe (default `now() + 30 dias`) e `lgpd_export_artifacts` tem índice por `expires_at`, mas **nada lê esses campos para agir** — nenhum cron/edge function expira artefatos de export nem aplica política de retenção em qualquer tabela.
-- **Autorização server-side**: N/A.
-- **Cobertura de tabelas**: nenhuma tabela tem purga automática.
-- **Comportamento transacional**: N/A.
-- **Teste automatizado**: nenhum.
-- **Processo operacional externo**: hoje, se um artefato de export expirado precisa sumir do Storage, é manual.
-- **Não corrigido nesta onda**: política de retenção é decisão de negócio/jurídica (quanto tempo reter check-ins após encerramento de conta? diagnósticos NR-1 têm retenção legal mínima diferente?) — registrado como `REVIEW_REQUIRED`, não inventado.
+### 4a. Artefatos de exportação — PREPARED (Onda 8)
+
+`scripts/lgpd/purge-expired-exports.ts` (`bun run lgpd:purge-exports`).
+**Não inventa prazo**: o 30 dias já era decisão tomada e publicada em dois
+lugares independentes — o default do schema
+(`lgpd_data_requests.expires_at`, migration `20260427004404`, que até criou
+o índice `idx_lgpd_requests_expires` pra achar os vencidos) e o texto
+mostrado ao titular em `MeusDados.tsx` ("Exportações ficam disponíveis por
+30 dias"). O que faltava era só o código que age sobre isso.
+
+- **Escopo**: só cópias DERIVADAS — o arquivo no bucket `lgpd-exports` e a
+  linha de `lgpd_export_artifacts`, de pedidos cujo PRÓPRIO `expires_at` já
+  passou. Nunca toca dado de origem.
+- **Preserva trilha**: a linha de `lgpd_data_requests` não é apagada, só vai
+  para `status='expired'` (valor que `MeusDados.tsx` já sabia renderizar) —
+  o registro de que o titular exerceu o direito é auditoria, não pode sumir
+  junto com o arquivo.
+- **Dry-run por padrão**, igual `import-members-csv` (Onda 4). Só apaga com
+  `--commit` explícito.
+- **Fail-closed verificado ao vivo**: rodado sem env de staging, o
+  `assertNonProductionEnvironment` abortou e apontou que o `.env` local
+  aponta pro projeto de PRODUÇÃO. Nunca chegou perto do código de delete.
+- **Nunca executado** contra banco nenhum — PREPARED, não PROVEN.
+
+### 4b. Retenção de dados de origem — continua `REVIEW_REQUIRED`
+
+Quanto tempo reter check-ins após encerramento de conta? Diagnósticos NR-1
+têm retenção legal mínima diferente? Isso é decisão jurídica/de negócio —
+não foi inventada aqui e continua aberta.
 
 ## 5. Dados de crianças e adolescentes
 
@@ -136,6 +158,6 @@ clara, documentei o gap em vez de inventar um fluxo novo, conforme instruído.
 |---|---|---|
 | 2 | Exclusão/anonimização sem processamento | Precisa mapear dependências de ≥16 tabelas antes — instrução explícita para não fazer exclusão ampla sem isso |
 | 3 | Revogação de consentimento sem interface | Decisão de produto/UX, não correção pontual |
-| 4 | Retenção/descarte sem automação | Decisão jurídica/negócio sobre prazos — `REVIEW_REQUIRED` |
+| 4 | Retenção/descarte sem automação | **Parcial (Onda 8)**: purga de artefatos de export PREPARED (prazo já era decisão publicada, só faltava o código); retenção de dado de ORIGEM continua `REVIEW_REQUIRED` |
 | 5 | Dados de menores sem age-gating/consentimento parental | Decisão de produto + risco jurídico material — `REVIEW_REQUIRED` |
 | 10 | Offboarding de tenant inexistente | Mesma classe do item 2, escala maior |
