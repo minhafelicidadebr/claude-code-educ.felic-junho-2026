@@ -334,8 +334,11 @@ evidência registrada em `QUALITY_LEDGER.md` com data e commit.
 - [ ] `VITE_PUBLIC_SELF_SERVICE_CHECKOUT=true` ligado deliberadamente,
       só depois de TODOS os itens de billing do R3 provados (não antes)
 - [ ] Reconciliação de billing (`billing:reconcile`) rodando via
-      scheduler real (não execução manual) — não existe scheduler
-      neste repo ainda; é um blocker técnico real, não só um "nice to have"
+      scheduler real — `.github/workflows/billing-reconciliation.yml`
+      preparado (cron diário + disparo manual, pula com aviso claro
+      sem secrets de staging), mas só passa a rodar de verdade depois
+      do merge para `main` e dos secrets configurados
+      (`EXTERNAL_ACTIONS.md` #1-3) — ainda não é uma execução real
 - [ ] Runbooks (Onda 6) exercitados em pelo menos 1 incidente real ou
       simulação cronometrada — nenhum foi usado de verdade ainda
 - [ ] RTO/RPO medidos (não estimados) — ver `docs/operations/continuity.md`

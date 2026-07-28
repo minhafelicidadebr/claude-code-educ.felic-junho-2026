@@ -1,0 +1,61 @@
+name: Billing Reconciliation
+
+# Plano Master Plus, Onda 8 (preparação) — RELEASE_GATES.md §GA lista
+# "reconciliação via scheduler real, não execução manual" como blocker
+# técnico real (não existe scheduler neste repo até agora). Este
+# workflow só passa a rodar de verdade depois que:
+#   1. existir merge para `main` (schedule só dispara do branch padrão);
+#   2. o GitHub environment "staging" tiver os secrets configurados
+#      (EXTERNAL_ACTIONS.md #1-3, ainda não resolvidos).
+# Até lá, fica PREPARED — presente no repo, nunca disparado de verdade.
+# Nunca aponta pra produção: assertNonProductionEnvironment (dentro do
+# próprio script) recusa rodar sem NON_PRODUCTION_PROJECT_REFS +
+# VITE_PRODUCT_MODE=demo, mesma trava fail-closed de todo script deste
+# plano — o check de secret abaixo é só pra pular com mensagem clara em
+# vez de falhar com erro confuso quando staging ainda não existe.
+
+on:
+  schedule:
+    - cron: '0 6 * * *' # diário, 06:00 UTC
+  workflow_dispatch: {} # permite disparo manual (ex.: depois de um deploy)
+
+concurrency:
+  group: billing-reconciliation
+  cancel-in-progress: false # reconciliação é só leitura — nunca cancelar no meio
+
+jobs:
+  reconcile:
+    name: Reconcile billing (staging)
+    runs-on: ubuntu-latest
+    environment: staging
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with: { bun-version: latest }
+      - name: Cache bun install
+        uses: actions/cache@v4
+        with:
+          path: ~/.bun/install/cache
+          key: bun-${{ runner.os }}-${{ hashFiles('bun.lock') }}
+      - run: bun install --frozen-lockfile
+
+      - name: Verifica se staging já está configurado
+        id: check
+        run: |
+          if [ -z "${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}" ] || \
+             [ -z "${{ secrets.VITE_SUPABASE_URL }}" ] || \
+             [ -z "${{ secrets.NON_PRODUCTION_PROJECT_REFS }}" ]; then
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            echo "::notice::Secrets de staging ainda não configurados (EXTERNAL_ACTIONS.md #1-3) — pulando esta execução, não é uma falha."
+          else
+            echo "skip=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Rodar reconciliação
+        if: steps.check.outputs.skip == 'false'
+        run: bun run billing:reconcile
+        env:
+          NON_PRODUCTION_PROJECT_REFS: ${{ secrets.NON_PRODUCTION_PROJECT_REFS }}
+          VITE_PRODUCT_MODE: demo
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
