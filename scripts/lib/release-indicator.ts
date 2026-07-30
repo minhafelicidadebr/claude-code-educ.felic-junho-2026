@@ -91,6 +91,9 @@ export const GATE_CATALOG: Record<string, GateKind> = {
   'check-claims': 'critical',
   'check-migration-parity': 'critical',
   'check-env': 'critical',
+  // Onda 8A: higiene de ambientes. Crítico porque a falha dele significa
+  // que uma barreira contra operar em produção sumiu do código.
+  'check-env-hygiene': 'critical',
   build: 'critical',
   test: 'critical',
   // Regressão: não podem piorar a baseline, mas não são risco imediato.

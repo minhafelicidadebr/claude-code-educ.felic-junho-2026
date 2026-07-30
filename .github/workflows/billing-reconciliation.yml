@@ -27,7 +27,14 @@ jobs:
   reconcile:
     name: Reconcile billing (staging)
     runs-on: ubuntu-latest
+    # Onda 8A: cron não roda em fork (um fork herdaria o schedule mas
+    # nunca os secrets — geraria falha permanente e ruidosa no fork
+    # alheio). `workflow_dispatch` de fork também não alcança secrets do
+    # environment protegido, então a checagem abaixo vira NOT_RUN.
+    if: github.repository_owner == 'minhafelicidadebr'
     environment: staging
+    permissions:
+      contents: read # mínimo necessário; nunca write
     steps:
       - uses: actions/checkout@v4
       - uses: oven-sh/setup-bun@v2
@@ -51,11 +58,36 @@ jobs:
             echo "skip=false" >> "$GITHUB_OUTPUT"
           fi
 
+      - name: NOT_RUN — staging ausente
+        if: steps.check.outputs.skip == 'true'
+        run: |
+          echo "## Reconciliação: NOT_RUN" >> "$GITHUB_STEP_SUMMARY"
+          echo "Secrets de staging ausentes (EXTERNAL_ACTIONS.md #1-3)." >> "$GITHUB_STEP_SUMMARY"
+          echo "**Isto NÃO é evidência de reconciliação bem-sucedida.**" >> "$GITHUB_STEP_SUMMARY"
+
       - name: Rodar reconciliação
         if: steps.check.outputs.skip == 'false'
-        run: bun run billing:reconcile
+        id: run
+        run: |
+          CORRELATION_ID="recon-${{ github.run_id }}-${{ github.run_attempt }}"
+          echo "correlation_id=$CORRELATION_ID" >> "$GITHUB_OUTPUT"
+          echo "## Reconciliação executada" >> "$GITHUB_STEP_SUMMARY"
+          echo "- correlation_id: \`$CORRELATION_ID\`" >> "$GITHUB_STEP_SUMMARY"
+          echo "- commit: \`${{ github.sha }}\`" >> "$GITHUB_STEP_SUMMARY"
+          bun run billing:reconcile 2>&1 | tee recon-output.txt
         env:
           NON_PRODUCTION_PROJECT_REFS: ${{ secrets.NON_PRODUCTION_PROJECT_REFS }}
           VITE_PRODUCT_MODE: demo
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
           VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+
+      # Evidência retida — sem isto, "rodou" é afirmação sem prova.
+      # A saída do script é só contagem/divergência, nunca PII (o
+      # reconcile-billing é read-only e não imprime e-mail/nome).
+      - name: Reter evidência da execução
+        if: steps.check.outputs.skip == 'false' && always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: reconciliation-${{ github.run_id }}
+          path: recon-output.txt
+          retention-days: 30

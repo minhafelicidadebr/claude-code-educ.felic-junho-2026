@@ -6,11 +6,12 @@
 ## Posição atual
 
 - **Branch**: `feat/mvp-saas-masterplus`
-- **Onda**: 7 completa; **Onda 8 em PREPARAÇÃO** (não execução — cohort
-  fundadora continua decisão comercial do founder, ninguém foi
-  selecionado). Autorizada via cláusula de auto-continuação do próprio
-  brief da Onda 7 ("prossiga automaticamente para a preparação da Onda
-  8" — condições confirmadas satisfeitas), confirmado pelo founder.
+- **Onda**: 7 completa; **Onda 8 em PREPARAÇÃO** + **Onda 8A
+  (fechamento de segurança de ambientes) COMPLETA**. Cohort fundadora
+  continua decisão comercial do founder, ninguém foi selecionado.
+- **Credencial local**: `PUBLIC_ONLY` (ver Onda 8A abaixo). `.env` e
+  `supabase/config.toml` apontam pra produção — registrado em
+  `EXTERNAL_ACTIONS.md` #11/#12, **não alterado** por ser wiring do founder.
 - **Release indicator**: **GREEN** (`bun run check-release-gate`)
 - **Próxima**: aguardando o founder decidir cohort real (fora do meu
   escopo) ou autorizar Onda 8 completa / outra frente
@@ -21,66 +22,80 @@
 
 ## Tarefas concluídas — Onda 7
 
-- [x] **7B Mission Control** — `LancamentoEscola.tsx` evoluído: seats
-  reais, temporada ativa, ações abertas/atrasadas, riscos/pendências
-  (só aparece quando há algo real). **Bug real corrigido**:
-  `subscriptions.seats_used` nunca era escrito (sempre 0) —
-  `AdminBilling.tsx` mostrava "0 usados" desde sempre; ambas as telas
-  agora usam `get_school_seat_usage` (`useSeatUsage` hook novo,
-  compartilhado). `get_subscription_summary` ganha
-  `cancel_at_period_end` no retorno (existia, nunca era exposto).
-- [x] **7C Evidence-to-Action** — reusa `nr1_action_plans`/
-  `nr1_action_evidences` (já tenant-scoped desde antes deste plano),
-  não duplica domínio. Trigger bloqueia concluir sem evidência; trigger
-  grava histórico automático em `nr1_action_transitions`. Estados
-  `blocked`/`cancelled` aditivos (DEC-016 explica por que trigger em
-  vez de RPC-com-origin-fixo como na Onda 5 — aqui não há vetor de
-  escalação de privilégio a fechar).
-- [x] **7F/7G** — labels/htmlFor, `<h1>`, indicador de passo semântico
-  (`aria-current`, `sr-only` em vez de `hidden`), botão ícone-só com
-  `aria-label`, `prefers-reduced-motion` respeitado (4 arquivos) —
-  reusa `useReducedMotion`/`safeTransition` já existente, não cria padrão novo.
-- [x] **7A/7D/7H/7L verificados sem mudança**: navegação por perfil já
-  existe; motor de recomendação NR-1 já é determinístico-primeiro por
-  desenho; dashboards/modos já cobertos por infra anterior.
-- [x] **7K** — `docs/product/glossario-canonico.md`.
-- [x] `scripts/security-tests/action-plan-adversarial.ts` — 6 cenários,
-  escrito/typecheck limpo, não executado.
-- [x] Gates finais: `bun run check-release-gate` GREEN, 363 testes
-  (+14 desta onda), check-any 277=277, 88 migrations.
+- [x] **7B Mission Control** — seats reais, temporada, ações
+  abertas/atrasadas, riscos. **Bug real**: `subscriptions.seats_used`
+  nunca era escrito (sempre 0) — billing mostrava "0 usados" desde
+  sempre; agora usa `get_school_seat_usage` (`useSeatUsage`).
+  `get_subscription_summary` expõe `cancel_at_period_end`.
+- [x] **7C Evidence-to-Action** — reusa `nr1_action_plans`, não duplica.
+  Trigger bloqueia concluir sem evidência + grava histórico em
+  `nr1_action_transitions`. Estados `blocked`/`cancelled` (DEC-016).
+- [x] **7F/7G** — labels/htmlFor, `<h1>`, `aria-current`, `aria-label`,
+  `prefers-reduced-motion` (4 arquivos), reusando infra existente.
+- [x] **7A/7D/7H/7L** verificados sem mudança de código.
+- [x] **7K** `docs/product/glossario-canonico.md`.
+- [x] `action-plan-adversarial.ts` — 6 cenários, não executado.
+- [x] Gates: release-gate GREEN, 363 testes, 88 migrations.
 
 ## Onda 8 — preparação (2026-07-27, sem código, só docs)
 
-- [x] Gate de GA formal em `RELEASE_GATES.md` (10 critérios, nenhum
-  satisfeito ainda — todos exigem PROVEN real, não PREPARED)
-- [x] `docs/product/mvp-metrics.md` — reorganiza métricas já existentes
-  (Onda 6/7) pela pergunta do founder, não da engenharia; 1 query nova
-  sugerida (tempo até primeiro valor), nenhuma métrica nova instrumentada
-- [x] `docs/product/founding-cohort-template.md` — estrutura de
-  registro (documento, não tabela — é artefato de planejamento
-  comercial); zero instituição real listada
-- [x] `EXTERNAL_ACTIONS.md` #8 atualizado: preparo local pronto, escolha
-  real continua do founder
+- [x] Gate de GA em `RELEASE_GATES.md` (10 critérios, nenhum satisfeito).
+- [x] `docs/product/mvp-metrics.md` — métricas já existentes
+  reorganizadas pela pergunta do founder; nenhuma nova instrumentada.
+- [x] `docs/product/founding-cohort-template.md` — estrutura de registro,
+  zero instituição real. `EXTERNAL_ACTIONS.md` #8 atualizado.
 
-## Achado de processo desta onda
+## Onda 8A — fechamento de segurança de ambientes (2026-07-27)
 
-Preview embutido não conseguiu anexar a este repositório (erro de
-`cwd`) — mesma limitação já registrada na Onda 4. Responsividade/
-acessibilidade das rotas prioritárias foram corrigidas por revisão de
-código (achados reais, listados acima), **nunca verificadas
-visualmente**. Ver `EXTERNAL_ACTIONS.md` "Passos exatos — PREPARED →
-PROVEN da Onda 7" para o que fazer quando houver acesso a browser real.
+Motivada por um achado real: o `.env` local aponta pra **produção**.
 
-## Achados laterais, registrados, não corrigidos (fora de escopo desta onda)
+- **Classificação da credencial local: `PUBLIC_ONLY`** — só URL +
+  publishable/anon key. **Nenhum** `service_role`, senha de banco,
+  access token ou token de pagamento, nem no `.env` nem no shell.
+  Isso **corrige** minha afirmação anterior de que o guard era "a única
+  coisa" separando script destrutivo de dado real: a ausência de
+  credencial privilegiada é uma segunda barreira independente (sem
+  `service_role`, RLS se aplica e o purge sequer roda).
+  **Nada a rotacionar** — a chave publishable é pública por design.
+- **Guard canônico estendido** (`scripts/lib/assert-non-production.ts`):
+  `classifyEnvironment` (production/staging-allowlisted/**unknown**, e
+  unknown NUNCA é seguro), `classifyCredentials` (por NOME, nunca lê
+  valor), `assertDestructiveOperationAllowed` com 4 barreiras
+  simultâneas — allowlist + guard multi-sinal + `--commit` +
+  `CONFIRM_PROJECT_REF` batendo com o ref carregado. Produção é
+  recusada **por código**, não por confirmação extra.
+- **Purga LGPD endurecida**: batch limit, processamento pedido-a-pedido,
+  `purge_failed` para estado intermediário (nunca declara purgado se o
+  arquivo não saiu), idempotente (objeto ausente não é erro), log
+  mascara o `storage_path` (que embute o user_id do titular).
+- **`check-env-hygiene`** (novo gate, no CI): nenhum `.env` real
+  rastreado, `.gitignore` correto, script destrutivo obrigado a ter
+  guard+dry-run+commit, ref de produção só no guard. Não lê secret.
+- **2 achados do próprio gate**: `check-did-key-parity.ts` hardcodava o
+  ref de produção (corrigido — agora deriva de `VITE_SUPABASE_URL`); e
+  `supabase/config.toml` aponta `project_id` pra **produção**, fazendo
+  `db push`/`deploy` mirarem produção por padrão — **não alterado por
+  mim** (é wiring da CLI do founder), registrado em
+  `EXTERNAL_ACTIONS.md` #11.
+- **Scheduler revisado**: não roda em fork, `permissions: contents:read`,
+  `NOT_RUN` explícito quando faltam secrets (nunca confundido com
+  sucesso), evidência retida com correlation ID.
+- 27 testes do guard (produção bloqueada, unknown bloqueado, commit
+  ausente, ref confirmado errado, `NODE_ENV=test` sem exceção).
 
-- `plan_features` continua sem nenhuma linha pro plano `enterprise`
-  (achado na Onda 6, ainda não é decisão comercial do founder).
-- Trial de plano pago segue contido atrás de
-  `VITE_PUBLIC_PAID_PLAN_TRIAL=false` (Onda 6).
-- `check_ai_rate_limit` continua com CASE hardcoded próprio, fora do
-  catálogo único (não é billing central, não tocado).
-- Acessibilidade AA foi verificada só nas 3 rotas prioritárias
-  (Mission Control, SetupEscola, AdminBilling) — resto do app não auditado.
+## Achado de processo (Onda 7)
+
+Preview embutido não anexou a este repositório (erro de `cwd`, igual
+Onda 4) — responsividade/acessibilidade foram corrigidas por revisão de
+código, **nunca verificadas visualmente**. Ver `EXTERNAL_ACTIONS.md`
+"Passos exatos — PREPARED → PROVEN da Onda 7".
+
+## Achados laterais, registrados, não corrigidos
+
+- `plan_features` sem linha pro plano `enterprise` (Onda 6).
+- Trial de plano pago contido atrás de flag (Onda 6).
+- `check_ai_rate_limit` com CASE hardcoded próprio (não é billing central).
+- Acessibilidade verificada só em 3 rotas; resto do app não auditado.
 
 ## Ressalvas herdadas (ainda abertas)
 
@@ -100,6 +115,10 @@ PROVEN da Onda 7" para o que fazer quando houver acesso a browser real.
    nunca rodou contra Postgres real — só análise estática + leitura do
    próprio SQL. Mesma ressalva de toda migration deste plano.
 3. Riscos das Ondas 3/4/5/6 seguem abertos (ver acima).
+4. **`supabase/config.toml` aponta pra produção** — `db push`/`deploy`
+   miram produção por padrão (`EXTERNAL_ACTIONS.md` #11). Mitigado só
+   por atenção humana até staging existir; nenhum guard do repo
+   intercepta a CLI do Supabase.
 
 ## Regra de retomada
 

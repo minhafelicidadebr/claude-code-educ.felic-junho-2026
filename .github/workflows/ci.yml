@@ -95,6 +95,10 @@ jobs:
       # Plano Master Plus, Onda 6J: garante que a classificação de gates
       # do CI não divergiu de GATE_CATALOG (release-indicator.ts).
       - run: bunx vitest run scripts/lib/release-indicator.test.ts
+      # Onda 8A: higiene de ambientes — nenhum .env real rastreado,
+      # .gitignore correto, scripts destrutivos com guard+dry-run+commit,
+      # ref de produção só no guard. NÃO inspeciona valor de secret.
+      - run: bun run check-env-hygiene
 
   test:
     name: Test + coverage (hooks/lib)

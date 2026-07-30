@@ -75,10 +75,32 @@ mostrado ao titular em `MeusDados.tsx` ("Exportações ficam disponíveis por
   junto com o arquivo.
 - **Dry-run por padrão**, igual `import-members-csv` (Onda 4). Só apaga com
   `--commit` explícito.
-- **Fail-closed verificado ao vivo**: rodado sem env de staging, o
-  `assertNonProductionEnvironment` abortou e apontou que o `.env` local
-  aponta pro projeto de PRODUÇÃO. Nunca chegou perto do código de delete.
 - **Nunca executado** contra banco nenhum — PREPARED, não PROVEN.
+
+#### Endurecimento da Onda 8A
+
+- **4 barreiras simultâneas** para apagar (`assertDestructiveOperationAllowed`):
+  ambiente classificado como staging allowlistado + guard multi-sinal
+  (inclui `VITE_PRODUCT_MODE`) + `--commit` + `CONFIRM_PROJECT_REF`
+  batendo com o ref carregado. Produção é recusada **por código**
+  (`DENY — PRODUCTION`), e ambiente ambíguo também
+  (`DENY — UNKNOWN ENVIRONMENT`) — ausência de sinal nunca é permissão.
+- **Consistência storage↔banco**: processa pedido a pedido; o status só
+  vira `expired` DEPOIS que o arquivo saiu de fato. Falha em qualquer
+  passo marca `purge_failed` (estado intermediário explícito para
+  reconciliação humana) — nunca declara purgado o que não foi.
+  Não há transação entre Postgres e Storage, e o script não finge que há.
+- **Idempotente**: objeto já ausente não é erro (uma execução anterior
+  pode ter removido o arquivo e falhado depois). `purge_failed` NÃO é
+  reprocessado automaticamente — exige investigação, não retry cego.
+- **Batch limit** (`PURGE_BATCH_LIMIT`, default 100).
+- **Log sem PII**: `storage_path` começa com o `user_id` do titular
+  (`${user.id}/${fileName}`), então é mascarado antes de ir pro log —
+  mesma disciplina de `_shared/observability.ts`.
+- **Verificado ao vivo**: `--commit` contra o `.env` real (que aponta pra
+  produção) é abortado; ref fora da allowlist também. 27 testes cobrem
+  produção bloqueada, unknown bloqueado, commit ausente, ref confirmado
+  errado e `NODE_ENV=test` sem abrir exceção.
 
 ### 4b. Retenção de dados de origem — continua `REVIEW_REQUIRED`
 
