@@ -14,7 +14,21 @@ import {
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { PRICING_PLANS, volumeDiscount, formatSeatPrice, type PricingPlan } from "@/lib/pricing-data";
+import { isSelfServiceCheckoutEnabled } from "@/lib/feature-flags";
 import logo from "@/assets/logo-rede-bem-estar.png";
+
+const SALES_WHATSAPP = "5561933803550";
+
+function buildPilotInterestWhatsAppUrl(args: {
+  schoolName: string; adminName: string; adminEmail: string;
+  planName: string; totalSeats: number;
+}): string {
+  const msg =
+    `Olá! Quero receber uma proposta institucional da Game da Felicidade.\n` +
+    `Escola: ${args.schoolName}\nResponsável: ${args.adminName} (${args.adminEmail})\n` +
+    `Plano de interesse: ${args.planName} · ${args.totalSeats} usuários`;
+  return `https://wa.me/${SALES_WHATSAPP}?text=${encodeURIComponent(msg)}`;
+}
 
 type PaidPlanId = "starter" | "pro" | "rede";
 const PAID_PLAN_IDS: PaidPlanId[] = ["starter", "pro", "rede"];
@@ -78,6 +92,27 @@ export default function Contratar() {
       return;
     }
     setSubmitting(true);
+
+    // Plano Master Plus, Onda 1 Frente C: enquanto os gates de billing da
+    // Onda 5 (catálogo único, entitlements server-side, cancelamento,
+    // reconciliação) não fecharem, venda é consultiva — não automática.
+    if (!isSelfServiceCheckoutEnabled()) {
+      const url = buildPilotInterestWhatsAppUrl({
+        schoolName: form.school_name,
+        adminName: form.admin_name,
+        adminEmail: form.admin_email,
+        planName: selectedPlan.name,
+        totalSeats: calc.totalSeats,
+      });
+      window.open(url, "_blank", "noopener,noreferrer");
+      toast({
+        title: "Quase lá!",
+        description: "Abrimos o WhatsApp com seus dados prontos — nossa equipe finaliza a proposta com você.",
+      });
+      setSubmitting(false);
+      return;
+    }
+
     try {
       const sandbox = new URLSearchParams(window.location.search).get("test") === "1";
       const { data, error } = await supabase.functions.invoke("mp-create-preference", {
@@ -148,7 +183,7 @@ export default function Contratar() {
           {/* Faixa de prova social */}
           <div className="flex flex-wrap justify-center gap-x-6 gap-y-2 text-xs text-muted-foreground pt-2">
             <span className="flex items-center gap-1.5"><Lock className="h-3.5 w-3.5 text-emerald-500" /> LGPD · dados no Brasil</span>
-            <span className="flex items-center gap-1.5"><Award className="h-3.5 w-3.5 text-violet-500" /> COPSOQ II validado</span>
+            <span className="flex items-center gap-1.5"><Award className="h-3.5 w-3.5 text-violet-500" /> COPSOQ II (Silva et al., 2011)</span>
             <span className="flex items-center gap-1.5"><Sparkles className="h-3.5 w-3.5 text-primary" /> IA AlegrIA com Gemini Pro</span>
             <span className="flex items-center gap-1.5"><ShieldCheck className="h-3.5 w-3.5 text-orange-500" /> Trilha NR-1 / GRO / PGR</span>
           </div>
@@ -384,7 +419,7 @@ export default function Contratar() {
                 </div>
                 <Button type="submit" size="lg" disabled={submitting || !meetsMin} className="gap-2">
                   {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : <ArrowRight className="h-4 w-4" />}
-                  Pagar com Mercado Pago
+                  {isSelfServiceCheckoutEnabled() ? "Pagar com Mercado Pago" : "Receber proposta institucional"}
                 </Button>
               </div>
 
@@ -400,7 +435,7 @@ export default function Contratar() {
         <div className="max-w-3xl mx-auto grid sm:grid-cols-3 gap-3 text-center">
           {[
             { icon: Clock, title: "30 dias para testar", desc: "Sem fidelidade. Cancele com 1 clique." },
-            { icon: ShieldCheck, title: "NR-1 sem riscos", desc: "Evite multas e processos psicossociais." },
+            { icon: ShieldCheck, title: "Gestão NR-1 defensável", desc: "Trilha auditável e apoio estruturado à gestão de riscos psicossociais." },
             { icon: Lock, title: "LGPD by design", desc: "Dados no Brasil · agregação N≥5." },
           ].map((g, i) => (
             <div key={i} className="rounded-xl border border-border bg-card/40 p-4">

@@ -637,7 +637,7 @@ const StickyCTA = () => {
         >
           <a href="#pricing" onClick={() => { trackEvent('pricing_cta_click', { placement: 'sticky' }); setOpen(false); }}>
             <Button size="sm" className="shadow-xl shadow-primary/30 gap-2 w-48 justify-start bg-gradient-to-r from-primary to-accent">
-              <Sparkles className="h-4 w-4" /> Contratar agora
+              <Sparkles className="h-4 w-4" /> Ver planos
             </Button>
           </a>
           <a href={WHATSAPP} target="_blank" rel="noopener noreferrer" onClick={() => trackEvent('whatsapp_cta_click', { placement: 'sticky' })}>

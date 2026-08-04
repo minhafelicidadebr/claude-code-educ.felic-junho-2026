@@ -7,7 +7,9 @@ import { BrowserRouter } from "react-router-dom";
 import { AuthProvider as SupabaseAuthProvider } from "@/hooks/useAuth";
 import { GamificationProvider } from "@/contexts/GamificationContext";
 import { ThemeProvider } from "@/contexts/ThemeContext";
+import { ProductModeProvider } from "@/contexts/ProductModeContext";
 import { OfflineBanner } from "@/components/layout/OfflineBanner";
+import { ProductModeBadge } from "@/components/layout/ProductModeBadge";
 import AppRoutes from "@/components/routing/AppRoutes";
 
 const queryClient = new QueryClient();
@@ -19,6 +21,7 @@ const AppWithGamification = () => (
       <Sonner />
       <BrowserRouter>
         <OfflineBanner />
+        <ProductModeBadge />
         <AppRoutes />
       </BrowserRouter>
     </TooltipProvider>
@@ -27,11 +30,13 @@ const AppWithGamification = () => (
 
 const App = () => (
   <QueryClientProvider client={queryClient}>
-    <ThemeProvider>
-      <SupabaseAuthProvider>
-        <AppWithGamification />
-      </SupabaseAuthProvider>
-    </ThemeProvider>
+    <ProductModeProvider>
+      <ThemeProvider>
+        <SupabaseAuthProvider>
+          <AppWithGamification />
+        </SupabaseAuthProvider>
+      </ThemeProvider>
+    </ProductModeProvider>
   </QueryClientProvider>
 );
 

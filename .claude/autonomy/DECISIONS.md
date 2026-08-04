@@ -1,0 +1,59 @@
+# DECISIONS — log de decisões materiais (ToT enxuto)
+
+Formato: `DEC-XXX — Escolha: [caminho]. Motivo: [segurança + valor + reversibilidade].
+Alternativa descartada: [motivo objetivo].` Uma linha por decisão. Não reabrir sem
+evidência nova. Critérios de pontuação em `MASTER_PLAN.md` §Formato de decisão.
+
+---
+
+DEC-001 — Escolha: Caminho B (fundação reutilizável) para o Claim Registry central
+em `src/lib/claims/` em vez de corrigir textos pontualmente por página. Motivo:
+segurança alta (fonte única evita nova regressão de claim), reversível (é dado + 1
+componente, não migration), habilita as ondas seguintes (Oferta A/B dependem dele),
+custo de manutenção menor que N correções dispersas. Alternativa descartada:
+Caminho A (patch direto no texto de cada página) — mais rápido agora, mas não
+escala para as próximas frentes que também precisam consultar status de claim
+(pricing, contratar, IA) e reintroduziria o mesmo risco que a Onda 20 do histórico
+do repo já mostrou (proveniência dispersa, sem registro único).
+
+---
+
+DEC-002 — Escolha: Caminho A (correção mínima reversível) para o achado
+"COPSOQ III" vs "COPSOQ II" — corrigir só a copy pública, não renomear o
+`surveyId: 'copsoq-iii'` interno usado em `copsoq-data.ts`/`diagnostic-access.ts`/
+`Diagnosticos.tsx`. Motivo: segurança alta (copy errada citando fonte errada é o
+risco real — resolvido), reversível, baixo custo, e renomear o identificador
+interno tocaria gamificação/dashboard/diagnóstico sem ganho de defensabilidade
+(é só um nome de variável, não aparece pro usuário). Alternativa descartada:
+Caminho B (renomear `copsoq-iii` → `copsoq-ii` em todo o codebase) — mais
+"correto" estruturalmente, mas escopo de refactor não pedido nesta frente e risco
+de regressão em fluxo de gamificação/XP que não foi tocado.
+
+---
+
+DEC-003 — Escolha: Caminho A (correção mínima reversível) para o guard de
+negação do `check-claims.ts` — janela curta (15 chars, só "não"/"nunca"
+imediatamente antes do match) em vez de NLP real. Motivo: resolve os 2 casos
+reais conhecidos (TRANSPARENCY_NOTE negado, comentário de código) sem
+falso-negativar claims genuínos na mesma linha — provado ao vivo (janela de 30
+chars + marcador "sem " tinha engolido 2 violações reais por acidente antes do
+ajuste). Alternativa descartada: Caminho B (parser semântico de frase) — esforço
+desproporcional a um scanner de regressão, mesmo espírito de simplicidade do
+check-hex-budget.ts/check-any-budget.ts já existentes no repo.
+
+---
+
+DEC-004 — Escolha: Caminho A (correção mínima reversível) para o fallback do
+checkout desabilitado em `Contratar.tsx` — quando `VITE_PUBLIC_SELF_SERVICE_
+CHECKOUT=false`, o submit do formulário monta uma mensagem de WhatsApp
+pré-preenchida (nome da escola, plano, seats) e abre o MESMO número já usado
+em outros CTAs da própria página, em vez de chamar `mp-create-preference`.
+Motivo: zero backend/schema novo (alto valor imediato, baixo custo), 100%
+reversível (flip do flag restaura o checkout real), coerente com a filosofia
+do plano ("venda consultiva" > automação prematura). Alternativa descartada:
+Caminho B (tabela de leads/purchase_intent dedicada com edge function) — é
+exatamente o escopo da Onda 3 ("Purchase intent segura"), que ainda não
+rodou nesta execução; construir agora seria fora de sequência e dobraria o
+custo desta frente sem necessidade.
+
+---

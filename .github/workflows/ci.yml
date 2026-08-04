@@ -55,6 +55,10 @@ jobs:
       # Onda 13: trava de cores hex hardcoded fora do design system —
       # cor nova entra por token HSL, nunca por hex. Só pode encolher.
       - run: bun run check-hex
+      # Plano Master Plus, Onda 1: trava de claims comerciais/jurídicos
+      # proibidos (conformidade automática, blindagem jurídica, etc.) —
+      # fonte única em src/lib/claims/claimRegistry.ts.
+      - run: bun run check-claims
 
   test:
     name: Test + coverage (hooks/lib)
