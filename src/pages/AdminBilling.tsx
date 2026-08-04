@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
+import { useReducedMotion, safeTransition } from '@/hooks/useReducedMotion';
 import { useSubscription } from '@/hooks/useSubscription';
+import { useSeatUsage } from '@/hooks/useSeatUsage';
 import { useSupabaseAuth } from '@/hooks/useAuth';
 import { supabase } from '@/integrations/supabase/client';
 import { useQuery } from '@tanstack/react-query';
@@ -8,7 +10,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
-import { CreditCard, CheckCircle2, Clock, Zap, AlertTriangle, Users, X, ExternalLink } from 'lucide-react';
+import { CreditCard, CheckCircle2, Clock, Zap, AlertTriangle, Users, X, ExternalLink, Ban, RotateCcw } from 'lucide-react';
 
 const PLAN_LABELS: Record<string, { label: string; color: string; bg: string }> = {
   free: { label: 'Free', color: 'text-muted-foreground', bg: 'bg-muted' },
@@ -19,10 +21,15 @@ const PLAN_LABELS: Record<string, { label: string; color: string; bg: string }> 
 };
 
 const STATUS_LABELS: Record<string, { label: string; icon: React.ReactNode; color: string }> = {
+  draft: { label: 'Rascunho', icon: <Clock className="h-3.5 w-3.5" />, color: 'text-muted-foreground' },
+  pending_payment: { label: 'Pagamento em Processamento', icon: <Clock className="h-3.5 w-3.5" />, color: 'text-amber-400' },
   trial: { label: 'Trial Gratuito', icon: <Clock className="h-3.5 w-3.5" />, color: 'text-amber-400' },
   active: { label: 'Ativo', icon: <CheckCircle2 className="h-3.5 w-3.5" />, color: 'text-emerald-400' },
   past_due: { label: 'Pagamento Pendente', icon: <AlertTriangle className="h-3.5 w-3.5" />, color: 'text-red-400' },
+  suspended: { label: 'Suspenso', icon: <Ban className="h-3.5 w-3.5" />, color: 'text-red-400' },
   cancelled: { label: 'Cancelado', icon: <X className="h-3.5 w-3.5" />, color: 'text-muted-foreground' },
+  expired: { label: 'Expirado', icon: <X className="h-3.5 w-3.5" />, color: 'text-muted-foreground' },
+  refunded: { label: 'Reembolsado', icon: <RotateCcw className="h-3.5 w-3.5" />, color: 'text-muted-foreground' },
 };
 
 const FEATURES_MATRIX = [
@@ -37,10 +44,16 @@ const FEATURES_MATRIX = [
 ];
 
 const AdminBilling = () => {
-  const { plan, status, daysLeft, seats, isLoading, summary } = useSubscription();
+  const { plan, status, daysLeft, isLoading, summary } = useSubscription();
   const { user } = useSupabaseAuth();
+  const { seatUsage } = useSeatUsage(user?.schoolId);
+  const prefersReduced = useReducedMotion();
   const planInfo = PLAN_LABELS[plan] || PLAN_LABELS.free;
   const statusInfo = STATUS_LABELS[status] || STATUS_LABELS.trial;
+  // subscriptions.seats_used nunca é escrito (sempre 0) — get_school_seat_usage
+  // computa ao vivo de profiles+invite_tokens, mesma fonte que a cota real usa.
+  const seatLimit = seatUsage?.seat_limit ?? summary?.seats_included ?? 50;
+  const seatUsed = seatUsage ? seatUsage.active_members + seatUsage.pending_invites : 0;
 
   const { data: invoices = [] } = useQuery({
     queryKey: ['invoices', user?.schoolId],
@@ -70,7 +83,7 @@ const AdminBilling = () => {
   return (
     <div className="p-4 md:p-6 space-y-6 max-w-5xl mx-auto">
       {/* Hero */}
-      <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
+      <motion.div initial={prefersReduced ? {} : { opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={safeTransition(prefersReduced)}>
         <Card className="overflow-hidden border-border bg-gradient-to-br from-card via-card to-primary/5">
           <CardContent className="p-6 md:p-8">
             <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
@@ -96,9 +109,12 @@ const AdminBilling = () => {
               <div className="flex flex-col items-end gap-2">
                 <div className="text-right">
                   <p className="text-xs text-muted-foreground">Assentos</p>
-                  <p className="text-lg font-bold text-foreground">{seats.used}/{seats.included}</p>
+                  <p className="text-lg font-bold text-foreground">{seatUsed}/{seatLimit}</p>
+                  {seatUsage && seatUsage.pending_invites > 0 && (
+                    <p className="text-[11px] text-muted-foreground">{seatUsage.active_members} ativos · {seatUsage.pending_invites} pendente(s)</p>
+                  )}
                 </div>
-                <Progress value={(seats.used / seats.included) * 100} className="w-32 h-2" />
+                <Progress value={(seatUsed / seatLimit) * 100} className="w-32 h-2" />
               </div>
             </div>
           </CardContent>
@@ -106,7 +122,7 @@ const AdminBilling = () => {
       </motion.div>
 
       {/* Feature Matrix */}
-      <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}>
+      <motion.div initial={prefersReduced ? {} : { opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={safeTransition(prefersReduced, { delay: 0.1 })}>
         <Card>
           <CardContent className="p-6">
             <h2 className="text-lg font-bold text-foreground mb-4 flex items-center gap-2">
@@ -144,7 +160,7 @@ const AdminBilling = () => {
       </motion.div>
 
       {/* Invoices */}
-      <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }}>
+      <motion.div initial={prefersReduced ? {} : { opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={safeTransition(prefersReduced, { delay: 0.2 })}>
         <Card>
           <CardContent className="p-6">
             <h2 className="text-lg font-bold text-foreground mb-4">Histórico de Faturas</h2>
@@ -174,7 +190,7 @@ const AdminBilling = () => {
 
       {/* Upgrade CTA */}
       {!['pro', 'rede', 'enterprise'].includes(plan) && (
-        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }}>
+        <motion.div initial={prefersReduced ? {} : { opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={safeTransition(prefersReduced, { delay: 0.3 })}>
           <Card className="border-primary/30 bg-gradient-to-r from-primary/5 to-primary/10">
             <CardContent className="p-6 flex flex-col md:flex-row items-center justify-between gap-4">
               <div>

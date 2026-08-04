@@ -225,6 +225,49 @@ executado contra staging; ver `EXTERNAL_ACTIONS.md`)
 - [x] 349 testes / 146 suítes
 - [ ] Qualquer verificação contra staging real — BLOCKED_EXTERNAL
 
+## Onda 7 — Experiência premium, Evidence-to-Action, acessibilidade
+**Status: PREMIUM-UX-PREPARED + EVIDENCE-TO-ACTION-PREPARED +
+ACCESSIBILITY-PREPARED + PERFORMANCE-PREPARED** (nenhum PROVEN — sem
+staging/browser real/dispositivos; ver `EXTERNAL_ACTIONS.md`)
+
+- [x] **7B Mission Control** — `LancamentoEscola.tsx` evoluído: seats
+      reais (`get_school_seat_usage`), temporada ativa, ações
+      abertas/atrasadas (reusa 7C), riscos e pendências (só aparece
+      quando há algo real — progressive disclosure), onboarding recua
+      depois de concluído. **Bug real corrigido**: `subscriptions.
+      seats_used` nunca era escrito (sempre 0) — `AdminBilling.tsx`
+      mostrava "0 usados" desde sempre; ambas as telas agora usam
+      `get_school_seat_usage` (mesma fonte que a cota real aplica)
+- [x] **7C Evidence-to-Action** — reusa `nr1_action_plans`/
+      `nr1_action_evidences` (já tenant-scoped), não duplica domínio.
+      Trigger bloqueia concluir sem evidência; trigger grava histórico
+      automático em `nr1_action_transitions` (append-only, RLS
+      tenant-scoped). Estados `blocked`/`cancelled` aditivos (DEC-016)
+- [x] **7F/7G Responsividade/acessibilidade** — auditoria dirigida
+      (SetupEscola, Mission Control, AdminBilling — não ampliada).
+      Achados reais: nenhum `<Label>` tinha `htmlFor`/`id` (7 campos em
+      SetupEscola), sem `<h1>` de página, indicador de passo sem
+      semântica e com label escondido em mobile sem alternativa,
+      botão ícone-só sem `aria-label`, transições ignoravam
+      `prefers-reduced-motion` (3 arquivos) — todos corrigidos
+      reusando `useReducedMotion`/`safeTransition` já existente
+- [x] **7A/7D/7H/7L verificados sem necessidade de mudança**:
+      navegação por perfil já existe (RouteWrappers/Role); motor de
+      recomendação NR-1 já é determinístico-primeiro por desenho
+      (`nr1PlaybookRecommendationEngine.ts`, IA reservada pra
+      narrativa em versão futura); dashboards/modos já cobertos por
+      infra de ondas anteriores + Mission Control
+- [x] **7K** — `docs/product/glossario-canonico.md`, curto, grounded
+      no código real
+- [x] `scripts/security-tests/action-plan-adversarial.ts` — 6 cenários
+      (guarda de evidência, histórico automático, RLS de
+      transitions) — escrito, `typecheck` limpo, **não executado**
+- [x] Gates locais: `bun run check-release-gate` GREEN, 88 migrations,
+      6 testes novos de lógica pura (`actionPlanMock.test.ts`,
+      `mission-control-risks.test.ts`)
+- [ ] Verificação real em navegador/dispositivo/staging —
+      BLOCKED_EXTERNAL (sem acesso a preview para este repo nesta sessão)
+
 ## R2 — Piloto pago operacional
 **Status: NÃO INICIADO** (pré-condição: R1 + Onda 3 + Onda 4 — as três já
 localmente PREPARED, nenhuma PROVEN)
@@ -262,11 +305,15 @@ localmente PREPARED, ver acima; falta Onda 6 e prova em staging)
 **Checkout self-service só liga após TODOS os itens de R3 relacionados a billing.**
 
 ## R4 — SaaS premium self-service
-**Status: NÃO INICIADO**
+**Status: NÃO INICIADO** (pré-condição: Onda 7 já localmente PREPARED,
+ver acima; falta prova em staging/browser real e Onda 8)
 
-- [ ] Mission Control institucional
-- [ ] Evidence-to-Action Loop unificado
-- [ ] IA governada (custo/tenant, logging, fallback determinístico)
+- [x] Mission Control institucional — PREPARED, ver Onda 7 acima
+- [x] Evidence-to-Action Loop unificado — PREPARED, ver Onda 7 acima
+- [ ] IA governada (custo/tenant, logging, fallback determinístico) —
+      parcial (custo de IA instrumentado na Onda 6; recomendação NR-1
+      já é determinística-primeiro); não ampliado nesta onda
 - [ ] Relatório de impacto defensável (distingue dado/interpretação/recomendação)
-- [ ] Acessibilidade AA nas jornadas críticas
+- [ ] Acessibilidade AA nas jornadas críticas — PREPARED só nas rotas
+      prioritárias auditadas nesta onda, não no app inteiro
 - [ ] Aquisição→ativação→renovação→offboarding automatizados
