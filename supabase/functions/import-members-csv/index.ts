@@ -15,23 +15,48 @@
 //     nem e-mails individuais.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.4";
 import { validateImportFile, processImportRows, type ImportRow } from "../_shared/csv-import-validation.ts";
+import {
+  CORRELATION_HEADER, logEvent, resolveCorrelationId, toSafeErrorBody, errorStatus,
+  type ErrorCode,
+} from "../_shared/observability.ts";
+
+const SERVICE = "import-members-csv";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Headers": `authorization, x-client-info, apikey, content-type, ${CORRELATION_HEADER}`,
 };
 
 type Mode = "dry_run" | "commit";
 
-function jsonResponse(payload: unknown, status = 200) {
+function jsonResponse(payload: unknown, status = 200, correlationId?: string) {
   return new Response(JSON.stringify(payload), {
     status,
-    headers: { ...corsHeaders, "Content-Type": "application/json" },
+    headers: {
+      ...corsHeaders,
+      "Content-Type": "application/json",
+      ...(correlationId ? { [CORRELATION_HEADER]: correlationId } : {}),
+    },
   });
+}
+
+/** Erro categorizado: log estruturado + resposta segura, sempre juntos. */
+function fail(code: ErrorCode, correlationId: string, operation: string, extra?: Record<string, unknown>) {
+  logEvent(code === "TENANT_SCOPE_ERROR" ? "critical" : "warn", {
+    service: SERVICE, operation, correlationId, result: "failure", errorCode: code, extra,
+  });
+  return jsonResponse(toSafeErrorBody(code, correlationId), errorStatus(code), correlationId);
 }
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
+
+  const startedAt = Date.now();
+  // O correlation_id do corpo continua sendo a chave de idempotência
+  // (contrato da Onda 4, não muda). O header é a correlação de
+  // observabilidade — resolvido antes de tudo pra que QUALQUER falha,
+  // inclusive de auth, saia com correlação.
+  let correlationId = resolveCorrelationId(req.headers.get(CORRELATION_HEADER));
 
   try {
     const admin = createClient(
@@ -40,42 +65,54 @@ Deno.serve(async (req) => {
     );
 
     const authHeader = req.headers.get("Authorization");
-    if (!authHeader) return jsonResponse({ error: "unauthorized" }, 401);
+    if (!authHeader) return fail("AUTHENTICATION_ERROR", correlationId, "auth");
     const { data: { user } } = await admin.auth.getUser(authHeader.replace("Bearer ", ""));
-    if (!user) return jsonResponse({ error: "unauthorized" }, 401);
+    if (!user) return fail("AUTHENTICATION_ERROR", correlationId, "auth");
 
     // school_id resolvido do PRÓPRIO caller — nunca do body.
     const { data: profile } = await admin.from("profiles").select("school_id").eq("user_id", user.id).maybeSingle();
     const schoolId = profile?.school_id;
-    if (!schoolId) return jsonResponse({ error: "no_school" }, 403);
+    if (!schoolId) return fail("TENANT_SCOPE_ERROR", correlationId, "resolve_tenant");
 
     const { data: roleRows } = await admin.from("user_roles").select("role").eq("user_id", user.id);
     const roles = (roleRows ?? []).map((r) => r.role);
     const isAuthorized = roles.includes("gestor_escolar") || roles.includes("admin_rede");
-    if (!isAuthorized) return jsonResponse({ error: "not_allowed" }, 403);
+    if (!isAuthorized) return fail("AUTHORIZATION_ERROR", correlationId, "authorize");
 
     const body = await req.json().catch(() => ({}));
-    const correlationId: string = body?.correlation_id;
+    const batchCorrelationId: string = body?.correlation_id;
     const mode: Mode = body?.mode === "commit" ? "commit" : "dry_run";
     const rows: ImportRow[] = Array.isArray(body?.rows) ? body.rows : [];
-
-    const fileCheck = validateImportFile(rows, correlationId);
-    if (!fileCheck.ok) {
-      return jsonResponse({ error: fileCheck.error, limit: fileCheck.limit, received: fileCheck.received }, 400);
+    // Sem header explícito, adota o id do lote — mantém a jornada
+    // (dry-run → commit → retry) correlacionada numa única trilha.
+    if (!req.headers.get(CORRELATION_HEADER) && typeof batchCorrelationId === "string" && batchCorrelationId) {
+      correlationId = resolveCorrelationId(batchCorrelationId);
     }
 
-    // Idempotência: um commit repetido com o mesmo correlation_id
-    // retorna o batch já existente em vez de reprocessar.
+    const fileCheck = validateImportFile(rows, batchCorrelationId);
+    if (!fileCheck.ok) {
+      return fail("VALIDATION_ERROR", correlationId, mode, { reason: fileCheck.error, limit: fileCheck.limit, received: fileCheck.received });
+    }
+
+    // Idempotência: um commit repetido com o mesmo correlation_id DO
+    // LOTE retorna o batch já existente em vez de reprocessar. Usa
+    // batchCorrelationId de propósito — a chave de idempotência é o id
+    // do lote (contrato da Onda 4), NUNCA o id de observabilidade, que
+    // muda a cada requisição e reprocessaria tudo.
     if (mode === "commit") {
       const { data: existing } = await admin
         .from("csv_import_batches")
         .select("*")
         .eq("school_id", schoolId)
-        .eq("correlation_id", correlationId)
+        .eq("correlation_id", batchCorrelationId)
         .eq("mode", "commit")
         .maybeSingle();
       if (existing) {
-        return jsonResponse({ success: true, idempotent: true, batch: existing });
+        logEvent("info", {
+          service: SERVICE, operation: "commit", correlationId, tenantId: schoolId, userId: user.id,
+          result: "ignored", durationMs: Date.now() - startedAt, extra: { idempotent: true },
+        });
+        return jsonResponse({ success: true, idempotent: true, batch: existing }, 200, correlationId);
       }
     }
 
@@ -134,7 +171,7 @@ Deno.serve(async (req) => {
     const { data: batch, error: batchErr } = await admin
       .from("csv_import_batches")
       .insert({
-        correlation_id: correlationId, school_id: schoolId, created_by: user.id, mode,
+        correlation_id: batchCorrelationId, school_id: schoolId, created_by: user.id, mode,
         status: "completed", total_rows: rows.length,
         created_count: created, skipped_count: skipped, failed_count: failed,
         row_results: results, completed_at: new Date().toISOString(),
@@ -143,15 +180,33 @@ Deno.serve(async (req) => {
       .single();
     if (batchErr) throw batchErr;
 
-    // Audit: só contagens/correlation_id — nunca CSV/e-mails completos.
+    // Audit: só contagens + AMBOS os ids de correlação (o do lote, que é
+    // a chave de idempotência, e o da requisição, que liga esta linha às
+    // linhas de log) — nunca CSV/e-mails completos.
     await admin.from("audit_log").insert({
       user_id: user.id, action: "csv_import", resource: mode,
-      metadata: { correlation_id: correlationId, school_id: schoolId, total: rows.length, created, skipped, failed },
+      metadata: {
+        correlation_id: batchCorrelationId, request_correlation_id: correlationId,
+        school_id: schoolId, total: rows.length, created, skipped, failed,
+      },
     });
 
-    return jsonResponse({ success: true, idempotent: false, batch });
+    logEvent("info", {
+      service: SERVICE, operation: mode, correlationId, tenantId: schoolId, userId: user.id,
+      result: "success", durationMs: Date.now() - startedAt,
+      extra: { total: rows.length, created, skipped, failed },
+    });
+
+    return jsonResponse({ success: true, idempotent: false, batch }, 200, correlationId);
   } catch (e) {
-    console.error("import-members-csv error", e instanceof Error ? e.message : String(e));
-    return jsonResponse({ error: "internal_error" }, 500);
+    // A mensagem do erro fica só no log (pode conter detalhe interno);
+    // o cliente recebe apenas o corpo seguro + correlation ID pra citar
+    // no suporte.
+    logEvent("error", {
+      service: SERVICE, operation: "unhandled", correlationId, result: "failure",
+      errorCode: "INTERNAL_ERROR", durationMs: Date.now() - startedAt,
+      extra: { message: e instanceof Error ? e.message : String(e) },
+    });
+    return jsonResponse(toSafeErrorBody("INTERNAL_ERROR", correlationId), errorStatus("INTERNAL_ERROR"), correlationId);
   }
 });

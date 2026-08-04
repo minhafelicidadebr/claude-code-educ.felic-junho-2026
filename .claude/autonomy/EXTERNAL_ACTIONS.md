@@ -16,6 +16,8 @@ em paralelo em outras frentes.
 | 6 | Decisão jurídica/contratual sobre textos de LGPD definitivos (política de privacidade, DPA, retenção) | Onda 3 | Não iniciado | Implementar os fluxos técnicos (exportar/excluir/corrigir); marcar texto legal como `REVIEW_REQUIRED`, nunca inventar |
 | 7 | Provedor de observabilidade externo (Sentry, OpenTelemetry ou equivalente) | Onda 6 | Não iniciado | Criar adapters/eventos locais prontos para conectar; arquitetura não trava nisso |
 | 8 | Escolha e priorização da **cohort fundadora** (quais instituições, quantas, quando) | Onda 8 | Não iniciado — decisão comercial do founder | Preparar a estrutura de registro (segmento, champion, contrato, seats etc.) |
+| 9 | **Decisão comercial: existe trial em plano pago?** Se sim, definir quem pode iniciar, duração, o que acontece no vencimento (converte? bloqueia? vira free?), se pode repetir, e como prevenir abuso | Onda 6 | **Contido, não resolvido** — promessa removida da UI pública atrás de `VITE_PUBLIC_PAID_PLAN_TRIAL=false` | Flag + testes de invariante prontos (`src/lib/commercial-invariants.test.ts`); ligar a flag exige implementar o ciclo real ANTES, não só inverter o valor |
+| 10 | **Decisão comercial: entitlements do plano `enterprise`.** Hoje `plan_features` não tem NENHUMA linha para ele — uma escola nesse plano teria todas as features desabilitadas (`COALESCE(enabled,false)`) | Onda 6 | **Contido, não resolvido** — enterprise não é contratável self-service (fora de `PRICING_PLANS`, fora de `PAID_PLANS` em `mp-create-preference`, sem linha em `plan_catalog_versions`) | Invariantes travadas por teste; atribuir features a enterprise é decisão do founder, não pode ser inventada |
 
 ## Passos exatos — R1-PREPARED → R1-PROVEN (Onda 2)
 
@@ -181,6 +183,27 @@ estão **BILLING-PREPARED**. Só vira **BILLING-SANDBOX-PROVEN** com:
    depois de TODOS os itens de R3 relacionados a billing (ver
    `RELEASE_GATES.md`), incluindo observabilidade e backup/restore que
    ainda não existem.
+
+## Passos exatos — PREPARED → PROVEN da Onda 6
+
+Tudo da Onda 6 é local e verificável, EXCETO o que precisa de um
+ambiente real. Quando staging existir:
+
+1. **OBSERVABILITY-PROVEN**: deployar `health` + as 3 funções
+   instrumentadas; confirmar que `GET /health` responde e que
+   `?probe=live` responde mesmo com o banco fora; confirmar que as
+   linhas de log chegam ao coletor **e** que nenhuma contém e-mail
+   completo, nome de pessoa, token ou conteúdo de CSV (grep na saída).
+2. **RELIABILITY-PROVEN**: `bun run smoke:staging` verde (13 passos).
+   Depois `bun run security-test:is-admin` e `security-test:billing`.
+3. **CONTINUITY-PROVEN**: restaurar um backup num projeto **novo e
+   isolado**, rodar `bun run restore:verify`, **cronometrar** — o tempo
+   medido substitui o RTO estimado de 4h em
+   `docs/operations/continuity.md`. Destruir o projeto depois.
+4. **RELEASE-PROVEN**: executar o checklist de 16 itens de
+   `docs/operations/release-policy.md` numa promoção real de staging,
+   incluindo um rollback de frontend ensaiado.
+5. Registrar cada resultado em `QUALITY_LEDGER.md` com data e commit.
 
 ## Itens resolvidos
 

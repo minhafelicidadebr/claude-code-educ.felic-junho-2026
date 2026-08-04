@@ -61,7 +61,11 @@ export const PRICING_PLANS: PricingPlan[] = [
     currency: 'BRL',
     trial_days: 30,
     highlight: false,
-    cta_label: 'Trial 30 dias',
+    // Onda 6: era 'Trial 30 dias' — não existe mecanismo real de trial
+    // em plano pago. O CTA descreve o que de fato acontece: a pessoa vai
+    // pra /contratar, que com VITE_PUBLIC_SELF_SERVICE_CHECKOUT=false
+    // gera proposta assistida em vez de cobrança.
+    cta_label: 'Ver proposta',
     cta_action: 'trial',
     min_seats: 50,
     max_users: null,
@@ -88,7 +92,11 @@ export const PRICING_PLANS: PricingPlan[] = [
     trial_days: 30,
     highlight: true,
     badge: 'Apoio NR-1',
-    cta_label: 'Trial 30 dias',
+    // Onda 6: era 'Trial 30 dias' — não existe mecanismo real de trial
+    // em plano pago. O CTA descreve o que de fato acontece: a pessoa vai
+    // pra /contratar, que com VITE_PUBLIC_SELF_SERVICE_CHECKOUT=false
+    // gera proposta assistida em vez de cobrança.
+    cta_label: 'Ver proposta',
     cta_action: 'trial',
     min_seats: 150,
     max_users: null,

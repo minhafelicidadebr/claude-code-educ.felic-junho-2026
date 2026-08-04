@@ -1,6 +1,10 @@
 // Mercado Pago — Webhook (IPN/Webhooks v2)
 // Público; valida assinatura x-signature + x-request-id quando MERCADO_PAGO_WEBHOOK_SECRET presente.
 import { createClient } from "npm:@supabase/supabase-js@2.45.0";
+import { logEvent, resolveCorrelationId } from "../_shared/observability.ts";
+
+const SERVICE = "mp-webhook";
+const PROVIDER = "mercadopago";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -43,6 +47,12 @@ async function verifyMpSignature(req: Request, dataId: string): Promise<boolean>
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
 
+  const startedAt = Date.now();
+  // O provedor não propaga nosso header; x-request-id do próprio Mercado
+  // Pago é o que liga esta execução ao evento deles, então ele vira a
+  // semente da correlação quando presente.
+  const correlationId = resolveCorrelationId(req.headers.get("x-request-id"));
+
   try {
     const url = new URL(req.url);
     const topic = url.searchParams.get("type") || url.searchParams.get("topic");
@@ -50,9 +60,11 @@ Deno.serve(async (req) => {
     const body = await req.json().catch(() => ({}));
     const paymentId = dataId || body?.data?.id;
 
-    console.log("MP webhook", { topic, paymentId });
-
     if (!paymentId || (topic && !["payment", "payments"].includes(topic))) {
+      logEvent("info", {
+        service: SERVICE, operation: "receive", correlationId, provider: PROVIDER,
+        result: "ignored", durationMs: Date.now() - startedAt, extra: { topic },
+      });
       return new Response(JSON.stringify({ ok: true, ignored: true }), {
         headers: { ...corsHeaders, "Content-Type": "application/json" }, status: 200,
       });
@@ -60,7 +72,13 @@ Deno.serve(async (req) => {
 
     const sigOk = await verifyMpSignature(req, String(paymentId));
     if (!sigOk) {
-      console.warn("MP signature invalid");
+      // Assinatura inválida é sinal de segurança (métrica 6D) — não um
+      // 401 comum. Nunca ecoar o payload nem a assinatura recebida.
+      logEvent("critical", {
+        service: SERVICE, operation: "verify_signature", correlationId, provider: PROVIDER,
+        eventRef: String(paymentId), result: "failure", errorCode: "AUTHENTICATION_ERROR",
+        durationMs: Date.now() - startedAt,
+      });
       return new Response(JSON.stringify({ error: "invalid_signature" }), {
         status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
@@ -72,7 +90,13 @@ Deno.serve(async (req) => {
     });
     const pmt = await pmtRes.json();
     if (!pmtRes.ok) {
-      console.error("MP fetch payment failed", pmt);
+      // PROVIDER_ERROR é retentável — o Mercado Pago reenvia a
+      // notificação, e o ledger garante que isso não duplica nada.
+      logEvent("error", {
+        service: SERVICE, operation: "fetch_payment", correlationId, provider: PROVIDER,
+        eventRef: String(paymentId), result: "failure", errorCode: "PROVIDER_ERROR",
+        durationMs: Date.now() - startedAt, extra: { upstream_status: pmtRes.status },
+      });
       return new Response(JSON.stringify({ error: "mp_fetch_failed" }), {
         status: 502, headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
@@ -97,7 +121,12 @@ Deno.serve(async (req) => {
       .maybeSingle();
 
     if (existingEvent?.result === "processed") {
-      console.log("webhook event already processed, skipping", { paymentId, status });
+      // Replay bloqueado — métrica de segurança (6D).
+      logEvent("info", {
+        service: SERVICE, operation: "dedupe", correlationId, provider: PROVIDER,
+        eventRef: String(paymentId), result: "ignored", durationMs: Date.now() - startedAt,
+        extra: { replay_blocked: true, event_status: status },
+      });
       return new Response(JSON.stringify({ ok: true, idempotent: true }), {
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
@@ -136,7 +165,16 @@ Deno.serve(async (req) => {
           .eq("id", ledgerId);
       }
 
-      console.log("activation result", data);
+      // NUNCA logar `data` inteiro: activate_subscription_from_mp
+      // devolve `invite_token`, que é uma credencial portadora (concede
+      // gestor_escolar na escola criada). Só o resultado e o tenant.
+      const activation = data as { ok?: boolean; school_id?: string; idempotent?: boolean } | null;
+      logEvent("info", {
+        service: SERVICE, operation: "activate_subscription", correlationId, provider: PROVIDER,
+        eventRef: String(paymentId), tenantId: activation?.school_id ?? null,
+        result: activation?.ok ? "success" : "failure", durationMs: Date.now() - startedAt,
+        extra: { idempotent: activation?.idempotent === true, event_status: status },
+      });
       return new Response(JSON.stringify({ ok: true, result: data }), {
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
@@ -149,8 +187,14 @@ Deno.serve(async (req) => {
       throw processErr;
     }
   } catch (e) {
-    console.error("webhook error", e);
-    return new Response(JSON.stringify({ error: (e as Error).message }), {
+    logEvent("error", {
+      service: SERVICE, operation: "unhandled", correlationId, provider: PROVIDER,
+      result: "failure", errorCode: "INTERNAL_ERROR", durationMs: Date.now() - startedAt,
+      extra: { message: e instanceof Error ? e.message : String(e) },
+    });
+    // O corpo do erro NÃO ecoa a mensagem interna — o Mercado Pago só
+    // precisa do status pra decidir reenviar; detalhe fica no log.
+    return new Response(JSON.stringify({ error: "internal_error", correlation_id: correlationId }), {
       status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   }

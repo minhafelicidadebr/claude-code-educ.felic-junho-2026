@@ -157,6 +157,74 @@ onda. Todo "typecheck ✓" relatado nas Ondas 4 e anteriores usando o
 comando errado deve ser lido como não verificado de fato; a partir
 desta onda, sempre `bun run typecheck`.
 
+## Onda 6 — Confiabilidade, observabilidade, continuidade, release
+**Status: OBSERVABILITY-PREPARED + RELIABILITY-PREPARED +
+CONTINUITY-PREPARED + RELEASE-PREPARED** (nenhum PROVEN — nada foi
+executado contra staging; ver `EXTERNAL_ACTIONS.md`)
+
+### Gate de typecheck — corrigido definitivamente (DEC-015)
+- [x] Causa raiz confirmada empiricamente: `tsconfig.json` raiz só tem
+      `references`, e `tsc --noEmit` não as segue — checava ZERO arquivos
+      e saía 0 sempre. O CI **nunca** teve o bug (sempre usou
+      `bun run typecheck`); o erro foi meu, nas verificações manuais
+- [x] `scripts/check-typecheck-gate.ts` — injeta erro real em CADA
+      projeto e exige rejeição; verificado ao vivo que detecta a
+      regressão exata; roda no CI
+- [x] `tsconfig.edge.json` — `supabase/functions/_shared/**` não era
+      coberto por NENHUM projeto (área cega real, incluindo billing e CSV)
+- [x] Gate falha se `tsconfig.json` ganhar reference sem probe
+- [x] Todas as referências operacionais ao comando ineficaz corrigidas
+
+### Pendências comerciais (contidas, não resolvidas)
+- [x] Trial de plano pago atrás de `VITE_PUBLIC_PAID_PLAN_TRIAL=false`;
+      CTAs deixaram de dizer "Trial 30 dias" (rótulo vem do dado, flag
+      não protegeria). Plano free não depende da flag — é gratuito de fato
+- [x] Enterprise: verificado que já era inalcançável por construção;
+      travado por teste de invariante. Decisões registradas em
+      `EXTERNAL_ACTIONS.md` #9 e #10
+
+### 6A/6B — Logging e taxonomia
+- [x] `_shared/observability.ts` — padrão único; redação por chave e por
+      forma; tenant/user pseudonimizados; anti log forging; 11 códigos de
+      erro com retryability/severidade/mensagem segura (30 testes)
+- [x] Wired no caminho crítico (import-members-csv, mp-webhook,
+      mp-create-preference). Outras 20 funções: pendência registrada
+- [x] **2 vazamentos reais corrigidos**: `mp-webhook` logava
+      `invite_token` (credencial portadora); 2 funções devolviam
+      `(e as Error).message` cru ao cliente
+
+### 6C/6D — Health e métricas
+- [x] `health` com liveness/readiness/dependency separados; resposta
+      pública sem versão/tabela/SQL/host/latência (16 testes)
+- [x] Provedores externos checados por presença de credencial, nunca
+      chamando — health check não cria cobrança nem envia PII
+- [x] Catálogo de métricas derivado do log e de SQL, sem sistema paralelo
+
+### 6E/6F — Release indicator e severidade
+- [x] GREEN/YELLOW/RED derivado dos gates (14 testes); RED sai com exit 1
+- [x] Gate crítico **pulado** também é RED; gate desconhecido → crítico
+- [x] Matriz SEV-0..3 com exemplos deste produto
+
+### 6G/6H — Runbooks e continuidade
+- [x] 12 runbooks executáveis (`docs/operations/incident-response.md`)
+- [x] Mapa de backup, RPO 24h real, RTO 4h marcado como ESTIMATIVA
+- [x] `restore:verify` — **RESTORE-TEST-PREPARED**, nunca executado
+
+### 6I/6J/6K — Release, CI e smoke
+- [x] Política forward-only + expand-and-contract + checklist de 16 itens
+- [x] CI: classificação crítico/regressão/informativo documentada;
+      `lint` informativo agora com CONDIÇÃO DE PROMOÇÃO explícita
+- [x] `check-test-floor` — vitest só falha com ZERO arquivos; perder
+      metade das suítes passava em silêncio. Piso 349/146, só sobe
+- [x] `smoke:staging` — 13 passos, NOT_PROVEN
+
+### Gates locais finais
+- [x] `bun run check-release-gate` → **GREEN**, 9/9 gates realmente
+      executados (typecheck, check-typecheck-gate, check-rls,
+      check-claims, check-migration-parity, check-any, check-hex, test, build)
+- [x] 349 testes / 146 suítes
+- [ ] Qualquer verificação contra staging real — BLOCKED_EXTERNAL
+
 ## R2 — Piloto pago operacional
 **Status: NÃO INICIADO** (pré-condição: R1 + Onda 3 + Onda 4 — as três já
 localmente PREPARED, nenhuma PROVEN)

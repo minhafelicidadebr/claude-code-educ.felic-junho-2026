@@ -14,7 +14,7 @@ import {
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { PRICING_PLANS, volumeDiscount, formatSeatPrice, type PricingPlan } from "@/lib/pricing-data";
-import { isSelfServiceCheckoutEnabled } from "@/lib/feature-flags";
+import { isSelfServiceCheckoutEnabled, isPaidPlanTrialOfferEnabled } from "@/lib/feature-flags";
 import { resolveContratarSubmitAction } from "@/lib/contratar-checkout";
 import logo from "@/assets/logo-rede-bem-estar.png";
 
@@ -161,9 +161,11 @@ export default function Contratar() {
             <Badge className="gap-1.5 bg-orange-500/15 text-orange-700 dark:text-orange-300 border-orange-500/30">
               <ShieldAlert className="h-3 w-3" /> NR-1 obrigatória desde 2026
             </Badge>
-            <Badge variant="outline" className="gap-1.5">
-              <Clock className="h-3 w-3" /> 30 dias grátis · Sem cartão
-            </Badge>
+            {isPaidPlanTrialOfferEnabled() && (
+              <Badge variant="outline" className="gap-1.5">
+                <Clock className="h-3 w-3" /> 30 dias grátis · Sem cartão
+              </Badge>
+            )}
           </div>
           <h1 className="text-3xl sm:text-4xl font-bold font-display tracking-tight">
             Contrate a <span className="gradient-text-primary">Game da Felicidade</span> para sua escola
@@ -427,7 +429,13 @@ export default function Contratar() {
         {/* Garantia / Risk reversal */}
         <div className="max-w-3xl mx-auto grid sm:grid-cols-3 gap-3 text-center">
           {[
-            { icon: Clock, title: "30 dias para testar", desc: "Sem fidelidade. Cancele com 1 clique." },
+            // Onda 6: a promessa de trial em plano pago fica atrás de
+            // VITE_PUBLIC_PAID_PLAN_TRIAL (default false) — não existe
+            // mecanismo real de trial pago ainda. O fallback descreve o
+            // que de fato acontece hoje: contratação assistida.
+            isPaidPlanTrialOfferEnabled()
+              ? { icon: Clock, title: "30 dias para testar", desc: "Sem fidelidade. Cancele com 1 clique." }
+              : { icon: Clock, title: "Implantação acompanhada", desc: "Proposta e configuração assistidas, sem contratação automática." },
             { icon: ShieldCheck, title: "Gestão NR-1 defensável", desc: "Trilha auditável e apoio estruturado à gestão de riscos psicossociais." },
             { icon: Lock, title: "LGPD by design", desc: "Dados no Brasil · agregação N≥5." },
           ].map((g, i) => (
