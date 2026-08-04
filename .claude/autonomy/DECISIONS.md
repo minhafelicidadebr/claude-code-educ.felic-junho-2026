@@ -108,3 +108,66 @@ contra um projeto real e validar com os testes adversariais colados no
 rodapé da própria migration.
 
 ---
+
+DEC-008 — Escolha: Caminho A (correção mínima reversível) para o passo 2
+do wizard de onboarding institucional — em vez de religar o `INSERT INTO
+seasons` que `SetupEscola.tsx` já tinha, ele foi **removido** e o passo
+virou "criar a primeira turma". Motivo: investigação mostrou que
+`seasons` é uma tabela GLOBAL da plataforma (sem coluna `school_id`) com
+RLS `FOR ALL USING (is_admin(auth.uid()))` — só admin de rede pode
+escrever nela. O código antigo do wizard sempre foi barrado por RLS pra
+qualquer `gestor_escolar` real (silenciosamente engolido por um
+`catch{}` vazio em outro trecho do mesmo arquivo); nunca funcionou em
+produção, só parecia funcionar porque ninguém tinha testado com uma
+conta não-admin. `class_teams`, ao contrário, já é corretamente
+tenant-scoped (depois do fix de DEC-009) e é o que o gestor de fato
+controla. Alternativa descartada: Caminho B (criar RPC nova
+`create_school_season` pra permitir gestor criar temporada por escola) —
+inventaria um conceito de "temporada por escola" que não existe no
+schema (temporada é claramente uma narrativa/ciclo compartilhado da
+plataforma, não um dado por tenant), fora do escopo desta onda.
+
+---
+
+DEC-009 — Escolha: Caminho A (correção mínima reversível) para o gap
+cross-tenant encontrado em `class_teams`/`class_team_members` — as
+policies `FOR ALL` originais (`20260308230301`) checavam só o papel
+(`is_admin OR has_role('gestor_escolar')`), sem comparar `school_id`, o
+que permitia qualquer gestor escrever turmas/vínculos de OUTRA escola
+via API direta. O hardening de `20260709180000` tinha corrigido só o
+`SELECT` dessas duas tabelas, deixando a escrita aberta. Fix: nova
+migration substitui as duas policies `FOR ALL` por versões com `USING`
+e `WITH CHECK` comparando `school_id = get_user_school_id(auth.uid())`,
+mesmo padrão já usado alhures no schema. Motivo: encontrado ao religar
+o passo "criar turma" do wizard — sem o fix, a integridade tenant-scoped
+exigida pelo gate da Onda 4 ("operações tenant-scoped") não estaria
+garantida mesmo com o cliente sempre mandando o `school_id` certo.
+Alternativa descartada: confiar só na disciplina do cliente (nunca
+mandar `school_id` errado) — não é uma garantia de segurança, é uma
+esperança; RLS existe exatamente pra não depender disso.
+
+---
+
+DEC-010 — Escolha: Caminho A (correção mínima reversível) para
+"proteção de menores" no onboarding — em vez de inventar uma regra
+jurídica (ex.: "menor de 13 exige consentimento do responsável",
+específico da LGPD/ECA que este projeto não está autorizado a
+codificar como afirmação legal), o produto agora só (1) pergunta uma
+FAIXA etária ampla e opcional no `ConsentStep` (nunca data de
+nascimento), (2) quando o estudante se declara menor, grava
+`review_status: 'REVIEW_REQUIRED'` no próprio `consents` (jsonb) e um
+`audit_log` (`minor_consent_review_required`) visível só a admins —
+nunca bloqueia o fluxo, nunca afirma que uma regra específica foi
+cumprida. A importação CSV institucional (Onda 4, seção 2) já nunca
+coletou idade nenhuma — só nome/email/turma — então não precisou de
+mudança. Contas criadas via CSV recebem `has_completed_onboarding =
+false` por default de schema, o que já as força a passar pelo
+`ConsentStep` (com a pergunta de faixa etária) no primeiro login real —
+nenhum mecanismo novo foi necessário para isso, é o roteamento que já
+existia em `RouteWrappers.tsx`. Alternativa descartada: bloquear ou
+exigir aprovação de responsável antes de liberar a conta — seria
+inventar um fluxo de consentimento parental que este produto não tem
+hoje (sem cadastro de responsável legal, sem verificação de identidade),
+e a orientação explícita do founder foi não inventar regra jurídica.
+
+---

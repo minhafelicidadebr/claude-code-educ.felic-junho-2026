@@ -20,7 +20,7 @@ const REQUEST_TYPES: { type: LGPDRequestType; icon: any; label: string; descript
   { type: "export", icon: FileJson, label: "Exportar dados", description: "Receba uma cópia completa em formato JSON estruturado", tone: "primary", article: "Art. 18, II" },
   { type: "portability", icon: Copy, label: "Portabilidade", description: "Transferir seus dados para outro serviço (formato interoperável)", tone: "primary", article: "Art. 18, V" },
   { type: "rectification", icon: Edit3, label: "Corrigir dados", description: "Solicitar correção de informações incorretas ou desatualizadas", tone: "primary", article: "Art. 18, III" },
-  { type: "deletion", icon: Trash2, label: "Eliminar dados", description: "Anonimização irreversível de seus dados pessoais", tone: "destructive", article: "Art. 18, VI" },
+  { type: "deletion", icon: Trash2, label: "Eliminar dados", description: "Solicitar anonimização irreversível dos seus dados pessoais", tone: "destructive", article: "Art. 18, VI" },
 ];
 
 const STATUS_BADGE: Record<string, { label: string; variant: any }> = {
@@ -160,8 +160,8 @@ const MeusDados: React.FC = () => {
             <DialogTitle>Confirmar solicitação</DialogTitle>
             <DialogDescription>
               {selectedType === "deletion"
-                ? "⚠️ A eliminação anonimiza seus dados de forma irreversível. Esta ação não pode ser desfeita."
-                : "Sua solicitação será processada conforme a LGPD."}
+                ? "⚠️ Sua solicitação será registrada e entra em análise — seus dados NÃO são apagados agora. Quando processada, a eliminação anonimiza os dados de forma irreversível e não pode ser desfeita."
+                : "Sua solicitação será registrada e entra em análise, conforme a LGPD."}
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-2">

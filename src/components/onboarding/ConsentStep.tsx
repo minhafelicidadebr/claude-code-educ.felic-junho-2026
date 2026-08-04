@@ -3,8 +3,10 @@ import { motion } from 'framer-motion';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 import { Role } from '@/lib/types';
-import { Shield, FileText, Bell, FlaskConical, Lock } from 'lucide-react';
+import { Shield, FileText, Bell, FlaskConical, Lock, Users2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
+
+export type AgeBand = 'under_13' | '13_17' | '18_plus';
 
 export interface ConsentState {
   perma_data: boolean;
@@ -12,7 +14,24 @@ export interface ConsentState {
   ai_mentor: boolean;
   research: boolean;
   copsoq: boolean;
+  // Faixa etária ampla (nunca data de nascimento completa) — usada só
+  // para sinalizar revisão institucional, nunca para bloquear ou aplicar
+  // uma regra jurídica específica (essa decisão é da escola/responsável
+  // legal, não do produto).
+  age_band?: AgeBand;
 }
+
+export const AGE_BAND_LABELS: Record<AgeBand, string> = {
+  under_13: 'Até 12 anos',
+  '13_17': '13 a 17 anos',
+  '18_plus': '18 anos ou mais',
+};
+
+// Sinaliza revisão institucional — nunca bloqueia e nunca aplica uma
+// regra jurídica específica por conta própria (essa decisão é da escola
+// ou do responsável legal, não do produto).
+export const isMinorAgeBand = (band: AgeBand | undefined): boolean =>
+  band === 'under_13' || band === '13_17';
 
 interface Props {
   role: Role;
@@ -65,6 +84,10 @@ export const ConsentStep: React.FC<Props> = ({ role, consents, onChange }) => {
     onChange({ ...consents, [key]: val });
   };
 
+  const updateAgeBand = (band: AgeBand) => {
+    onChange({ ...consents, age_band: band });
+  };
+
   return (
     <motion.div
       key="consent"
@@ -109,6 +132,38 @@ export const ConsentStep: React.FC<Props> = ({ role, consents, onChange }) => {
           description="Concordo que a escola possa ver dados agregados da minha turma (nunca dados individuais identificáveis)."
           required
         />
+
+        {/* Student-specific: faixa etária (nunca data de nascimento) */}
+        {isStudent && (
+          <div className="p-4 rounded-xl border-2 border-border bg-card space-y-3">
+            <Label className="text-sm font-bold text-foreground flex items-center gap-2">
+              <Users2 className="h-4 w-4 text-perma-r" />
+              Sua faixa etária <span className="text-muted-foreground text-xs font-normal">(opcional)</span>
+            </Label>
+            <p className="text-xs text-muted-foreground leading-relaxed">
+              Pedimos só a faixa, nunca sua data de nascimento completa. Se você tiver menos de 18 anos,
+              sua escola pode aplicar uma etapa adicional de autorização dos responsáveis, conforme a
+              política institucional dela.
+            </p>
+            <div className="flex flex-wrap gap-2">
+              {(Object.keys(AGE_BAND_LABELS) as AgeBand[]).map((band) => (
+                <button
+                  key={band}
+                  type="button"
+                  onClick={() => updateAgeBand(band)}
+                  className={cn(
+                    'px-3 py-1.5 rounded-full text-xs font-medium border-2 transition-all',
+                    consents.age_band === band
+                      ? 'border-primary bg-primary/10 text-primary'
+                      : 'border-border text-muted-foreground hover:border-muted-foreground/50'
+                  )}
+                >
+                  {AGE_BAND_LABELS[band]}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
 
         {/* Teacher-specific: COPSOQ */}
         {isTeacher && (

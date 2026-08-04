@@ -68,16 +68,49 @@ testado contra banco real; distinção deliberada, ver `EXTERNAL_ACTIONS.md`
 - [ ] Migration aplicada e suíte adversarial rodada contra staging real —
       depende do founder (`EXTERNAL_ACTIONS.md`)
 
+## Onda 4 — Onboarding institucional e primeiro valor
+**Status: R2-PREPARED** (não PROVEN — nenhuma migration desta onda foi
+aplicada em banco real; ver `EXTERNAL_ACTIONS.md` "Passos exatos — R2-PREPARED → R2-PROVEN")
+
+- [x] Máquina de estado server-side (`onboarding_state`/`onboarding_events`,
+      `advance_onboarding_step`/`get_onboarding_progress`) — tenant-scoped,
+      idempotente por coluna (`IF NOT already_done`), auditável por design
+- [x] Pipeline real de importação CSV — edge function `import-members-csv`
+      com dry-run/commit, `school_id`/papel sempre resolvidos server-side
+      (nunca do payload), papel sempre `estudante` fixo, idempotência por
+      `UNIQUE(school_id,correlation_id,mode)` + re-checagem de `profiles`
+      vivo a cada tentativa (retry seguro mesmo em crash parcial)
+- [x] Lógica pura de validação por linha extraída e testada
+      (`supabase/functions/_shared/csv-import-validation.ts`, 14 testes)
+- [x] `SetupEscola.tsx` religado a RPCs/tabelas reais — sem mais
+      `catch{}` vazio nem "Concluir Setup" decorativo
+- [x] Launchpad institucional (`/setup/lancamento`) — reflete
+      `get_onboarding_progress` real, não checklist calculado no cliente
+- [x] Convites: `bulk_create_invites`/policy de `invite_tokens` agora
+      recusam `role='admin_rede'` vindo de um `gestor_escolar` (P1 fechado)
+- [x] **P1 cross-tenant fechado**: `class_teams`/`class_team_members`
+      tinham policy `FOR ALL` role-only sem escopo de escola (DEC-009)
+- [x] Passo "temporada" do wizard corrigido — `seasons` é global/admin-only
+      por RLS; o gestor agora cria a primeira turma (DEC-008)
+- [x] Proteção de menores — faixa etária opcional (nunca data de
+      nascimento), `REVIEW_REQUIRED` sinalizado sem regra jurídica
+      inventada (DEC-010)
+- [x] Gates locais: typecheck, 276 testes, check-any 277=277, check-rls,
+      check-hex, check-claims 0/17, check-migration-parity 81 migrations
+- [ ] RPCs/migrations aplicadas e exercitadas contra staging real —
+      depende do founder (`EXTERNAL_ACTIONS.md`)
+
 ## R2 — Piloto pago operacional
-**Status: NÃO INICIADO** (pré-condição: R1 + Onda 3 + Onda 4)
+**Status: NÃO INICIADO** (pré-condição: R1 + Onda 3 + Onda 4 — as três já
+localmente PREPARED, nenhuma PROVEN)
 
 - [ ] Testes cross-tenant reais verdes (integração contra Supabase local/staging)
 - [x] RPCs críticas (`get_subscription_summary`, `check_feature_access`) — fix PREPARED, ver acima
 - [x] `purchase_intents` não aceita mais escrita pública irrestrita
 - [x] LGPD operacional mínima — auditada e parcialmente corrigida, gaps documentados (ver Onda 3 acima)
 - [ ] Jornada canônica de onboarding testada em staging (E2E)
-- [ ] SetupEscola real (CSV dry-run, idempotente, auditável)
-- [ ] Launchpad institucional com progresso real
+- [x] SetupEscola real (CSV dry-run, idempotente, auditável) — PREPARED, ver Onda 4 acima
+- [x] Launchpad institucional com progresso real — PREPARED, ver Onda 4 acima
 - [ ] Modo piloto (feature set congelado por contrato, seats, datas, owner, suporte)
 
 ## R3 — SaaS produção limitada

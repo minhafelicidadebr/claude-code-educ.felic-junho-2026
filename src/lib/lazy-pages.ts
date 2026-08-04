@@ -59,6 +59,7 @@ export const SurveyPublicPage = lazy(() => import("@/pages/SurveyPublicPage"));
 export const AdminBilling = lazy(() => import("@/pages/AdminBilling"));
 export const OrgDashboard = lazy(() => import("@/pages/OrgDashboard"));
 export const SetupEscola = lazy(() => import("@/pages/SetupEscola"));
+export const LancamentoEscola = lazy(() => import("@/pages/LancamentoEscola"));
 export const AcceptInvite = lazy(() => import("@/pages/AcceptInvite"));
 
 // AUTENTICAÇÃO & ONBOARDING

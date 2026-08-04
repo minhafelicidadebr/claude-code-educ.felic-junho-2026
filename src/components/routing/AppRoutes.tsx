@@ -13,7 +13,7 @@ import {
   MapaTerritorial, LoopSemanal, AdminSeasons, Certificacao,
   Relatorios, SemanaTematica, DevolutivasIA, CirculosRestaurativos,
   Reciclo, Privacidade, BemEstarTrabalho, NR1Compliance,
-  AdminBilling, OrgDashboard, SetupEscola, AcceptInvite,
+  AdminBilling, OrgDashboard, SetupEscola, LancamentoEscola, AcceptInvite,
   AdminAnalytics, AdminAIObservatory, AdminAuditLog,
   AdminFairness, AdminApiKeys, MeusDados, MinhasCredenciais,
   Contratar, ContratarSucesso, GestorConvites, SurveyPublicPage, Radar,
@@ -117,6 +117,7 @@ const AppRoutes = () => (
     {/* ── SaaS / Rede ── */}
     <Route path="/org/dashboard" element={<G roles={[...ADMIN_ONLY]}><OrgDashboard /></G>} />
     <Route path="/setup/escola" element={<G roles={[Role.GESTOR_ESCOLAR]}><SetupEscola /></G>} />
+    <Route path="/setup/lancamento" element={<G roles={[Role.GESTOR_ESCOLAR]}><LancamentoEscola /></G>} />
     <Route path="/gestor/convites" element={<G roles={[Role.GESTOR_ESCOLAR, Role.ADMIN_REDE]}><GestorConvites /></G>} />
 
 
