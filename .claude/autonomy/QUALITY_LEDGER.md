@@ -119,3 +119,54 @@ sem escopo de `school_id` (P1 cross-tenant, DEC-009); (2) o passo
 — só ao tentar religar `SetupEscola.tsx` a dados reais em vez de mocks.
 Reforça o padrão já observado na Onda 3: religar UI a dados reais expõe
 gaps de autorização que nenhuma leitura estática pega sozinha.
+
+## Addendum — fim da Onda 5 (2026-07-26, branch `feat/mvp-saas-masterplus`)
+
+| Gate | Resultado |
+|---|---|
+| `bun run typecheck` (`tsc --build --force` — comando correto, ver nota abaixo) | ✅ |
+| `test` | ✅ 282 testes (era 276 no fim da Onda 4, +6: seat-limit em csv-import-validation + processImportRows) |
+| `check-any` | ✅ 277 = teto 277 (inalterado) |
+| `check-rls` | ✅ |
+| `check-hex` | ✅ 154 (inalterado) |
+| `check-claims` | ✅ 0/17 |
+| `check-migration-parity` | ✅ 86 migrations (81→86: catálogo, state machine, webhook ledger, seats/status efetivo, cancelamento) |
+
+**Não incluído nestes números** (precisa de Postgres + credenciais
+sandbox do Mercado Pago): as 5 migrations de billing e a suíte
+`scripts/security-tests/billing-adversarial.ts` nunca rodaram contra
+staging — ver `EXTERNAL_ACTIONS.md` "Passos exatos — BILLING-PREPARED →
+BILLING-SANDBOX-PROVEN".
+
+**Achado de processo importante desta onda**: `bunx tsc --noEmit`, usado
+em TODAS as verificações de typecheck desde a Onda 4 (inclusive nos
+relatórios de fechamento de Onda 4 que diziam "typecheck ✓"), rodava
+contra o `tsconfig.json` raiz deste repo — que só tem `"files": []` +
+`references` pros dois tsconfig reais (`app`/`node`). Sem `--build`,
+essa configuração não segue as referências e não checa NADA — sempre
+retorna sucesso silencioso, independente de haver erro real. O comando
+correto e já documentado no próprio `package.json` é `bun run
+typecheck` (`tsc --build --force`). Rodá-lo pela primeira vez nesta
+sessão (ao investigar um erro real do `reconcile-billing.ts` novo)
+revelou que `SetupEscola.tsx` já estava com erro de tipo real DESDE O
+FECHAMENTO DA ONDA 4 (acesso a propriedades de um retorno `Json` sem
+narrow, introduzido ao remover `as any` de `create_school_with_admin`/
+`bulk_create_invites` na crença equivocada de que essas RPCs eram
+totalmente tipadas — só os `Args` são; `Returns: Json` continua exigindo
+narrow manual). Corrigido nesta onda com narrow local tipado (sem
+reintroduzir `any`). **Toda vez que uma onda anterior deste plano
+reportou "typecheck ✓", esse resultado não era confiável** — o repo
+nunca teve um erro de build real além deste (confirmado: rodando `bun
+run typecheck` no HEAD anterior a esta onda, o único erro é este mesmo
+bug do SetupEscola.tsx), mas o processo de verificação estava
+estruturalmente quebrado desde então. A partir de agora, todo relatório
+de onda usa `bun run typecheck`, nunca `tsc --noEmit` solto.
+
+Achados de billing desta onda: seats-per-plano tinha 3 fontes
+divergentes com números DIFERENTES entre si (não just duplicadas —
+divergentes de verdade: starter 100 vs 150, pro 500 vs 600, rede 2000
+vs 5000) — o limite realmente APLICADO no convite nunca era o limite
+realmente PROVISIONADO na compra. E a importação CSV (Onda 4) nunca
+teve limite de assentos nenhum até esta onda. Nenhum dos dois apareceu
+em auditoria dedicada — só ao construir o catálogo único é que a
+comparação ficou possível.

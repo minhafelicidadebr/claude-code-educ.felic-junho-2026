@@ -8,6 +8,11 @@ const corsHeaders = {
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
 
+async function sha256Hex(data: string): Promise<string> {
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(data));
+  return Array.from(new Uint8Array(digest)).map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
 async function verifyMpSignature(req: Request, dataId: string): Promise<boolean> {
   const secret = Deno.env.get("MERCADO_PAGO_WEBHOOK_SECRET");
   if (!secret) {
@@ -81,17 +86,68 @@ Deno.serve(async (req) => {
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
     );
 
-    const { data, error } = await supabase.rpc("activate_subscription_from_mp", {
-      p_external_reference: reference,
-      p_mp_payment_id: String(paymentId),
-      p_mp_status: status,
-    });
-    if (error) throw error;
+    // Ledger: dedup por (provider, event_ref, event_status) — o mesmo
+    // pagamento pode legitimamente passar por vários status (evento novo
+    // de negócio), mas repetir o MESMO status é replay/duplicata.
+    const payloadHash = await sha256Hex(JSON.stringify(pmt));
+    const { data: existingEvent } = await supabase
+      .from("payment_webhook_events")
+      .select("id, result, attempt_count")
+      .eq("provider", "mercadopago").eq("event_ref", String(paymentId)).eq("event_status", status)
+      .maybeSingle();
 
-    console.log("activation result", data);
-    return new Response(JSON.stringify({ ok: true, result: data }), {
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
-    });
+    if (existingEvent?.result === "processed") {
+      console.log("webhook event already processed, skipping", { paymentId, status });
+      return new Response(JSON.stringify({ ok: true, idempotent: true }), {
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    let ledgerId = existingEvent?.id;
+    if (ledgerId) {
+      await supabase.from("payment_webhook_events")
+        .update({
+          attempt_count: (existingEvent!.attempt_count ?? 1) + 1,
+          received_at: new Date().toISOString(),
+          payload_hash: payloadHash, result: "processing",
+        })
+        .eq("id", ledgerId);
+    } else {
+      const { data: inserted } = await supabase.from("payment_webhook_events")
+        .insert({
+          provider: "mercadopago", event_ref: String(paymentId), event_status: status,
+          external_reference: reference, payload_hash: payloadHash, result: "processing",
+        })
+        .select("id").single();
+      ledgerId = inserted?.id;
+    }
+
+    try {
+      const { data, error } = await supabase.rpc("activate_subscription_from_mp", {
+        p_external_reference: reference,
+        p_mp_payment_id: String(paymentId),
+        p_mp_status: status,
+      });
+      if (error) throw error;
+
+      if (ledgerId) {
+        await supabase.from("payment_webhook_events")
+          .update({ result: "processed", processed_at: new Date().toISOString(), error: null })
+          .eq("id", ledgerId);
+      }
+
+      console.log("activation result", data);
+      return new Response(JSON.stringify({ ok: true, result: data }), {
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    } catch (processErr) {
+      if (ledgerId) {
+        await supabase.from("payment_webhook_events")
+          .update({ result: "error", error: (processErr as Error).message })
+          .eq("id", ledgerId);
+      }
+      throw processErr;
+    }
   } catch (e) {
     console.error("webhook error", e);
     return new Response(JSON.stringify({ error: (e as Error).message }), {

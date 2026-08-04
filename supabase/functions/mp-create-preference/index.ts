@@ -8,33 +8,12 @@ const corsHeaders = {
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
 
-// Catálogo per-seat (preços em centavos, mesmo de src/lib/pricing-data.ts)
-const PLAN_CATALOG: Record<string, {
-  name: string; price_per_student: number; price_per_staff: number; min_seats: number;
-}> = {
-  starter: { name: "Broto",    price_per_student:  900, price_per_staff: 1900, min_seats:   50 },
-  pro:     { name: "Floresta", price_per_student: 1400, price_per_staff: 2400, min_seats:  150 },
-  rede:    { name: "Bosque",   price_per_student: 1100, price_per_staff: 2100, min_seats: 1000 },
-};
-
-function volumeDiscount(seats: number): number {
-  if (seats <= 50) return 0;
-  return Math.min(0.4, 0.1 * Math.log10(seats / 50));
-}
-
-function computeMonthlyBRL(plan: string, students: number, staff: number) {
-  const p = PLAN_CATALOG[plan];
-  if (!p) return null;
-  const totalSeats = students + staff;
-  if (totalSeats < p.min_seats) return null;
-  const rawCents = students * p.price_per_student + staff * p.price_per_staff;
-  const discountedCents = Math.round(rawCents * (1 - volumeDiscount(totalSeats)));
-  return {
-    price: Math.round(discountedCents) / 100,
-    title: `Game da Felicidade — Plano ${p.name} (${totalSeats} usuários)`,
-    totalSeats,
-  };
-}
+// Plano Master Plus, Onda 5 — preço não vive mais nesta função. A
+// verdade é a RPC compute_purchase_quote, que lê plan_catalog_versions
+// (única fonte, versionada). Isto fecha a divergência que existia entre
+// esta função, src/lib/pricing-data.ts e os CASE hardcoded de seats em
+// activate_subscription_from_mp/get_school_seat_usage.
+const PAID_PLANS = new Set(["starter", "pro", "rede"]);
 
 function jsonResponse(payload: unknown, status = 200) {
   return new Response(JSON.stringify(payload), {
@@ -58,20 +37,11 @@ Deno.serve(async (req) => {
       school_name, admin_email, admin_name, plan,
       students, staff,
       city, state, inep_code, sandbox,
+      idempotency_key,
     } = body ?? {};
 
-    const studentsN = Math.max(0, Math.min(50000, Number(students) || 0));
-    const staffN = Math.max(0, Math.min(5000, Number(staff) || 0));
-
-    if (!school_name || !admin_email || !admin_name || !PLAN_CATALOG[plan]) {
+    if (!school_name || !admin_email || !admin_name || !PAID_PLANS.has(plan)) {
       return jsonResponse({ error: "invalid_payload" }, 400);
-    }
-    const pricing = computeMonthlyBRL(plan, studentsN, staffN);
-    if (!pricing) {
-      return jsonResponse({
-        error: "invalid_seats",
-        message: `Plano ${plan} requer mínimo de ${PLAN_CATALOG[plan].min_seats} usuários.`,
-      }, 400);
     }
 
     const MP_TOKEN = Deno.env.get("MERCADO_PAGO_ACCESS_TOKEN")?.trim();
@@ -91,12 +61,48 @@ Deno.serve(async (req) => {
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
     );
 
-    // 1) cria intent
+    // Idempotência: mesma idempotency_key nunca cria uma segunda intent.
+    const idempotencyKey = typeof idempotency_key === "string" && idempotency_key.trim() ? idempotency_key.trim() : null;
+    if (idempotencyKey) {
+      const { data: existing } = await supabase
+        .from("purchase_intents")
+        .select("external_reference, status")
+        .eq("idempotency_key", idempotencyKey)
+        .maybeSingle();
+      if (existing && existing.status !== "pending") {
+        return jsonResponse({ ok: false, error: "idempotency_key_already_settled", status: existing.status, external_reference: existing.external_reference }, 409);
+      }
+      if (existing) {
+        // Já existe uma intent pendente com esta chave — não duplica.
+        // O cliente pode reabrir o checkout a partir do mesmo external_reference.
+        return jsonResponse({ ok: true, idempotent: true, external_reference: existing.external_reference });
+      }
+    }
+
+    // Preço/seats vêm SEMPRE do catálogo canônico — nunca calculado
+    // aqui nem aceito do cliente.
+    const { data: quote, error: qerr } = await supabase.rpc("compute_purchase_quote", {
+      p_plan: plan, p_students: Number(students) || 0, p_staff: Number(staff) || 0,
+    });
+    if (qerr) throw qerr;
+    if (!quote?.ok) {
+      return jsonResponse({
+        error: quote?.error === "below_min_seats" ? "invalid_seats" : "invalid_plan",
+        message: quote?.error === "below_min_seats"
+          ? `Plano ${plan} requer mínimo de ${quote.min_seats} usuários.`
+          : "Plano indisponível no catálogo.",
+      }, 400);
+    }
+
+    // 1) cria intent — snapshot completo e auditável, nunca só o preço.
     const { data: intent, error: ierr } = await supabase
       .from("purchase_intents")
       .insert({
         school_name, admin_email, admin_name, plan,
-        amount_brl: pricing.price,
+        amount_brl: quote.price_brl,
+        catalog_version: quote.catalog_version,
+        students: quote.students, staff: quote.staff, seats_quantity: quote.total_seats,
+        idempotency_key: idempotencyKey,
         city: city ?? "Brasília", state: state ?? "DF", inep_code: inep_code ?? null,
       })
       .select("id, external_reference")
@@ -117,11 +123,11 @@ Deno.serve(async (req) => {
       body: JSON.stringify({
         items: [{
           id: `plan_${plan}`,
-          title: pricing.title,
-          description: `Escola: ${school_name} · ${pricing.totalSeats} usuários`,
+          title: quote.title,
+          description: `Escola: ${school_name} · ${quote.total_seats} usuários`,
           quantity: 1,
-          unit_price: pricing.price,
-          currency_id: "BRL",
+          unit_price: quote.price_brl,
+          currency_id: quote.currency,
         }],
         payer: { email: admin_email, name: admin_name },
         external_reference: intent.external_reference,

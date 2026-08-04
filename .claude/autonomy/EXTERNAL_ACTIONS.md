@@ -136,6 +136,52 @@ escritas, versionadas, aprovadas pelos gates estáticos locais
 6. **Só depois de tudo verde**: marcar `R2-PROVEN` em `RELEASE_GATES.md`
    e `STATE.md`.
 
+## Passos exatos — BILLING-PREPARED → BILLING-SANDBOX-PROVEN (Onda 5)
+
+4 migrations novas (`20260726100000` catálogo, `20260726110000` state
+machine, `20260726120000` webhook ledger, `20260726130000` seats/status
+efetivo, `20260726140000` cancelamento/operação assistida) e as edge
+functions `mp-create-preference`/`mp-webhook` (religadas ao catálogo)
+estão **BILLING-PREPARED**. Só vira **BILLING-SANDBOX-PROVEN** com:
+
+1. **Credenciais sandbox do Mercado Pago** — `MERCADO_PAGO_ACCESS_TOKEN`
+   (Testing > Test credentials, começa com `TEST-`) e
+   `MERCADO_PAGO_WEBHOOK_SECRET` como secrets do projeto de staging.
+   Nunca usar credencial de produção (`APP_USR-`) nesta etapa.
+2. **Aplicar as 5 migrations em staging** (`supabase db push`) e fazer
+   deploy de `mp-create-preference`/`mp-webhook`.
+3. **Rodar a suíte adversarial de billing**:
+   ```sh
+   SEED_TARGET=staging VITE_PRODUCT_MODE=demo \
+   NON_PRODUCTION_PROJECT_REFS=<ref-do-staging> \
+   SUPABASE_SERVICE_ROLE_KEY=<secret> VITE_SUPABASE_URL=<url> \
+   VITE_SUPABASE_PUBLISHABLE_KEY=<anon-key> \
+   bun run security-test:billing
+   ```
+   Cobre os 10 cenários (catálogo, idempotency key, transição inválida,
+   webhook fora de ordem, RLS de subscription_transitions/
+   payment_webhook_events, escalação de privilégio via RPC direto).
+4. **Fazer 1 checkout real em sandbox** (cartão de teste do Mercado
+   Pago): `Contratar.tsx` → `mp-create-preference` → pagar com cartão
+   de teste → confirmar que `mp-webhook` recebe a notificação, ativa a
+   escola, cria o convite. Confirmar em `payment_webhook_events` que o
+   evento foi registrado com `result='processed'`.
+5. **Testar idempotência de webhook de verdade**: reenviar a mesma
+   notificação (Mercado Pago tem um botão "reenviar" no painel de
+   desenvolvedor, ou repetir a chamada HTTP manualmente) e confirmar
+   que NÃO duplica escola/assinatura — `payment_webhook_events` deve
+   mostrar `idempotent: true` na segunda chamada.
+6. **Rodar a reconciliação** (`bun run billing:reconcile`) contra os
+   dados criados no passo 4 — deve reportar zero divergências.
+7. **Registrar o resultado** em `QUALITY_LEDGER.md`, seção "Onda 5 —
+   validação em staging", com data e commit hash.
+8. **Só depois disso**: marcar `BILLING-SANDBOX-PROVEN`. Isto NUNCA
+   autoriza ativar `VITE_PUBLIC_SELF_SERVICE_CHECKOUT=true` sozinho —
+   ligar checkout self-service é decisão separada do founder, e só
+   depois de TODOS os itens de R3 relacionados a billing (ver
+   `RELEASE_GATES.md`), incluindo observabilidade e backup/restore que
+   ainda não existem.
+
 ## Itens resolvidos
 
 _(nenhum ainda)_

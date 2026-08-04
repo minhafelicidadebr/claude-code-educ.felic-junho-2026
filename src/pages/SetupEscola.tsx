@@ -27,13 +27,6 @@ interface ImportBatch {
   row_results: Array<{ row: number; email: string; outcome: string; detail?: string }>;
 }
 interface ActiveSeason { id: string; name: string; end_date: string; chapter_title: string | null; }
-interface CreateSchoolResult { success: boolean; school_id: string; message?: string; }
-interface BulkInviteResult {
-  success: boolean;
-  error?: string;
-  created?: Array<{ email: string; token: string }>;
-  skipped?: Array<{ email: string; reason: string }>;
-}
 
 const OUTCOME_LABELS: Record<string, string> = {
   missing_name: 'Nome ausente',
@@ -42,6 +35,7 @@ const OUTCOME_LABELS: Record<string, string> = {
   exists_same_school: 'Já existe nesta escola',
   exists_other_school: 'Pertence a outra instituição',
   class_not_found: 'Turma não encontrada',
+  seat_limit_reached: 'Limite de assentos do plano atingido',
   error: 'Erro ao criar',
 };
 
@@ -128,26 +122,27 @@ const SetupEscola = () => {
     if (!schoolName.trim()) { toast.error('Nome da escola é obrigatório'); return; }
     setLoading(true);
     try {
-      const { data: rawData, error } = await supabase.rpc('create_school_with_admin', {
+      const { data, error } = await supabase.rpc('create_school_with_admin', {
         p_school_name: schoolName.trim(),
         p_school_motto: motto || undefined,
         p_city: city, p_state: state,
         p_inep_code: inep || undefined,
       });
       if (error) throw error;
-      const data = rawData as CreateSchoolResult | null;
-      if (data?.success) {
-        setSchoolId(data.school_id);
+      // Returns: Json no types.ts gerado — narrow local tipado explícito.
+      const result = data as { success?: boolean; school_id?: string; message?: string } | null;
+      if (result?.success && result.school_id) {
+        setSchoolId(result.school_id);
         setSchoolName(schoolName.trim());
         await refreshProfile();
         await Promise.all([
-          advanceStep(data.school_id, 'identity_configured'),
-          advanceStep(data.school_id, 'admin_linked'),
+          advanceStep(result.school_id, 'identity_configured'),
+          advanceStep(result.school_id, 'admin_linked'),
         ]);
         toast.success('Escola criada com sucesso!');
         setStep(2);
       } else {
-        toast.error(data?.message || 'Erro ao criar escola');
+        toast.error(result?.message || 'Erro ao criar escola');
       }
     } catch (err: any) {
       toast.error(err.message || 'Erro ao criar escola');
@@ -191,14 +186,14 @@ const SetupEscola = () => {
     if (!schoolId) { toast.error('Crie a escola antes de continuar'); return; }
     setLoading(true);
     try {
-      const { data: rawData, error } = await supabase.rpc('bulk_create_invites', {
+      const { data, error } = await supabase.rpc('bulk_create_invites', {
         p_school_id: schoolId, p_emails: emailList, p_role: 'professor_mentor',
       });
       if (error) throw error;
-      const data = rawData as BulkInviteResult | null;
-      if (!data?.success) throw new Error(data?.error || 'Erro ao gerar convites');
-      const created = data.created ?? [];
-      const skipped = data.skipped ?? [];
+      const result = data as { success?: boolean; error?: string; created?: Array<{ email: string; token: string }>; skipped?: Array<{ email: string; reason: string }> } | null;
+      if (!result?.success) throw new Error(result?.error || 'Erro ao gerar convites');
+      const created = result.created ?? [];
+      const skipped = result.skipped ?? [];
       setInviteLinks(created.map((c) => `${window.location.origin}/convite/${c.token}`));
       toast.success(`${created.length} convite(s) gerado(s)${skipped.length ? ` · ${skipped.length} ignorado(s)` : ''}`);
       if (created.length > 0) await advanceStep(schoolId, 'members_added');

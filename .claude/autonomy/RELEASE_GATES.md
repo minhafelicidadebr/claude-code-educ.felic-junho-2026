@@ -100,6 +100,63 @@ aplicada em banco real; ver `EXTERNAL_ACTIONS.md` "Passos exatos — R2-PREPARED
 - [ ] RPCs/migrations aplicadas e exercitadas contra staging real —
       depende do founder (`EXTERNAL_ACTIONS.md`)
 
+## Onda 5 — Billing, entitlements, ciclo de vida
+**Status: BILLING-PREPARED** (não SANDBOX-PROVEN — nenhuma migration
+aplicada, nenhum teste rodado contra provedor sandbox; ver
+`EXTERNAL_ACTIONS.md` "Passos exatos — BILLING-PREPARED → BILLING-SANDBOX-PROVEN")
+
+- [x] Catálogo canônico único — `plan_catalog_versions` (imutável,
+      versionado) + `compute_purchase_quote` RPC. Fecha divergência real
+      medida entre `mp-create-preference`, `pricing-data.ts` e os CASE
+      hardcoded de seats em `activate_subscription_from_mp`/
+      `get_school_seat_usage` (números diferentes entre si — DEC-011)
+- [x] Purchase intent imutável — snapshot completo (`catalog_version`,
+      `students`, `staff`, `seats_quantity`, `idempotency_key`),
+      preço sempre recalculado server-side, nunca aceito do cliente
+- [x] State machine de assinatura — `subscription_transitions`
+      (append-only) + `transition_subscription_status` com matriz de
+      transições válidas + guard contra evento de webhook fora de ordem.
+      Sem `GRANT` pra `authenticated`/`anon` de propósito (DEC-012)
+- [x] Ledger de webhooks — `payment_webhook_events`, dedup por
+      (provider, event_ref, event_status), `mp-webhook` grava
+      antes/depois de processar, rastro de tentativas/erros
+- [x] **Bug real corrigido**: `get_school_seat_usage` nunca lia
+      `subscriptions.seats_included` — recalculava de um CASE hardcoded
+      com números diferentes do que a compra provisionava (starter 100
+      vs 150, pro 500 vs 600, rede 2000 vs 5000)
+- [x] Importação CSV agora respeita o limite real de assentos (antes
+      criava contas sem limite nenhum) — bug de integração pego na
+      própria implementação (contexto reconstruído por linha nunca
+      decrementava de verdade) e coberto por teste de regressão
+- [x] Cancelamento — `request_subscription_cancellation` (self-service,
+      só AGENDA) + `admin_cancel_subscription_now` (imediato, admin)
+- [x] Operação assistida — `admin_provision_pilot`, nunca simula
+      pagamento, `contract_type='assisted_manual'` (DEC-014)
+- [x] `scripts/billing/reconcile-billing.ts` — read-only, 5 checagens,
+      idempotente, nenhuma correção automática
+- [x] `scripts/security-tests/billing-adversarial.ts` — 10 cenários
+      executáveis; escrito, `typecheck` limpo, **não executado** (sem staging)
+- [x] Removido `src/lib/billing/entitlementEngine.ts` — catálogo de
+      features paralelo, hardcoded, zero consumidores
+- [x] Gates locais: `bun run typecheck` (comando real — ver nota
+      abaixo), 282 testes, check-any 277=277, check-rls, check-hex,
+      check-claims 0/17, check-migration-parity 86 migrations
+- [ ] Migrations aplicadas e adversarial suite rodada contra staging com
+      credenciais sandbox do Mercado Pago — depende do founder
+      (`EXTERNAL_ACTIONS.md`)
+
+**Nota de processo**: durante o fechamento desta onda descobri que
+`bunx tsc --noEmit` (comando usado em TODAS as verificações de
+typecheck desde a Onda 4) não checa nada de verdade no tsconfig raiz
+deste repo — ele só tem `"files": []` + `references`, que exigem
+`--build` pra serem seguidos. O comando real do repo é `bun run
+typecheck` (`tsc --build --force`). Rodá-lo revelou 2 erros reais que
+já estavam quebrados desde o fechamento da Onda 4 (`SetupEscola.tsx`
+acessando propriedades de retorno `Json` sem narrow) — corrigidos nesta
+onda. Todo "typecheck ✓" relatado nas Ondas 4 e anteriores usando o
+comando errado deve ser lido como não verificado de fato; a partir
+desta onda, sempre `bun run typecheck`.
+
 ## R2 — Piloto pago operacional
 **Status: NÃO INICIADO** (pré-condição: R1 + Onda 3 + Onda 4 — as três já
 localmente PREPARED, nenhuma PROVEN)
@@ -114,15 +171,22 @@ localmente PREPARED, nenhuma PROVEN)
 - [ ] Modo piloto (feature set congelado por contrato, seats, datas, owner, suporte)
 
 ## R3 — SaaS produção limitada
-**Status: NÃO INICIADO** (pré-condição: R2 + Onda 5 + Onda 6)
+**Status: NÃO INICIADO** (pré-condição: R2 + Onda 5 + Onda 6 — Onda 5 já
+localmente PREPARED, ver acima; falta Onda 6 e prova em staging)
 
-- [ ] Catálogo de planos único, server-side
-- [ ] Seats comprados = seats provisionados
-- [ ] State machine de assinatura implementada e testada
-- [ ] Ledger de eventos de pagamento (idempotente, replay-safe)
-- [ ] Entitlements server-side nas operações críticas (não só `FeatureGate` de UX)
-- [ ] Quotas/metering testados
-- [ ] Cancelamento, reativação, reconciliação testados
+- [x] Catálogo de planos único, server-side — PREPARED, ver Onda 5 acima
+- [x] Seats comprados = seats provisionados — PREPARED (fix de
+      `get_school_seat_usage` + `seats_quantity` persistido), ver Onda 5
+- [x] State machine de assinatura implementada e testada — PREPARED,
+      testada só via script adversarial (não rodado, sem staging)
+- [x] Ledger de eventos de pagamento (idempotente, replay-safe) — PREPARED, ver Onda 5
+- [x] Entitlements server-side nas operações críticas — `check_feature_access`
+      é a fonte real (não só `FeatureGate` de UX); CSV import agora
+      também enforce seats server-side
+- [ ] Quotas/metering — só seats coberto; `check_ai_rate_limit` já existe
+      mas fora do escopo desta onda (hardcoded próprio, não tocado)
+- [x] Cancelamento, reativação — RPCs prontas, PREPARED. Reconciliação —
+      script pronto, nunca executado (sem staging)
 - [ ] Observabilidade mínima (logs correlacionáveis, health/readiness, alertas)
 - [ ] Backup/restore testado, runbooks disponíveis
 - [ ] E2E de billing em staging/sandbox verde
