@@ -6,71 +6,87 @@
 ## Posição atual
 
 - **Branch**: `feat/mvp-saas-masterplus`
-- **Último commit**: `b58b5ad` — "docs(commercial): Onda 1 Frente D — 2 pacotes comercializáveis grounded no runtime"
-- **Onda**: 1 **COMPLETA** — R0 = PASS COM RESSALVAS (ver RELEASE_GATES.md)
-- **Subfase**: encerrada. Próxima: Onda 2 (staging real, dados sintéticos, release-alvo R1)
+- **Onda**: 3 **COMPLETA** — SECURITY-PREPARED + LGPD-PREPARED (nenhum PROVEN —
+  ver `EXTERNAL_ACTIONS.md` para os passos exatos contra staging)
+- **Subfase**: encerrada. Próxima: Onda 4 (onboarding institucional) — só se
+  gates locais verdes e nenhum P0 sem contenção, ambos verdadeiros agora
 
 ## Tarefas concluídas
 
-- [x] Onda 0 completa (`ded1be1`) — branch, `.claude/autonomy/`, baseline
-- [x] Onda 1 Frente A (`fb96db1`) — Claim Registry, `check-claims` no CI,
-      15 violações corrigidas (incl. achado factual COPSOQ III→II)
-- [x] Onda 1 Frente B (`363dc06`) — `ProductModeContext` (demo/pilot/production),
-      badge, `assertActionAllowed` guard
-- [x] Onda 1 Frente C (`77a3fa3`) — checkout self-service atrás de
-      `VITE_PUBLIC_SELF_SERVICE_CHECKOUT` (default false), fallback WhatsApp em
-      `Contratar.tsx`, CTA da landing corrigido
-- [x] Onda 1 Frente D (`b58b5ad`) — `docs/product/commercial-packages.md`,
-      2 pacotes grounded no runtime real, zero GAP
-- [x] Gates finais (Anel 3): typecheck ✓ coverage 11.48%≥11% ✓ build ✓
-      check-any 278=278 ✓ check-rls ✓ check-hex ✓ check-claims 0/17 ✓
+- [x] Ondas 0-2 completas — R0 PASS COM RESSALVAS, R1-PREPARED
+- [x] **P0 corrigido**: `get_subscription_summary`/`check_feature_access`
+  vazavam assinatura de qualquer escola pra qualquer authenticated (RPC
+  `SECURITY DEFINER` sem validar posse do `school_id`). Fix reusa
+  `is_admin() OR school_id = get_user_school_id()`, padrão já testado no
+  repo. **Bug de nulidade encontrado e corrigido na própria revisão**:
+  PL/pgSQL trata `IF NULL` como falso (diferente de RLS `USING`, onde NULL
+  nega a linha) — usuário sem escola quase passava pelo guard por acidente;
+  corrigido com `IS NOT NULL AND ...` explícito. DEC-007.
+- [x] `purchase_intents`: policy de INSERT público removida — confirmado
+  que o fluxo real (edge function `service_role`) nunca dependeu dela, e
+  campos sensíveis (`amount_brl`, `external_reference`) já eram
+  server-computed, nunca vindos do payload do cliente.
+- [x] Suíte executável dos 9 cenários adversariais pedidos —
+  `scripts/security-tests/cross-tenant-adversarial.ts` (`bun run
+  security-test:cross-tenant`) — cria/limpa 2 tenants sintéticos + usuários
+  reais, `typecheck` limpo. **Não executada** (sem staging).
+- [x] Auditoria LGPD dos 10 fluxos — `docs/security/lgpd-operational-audit.md`.
+  2 achados corrigidos em `Privacidade.tsx` (botão "excluir conta" era
+  **100% falso**, só um toast, zero escrita no banco; export duplicava o
+  fluxo real sem audit trail) — ambos agora roteiam para `/meus-dados`
+  (fluxo formal já auditado como seguro). 5 gaps confirmados e documentados,
+  não corrigidos (exigem mapear dependências ou decisão de produto/jurídica):
+  exclusão/anonimização sem processador, revogação de consentimento sem UI,
+  retenção sem automação, dados de menores sem age-gating, offboarding de
+  tenant inexistente.
+- [x] Confirmado (não é achado novo): acesso de gestor a `diagnostic_results`
+  individual já foi fechado numa onda anterior do próprio repo
+  (`20260710120000`, antes deste Plano Master Plus) — só `admin_rede` vê
+  linha individual hoje.
+- [x] DEC-005/006/007 em DECISIONS.md; `EXTERNAL_ACTIONS.md` com os passos
+  exatos SECURITY-PREPARED→PROVEN e R1-PREPARED→PROVEN.
+- [x] Gates finais (Anel 3): typecheck ✓ 254 testes ✓ coverage 11.61%≥11% ✓
+  build ✓ check-any 278=278 ✓ check-rls ✓ check-hex ✓ check-claims 0/17 ✓
+  check-migration-parity 78 ✓
 
-## Ressalva única de R0 (não bloqueia, registrada)
+## Achado lateral, registrado, não corrigido (é Onda 5)
 
-"Dados mockados claramente rotulados" — infraestrutura pronta (badge +
-`useProductMode`), mas não há dado sintético concreto pra rotular ainda.
-Resolve naturalmente quando a Onda 2 criar o tenant "Colégio Aurora".
+`activate_subscription_from_mp` usa seats HARDCODED por plano em vez da
+quantidade comprada em `Contratar.tsx` — gap que o plano já previa
+(§12.3). Não tocado — fora de escopo desta onda (billing).
 
-## Próxima tarefa exata (Onda 2 — staging real, release-alvo R1)
+## Ressalva de R0 (herdada, ainda não fechada)
 
-1. Config de ambientes tipada (`VITE_SUPABASE_URL`/`PROJECT_ID` validados).
-2. `scripts/assert-non-production.ts` — guard antes de seed/E2E-escrita/reset.
-3. Seed idempotente do tenant sintético "Colégio Aurora" (zero dado real).
-4. Script de paridade de migrations + smoke test de health check.
-5. Workflow `deploy-staging.yml` funcional a nível build+artifact (host fica
-   como variável externa — ver `EXTERNAL_ACTIONS.md` #1/#2/#3).
-6. Tudo isso é preparo LOCAL, sem depender do projeto Supabase de staging
-   existir ainda — só a validação final (§9.3 do plano) depende da ação
-   externa do founder.
+"Dados mockados claramente rotulados" — só fecha quando staging existir
+de fato (R1-PROVEN) e a UI mostrar dado sintético identificável.
 
-## Arquivos em foco
+## Próxima tarefa exata (Onda 4 — onboarding institucional, release-alvo R2)
 
-- `.claude/autonomy/*` (Onda 0, concluindo)
-- `src/lib/claims/` (novo, Onda 1 Frente A)
-- `src/pages/Landing.tsx`, `src/pages/Contratar.tsx`, `src/pages/NR1Compliance.tsx`,
-  `src/pages/BemEstarTrabalho.tsx` (candidatos a claim de risco — a confirmar)
+1. Jornada canônica de onboarding (proposta→tenant→admin→ativação→...).
+2. `SetupEscola.tsx` — hoje só mostra prévia de CSV; implementar
+   dry-run/validação/importação idempotente de verdade.
+3. Launchpad institucional com progresso real (eventos do banco, não checklist decorativo).
 
 ## Testes já executados
 
-Baseline completo (Onda 0) — ver `QUALITY_LEDGER.md`. Todos verdes: typecheck, 219
-testes, build, check-any (278=278), check-rls, check-hex.
+Ver seção "Tarefas concluídas" acima e `QUALITY_LEDGER.md` (addendum Onda 3).
 
 ## Bloqueios externos
 
-Nenhum atingido ainda. Matriz preventiva em `EXTERNAL_ACTIONS.md` (8 itens
-conhecidos, nenhum bloqueia a Onda 1).
+Nenhum bloqueou trabalho local. Matriz completa em `EXTERNAL_ACTIONS.md` (8
+itens conhecidos + 2 seções de "passos exatos" pra sair de PREPARED→PROVEN).
 
 ## Riscos em aberto
 
-1. O repo já tem um precedente parcial de "claim registry" (`docs/product/
-   testimonials-provenance.md`, da Onda 20 do histórico do repo) — decidir se o
-   novo Claim Registry absorve/referencia esse arquivo ou convive em paralelo,
-   pra não duplicar fonte de verdade.
-2. Superfícies de claim de maior risco (NR-1/COPSOQ) exigem cuidado redobrado —
-   este repo já tem skill dedicada (`nr1-copsoq-defensibility-guard`) que deve ser
-   consultada antes de reescrever qualquer copy dessas páginas.
-3. Nenhuma migration, RLS ou billing tocados ainda nesta execução — quando a Onda 3
-   e 5 chegarem, invocar `supabase-rls-security-definer-auditor` antes de editar.
+1. Migration de segurança da Onda 3 (`20260725120000`) e a suíte adversarial
+   estão prontas mas **nunca rodaram contra Postgres real** — todo o
+   raciocínio de correção é análise estática + leitura de código, não prova
+   empírica. Prioridade #1 assim que staging existir.
+2. `surveyId` interno `copsoq-iii` continua como dívida de compatibilidade
+   formal (DEC-006) — alias canônico fica para onda futura.
+3. 5 gaps de LGPD documentados em `docs/security/lgpd-operational-audit.md`
+   não são bloqueio pra Onda 4, mas são risco real de conformidade se o
+   founder já estiver operando com usuários reais em paralelo a esta execução.
 
 ## Regra de retomada
 

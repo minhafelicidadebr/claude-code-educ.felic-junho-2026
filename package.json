@@ -15,6 +15,8 @@
     "check-rls": "bun run scripts/check-rls-invariants.ts",
     "check-did": "bun run scripts/check-did-key-parity.ts",
     "check-claims": "bun run scripts/check-claims.ts",
+    "check-migration-parity": "bun run scripts/check-migration-parity.ts",
+    "security-test:cross-tenant": "bun run scripts/security-tests/cross-tenant-adversarial.ts",
     "lint": "eslint .",
     "preview": "vite preview",
     "test": "vitest run",

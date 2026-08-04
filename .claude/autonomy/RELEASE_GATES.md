@@ -28,21 +28,53 @@ Atualizar só quando um critério muda de estado — não reescrever tudo a cada
       (`bun run check-claims`, wired no CI)
 
 ## R1 — Demo/staging confiáveis
-**Status: NÃO INICIADO**
+**Status: R1-PREPARED** (não PROVEN — distinção deliberada, ver `EXTERNAL_ACTIONS.md`)
 
-- [ ] Configuração de ambientes tipada + guard `assert-non-production`
-- [ ] Staging usa projeto Supabase distinto de produção (**depende de ação externa do founder**)
-- [ ] Seed sintético idempotente ("Colégio Aurora") sem dado real
-- [ ] Workflow de deploy staging funcional (build+artifact; host é variável externa)
-- [ ] Fluxos críticos (login, setup, dashboard) rodam em staging
+- [x] Guard `assert-non-production` multi-sinal (project ref + allowlist +
+      modo de produto), fail-closed, conectado em seed e E2E
+- [x] Seed sintético idempotente ("Colégio Aurora") sem dado real — já existia,
+      verificado e documentado nesta onda (nomes RNG, domínio `.exemplo.br`,
+      `--wipe` para limpeza seletiva)
+- [x] `check-migration-parity` — convenção estática das 77 migrations íntegra
+- [x] Workflow de deploy staging funcional a nível build+artifact
+      (`deploy-staging.yml`, esqueleto pré-existente, host é variável externa)
+- [ ] **Staging usa projeto Supabase distinto de produção** — depende de ação
+      externa do founder (`EXTERNAL_ACTIONS.md`, passos exatos listados)
+- [ ] Fluxos críticos (login, setup, dashboard) rodam em staging **de verdade**
+      — só vira PROVEN depois do projeto existir e os 8 specs E2E rodarem contra ele
+
+## Onda 3 — Isolamento multi-tenant / RLS / LGPD
+**Status: SECURITY-PREPARED + LGPD-PREPARED** (não PROVEN — nenhum dos dois
+testado contra banco real; distinção deliberada, ver `EXTERNAL_ACTIONS.md`
+"Passos exatos — SECURITY-PREPARED → SECURITY-PROVEN")
+
+- [x] P0 cross-tenant em `get_subscription_summary`/`check_feature_access`
+      corrigido (migration `20260725120000`, DEC-007) — incl. correção de
+      um bug de nulidade encontrado na própria revisão (usuário sem escola)
+- [x] `purchase_intents`: policy de INSERT público redundante removida,
+      confirmado que o fluxo real (edge function, `service_role`) não depende dela
+- [x] Suíte executável de 9 cenários adversariais
+      (`scripts/security-tests/cross-tenant-adversarial.ts`) — escrita,
+      versionada, `typecheck` limpo; **não executada** (sem staging)
+- [x] Auditoria LGPD dos 10 fluxos pedidos —
+      `docs/security/lgpd-operational-audit.md`. 2 achados corrigidos
+      (export duplicado, botão de exclusão 100% falso em `Privacidade.tsx`).
+      5 gaps confirmados e documentados, não corrigidos por exigirem mapeamento
+      de dependências ou decisão de produto/jurídica (exclusão/anonimização
+      sem processador, revogação de consentimento sem UI, retenção sem
+      automação, dados de menores sem age-gating, offboarding de tenant)
+- [x] Acesso de gestor a `diagnostic_results` individual — confirmado já
+      fechado por onda anterior do próprio repo (não uma novidade desta sessão)
+- [ ] Migration aplicada e suíte adversarial rodada contra staging real —
+      depende do founder (`EXTERNAL_ACTIONS.md`)
 
 ## R2 — Piloto pago operacional
 **Status: NÃO INICIADO** (pré-condição: R1 + Onda 3 + Onda 4)
 
 - [ ] Testes cross-tenant reais verdes (integração contra Supabase local/staging)
-- [ ] RPCs críticas (`get_subscription_summary`, `check_feature_access`, etc.) autorizam pelo caller
-- [ ] `purchase_intents` não aceita escrita pública irrestrita
-- [ ] LGPD operacional mínima (exportação, exclusão, trilha de titular, incidente)
+- [x] RPCs críticas (`get_subscription_summary`, `check_feature_access`) — fix PREPARED, ver acima
+- [x] `purchase_intents` não aceita mais escrita pública irrestrita
+- [x] LGPD operacional mínima — auditada e parcialmente corrigida, gaps documentados (ver Onda 3 acima)
 - [ ] Jornada canônica de onboarding testada em staging (E2E)
 - [ ] SetupEscola real (CSV dry-run, idempotente, auditável)
 - [ ] Launchpad institucional com progresso real

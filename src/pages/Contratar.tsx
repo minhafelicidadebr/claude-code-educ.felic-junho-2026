@@ -15,20 +15,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { PRICING_PLANS, volumeDiscount, formatSeatPrice, type PricingPlan } from "@/lib/pricing-data";
 import { isSelfServiceCheckoutEnabled } from "@/lib/feature-flags";
+import { resolveContratarSubmitAction } from "@/lib/contratar-checkout";
 import logo from "@/assets/logo-rede-bem-estar.png";
-
-const SALES_WHATSAPP = "5561933803550";
-
-function buildPilotInterestWhatsAppUrl(args: {
-  schoolName: string; adminName: string; adminEmail: string;
-  planName: string; totalSeats: number;
-}): string {
-  const msg =
-    `Olá! Quero receber uma proposta institucional da Game da Felicidade.\n` +
-    `Escola: ${args.schoolName}\nResponsável: ${args.adminName} (${args.adminEmail})\n` +
-    `Plano de interesse: ${args.planName} · ${args.totalSeats} usuários`;
-  return `https://wa.me/${SALES_WHATSAPP}?text=${encodeURIComponent(msg)}`;
-}
 
 type PaidPlanId = "starter" | "pro" | "rede";
 const PAID_PLAN_IDS: PaidPlanId[] = ["starter", "pro", "rede"];
@@ -96,15 +84,21 @@ export default function Contratar() {
     // Plano Master Plus, Onda 1 Frente C: enquanto os gates de billing da
     // Onda 5 (catálogo único, entitlements server-side, cancelamento,
     // reconciliação) não fecharem, venda é consultiva — não automática.
-    if (!isSelfServiceCheckoutEnabled()) {
-      const url = buildPilotInterestWhatsAppUrl({
-        schoolName: form.school_name,
-        adminName: form.admin_name,
-        adminEmail: form.admin_email,
-        planName: selectedPlan.name,
-        totalSeats: calc.totalSeats,
-      });
-      window.open(url, "_blank", "noopener,noreferrer");
+    // Decisão isolada em resolveContratarSubmitAction (testável, Onda 2).
+    const sandbox = new URLSearchParams(window.location.search).get("test") === "1";
+    const action = resolveContratarSubmitAction({
+      selfServiceEnabled: isSelfServiceCheckoutEnabled(),
+      planId: selectedId,
+      students,
+      staff,
+      form,
+      planName: selectedPlan.name,
+      totalSeats: calc.totalSeats,
+      sandbox,
+    });
+
+    if (action.kind === "whatsapp_interest") {
+      window.open(action.url, "_blank", "noopener,noreferrer");
       toast({
         title: "Quase lá!",
         description: "Abrimos o WhatsApp com seus dados prontos — nossa equipe finaliza a proposta com você.",
@@ -114,9 +108,8 @@ export default function Contratar() {
     }
 
     try {
-      const sandbox = new URLSearchParams(window.location.search).get("test") === "1";
       const { data, error } = await supabase.functions.invoke("mp-create-preference", {
-        body: { plan: selectedId, students, staff, ...form, sandbox },
+        body: action.body,
       });
       const checkoutUrl = data?.checkout_url || data?.sandbox_init_point || data?.init_point;
       if (error || !checkoutUrl) {

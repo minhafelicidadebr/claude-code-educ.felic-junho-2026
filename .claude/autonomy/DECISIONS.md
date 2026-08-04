@@ -57,3 +57,54 @@ rodou nesta execução; construir agora seria fora de sequência e dobraria o
 custo desta frente sem necessidade.
 
 ---
+
+DEC-005 — Escolha: Caminho B (fundação reutilizável) para o guard de
+não-produção da Onda 2 — módulo compartilhado em
+`scripts/lib/assert-non-production.ts` com allowlist EXPLÍCITA
+(`NON_PRODUCTION_PROJECT_REFS`) em vez de só blocklist do ref de produção,
+consumido por composição tanto por `scripts/seed-aurora/00-guard.ts` quanto
+por `e2e/support/env.ts` (chama o guard genérico primeiro, mantém as
+checagens específicas de cada consumidor depois — nada que já funcionava
+foi substituído). Motivo: segurança alta (fail-closed real — allowlist
+vazia bloqueia por padrão, ao contrário de uma blocklist que libera tudo
+que não seja o único ref conhecido), reutilizável pelos dois consumidores
+atuais e por qualquer script destrutivo futuro, testável isoladamente (10
+testes sem precisar de rede). Alternativa descartada: Caminho A (só
+reforçar o guard existente do seed com mais uma checagem inline) — não
+seria reutilizável pelo E2E, que hoje confia só numa flag auto-declarada
+sem nenhuma verificação cruzada contra a URL real.
+
+---
+
+DEC-006 — Reforço de DEC-002 (não renomear `surveyId: 'copsoq-iii'` nesta
+onda), com orientação adicional do founder: registrar formalmente como
+dívida de compatibilidade — não "problema resolvido" — e planejar, numa
+onda futura, um alias canônico (`copsoq-ii` reconhecido em paralelo ao
+legado) com depreciação controlada do nome antigo, nunca uma renomeação
+direta que quebre referências históricas (linhas já gravadas em
+`diagnostic_results`, eventos de gamificação, URLs). Nenhuma ação de
+código nesta onda — só registro de intenção pra priorização futura.
+
+---
+
+DEC-007 — Escolha: Caminho A (correção mínima reversível) para o P0
+cross-tenant confirmado em `get_subscription_summary`/`check_feature_access`
+(auditoria via skill `supabase-rls-security-definer-auditor`) — nova
+migration forward-only reusando o guard `is_admin(auth.uid()) OR
+school_id = get_user_school_id(auth.uid())` já estabelecido em
+`20260709180000`, em vez de desenhar um mecanismo novo. Motivo: segurança
+alta (fecha um vazamento real confirmado por evidência, não suspeita),
+reversível (migration aditiva, `CREATE OR REPLACE` preserva assinatura),
+zero risco pro único consumidor real (`useSubscription.ts` sempre passa o
+próprio `school_id`), coerente com o padrão já testado/em produção no
+resto do repo. Bônus no mesmo commit: removida a policy de INSERT público
+irrestrito em `purchase_intents` (não tinha consumidor legítimo — a
+escrita real é via edge function com `service_role`). Alternativa
+descartada: Caminho B (view/RPC nova com allowlist) — reinventaria um
+padrão que já existe e está testado em outro lugar do mesmo schema.
+**Não aplicada em nenhum banco** (não existe staging/produção acessível
+daqui) — fica PREPARED, não PROVEN, até alguém rodar `supabase db push`
+contra um projeto real e validar com os testes adversariais colados no
+rodapé da própria migration.
+
+---
