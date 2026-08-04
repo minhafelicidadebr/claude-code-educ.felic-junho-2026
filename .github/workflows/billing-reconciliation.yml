@@ -1,0 +1,93 @@
+name: Billing Reconciliation
+
+# Plano Master Plus, Onda 8 (preparação) — RELEASE_GATES.md §GA lista
+# "reconciliação via scheduler real, não execução manual" como blocker
+# técnico real (não existe scheduler neste repo até agora). Este
+# workflow só passa a rodar de verdade depois que:
+#   1. existir merge para `main` (schedule só dispara do branch padrão);
+#   2. o GitHub environment "staging" tiver os secrets configurados
+#      (EXTERNAL_ACTIONS.md #1-3, ainda não resolvidos).
+# Até lá, fica PREPARED — presente no repo, nunca disparado de verdade.
+# Nunca aponta pra produção: assertNonProductionEnvironment (dentro do
+# próprio script) recusa rodar sem NON_PRODUCTION_PROJECT_REFS +
+# VITE_PRODUCT_MODE=demo, mesma trava fail-closed de todo script deste
+# plano — o check de secret abaixo é só pra pular com mensagem clara em
+# vez de falhar com erro confuso quando staging ainda não existe.
+
+on:
+  schedule:
+    - cron: '0 6 * * *' # diário, 06:00 UTC
+  workflow_dispatch: {} # permite disparo manual (ex.: depois de um deploy)
+
+concurrency:
+  group: billing-reconciliation
+  cancel-in-progress: false # reconciliação é só leitura — nunca cancelar no meio
+
+jobs:
+  reconcile:
+    name: Reconcile billing (staging)
+    runs-on: ubuntu-latest
+    # Onda 8A: cron não roda em fork (um fork herdaria o schedule mas
+    # nunca os secrets — geraria falha permanente e ruidosa no fork
+    # alheio). `workflow_dispatch` de fork também não alcança secrets do
+    # environment protegido, então a checagem abaixo vira NOT_RUN.
+    if: github.repository_owner == 'minhafelicidadebr'
+    environment: staging
+    permissions:
+      contents: read # mínimo necessário; nunca write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with: { bun-version: latest }
+      - name: Cache bun install
+        uses: actions/cache@v4
+        with:
+          path: ~/.bun/install/cache
+          key: bun-${{ runner.os }}-${{ hashFiles('bun.lock') }}
+      - run: bun install --frozen-lockfile
+
+      - name: Verifica se staging já está configurado
+        id: check
+        run: |
+          if [ -z "${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}" ] || \
+             [ -z "${{ secrets.VITE_SUPABASE_URL }}" ] || \
+             [ -z "${{ secrets.NON_PRODUCTION_PROJECT_REFS }}" ]; then
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            echo "::notice::Secrets de staging ainda não configurados (EXTERNAL_ACTIONS.md #1-3) — pulando esta execução, não é uma falha."
+          else
+            echo "skip=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: NOT_RUN — staging ausente
+        if: steps.check.outputs.skip == 'true'
+        run: |
+          echo "## Reconciliação: NOT_RUN" >> "$GITHUB_STEP_SUMMARY"
+          echo "Secrets de staging ausentes (EXTERNAL_ACTIONS.md #1-3)." >> "$GITHUB_STEP_SUMMARY"
+          echo "**Isto NÃO é evidência de reconciliação bem-sucedida.**" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Rodar reconciliação
+        if: steps.check.outputs.skip == 'false'
+        id: run
+        run: |
+          CORRELATION_ID="recon-${{ github.run_id }}-${{ github.run_attempt }}"
+          echo "correlation_id=$CORRELATION_ID" >> "$GITHUB_OUTPUT"
+          echo "## Reconciliação executada" >> "$GITHUB_STEP_SUMMARY"
+          echo "- correlation_id: \`$CORRELATION_ID\`" >> "$GITHUB_STEP_SUMMARY"
+          echo "- commit: \`${{ github.sha }}\`" >> "$GITHUB_STEP_SUMMARY"
+          bun run billing:reconcile 2>&1 | tee recon-output.txt
+        env:
+          NON_PRODUCTION_PROJECT_REFS: ${{ secrets.NON_PRODUCTION_PROJECT_REFS }}
+          VITE_PRODUCT_MODE: demo
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+
+      # Evidência retida — sem isto, "rodou" é afirmação sem prova.
+      # A saída do script é só contagem/divergência, nunca PII (o
+      # reconcile-billing é read-only e não imprime e-mail/nome).
+      - name: Reter evidência da execução
+        if: steps.check.outputs.skip == 'false' && always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: reconciliation-${{ github.run_id }}
+          path: recon-output.txt
+          retention-days: 30

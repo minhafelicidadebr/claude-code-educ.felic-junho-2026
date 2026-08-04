@@ -100,3 +100,127 @@ export function assertNonProductionEnvironment(context: string, opts: NonProduct
     );
   }
 }
+
+// ══════════════════════════════════════════════════════════════════════
+// Onda 8A — defesa em profundidade para operações DESTRUTIVAS
+// ══════════════════════════════════════════════════════════════════════
+
+/**
+ * Classificação explícita do ambiente. `unknown` NUNCA é tratado como
+ * seguro — ausência/conflito/ambiguidade de sinal é negação, não default
+ * permissivo. Produção é recusada por código, não por confirmação extra.
+ */
+export type EnvironmentClass = 'production' | 'staging-allowlisted' | 'unknown';
+
+export function classifyEnvironment(): { klass: EnvironmentClass; projectRef: string | null; reasons: string[] } {
+  const reasons: string[] = [];
+  const url = process.env.VITE_SUPABASE_URL;
+  const ref = extractProjectRef(url);
+  const allowlist = getAllowlist();
+
+  if (ref === PRODUCTION_PROJECT_REF) {
+    return { klass: 'production', projectRef: ref, reasons: ['project ref é o de PRODUÇÃO conhecido'] };
+  }
+  if (!url) reasons.push('VITE_SUPABASE_URL ausente');
+  else if (!ref) reasons.push('VITE_SUPABASE_URL em formato inesperado');
+  if (allowlist.length === 0) reasons.push('NON_PRODUCTION_PROJECT_REFS vazio');
+  else if (ref && !allowlist.includes(ref)) reasons.push(`ref "${ref}" fora da allowlist`);
+
+  if (reasons.length > 0) return { klass: 'unknown', projectRef: ref, reasons };
+  return { klass: 'staging-allowlisted', projectRef: ref, reasons: [] };
+}
+
+/**
+ * Classificação da credencial disponível, por NOME de variável — nunca
+ * lê nem imprime valor. Serve pra recusar operação privilegiada num
+ * ambiente que sequer deveria ter credencial privilegiada carregada.
+ */
+export type CredentialClass = 'PUBLIC_ONLY' | 'PRIVILEGED_PRESENT' | 'UNKNOWN';
+
+const PRIVILEGED_ENV_NAMES = [
+  'SUPABASE_SERVICE_ROLE_KEY',
+  'SUPABASE_DB_PASSWORD',
+  'SUPABASE_ACCESS_TOKEN',
+  'MERCADO_PAGO_ACCESS_TOKEN',
+  'MERCADO_PAGO_WEBHOOK_SECRET',
+  'DATABASE_URL',
+] as const;
+
+export function classifyCredentials(env: NodeJS.ProcessEnv = process.env): {
+  klass: CredentialClass;
+  privilegedNames: string[];
+} {
+  const privilegedNames = PRIVILEGED_ENV_NAMES.filter((n) => {
+    const v = env[n];
+    return typeof v === 'string' && v.trim().length > 0;
+  });
+  if (privilegedNames.length > 0) return { klass: 'PRIVILEGED_PRESENT', privilegedNames };
+  const hasPublic = Boolean(env.VITE_SUPABASE_URL);
+  return { klass: hasPublic ? 'PUBLIC_ONLY' : 'UNKNOWN', privilegedNames: [] };
+}
+
+export interface DestructiveOptions {
+  /** Já validado pelo caller a partir de `--commit`. Sem isto, é dry-run. */
+  commit: boolean;
+  /**
+   * Para operações de MAIOR impacto: exige que o caller informe qual
+   * project ref ele ESPERA operar (via env CONFIRM_PROJECT_REF), e que
+   * bata exatamente com o ref realmente carregado. Impede rodar o
+   * comando certo contra o projeto errado.
+   */
+  requireRefConfirmation?: boolean;
+  requireProductMode?: 'demo' | 'pilot';
+}
+
+/**
+ * Porta única para qualquer operação que apague/anonimize/altere em
+ * lote. Exige SIMULTANEAMENTE (nenhuma barreira sozinha basta):
+ *   1. ambiente classificado como staging allowlisted (produção e
+ *      unknown são recusados por código);
+ *   2. o guard multi-sinal completo (inclui VITE_PRODUCT_MODE);
+ *   3. flag `--commit` explícita;
+ *   4. opcionalmente, confirmação do project ref esperado.
+ */
+export function assertDestructiveOperationAllowed(context: string, opts: DestructiveOptions): void {
+  const { klass, projectRef, reasons } = classifyEnvironment();
+
+  if (klass === 'production') {
+    throw new Error(
+      `[assert-non-production] DENY — PRODUCTION (${context}): operação destrutiva é ` +
+        `proibida por código contra o projeto de produção. Não existe flag que libere isto.`,
+    );
+  }
+  if (klass === 'unknown') {
+    throw new Error(
+      `[assert-non-production] DENY — UNKNOWN ENVIRONMENT (${context}): ambiente não ` +
+        `classificável com segurança.\n` + reasons.map((r) => `  - ${r}`).join('\n'),
+    );
+  }
+
+  // Camada 2: o guard multi-sinal completo (product mode etc.).
+  assertNonProductionEnvironment(context, { requireProductMode: opts.requireProductMode });
+
+  // Camada 3: intenção explícita.
+  if (!opts.commit) {
+    throw new Error(
+      `[assert-non-production] ABORTADO (${context}): operação destrutiva exige --commit explícito.`,
+    );
+  }
+
+  // Camada 4: o alvo é o que o operador acha que é.
+  if (opts.requireRefConfirmation) {
+    const confirmed = String(process.env.CONFIRM_PROJECT_REF ?? '').trim().toLowerCase();
+    if (!confirmed) {
+      throw new Error(
+        `[assert-non-production] ABORTADO (${context}): esta operação exige ` +
+          `CONFIRM_PROJECT_REF=<ref-esperado> para confirmar o alvo.`,
+      );
+    }
+    if (confirmed !== projectRef) {
+      throw new Error(
+        `[assert-non-production] ABORTADO (${context}): CONFIRM_PROJECT_REF não bate com o ` +
+          `project ref carregado. Você pode estar apontando para o projeto errado.`,
+      );
+    }
+  }
+}

@@ -53,16 +53,60 @@ clara, documentei o gap em vez de inventar um fluxo novo, conforme instruído.
 
 ## 4. Retenção e descarte
 
-**Status: GAP — zero automação.**
+**Status: PARCIALMENTE FECHADO (Onda 8) — artefatos de export têm purga
+preparada; retenção de dados de ORIGEM continua `REVIEW_REQUIRED`.**
 
-- **Interface**: nenhuma.
-- **Backend**: `lgpd_data_requests.expires_at` existe (default `now() + 30 dias`) e `lgpd_export_artifacts` tem índice por `expires_at`, mas **nada lê esses campos para agir** — nenhum cron/edge function expira artefatos de export nem aplica política de retenção em qualquer tabela.
-- **Autorização server-side**: N/A.
-- **Cobertura de tabelas**: nenhuma tabela tem purga automática.
-- **Comportamento transacional**: N/A.
-- **Teste automatizado**: nenhum.
-- **Processo operacional externo**: hoje, se um artefato de export expirado precisa sumir do Storage, é manual.
-- **Não corrigido nesta onda**: política de retenção é decisão de negócio/jurídica (quanto tempo reter check-ins após encerramento de conta? diagnósticos NR-1 têm retenção legal mínima diferente?) — registrado como `REVIEW_REQUIRED`, não inventado.
+### 4a. Artefatos de exportação — PREPARED (Onda 8)
+
+`scripts/lgpd/purge-expired-exports.ts` (`bun run lgpd:purge-exports`).
+**Não inventa prazo**: o 30 dias já era decisão tomada e publicada em dois
+lugares independentes — o default do schema
+(`lgpd_data_requests.expires_at`, migration `20260427004404`, que até criou
+o índice `idx_lgpd_requests_expires` pra achar os vencidos) e o texto
+mostrado ao titular em `MeusDados.tsx` ("Exportações ficam disponíveis por
+30 dias"). O que faltava era só o código que age sobre isso.
+
+- **Escopo**: só cópias DERIVADAS — o arquivo no bucket `lgpd-exports` e a
+  linha de `lgpd_export_artifacts`, de pedidos cujo PRÓPRIO `expires_at` já
+  passou. Nunca toca dado de origem.
+- **Preserva trilha**: a linha de `lgpd_data_requests` não é apagada, só vai
+  para `status='expired'` (valor que `MeusDados.tsx` já sabia renderizar) —
+  o registro de que o titular exerceu o direito é auditoria, não pode sumir
+  junto com o arquivo.
+- **Dry-run por padrão**, igual `import-members-csv` (Onda 4). Só apaga com
+  `--commit` explícito.
+- **Nunca executado** contra banco nenhum — PREPARED, não PROVEN.
+
+#### Endurecimento da Onda 8A
+
+- **4 barreiras simultâneas** para apagar (`assertDestructiveOperationAllowed`):
+  ambiente classificado como staging allowlistado + guard multi-sinal
+  (inclui `VITE_PRODUCT_MODE`) + `--commit` + `CONFIRM_PROJECT_REF`
+  batendo com o ref carregado. Produção é recusada **por código**
+  (`DENY — PRODUCTION`), e ambiente ambíguo também
+  (`DENY — UNKNOWN ENVIRONMENT`) — ausência de sinal nunca é permissão.
+- **Consistência storage↔banco**: processa pedido a pedido; o status só
+  vira `expired` DEPOIS que o arquivo saiu de fato. Falha em qualquer
+  passo marca `purge_failed` (estado intermediário explícito para
+  reconciliação humana) — nunca declara purgado o que não foi.
+  Não há transação entre Postgres e Storage, e o script não finge que há.
+- **Idempotente**: objeto já ausente não é erro (uma execução anterior
+  pode ter removido o arquivo e falhado depois). `purge_failed` NÃO é
+  reprocessado automaticamente — exige investigação, não retry cego.
+- **Batch limit** (`PURGE_BATCH_LIMIT`, default 100).
+- **Log sem PII**: `storage_path` começa com o `user_id` do titular
+  (`${user.id}/${fileName}`), então é mascarado antes de ir pro log —
+  mesma disciplina de `_shared/observability.ts`.
+- **Verificado ao vivo**: `--commit` contra o `.env` real (que aponta pra
+  produção) é abortado; ref fora da allowlist também. 27 testes cobrem
+  produção bloqueada, unknown bloqueado, commit ausente, ref confirmado
+  errado e `NODE_ENV=test` sem abrir exceção.
+
+### 4b. Retenção de dados de origem — continua `REVIEW_REQUIRED`
+
+Quanto tempo reter check-ins após encerramento de conta? Diagnósticos NR-1
+têm retenção legal mínima diferente? Isso é decisão jurídica/de negócio —
+não foi inventada aqui e continua aberta.
 
 ## 5. Dados de crianças e adolescentes
 
@@ -136,6 +180,6 @@ clara, documentei o gap em vez de inventar um fluxo novo, conforme instruído.
 |---|---|---|
 | 2 | Exclusão/anonimização sem processamento | Precisa mapear dependências de ≥16 tabelas antes — instrução explícita para não fazer exclusão ampla sem isso |
 | 3 | Revogação de consentimento sem interface | Decisão de produto/UX, não correção pontual |
-| 4 | Retenção/descarte sem automação | Decisão jurídica/negócio sobre prazos — `REVIEW_REQUIRED` |
+| 4 | Retenção/descarte sem automação | **Parcial (Onda 8)**: purga de artefatos de export PREPARED (prazo já era decisão publicada, só faltava o código); retenção de dado de ORIGEM continua `REVIEW_REQUIRED` |
 | 5 | Dados de menores sem age-gating/consentimento parental | Decisão de produto + risco jurídico material — `REVIEW_REQUIRED` |
 | 10 | Offboarding de tenant inexistente | Mesma classe do item 2, escala maior |
