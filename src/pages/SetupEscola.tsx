@@ -27,6 +27,13 @@ interface ImportBatch {
   row_results: Array<{ row: number; email: string; outcome: string; detail?: string }>;
 }
 interface ActiveSeason { id: string; name: string; end_date: string; chapter_title: string | null; }
+interface CreateSchoolResult { success: boolean; school_id: string; message?: string; }
+interface BulkInviteResult {
+  success: boolean;
+  error?: string;
+  created?: Array<{ email: string; token: string }>;
+  skipped?: Array<{ email: string; reason: string }>;
+}
 
 const OUTCOME_LABELS: Record<string, string> = {
   missing_name: 'Nome ausente',
@@ -121,13 +128,14 @@ const SetupEscola = () => {
     if (!schoolName.trim()) { toast.error('Nome da escola é obrigatório'); return; }
     setLoading(true);
     try {
-      const { data, error } = await supabase.rpc('create_school_with_admin', {
+      const { data: rawData, error } = await supabase.rpc('create_school_with_admin', {
         p_school_name: schoolName.trim(),
-        p_school_motto: motto || null,
+        p_school_motto: motto || undefined,
         p_city: city, p_state: state,
-        p_inep_code: inep || null,
+        p_inep_code: inep || undefined,
       });
       if (error) throw error;
+      const data = rawData as CreateSchoolResult | null;
       if (data?.success) {
         setSchoolId(data.school_id);
         setSchoolName(schoolName.trim());
@@ -183,13 +191,14 @@ const SetupEscola = () => {
     if (!schoolId) { toast.error('Crie a escola antes de continuar'); return; }
     setLoading(true);
     try {
-      const { data, error } = await supabase.rpc('bulk_create_invites', {
+      const { data: rawData, error } = await supabase.rpc('bulk_create_invites', {
         p_school_id: schoolId, p_emails: emailList, p_role: 'professor_mentor',
       });
       if (error) throw error;
+      const data = rawData as BulkInviteResult | null;
       if (!data?.success) throw new Error(data?.error || 'Erro ao gerar convites');
-      const created = (data.created ?? []) as Array<{ email: string; token: string }>;
-      const skipped = (data.skipped ?? []) as Array<{ email: string; reason: string }>;
+      const created = data.created ?? [];
+      const skipped = data.skipped ?? [];
       setInviteLinks(created.map((c) => `${window.location.origin}/convite/${c.token}`));
       toast.success(`${created.length} convite(s) gerado(s)${skipped.length ? ` · ${skipped.length} ignorado(s)` : ''}`);
       if (created.length > 0) await advanceStep(schoolId, 'members_added');
