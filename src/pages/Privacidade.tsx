@@ -2,50 +2,20 @@ import { Shield, Download, Trash2, Eye, FileText, Lock } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
+import { Link } from 'react-router-dom';
 import { useSupabaseAuth } from '@/hooks/useAuth';
-import { supabase } from '@/integrations/supabase/client';
-import { toast } from 'sonner';
 
+// Onda 3 (Plano Master Plus): os botões abaixo apontavam para handlers
+// próprios desta tela — handleExportData fazia um fetch ad-hoc sem
+// registro em lgpd_data_requests/audit_log (export "invisível" pro
+// histórico do usuário), e handleDeleteAccount era só um toast, ZERO
+// escrita no banco — a exclusão nunca era de fato solicitada, apesar do
+// texto dizer que sim. Correção: os dois apontam agora para /meus-dados,
+// o portal LGPD real (useLGPDPortal → RPC request_lgpd_export →
+// audit_log, edge function lgpd-export-data com ownership verificado).
+// Não duplicar o fluxo aqui de novo.
 const Privacidade = () => {
-  const { user, session } = useSupabaseAuth();
-
-  const handleExportData = async () => {
-    if (!session?.user) return;
-    try {
-      const [profile, checkins, diagnostics, missions, xpHistory] = await Promise.all([
-        supabase.from('profiles').select('*').eq('user_id', session.user.id),
-        supabase.from('check_ins').select('*').eq('user_id', session.user.id),
-        supabase.from('diagnostic_results').select('*').eq('user_id', session.user.id),
-        supabase.from('missions_completed').select('*').eq('user_id', session.user.id),
-        supabase.from('xp_history').select('*').eq('user_id', session.user.id),
-      ]);
-
-      const exportData = {
-        exportedAt: new Date().toISOString(),
-        version: '1.0',
-        profile: profile.data,
-        checkIns: checkins.data,
-        diagnostics: diagnostics.data,
-        missions: missions.data,
-        xpHistory: xpHistory.data,
-      };
-
-      const blob = new Blob([JSON.stringify(exportData, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `meus-dados-bemEstar-${new Date().toISOString().split('T')[0]}.json`;
-      a.click();
-      URL.revokeObjectURL(url);
-      toast.success('Dados exportados com sucesso!');
-    } catch {
-      toast.error('Erro ao exportar dados');
-    }
-  };
-
-  const handleDeleteAccount = async () => {
-    toast.info('Solicitação de exclusão registrada. Sua conta será removida em até 30 dias conforme a LGPD.');
-  };
+  const { user } = useSupabaseAuth();
 
   const sections = [
     {
@@ -99,13 +69,17 @@ const Privacidade = () => {
           <div className="space-y-3">
             <h2 className="text-lg font-semibold">Gerenciar meus dados</h2>
             <div className="flex flex-wrap gap-3">
-              <Button variant="outline" size="sm" onClick={handleExportData}>
-                <Download className="h-4 w-4 mr-2" />
-                Exportar meus dados
+              <Button variant="outline" size="sm" asChild>
+                <Link to="/meus-dados">
+                  <Download className="h-4 w-4 mr-2" />
+                  Exportar meus dados
+                </Link>
               </Button>
-              <Button variant="destructive" size="sm" onClick={handleDeleteAccount}>
-                <Trash2 className="h-4 w-4 mr-2" />
-                Solicitar exclusão da conta
+              <Button variant="destructive" size="sm" asChild>
+                <Link to="/meus-dados">
+                  <Trash2 className="h-4 w-4 mr-2" />
+                  Solicitar exclusão da conta
+                </Link>
               </Button>
             </div>
           </div>
