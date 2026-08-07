@@ -5,16 +5,26 @@
 
 ## Posição atual
 
-- **Branch**: `feat/mvp-saas-masterplus`
-- **Onda**: 7 completa; **Onda 8 em PREPARAÇÃO** + **Onda 8A
-  (fechamento de segurança de ambientes) COMPLETA**. Cohort fundadora
+- **Branch**: `main` — leia `HANDOFF.md` (raiz do repo) primeiro se
+  você é uma sessão nova. `feat/mvp-saas-masterplus` (39 commits,
+  Ondas 0-8A) foi **mergeada em `main`** em 2026-08-04 via 7+1 PRs em
+  cadeia (#32, #33, #35-#40) e depois deletada. HEAD de `main` nesta
+  escrita: `60a0f68`. Diff `main` vs. ponta da branch de trabalho
+  original: vazio — nada foi perdido no merge.
+- **Onda**: 0-8A completas e mergeadas em `main`. Cohort fundadora
   continua decisão comercial do founder, ninguém foi selecionado.
 - **Credencial local**: `PUBLIC_ONLY` (ver Onda 8A abaixo). `.env` e
   `supabase/config.toml` apontam pra produção — registrado em
   `EXTERNAL_ACTIONS.md` #11/#12, **não alterado** por ser wiring do founder.
-- **Release indicator**: **GREEN** (`bun run check-release-gate`)
-- **Próxima**: aguardando o founder decidir cohort real (fora do meu
-  escopo) ou autorizar Onda 8 completa / outra frente
+- **Release indicator em `main`**: **GREEN** (`bun run check-release-gate`,
+  confirmado pós-merge em 2026-08-04)
+- **Pergunta respondida nesta sessão**: founder perguntou se já dá pra
+  promover o app de forma completa — resposta: não, nada passou de
+  PREPARED pra PROVEN (ver `RELEASE_GATES.md` seção GA). Bloqueador
+  raiz é `EXTERNAL_ACTIONS.md` #1 (staging Supabase + GitHub
+  Environments não existem ainda).
+- **Próxima**: aguardando o founder decidir cohort real e/ou destravar
+  staging (fora do meu escopo autônomo) — ver `HANDOFF.md` seção 5.
 
 ## Comando canônico de verificação (regra permanente, desde Onda 6)
 

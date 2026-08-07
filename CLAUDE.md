@@ -58,9 +58,16 @@ bun run preview     # servir o build
 `typecheck` + `test` + `build` bloqueiam merge. `lint` é informativo. `e2e` só em PR com label `e2e`.
 Referência completa: `docs/engineering/environments.md`, `docs/security/environment-policy.md`.
 
-## Regras de trabalho (Sprint 0)
+## Regras de trabalho
 
-- **Nunca push direto na `main`.** Branch de trabalho atual: `chore/claude-code-setup-skills`.
+> Handoff completo (fase atual, o que foi feito, próximos passos,
+> armadilhas já mapeadas): leia `HANDOFF.md` na raiz do repo antes de
+> qualquer coisa. `.claude/autonomy/STATE.md` é o ponteiro curto de
+> continuidade pra sessões já familiarizadas.
+
+- **Nunca push/merge direto na `main` sem confirmação explícita do
+  founder, a cada vez.** Trabalho novo entra em branch (`chore/*`/
+  `feat/*`/`fix/*`).
 - Não alterar `package.json`, rotas, migrations ou edge functions sem justificar.
 - Não tocar em `.env`, secrets ou dados de produção; não rodar seed/migration destrutiva.
 - Migrations são forward-only e imutáveis (nova migration com timestamp maior; nunca editar aplicada).
