@@ -114,9 +114,13 @@ function getCurrentPeriod(): { start: string; end: string } {
 // ── Handler ───────────────────────────────────────────────────────
 
 serve(async (req) => {
-    // Ignora requisições que não sejam do scheduler ou de admins
-    const authHeader = req.headers.get('Authorization') ?? '';
-    if (!authHeader.startsWith('Bearer ')) {
+    // Só o scheduler (pg_cron) autenticado com CRON_SECRET pode disparar.
+    const cronSecret = Deno.env.get('CRON_SECRET') ?? '';
+    const provided =
+        req.headers.get('x-cron-secret') ??
+        (req.headers.get('Authorization') ?? '').replace(/^Bearer\s+/i, '');
+
+    if (!cronSecret || !provided || provided !== cronSecret) {
         return new Response('Unauthorized', { status: 401 });
     }
 

@@ -83,7 +83,7 @@ export async function verifyJWS(jws: string, publicKey: CryptoKey): Promise<Veri
   let valid = false;
   try {
     valid = await crypto.subtle.verify(
-      { name: "Ed25519" }, publicKey, b64urlToBytes(s),
+      { name: "Ed25519" }, publicKey, b64urlToBytes(s) as unknown as BufferSource,
       new TextEncoder().encode(`${h}.${p}`),
     );
   } catch {
