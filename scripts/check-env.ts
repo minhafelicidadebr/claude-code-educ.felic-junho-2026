@@ -62,6 +62,12 @@ function checkRequiredVars() {
   ok(`Variáveis obrigatórias presentes: ${REQUIRED_VARS.join(", ")}`);
 }
 
+function checkNoPrivateCredentials() {
+  const env = { ...loadEnv(process.env.GAME_BUILD_TARGET ?? 'production', process.cwd(), ''), ...process.env };
+  try { assertPublicEnvironment(env); } catch (error) { fail((error as Error).message); }
+  ok("Nenhuma credencial privada em variáveis VITE_");
+}
+
 function checkNoServiceRoleInClientVars() {
   const viteVars = Object.entries(process.env).filter(([name]) =>
     name.startsWith("VITE_"),
@@ -121,10 +127,18 @@ function checkBundleForServiceRoleLiteral() {
   ok(`Bundle (${files.length} arquivos .js) livre dos valores de: ${suspects.map(([n]) => n).join(", ")}`);
 }
 
-const stage = process.argv.find((a) => a.startsWith("--stage="))?.split("=")[1] ?? "prebuild";
+// Sem --stage (uso manual `bun run check-env`) = validação completa.
+const stage = process.argv.find((a) => a.startsWith("--stage="))?.split("=")[1] ?? "full";
 
 if (stage === "postbuild") {
   checkBundleForServiceRoleLiteral();
+} else if (stage === "prebuild") {
+  // O hook prebuild roda antes do Vite e não vê o sinal confiável de build
+  // gerenciado (--config .lovable/preview-supabase.config.ts). Aqui só se
+  // bloqueiam vazamentos; destino/URL/projeto são validados por
+  // assertBuildTarget em vite.config.ts, antes de qualquer artefato.
+  checkNoPrivateCredentials();
+  checkNoServiceRoleInClientVars();
 } else {
   checkRequiredVars();
   checkNoServiceRoleInClientVars();
