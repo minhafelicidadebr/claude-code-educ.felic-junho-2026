@@ -10,10 +10,13 @@ export function isManagedCloudBuild(argv: readonly string[]): boolean {
   });
 }
 
-/** Only platform-managed builds may omit the repository's explicit local target. */
+/**
+ * Managed Lovable preview requires a positive platform marker. The target may be
+ * absent or explicitly production; local/staging targets are never managed.
+ */
 export function isManagedCloudEnvironment(env: Environment): boolean {
-  return env.VITE_SUPABASE_TARGET === undefined &&
-    ((typeof env.LOVABLE_PROJECT_ID === 'string' && !!env.LOVABLE_PROJECT_ID) || env.VITE_GAME_HOSTED_BUILD === 'true');
+  const marked = (typeof env.LOVABLE_PROJECT_ID === 'string' && !!env.LOVABLE_PROJECT_ID) || env.VITE_GAME_HOSTED_BUILD === 'true';
+  return marked && (env.VITE_SUPABASE_TARGET === undefined || env.VITE_SUPABASE_TARGET === 'production');
 }
 
 export function assertPublicEnvironment(env: Environment): void {

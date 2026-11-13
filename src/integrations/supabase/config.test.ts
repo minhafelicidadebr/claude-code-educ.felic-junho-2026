@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { assertBuildTarget, isManagedCloudBuild, resolveSupabaseConfig } from './config';
+import { assertBuildTarget, isManagedCloudBuild, isManagedCloudEnvironment, resolveSupabaseConfig } from './config';
 
 const local = { VITE_SUPABASE_TARGET: 'local', VITE_SUPABASE_URL: 'http://127.0.0.1:54321', VITE_SUPABASE_PUBLISHABLE_KEY: 'synthetic-public-key' };
 const hosted = { ...local, VITE_SUPABASE_TARGET: 'staging', VITE_SUPABASE_URL: 'https://abcdefghijklmnopqrst.supabase.co', VITE_SUPABASE_PROJECT_ID: 'abcdefghijklmnopqrst' };
@@ -82,5 +82,47 @@ describe('shared Supabase configuration', () => {
 
   it('keeps requiring an explicit connection outside managed builds', () => {
     expect(() => resolveSupabaseConfig({ VITE_SUPABASE_TARGET: 'local' })).toThrow();
+  });
+  describe('explicit production target in the project environment', () => {
+    const production = { ...hosted, VITE_SUPABASE_TARGET: 'production' };
+
+    it('fails a standalone build without any target', () => {
+      expect(() => assertBuildTarget({ ...hosted, VITE_SUPABASE_TARGET: undefined }, 'build', 'production')).toThrow(/VITE_SUPABASE_TARGET/);
+    });
+    it('requires loopback for a local target even with a platform marker', () => {
+      const env = { ...local, VITE_SUPABASE_URL: 'https://abcdefghijklmnopqrst.supabase.co', LOVABLE_PROJECT_ID: 'managed-project' };
+      expect(isManagedCloudEnvironment(env)).toBe(false);
+      expect(() => resolveSupabaseConfig(env)).toThrow(/loopback/);
+    });
+    it('never treats local or staging targets as managed production', () => {
+      for (const target of ['local', 'staging']) {
+        expect(isManagedCloudEnvironment({ ...hosted, VITE_SUPABASE_TARGET: target, LOVABLE_PROJECT_ID: 'managed-project' })).toBe(false);
+        expect(isManagedCloudEnvironment({ ...hosted, VITE_SUPABASE_TARGET: target, VITE_GAME_HOSTED_BUILD: 'true' })).toBe(false);
+      }
+      expect(() => assertBuildTarget({ ...hosted, VITE_GAME_HOSTED_BUILD: 'true' }, 'serve', 'development')).toThrow();
+    });
+    it('passes a standalone production build only with explicit target and GAME_BUILD_TARGET', () => {
+      expect(isManagedCloudEnvironment(production)).toBe(false);
+      expect(() => assertBuildTarget(production, 'build', 'production')).toThrow();
+      expect(() => assertBuildTarget({ ...production, GAME_BUILD_TARGET: 'staging' }, 'build', 'production')).toThrow();
+      expect(() => assertBuildTarget({ ...production, GAME_BUILD_TARGET: 'production' }, 'build', 'development')).toThrow();
+      expect(() => assertBuildTarget({ ...production, GAME_BUILD_TARGET: 'production' }, 'serve', 'production')).toThrow();
+      expect(() => assertBuildTarget({ ...production, GAME_BUILD_TARGET: 'production' }, 'build', 'production')).not.toThrow();
+    });
+    it('does not treat an explicit production target as managed without a positive marker', () => {
+      expect(isManagedCloudEnvironment({ ...production, GAME_BUILD_TARGET: 'production' })).toBe(false);
+      expect(isManagedCloudEnvironment({ ...production, VITE_GAME_HOSTED_BUILD: 'false', LOVABLE_PROJECT_ID: '' })).toBe(false);
+      expect(() => assertBuildTarget({ ...production, GAME_BUILD_TARGET: 'production' }, 'serve', 'development')).toThrow();
+    });
+    it.each([{ LOVABLE_PROJECT_ID: 'managed-project' }, { VITE_GAME_HOSTED_BUILD: 'true' }])(
+      'uses the managed connection for a marked Lovable preview with explicit production %#', marker => {
+        const env = { VITE_SUPABASE_TARGET: 'production', GAME_BUILD_TARGET: 'production', ...marker };
+        expect(isManagedCloudEnvironment(env)).toBe(true);
+        const config = resolveSupabaseConfig(env);
+        expect(config.target).toBe('production');
+        expect(config.url).toBe('https://kyiovirzsjhltxyhwakf.supabase.co');
+        expect(() => assertBuildTarget(env, 'serve', 'development')).not.toThrow();
+        expect(() => assertBuildTarget(env, 'serve', 'test')).toThrow();
+      });
   });
 });
