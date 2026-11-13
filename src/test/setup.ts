@@ -7,9 +7,10 @@ import { http, HttpResponse } from "msw";
 // ---------------------------------------------------------------------------
 // Env exigida pelo client Supabase (importado transitivamente pelos hooks)
 // ---------------------------------------------------------------------------
-(globalThis as any).process = (globalThis as any).process ?? { env: {} };
-(globalThis as any).process.env.VITE_SUPABASE_URL ??= "https://test-project.supabase.co";
-(globalThis as any).process.env.VITE_SUPABASE_PUBLISHABLE_KEY ??= "test-anon-key";
+// Synthetic local destination independent of the developer's shell/.env.
+vi.stubEnv('VITE_SUPABASE_TARGET', 'local');
+vi.stubEnv('VITE_SUPABASE_URL', 'http://127.0.0.1:54321');
+vi.stubEnv('VITE_SUPABASE_PUBLISHABLE_KEY', 'test-anon-key');
 
 // ---------------------------------------------------------------------------
 // Mocks de browser APIs ausentes no jsdom
@@ -48,10 +49,17 @@ class MockResizeObserver {
 window.ResizeObserver = MockResizeObserver as unknown as typeof ResizeObserver;
 
 // ---------------------------------------------------------------------------
-// MSW: intercepta todo tráfego *.supabase.co — nenhum teste bate na rede.
-// Handlers específicos são adicionados por teste via mswServer.use(...).
+// MSW: os handlers específicos retornam respostas sintéticas; o catch-all final
+// bloqueia e registra chamadas HTTP não mapeadas dentro do processo Vitest.
+// Isto não bloqueia sockets, subprocessos, Deno nem egress do PostgreSQL/Docker.
 // ---------------------------------------------------------------------------
+export const blockedHttpRequests: Array<{ method: string; origin: string }> = [];
+export const takeBlockedHttpRequests = () => blockedHttpRequests.splice(0);
+
 export const mswServer = setupServer(
+  http.all(/^http:\/\/(127\.0\.0\.1|localhost|\[::1\]):54321\//, () =>
+    HttpResponse.json({ error: 'unmocked-local-supabase-request' }, { status: 500 }),
+  ),
   http.all("https://*.supabase.co/*", () =>
     HttpResponse.json(
       {
@@ -61,11 +69,20 @@ export const mswServer = setupServer(
       { status: 500 },
     ),
   ),
+  http.all("*", ({ request }) => {
+    blockedHttpRequests.push({ method: request.method, origin: new URL(request.url).origin });
+    return HttpResponse.json({ error: "blocked-test-egress" }, { status: 503 });
+  }),
 );
 
 beforeAll(() => mswServer.listen({ onUnhandledRequest: "error" }));
 afterEach(() => {
+  const unexpectedRequests = takeBlockedHttpRequests();
   mswServer.resetHandlers();
   cleanup();
+  if (unexpectedRequests.length > 0) {
+    const summary = unexpectedRequests.map(({ method, origin }) => method + " " + origin).join(", ");
+    throw new Error("Unexpected HTTP request blocked by test harness: " + summary);
+  }
 });
 afterAll(() => mswServer.close());

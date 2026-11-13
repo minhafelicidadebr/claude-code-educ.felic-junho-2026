@@ -24,6 +24,8 @@
 
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
+import { loadEnv } from "vite";
+import { resolveSupabaseConfig, assertPublicEnvironment } from "../src/integrations/supabase/config";
 
 const REQUIRED_VARS = ["VITE_SUPABASE_URL", "VITE_SUPABASE_PUBLISHABLE_KEY"];
 
@@ -52,16 +54,11 @@ function decodeJwtPayload(value: string): Record<string, unknown> | null {
 }
 
 function checkRequiredVars() {
-  const missing = REQUIRED_VARS.filter((name) => !process.env[name]);
-  if (missing.length > 0) {
-    // Aviso apenas — o ambiente de publish do Lovable injeta as VITE_*
-    // no vite build sem popular process.env do shell do prebuild. O
-    // check estrito de service_role abaixo continua bloqueante.
-    console.warn(
-      `[check-env] ⚠️  Variáveis não visíveis ao prebuild: ${missing.join(", ")} (ok se o build injeta via .env do Vite).`,
-    );
-    return;
-  }
+  const env = { ...loadEnv(process.env.GAME_BUILD_TARGET ?? 'production', process.cwd(), ''), ...process.env };
+  try {
+    assertPublicEnvironment(env);
+    resolveSupabaseConfig(env);
+  } catch (error) { fail((error as Error).message); }
   ok(`Variáveis obrigatórias presentes: ${REQUIRED_VARS.join(", ")}`);
 }
 
