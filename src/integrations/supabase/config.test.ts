@@ -18,6 +18,26 @@ describe('shared Supabase configuration', () => {
     expect(resolveSupabaseConfig(hosted).target).toBe('staging');
     expect(() => resolveSupabaseConfig({ ...hosted, VITE_SUPABASE_PROJECT_ID: 'zzzzzzzzzzzzzzzzzzzz' })).toThrow();
   });
+  it('accepts the managed Cloud connection without an explicit local target', () => {
+    const cloud = { ...hosted, VITE_SUPABASE_TARGET: undefined, LOVABLE_PROJECT_ID: 'managed-project' };
+    expect(resolveSupabaseConfig(cloud).target).toBe('production');
+    expect(() => assertBuildTarget(cloud, 'serve', 'development')).not.toThrow();
+    expect(() => assertBuildTarget(cloud, 'build', 'development')).not.toThrow();
+    expect(() => assertBuildTarget(cloud, 'build', 'production')).not.toThrow();
+    expect(() => assertBuildTarget(cloud, 'serve', 'test')).toThrow();
+  });
+  it('shares the validated managed destination with the browser', () => {
+    const cloud = { ...hosted, VITE_SUPABASE_TARGET: undefined, VITE_GAME_HOSTED_BUILD: 'true' };
+    expect(resolveSupabaseConfig(cloud).target).toBe('production');
+    expect(() => resolveSupabaseConfig({ ...cloud, VITE_SUPABASE_PROJECT_ID: 'zzzzzzzzzzzzzzzzzzzz' })).toThrow();
+    expect(() => resolveSupabaseConfig({ ...cloud, VITE_SUPABASE_PUBLISHABLE_KEY: 'sb_secret_synthetic' })).toThrow();
+  });
+  it('does not override explicit targets or enable unconfigured standalone environments', () => {
+    expect(() => resolveSupabaseConfig({ ...hosted, VITE_SUPABASE_TARGET: undefined })).toThrow();
+    expect(() => resolveSupabaseConfig({ ...hosted, VITE_SUPABASE_TARGET: '', LOVABLE_PROJECT_ID: 'managed-project' })).toThrow();
+    expect(() => assertBuildTarget({ ...hosted, LOVABLE_PROJECT_ID: 'managed-project' }, 'serve', 'development')).toThrow();
+    expect(() => resolveSupabaseConfig({ ...local, VITE_SUPABASE_TARGET: undefined, LOVABLE_PROJECT_ID: 'managed-project' })).toThrow();
+  });
   it('permits local release builds and rejects hosted dev/preview/default builds', () => {
     expect(() => assertBuildTarget(local, 'build', 'production')).not.toThrow();
     expect(() => assertBuildTarget(hosted, 'serve', 'staging')).toThrow();
