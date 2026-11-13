@@ -132,6 +132,10 @@ jobs:
   build:
     name: Build
     runs-on: ubuntu-latest
+    env:
+      VITE_SUPABASE_TARGET: local
+      VITE_SUPABASE_URL: http://127.0.0.1:54321
+      VITE_SUPABASE_PUBLISHABLE_KEY: synthetic-ci-public-key
     steps:
       - uses: actions/checkout@v4
       - uses: oven-sh/setup-bun@v2
