@@ -7,6 +7,7 @@ import { X, Send, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import type { LearningFeature } from './features';
+import { getFunctionsBaseUrl } from '@/integrations/supabase/client';
 
 type ChatMsg = { role: 'user' | 'assistant'; content: string };
 
@@ -54,7 +55,7 @@ export const LabAIPanel: React.FC<{
       });
     };
     try {
-      const url = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/wwp-alegria-chat`;
+      const url = `${getFunctionsBaseUrl()}/wwp-alegria-chat`;
       const resp = await fetch(url, {
         method: 'POST',
         headers: {

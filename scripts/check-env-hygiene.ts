@@ -13,9 +13,9 @@ import { readFileSync, existsSync } from 'node:fs';
 import { execSync } from 'node:child_process';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { productionRefViolations } from './lib/production-ref-policy';
 
 const ROOT = resolve(fileURLToPath(new URL('.', import.meta.url)), '..');
-const PRODUCTION_REF = 'kyiovirzsjhltxyhwakf';
 
 const failures: string[] = [];
 function fail(msg: string) { failures.push(msg); }
@@ -81,32 +81,12 @@ for (const rel of DESTRUCTIVE_SCRIPTS) {
   }
 }
 
-// ── 4. Ref de produção só pode aparecer no guard (como blocklist) ───
-{
-  const allowed = new Set([
-    'scripts/lib/assert-non-production.ts',      // blocklist canônica
-    'scripts/lib/assert-non-production.test.ts', // testa o bloqueio
-    'scripts/seed-aurora/00-guard.ts',           // redundância deliberada (ver comentário lá)
-    'scripts/check-env-hygiene.ts',              // este arquivo
-    // RISCO CONHECIDO E ACEITO, não resolvido (Onda 8A):
-    // `supabase/config.toml` tem `project_id = <ref de produção>`, o que
-    // faz `supabase db push` / `functions deploy` / `link` mirarem
-    // PRODUÇÃO por padrão. Não alterado por mim de propósito — é a
-    // wiring da CLI do founder e mudar quebraria o fluxo atual dele.
-    // Registrado como FOUNDER ACTION em EXTERNAL_ACTIONS.md #11.
-    // Quando staging existir, este valor deve passar a apontar pra
-    // staging e produção passar a exigir `--project-ref` explícito.
-    'supabase/config.toml',
-  ]);
-  const hits = execSync(
-    `git grep -l ${PRODUCTION_REF} -- "scripts/*" "supabase/*" ".github/*" || true`,
-    { cwd: ROOT, encoding: 'utf8' },
-  ).split('\n').map((l) => l.trim()).filter(Boolean);
-
-  const unexpected = hits.filter((f) => !allowed.has(f));
-  if (unexpected.length > 0) {
-    fail(`Project ref de PRODUÇÃO hardcoded fora do guard: ${unexpected.join(', ')}. Scripts de manutenção nunca devem embutir o ref de produção.`);
-  }
+// ── 4. Inspect tracked AND untracked source; never exempt a whole guard file.
+const sources = execSync('git ls-files --cached --others --exclude-standard -- scripts supabase src .github', { cwd: ROOT, encoding: 'utf8' })
+  .split(/\r?\n/).filter((file) => /\.(?:[cm]?[jt]sx?|sql|toml|ya?ml)$/.test(file));
+for (const rel of new Set(sources)) {
+  const violations = productionRefViolations(rel, readFileSync(resolve(ROOT, rel), 'utf8'));
+  if (violations.length) fail(`${rel}:${violations.join(',')}: referência operacional de produção fora de uma declaração de bloqueio permitida.`);
 }
 
 // ── Resultado ───────────────────────────────────────────────────────

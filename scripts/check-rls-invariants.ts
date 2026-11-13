@@ -30,6 +30,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { hasUnscopedTrueUsing, policyAppliesToOperation } from "./lib/effective-rls-policy";
 
 const MIGRATIONS_DIR = resolve(fileURLToPath(new URL(".", import.meta.url)), "../supabase/migrations");
 
@@ -109,14 +110,16 @@ const violations: string[] = [];
 // ── Invariante 1: tabelas de tenant nunca voltam a USING (true) ─────────
 const finalPolicies = finalPolicyState();
 for (const table of TENANT_TABLES) {
-  const selectPolicies = [...finalPolicies.values()].filter((p) => p.table === table && p.action === "SELECT");
+  // FOR ALL also applies to SELECT; permissive policies combine with OR.
+  const selectPolicies = [...finalPolicies.values()].filter(
+    (p) => p.table === table && policyAppliesToOperation(p, "SELECT"),
+  );
   if (selectPolicies.length === 0) {
     violations.push(`${table}: nenhuma policy de SELECT encontrada (RLS pode estar bloqueando tudo, ou o parser não achou — revisar manualmente).`);
     continue;
   }
   for (const p of selectPolicies) {
-    const usesTrue = /USING\s*\(\s*true\s*\)/i.test(`USING (${p.body}`) && !/get_user_school_id|is_admin/i.test(p.body);
-    if (usesTrue) {
+    if (hasUnscopedTrueUsing(p)) {
       violations.push(`${table}: policy "${p.name}" (${p.file}) voltou a ser USING(true) sem escopo por escola — regressão da Onda 0.`);
     }
   }

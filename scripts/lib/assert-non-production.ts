@@ -27,6 +27,8 @@
 // seria melhor, mas os dois arquivos servem consumidores diferentes
 // (seed vs guard genérico) e este valor é crítico o suficiente pra
 // justificar redundância explícita em vez de uma dependência cruzada.
+import { resolveSupabaseDestination } from '../../src/integrations/supabase/config';
+
 const PRODUCTION_PROJECT_REF = 'kyiovirzsjhltxyhwakf';
 
 export interface NonProductionCheckOptions {
@@ -42,7 +44,10 @@ export interface NonProductionCheckResult {
 
 function extractProjectRef(url: string | undefined): string | null {
   if (!url) return null;
-  const m = url.match(/^https:\/\/([a-z0-9]+)\.supabase\.co/i);
+  let parsed: URL;
+  try { parsed = new URL(url); } catch { return null; }
+  if (parsed.protocol !== 'https:' || parsed.port || parsed.username || parsed.password || parsed.pathname !== '/' || parsed.search || parsed.hash) return null;
+  const m = parsed.hostname.match(/^([a-z0-9]+)\.supabase\.co$/i);
   return m ? m[1]!.toLowerCase() : null;
 }
 
@@ -60,6 +65,9 @@ export function checkNonProductionEnvironment(
   const allowlist = getAllowlist();
   const requiredMode = opts.requireProductMode ?? 'demo';
   const productMode = String(process.env.VITE_PRODUCT_MODE ?? '').toLowerCase().trim();
+
+  try { resolveSupabaseDestination(process.env); }
+  catch (error) { reasons.push((error as Error).message); }
 
   if (!url) {
     reasons.push('VITE_SUPABASE_URL ausente.');

@@ -15,11 +15,11 @@ import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { supabase } from '@/integrations/supabase/client';
+import { supabase, getFunctionsBaseUrl } from '@/integrations/supabase/client';
 
 type Msg = { role: 'user' | 'assistant'; content: string };
 
-const CHAT_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/maestro-bem-estar-chat`;
+const CHAT_URL = `${getFunctionsBaseUrl()}/maestro-bem-estar-chat`;
 
 type ChatMode = 'default' | 'psicossocial' | 'governanca' | 'evidencias';
 
@@ -82,10 +82,10 @@ export function MaestroChat({
     mode === 'psicossocial'
       ? 'Olá. Estou em **modo Psicossocial** — leio subescalas COPSOQ II como grupo, sem expor pessoas, e proponho prevenção primária. Que score quer interpretar?'
       : mode === 'governanca'
-      ? 'Olá. Estou em **modo Governança NR-1** — apoio decisões executivas, owners por papel e rastreabilidade auditável. Que ação quer planejar?'
-      : mode === 'evidencias'
-      ? 'Olá. Estou em **modo Evidências** — desenho provas auditáveis sem PII, com quem deve assinar. Sobre qual ação?'
-      : 'Olá! Eu sou o **MaestrIA do Bem-Estar**. Conduzo você pelos 12 caminhos da felicidade no trabalho — com ciência, leveza e ação concreta.\n\nO que está te trazendo aqui hoje?';
+        ? 'Olá. Estou em **modo Governança NR-1** — apoio decisões executivas, owners por papel e rastreabilidade auditável. Que ação quer planejar?'
+        : mode === 'evidencias'
+          ? 'Olá. Estou em **modo Evidências** — desenho provas auditáveis sem PII, com quem deve assinar. Sobre qual ação?'
+          : 'Olá! Eu sou o **MaestrIA do Bem-Estar**. Conduzo você pelos 12 caminhos da felicidade no trabalho — com ciência, leveza e ação concreta.\n\nO que está te trazendo aqui hoje?';
   const [messages, setMessages] = useState<Msg[]>([{ role: 'assistant', content: greeting }]);
   const [input, setInput] = useState('');
   const [streaming, setStreaming] = useState(false);
@@ -208,11 +208,10 @@ export function MaestroChat({
                 className={`flex ${m.role === 'user' ? 'justify-end' : 'justify-start'}`}
               >
                 <div
-                  className={`max-w-[88%] rounded-2xl px-4 py-2.5 text-sm leading-relaxed ${
-                    m.role === 'user'
+                  className={`max-w-[88%] rounded-2xl px-4 py-2.5 text-sm leading-relaxed ${m.role === 'user'
                       ? 'bg-primary text-primary-foreground'
                       : 'bg-secondary/70 text-foreground border border-border/40'
-                  }`}
+                    }`}
                 >
                   {m.role === 'assistant' ? (
                     <>

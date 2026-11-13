@@ -6,6 +6,7 @@
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { resolveSupabaseDestination } from "../src/integrations/supabase/config";
 
 // Onda 8A: derivado de VITE_SUPABASE_URL em vez de hardcodar o project
 // ref. O endpoint JWKS é público por natureza (é como um verificador
@@ -13,11 +14,7 @@ import { fileURLToPath } from "node:url";
 // foi risco de dado — mas embutir o ref de produção num script de
 // manutenção faz o comando checar produção mesmo quando o operador acha
 // que está em staging. Agora segue o ambiente carregado.
-const SUPABASE_URL = process.env.VITE_SUPABASE_URL;
-if (!SUPABASE_URL) {
-  console.error("VITE_SUPABASE_URL ausente — defina o ambiente que você quer verificar.");
-  process.exit(1);
-}
+const { url: SUPABASE_URL } = resolveSupabaseDestination(process.env);
 const JWKS_URL = `${SUPABASE_URL.replace(/\/$/, "")}/functions/v1/credential-jwks`;
 
 interface Jwk {

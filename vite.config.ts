@@ -1,11 +1,17 @@
-import { defineConfig } from "vite";
+import { defineConfig, loadEnv, type Plugin } from "vite";
+import { readFileSync } from "node:fs";
+import { assertBuildTarget, resolveSupabaseConfig } from "./src/integrations/supabase/config";
 import react from "@vitejs/plugin-react-swc";
 import path from "path";
 import { componentTagger } from "lovable-tagger";
 import { VitePWA } from "vite-plugin-pwa";
 
 // https://vitejs.dev/config/
-export default defineConfig(({ mode }) => ({
+export default defineConfig(({ mode, command }) => {
+  const env = { ...loadEnv(mode, process.cwd(), ''), ...process.env };
+  assertBuildTarget(env, command, mode);
+  const config = resolveSupabaseConfig(env);
+  return ({
   server: {
     host: "::",
     // 8080 é o padrão (Lovable); PORT permite rodar em porta alternativa
@@ -13,6 +19,18 @@ export default defineConfig(({ mode }) => ({
     port: Number(process.env.PORT) || 8080,
   },
   plugins: [
+    {
+      name: 'game-build-target',
+      generateBundle() {
+        this.emitFile({ type: 'asset', fileName: 'game-build-target.json', source: JSON.stringify({ target: config.target, url: config.url }) });
+      },
+      configurePreviewServer(server) {
+        const metadata = JSON.parse(readFileSync(path.resolve(server.config.root, server.config.build.outDir, 'game-build-target.json'), 'utf8'));
+        if (metadata.target !== 'local' || metadata.url !== config.url) {
+          throw new Error('Preview exige artefato construído para o mesmo Supabase local.');
+        }
+      },
+    } satisfies Plugin,
     react(),
     mode === "development" && componentTagger(),
     VitePWA({
@@ -100,4 +118,5 @@ export default defineConfig(({ mode }) => ({
     },
     chunkSizeWarningLimit: 1000,
   },
-}));
+  });
+});

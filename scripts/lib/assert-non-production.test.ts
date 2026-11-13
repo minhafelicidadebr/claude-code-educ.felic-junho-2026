@@ -7,10 +7,12 @@ import {
   assertDestructiveOperationAllowed,
 } from './assert-non-production';
 
-const STAGING_URL = 'https://abcdefghijklmnop.supabase.co';
+const STAGING_URL = 'https://abcdefghijklmnopqrst.supabase.co';
 const PRODUCTION_URL = 'https://kyiovirzsjhltxyhwakf.supabase.co';
 
 function setEnv(vars: Record<string, string | undefined>) {
+  vi.stubEnv('VITE_SUPABASE_TARGET', 'staging');
+  vi.stubEnv('VITE_SUPABASE_PROJECT_ID', 'abcdefghijklmnopqrst');
   for (const [k, v] of Object.entries(vars)) {
     if (v === undefined) vi.stubEnv(k, '');
     else vi.stubEnv(k, v);
@@ -54,7 +56,7 @@ describe('checkNonProductionEnvironment — fail-closed multi-sinal', () => {
   it('bloqueia se VITE_PRODUCT_MODE não for o exigido, mesmo com URL/allowlist corretos', () => {
     setEnv({
       VITE_SUPABASE_URL: STAGING_URL,
-      NON_PRODUCTION_PROJECT_REFS: 'abcdefghijklmnop',
+      NON_PRODUCTION_PROJECT_REFS: 'abcdefghijklmnopqrst',
       VITE_PRODUCT_MODE: 'production',
     });
     const result = checkNonProductionEnvironment();
@@ -65,7 +67,7 @@ describe('checkNonProductionEnvironment — fail-closed multi-sinal', () => {
   it('bloqueia se VITE_PRODUCT_MODE estiver ausente', () => {
     setEnv({
       VITE_SUPABASE_URL: STAGING_URL,
-      NON_PRODUCTION_PROJECT_REFS: 'abcdefghijklmnop',
+      NON_PRODUCTION_PROJECT_REFS: 'abcdefghijklmnopqrst',
       VITE_PRODUCT_MODE: undefined,
     });
     expect(checkNonProductionEnvironment().ok).toBe(false);
@@ -74,19 +76,19 @@ describe('checkNonProductionEnvironment — fail-closed multi-sinal', () => {
   it('passa quando os 3 sinais concordam: ref não-produção, na allowlist, modo demo', () => {
     setEnv({
       VITE_SUPABASE_URL: STAGING_URL,
-      NON_PRODUCTION_PROJECT_REFS: 'abcdefghijklmnop',
+      NON_PRODUCTION_PROJECT_REFS: 'abcdefghijklmnopqrst',
       VITE_PRODUCT_MODE: 'demo',
     });
     const result = checkNonProductionEnvironment();
     expect(result.ok).toBe(true);
-    expect(result.projectRef).toBe('abcdefghijklmnop');
+    expect(result.projectRef).toBe('abcdefghijklmnopqrst');
     expect(result.reasons).toEqual([]);
   });
 
   it('respeita requireProductMode customizado (ex.: "pilot")', () => {
     setEnv({
       VITE_SUPABASE_URL: STAGING_URL,
-      NON_PRODUCTION_PROJECT_REFS: 'abcdefghijklmnop',
+      NON_PRODUCTION_PROJECT_REFS: 'abcdefghijklmnopqrst',
       VITE_PRODUCT_MODE: 'pilot',
     });
     expect(checkNonProductionEnvironment({ requireProductMode: 'pilot' }).ok).toBe(true);
@@ -96,7 +98,7 @@ describe('checkNonProductionEnvironment — fail-closed multi-sinal', () => {
   it('URL em formato inesperado é tratada como ausência de ref (bloqueia)', () => {
     setEnv({
       VITE_SUPABASE_URL: 'https://not-a-supabase-url.example.com',
-      NON_PRODUCTION_PROJECT_REFS: 'abcdefghijklmnop',
+      NON_PRODUCTION_PROJECT_REFS: 'abcdefghijklmnopqrst',
       VITE_PRODUCT_MODE: 'demo',
     });
     const result = checkNonProductionEnvironment();
@@ -114,7 +116,7 @@ describe('assertNonProductionEnvironment', () => {
   it('não lança quando os sinais concordam', () => {
     setEnv({
       VITE_SUPABASE_URL: STAGING_URL,
-      NON_PRODUCTION_PROJECT_REFS: 'abcdefghijklmnop',
+      NON_PRODUCTION_PROJECT_REFS: 'abcdefghijklmnopqrst',
       VITE_PRODUCT_MODE: 'demo',
     });
     expect(() => assertNonProductionEnvironment('teste')).not.toThrow();
@@ -132,7 +134,7 @@ describe('classifyEnvironment — unknown nunca é tratado como seguro', () => {
   });
 
   it('classifica staging allowlistado corretamente', () => {
-    setEnv({ VITE_SUPABASE_URL: STAGING_URL, NON_PRODUCTION_PROJECT_REFS: 'abcdefghijklmnop' });
+    setEnv({ VITE_SUPABASE_URL: STAGING_URL, NON_PRODUCTION_PROJECT_REFS: 'abcdefghijklmnopqrst' });
     expect(classifyEnvironment().klass).toBe('staging-allowlisted');
   });
 
@@ -147,7 +149,7 @@ describe('classifyEnvironment — unknown nunca é tratado como seguro', () => {
   });
 
   it('URL ausente é unknown', () => {
-    setEnv({ VITE_SUPABASE_URL: undefined, NON_PRODUCTION_PROJECT_REFS: 'abcdefghijklmnop' });
+    setEnv({ VITE_SUPABASE_URL: undefined, NON_PRODUCTION_PROJECT_REFS: 'abcdefghijklmnopqrst' });
     expect(classifyEnvironment().klass).toBe('unknown');
   });
 });
@@ -192,7 +194,7 @@ describe('classifyCredentials — por NOME, nunca lê valor', () => {
 describe('assertDestructiveOperationAllowed — 4 barreiras simultâneas', () => {
   const stagingEnv = {
     VITE_SUPABASE_URL: STAGING_URL,
-    NON_PRODUCTION_PROJECT_REFS: 'abcdefghijklmnop',
+    NON_PRODUCTION_PROJECT_REFS: 'abcdefghijklmnopqrst',
     VITE_PRODUCT_MODE: 'demo',
   };
 
@@ -241,7 +243,7 @@ describe('assertDestructiveOperationAllowed — 4 barreiras simultâneas', () =>
   });
 
   it('todas as 4 barreiras satisfeitas em staging = permitido', () => {
-    setEnv({ ...stagingEnv, CONFIRM_PROJECT_REF: 'abcdefghijklmnop' });
+    setEnv({ ...stagingEnv, CONFIRM_PROJECT_REF: 'abcdefghijklmnopqrst' });
     expect(() => assertDestructiveOperationAllowed('t', { commit: true, requireRefConfirmation: true }))
       .not.toThrow();
   });

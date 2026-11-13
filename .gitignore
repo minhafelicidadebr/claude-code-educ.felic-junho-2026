@@ -44,3 +44,8 @@ dist-ssr
 # hasheado pelo CI. Trava para não voltarem por instalação acidental com npm/yarn.
 bun.lockb
 package-lock.json
+
+# Cache local da Supabase CLI (Gate 0.7/0.8, Game da Felicidade) — versão
+# resolvida (cli-latest) e qualquer estado de vínculo (project-ref) nunca
+# devem ser versionados; são específicos da máquina/worktree.
+/supabase/.temp/

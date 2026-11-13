@@ -16,10 +16,11 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { ExplainWhyModal } from './ExplainWhyModal';
 import type { WWPDriver } from '@/lib/wwp/drivers';
 import { getEvidenceByDriver } from '@/lib/wwp/evidence-catalog';
+import { getFunctionsBaseUrl } from '@/integrations/supabase/client';
 
 type Msg = { role: 'user' | 'assistant'; content: string };
 
-const CHAT_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/wwp-alegria-chat`;
+const CHAT_URL = `${getFunctionsBaseUrl()}/wwp-alegria-chat`;
 
 export function AlegrIAChat({ driver }: { driver: WWPDriver }) {
   const [messages, setMessages] = useState<Msg[]>([
@@ -155,11 +156,10 @@ export function AlegrIAChat({ driver }: { driver: WWPDriver }) {
                 className={`flex ${m.role === 'user' ? 'justify-end' : 'justify-start'}`}
               >
                 <div
-                  className={`max-w-[85%] rounded-2xl px-3.5 py-2.5 text-sm leading-relaxed ${
-                    m.role === 'user'
+                  className={`max-w-[85%] rounded-2xl px-3.5 py-2.5 text-sm leading-relaxed ${m.role === 'user'
                       ? 'bg-primary text-primary-foreground'
                       : 'bg-secondary/70 text-foreground'
-                  }`}
+                    }`}
                 >
                   {m.role === 'assistant' ? (
                     <div className="prose prose-sm dark:prose-invert max-w-none prose-p:my-1.5 prose-strong:text-foreground">

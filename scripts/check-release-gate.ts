@@ -27,6 +27,7 @@ const ROOT = resolve(fileURLToPath(new URL('.', import.meta.url)), '..');
 const asJson = process.argv.includes('--json');
 
 const FAST_GATES = [
+  'check-env-hygiene',
   'typecheck',
   'check-typecheck-gate',
   'check-rls',
