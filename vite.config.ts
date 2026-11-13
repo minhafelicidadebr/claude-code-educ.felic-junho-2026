@@ -1,6 +1,6 @@
 import { defineConfig, loadEnv, type Plugin } from "vite";
 import { readFileSync } from "node:fs";
-import { assertBuildTarget, resolveSupabaseConfig } from "./src/integrations/supabase/config";
+import { assertBuildTarget, isManagedCloudEnvironment, resolveSupabaseConfig } from "./src/integrations/supabase/config";
 import react from "@vitejs/plugin-react-swc";
 import path from "path";
 import { componentTagger } from "lovable-tagger";
@@ -11,7 +11,14 @@ export default defineConfig(({ mode, command }) => {
   const env = { ...loadEnv(mode, process.cwd(), ''), ...process.env };
   assertBuildTarget(env, command, mode);
   const config = resolveSupabaseConfig(env);
+  const managedCloud = isManagedCloudEnvironment(env);
   return ({
+  // The generated client treats DEV as a local-only connection. Hosted previews
+  // must use the same client checks as a release, without changing that client.
+  define: managedCloud ? {
+    'import.meta.env.VITE_GAME_HOSTED_BUILD': JSON.stringify('true'),
+    'import.meta.env.DEV': 'false',
+  } : {},
   server: {
     host: "::",
     // 8080 é o padrão (Lovable); PORT permite rodar em porta alternativa
@@ -26,7 +33,7 @@ export default defineConfig(({ mode, command }) => {
       },
       configurePreviewServer(server) {
         const metadata = JSON.parse(readFileSync(path.resolve(server.config.root, server.config.build.outDir, 'game-build-target.json'), 'utf8'));
-        if (metadata.target !== 'local' || metadata.url !== config.url) {
+        if (metadata.target !== config.target || metadata.url !== config.url || (!managedCloud && metadata.target !== 'local')) {
           throw new Error('Preview exige artefato construído para o mesmo Supabase local.');
         }
       },

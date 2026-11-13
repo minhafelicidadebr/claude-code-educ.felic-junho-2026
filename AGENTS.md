@@ -12,3 +12,5 @@ Use Bun. Preserve mudanças recebidas. Sem commit, push, checkout, merge ou depl
 nesta execução. Não execute migrations/seeds remotos ou acesse bancos remotos.
 Inicialização local depende de todas as condições do procedimento de homologação;
 desagendamento posterior de cron não é isolamento prévio. Yale é protegido.
+
+- Managed Lovable builds without an explicit destination use the validated hosted connection and release-mode client checks; standalone and explicitly targeted runs retain local isolation guards, so preview compatibility never silently overrides a selected environment.

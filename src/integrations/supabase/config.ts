@@ -2,6 +2,12 @@
 export type SupabaseTarget = 'local' | 'staging' | 'production';
 type Environment = Record<string, unknown>;
 
+/** Only platform-managed builds may omit the repository's explicit local target. */
+export function isManagedCloudEnvironment(env: Environment): boolean {
+  return env.VITE_SUPABASE_TARGET === undefined &&
+    ((typeof env.LOVABLE_PROJECT_ID === 'string' && !!env.LOVABLE_PROJECT_ID) || env.VITE_GAME_HOSTED_BUILD === 'true');
+}
+
 export function assertPublicEnvironment(env: Environment): void {
   for (const [name, value] of Object.entries(env)) {
     if (!name.startsWith('VITE_') || typeof value !== 'string' || !value) continue;
@@ -19,7 +25,7 @@ export function assertPublicEnvironment(env: Environment): void {
 
 export function resolveSupabaseDestination(env: Environment) {
   assertPublicEnvironment(env);
-  const target = env.VITE_SUPABASE_TARGET;
+  const target = isManagedCloudEnvironment(env) ? 'production' : env.VITE_SUPABASE_TARGET;
   if (target !== 'local' && target !== 'staging' && target !== 'production') {
     throw new Error('[supabase/config] VITE_SUPABASE_TARGET explícito é obrigatório (local, staging ou production).');
   }
@@ -57,9 +63,10 @@ export function resolveSupabaseConfig(env: Environment) {
   return { ...destination, publicKey };
 }
 
-/** Dev/test/preview always local; hosted builds also require a process-only setting. */
+/** Standalone dev/test/preview stay local; the managed Cloud preview uses its hosted connection. */
 export function assertBuildTarget(env: Environment, command: 'serve' | 'build', mode: string): void {
   const { target } = resolveSupabaseConfig(env);
+  if (isManagedCloudEnvironment(env) && mode !== 'test') return;
   if (target !== 'local' && (command !== 'build' || mode !== target || env.GAME_BUILD_TARGET !== target)) {
     throw new Error('[supabase/config] Execução local exige alvo local; build hospedado exige modo e GAME_BUILD_TARGET correspondentes.');
   }
