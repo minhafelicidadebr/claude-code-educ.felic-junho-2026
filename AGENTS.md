@@ -13,4 +13,4 @@ nesta execução. Não execute migrations/seeds remotos ou acesse bancos remotos
 Inicialização local depende de todas as condições do procedimento de homologação;
 desagendamento posterior de cron não é isolamento prévio. Yale é protegido.
 
-- Managed Lovable builds are identified by the platform-generated config CLI path or sandbox project marker, not sandbox-only variables alone; without an explicit destination they use the validated hosted connection (falling back to the built-in public managed connection when no .env is supplied) and release-mode client checks, while standalone and explicitly targeted runs retain local isolation guards.
+- Managed Lovable builds require a positive platform marker (generated config CLI path or sandbox project marker) and a target that is absent or explicitly production, since local/staging must never be promoted to managed production; they use the validated hosted connection (falling back to the built-in public managed connection when no .env is supplied) and release-mode client checks, while standalone runs keep the fail-closed target, mode and GAME_BUILD_TARGET guards.
