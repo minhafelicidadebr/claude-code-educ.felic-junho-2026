@@ -1,10 +1,29 @@
 import { describe, expect, it } from 'vitest';
-import { assertBuildTarget, resolveSupabaseConfig } from './config';
+import { assertBuildTarget, isManagedCloudBuild, resolveSupabaseConfig } from './config';
 
 const local = { VITE_SUPABASE_TARGET: 'local', VITE_SUPABASE_URL: 'http://127.0.0.1:54321', VITE_SUPABASE_PUBLISHABLE_KEY: 'synthetic-public-key' };
 const hosted = { ...local, VITE_SUPABASE_TARGET: 'staging', VITE_SUPABASE_URL: 'https://abcdefghijklmnopqrst.supabase.co', VITE_SUPABASE_PROJECT_ID: 'abcdefghijklmnopqrst' };
 
 describe('shared Supabase configuration', () => {
+  it.each([
+    ['vite', 'build', '--mode', 'development', '--config', '.lovable/preview-supabase.config.ts'],
+    ['vite', 'build', '--config=/dev-server/.lovable/preview-supabase.config.ts'],
+    ['vite', 'build', '--config', 'C:\\project\\.lovable\\preview-supabase.config.ts'],
+  ])('recognizes the managed publish command without sandbox environment variables %#', (...argv) => {
+    expect(isManagedCloudBuild(argv)).toBe(true);
+    const env = { ...hosted, VITE_SUPABASE_TARGET: undefined, VITE_GAME_HOSTED_BUILD: isManagedCloudBuild(argv) ? 'true' : undefined };
+    expect(() => assertBuildTarget(env, 'build', 'development')).not.toThrow();
+    expect(resolveSupabaseConfig(env).target).toBe('production');
+  });
+  it.each([
+    ['vite', 'build'],
+    ['vite', 'build', '--config', 'vite.config.ts'],
+    ['vite', 'build', '--config', 'preview-supabase.config.ts'],
+    ['vite', 'build', '--config', '.lovable/preview-supabase.config.ts.evil'],
+    ['vite', 'build', '--config'],
+  ])('does not classify standalone configuration as a managed publish command %#', (...argv) => {
+    expect(isManagedCloudBuild(argv)).toBe(false);
+  });
   it.each(['127.0.0.1', 'localhost', '[::1]'])('accepts Game loopback %s', host => {
     expect(resolveSupabaseConfig({ ...local, VITE_SUPABASE_URL: `http://${host}:54321/` }).url).toBe(`http://${host}:54321`);
   });
