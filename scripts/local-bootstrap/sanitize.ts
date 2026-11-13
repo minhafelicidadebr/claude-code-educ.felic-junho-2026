@@ -9,13 +9,13 @@ export const HISTORICAL_BOOTSTRAP_MIGRATIONS = {
 
 const PINNED_SOURCE_SHA256: Record<string, string> = {
   [HISTORICAL_BOOTSTRAP_MIGRATIONS.identity]:
-    "72a539d052136aa17dd392767fb73361ccd2fb61cd2289bb09c8d0accea49123",
+    "4aef1164c421f0a823efe59de061fd1ade58ff09fd4fb4d1eb2136242fda95f3",
   [HISTORICAL_BOOTSTRAP_MIGRATIONS.inviteSeed]:
-    "1ed164fbc06e1df6eccce9ff81ebb159909c4fc35b7d6a154b0de7db6d9cdd7d",
+    "e739a787c5c1900cf151226f43d8a630b2a723cd4ffb7ead74ed0cac7419ea01",
   [HISTORICAL_BOOTSTRAP_MIGRATIONS.identityCleanup]:
-    "26ef69ee74f041226b79ecb25ef102b0634509e26c2c73241c93b9c2824184c6",
+    "bddb34c2617945afcb6e77937e328d37953312fc6c0973ff2fffeb02143665a7",
   [HISTORICAL_BOOTSTRAP_MIGRATIONS.verificationExample]:
-    "3f10f29b71d592483c960005a12debcd74d8dfd31b7f50b8ec85da63450ca5d2",
+    "e23224868708302dae8de3521fa871c7e3e0bcd5fa0bd7a355fea634114705d7",
 };
 
 const NO_OP_MIGRATION = `-- Cópia local sanitizada: registros históricos de identidade omitidos.
@@ -44,7 +44,8 @@ export type SanitizationReport = {
 };
 
 function sha256(contents: Uint8Array): string {
-  return createHash("sha256").update(contents).digest("hex");
+  const canonicalSql = Buffer.from(contents).toString("utf8").replace(/\r\n/g, "\n");
+  return createHash("sha256").update(canonicalSql, "utf8").digest("hex");
 }
 
 /**
