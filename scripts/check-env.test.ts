@@ -16,7 +16,7 @@ const fakeJwt = (role: string) =>
   `x.${Buffer.from(JSON.stringify({ role })).toString("base64url")}.y`;
 
 describe("check-env prebuild", () => {
-  it("managed prebuild without VITE_SUPABASE_TARGET passes", () => {
+  it("prebuild hook defers destination validation when no target signal is present", () => {
     const r = run(["--stage=prebuild"]);
     expect(r.status).toBe(0);
   });

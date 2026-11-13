@@ -21,11 +21,11 @@ import { readFileSync, rmSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-// Medido em 2026-11-13 (Onda 1): 627 testes / 193 suítes (`describe`).
+// Medido em 2026-11-13 (CI #122): 645 testes / 195 suítes (`describe`).
 // numTotalTestSuites do vitest conta BLOCOS describe, não arquivos.
 // Só pode subir.
-const FLOOR_TESTS = 627;
-const FLOOR_SUITES = 193;
+const FLOOR_TESTS = 645;
+const FLOOR_SUITES = 195;
 
 const ROOT = resolve(fileURLToPath(new URL('.', import.meta.url)), '..');
 

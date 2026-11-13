@@ -3,14 +3,13 @@
  *
  * Roda em duas etapas via package.json (prebuild/postbuild):
  *
- *   prebuild  — falha rápido se faltar variável VITE_ obrigatória, OU
- *               se qualquer variável com prefixo VITE_ (única exposta
- *               ao bundle do cliente pelo Vite) decodificar como um
- *               JWT com claim role="service_role". Isso pega o erro
- *               mais caro possível: alguém prefixar a service_role key
- *               com VITE_ por engano, o que a exporia inteira no
- *               client bundle e daria bypass total de RLS a quem
- *               inspecionar o JS da página.
+ *   prebuild  — bloqueia credenciais privadas em variáveis VITE_
+ *               (assertPublicEnvironment) e qualquer VITE_ que decodifique
+ *               como JWT com role="service_role" — exporia bypass total de
+ *               RLS no bundle do cliente. NÃO valida destino/URL/projeto:
+ *               isso é feito por assertBuildTarget em vite.config.ts, que
+ *               tem o sinal confiável do build gerenciado e falha antes de
+ *               gerar qualquer artefato.
  *
  *   postbuild — se dist/ existir, varre os arquivos .js gerados
  *               procurando o valor literal de qualquer variável de
@@ -18,6 +17,9 @@
  *               ou não com VITE_) — rede de segurança adicional caso
  *               a chave tenha entrado no bundle por outro caminho
  *               (import direto, config compartilhada, etc.).
+ *
+ * Sem --stage (`bun run check-env`): validação completa — variáveis
+ * obrigatórias, destino/URL/projeto (resolveSupabaseConfig) e service_role.
  *
  * Uso: bun run scripts/check-env.ts [--stage=prebuild|postbuild]
  */
