@@ -2,6 +2,14 @@
 export type SupabaseTarget = 'local' | 'staging' | 'production';
 type Environment = Record<string, unknown>;
 
+/** The publish worker supplies its generated config path, not sandbox-only env vars. */
+export function isManagedCloudBuild(argv: readonly string[]): boolean {
+  return argv.some((arg, index) => {
+    const configPath = arg === '--config' ? argv[index + 1] : arg.startsWith('--config=') ? arg.slice('--config='.length) : undefined;
+    return typeof configPath === 'string' && /(?:^|\/)\.lovable\/preview-supabase\.config\.ts$/.test(configPath.replace(/\\/g, '/'));
+  });
+}
+
 /** Only platform-managed builds may omit the repository's explicit local target. */
 export function isManagedCloudEnvironment(env: Environment): boolean {
   return env.VITE_SUPABASE_TARGET === undefined &&
