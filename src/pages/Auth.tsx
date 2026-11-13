@@ -83,11 +83,8 @@ export const Auth = () => {
   useEffect(() => {
     const fetchSchools = async () => {
       setLoadingSchools(true);
-      const { data } = await supabase
-        .from('school_nodes')
-        .select('id, school_id, node_name')
-        .order('node_name');
-      if (data) setSchools(data);
+      const { data } = await (supabase as any).rpc('list_signup_schools');
+      if (data) setSchools(data as any);
       setLoadingSchools(false);
     };
     fetchSchools();
