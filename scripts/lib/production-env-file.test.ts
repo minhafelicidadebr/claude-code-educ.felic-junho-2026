@@ -1,7 +1,5 @@
-// @vitest-environment node
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { loadEnv } from 'vite';
 import { describe, expect, it } from 'vitest';
 import { assertBuildTarget, resolveSupabaseConfig } from '../../src/integrations/supabase/config';
 import { PRODUCTION_ENV_FILE, productionEnvFileViolations } from './production-env-file';
@@ -22,8 +20,8 @@ describe('versioned production build env', () => {
     expect(productionEnvFileViolations(readFileSync(resolve(ROOT, PRODUCTION_ENV_FILE), 'utf8'))).toEqual([]);
   });
   it('lets the default `vite build` (production mode) resolve the release target with no process env', () => {
-    const fromFiles = loadEnv('production', ROOT, '');
-    const fileOnly = Object.fromEntries(Object.entries(fromFiles).filter(([k]) => !(k in process.env)));
+    // Worker de publicação: sem .env e sem variáveis de processo — só o arquivo versionado.
+    const fileOnly = committed();
     expect(() => assertBuildTarget(fileOnly, 'build', 'production')).not.toThrow();
     expect(resolveSupabaseConfig(fileOnly).target).toBe('production');
   });
