@@ -15,6 +15,13 @@
       "when": 1794591617117,
       "tag": "0001_scope_school_nodes_select",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1794591835549,
+      "tag": "0002_tighten_remaining_policies",
+      "breakpoints": true
     }
   ]
 }
