@@ -6307,6 +6307,14 @@ export type Database = {
       }
       is_admin: { Args: { _user_id: string }; Returns: boolean }
       lgpd_anonymize_user: { Args: { p_user_id: string }; Returns: Json }
+      list_signup_schools: {
+        Args: never
+        Returns: {
+          id: string
+          node_name: string
+          school_id: string
+        }[]
+      }
       map_app_role_to_team_member_role: {
         Args: { _role: Database["public"]["Enums"]["app_role"] }
         Returns: string
