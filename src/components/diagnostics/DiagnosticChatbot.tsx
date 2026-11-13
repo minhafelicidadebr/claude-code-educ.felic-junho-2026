@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import confetti from 'canvas-confetti';
 import { useSupabaseAuth } from '@/hooks/useAuth';
 import { useGamification } from '@/contexts/GamificationContext';
-import { supabase } from '@/integrations/supabase/client';
+import { supabase, getFunctionsBaseUrl } from '@/integrations/supabase/client';
 import { Loader2, Sparkles, ArrowLeft, ChevronLeft, Heart } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -77,11 +77,11 @@ export const DIAGNOSTIC_AVATARS: DiagnosticAvatar[] = [
 // SCALE OPTIONS — Compact & touch-optimized
 // ============================================
 const SCALE_OPTIONS = [
-  { value: 1, label: 'Nunca',      short: 'Nunca',  emoji: '😔', color: 'from-rose-500 to-rose-600',         ring: 'ring-rose-500/40' },
-  { value: 2, label: 'Raramente',  short: 'Raro',   emoji: '😕', color: 'from-orange-500 to-orange-600',     ring: 'ring-orange-500/40' },
-  { value: 3, label: 'Às vezes',   short: 'Às vezes', emoji: '😐', color: 'from-amber-500 to-yellow-500',     ring: 'ring-amber-500/40' },
-  { value: 4, label: 'Frequente',  short: 'Frequente', emoji: '😊', color: 'from-emerald-500 to-emerald-600', ring: 'ring-emerald-500/40' },
-  { value: 5, label: 'Sempre',     short: 'Sempre', emoji: '🌟', color: 'from-green-500 to-green-600',       ring: 'ring-green-500/40' },
+  { value: 1, label: 'Nunca', short: 'Nunca', emoji: '😔', color: 'from-rose-500 to-rose-600', ring: 'ring-rose-500/40' },
+  { value: 2, label: 'Raramente', short: 'Raro', emoji: '😕', color: 'from-orange-500 to-orange-600', ring: 'ring-orange-500/40' },
+  { value: 3, label: 'Às vezes', short: 'Às vezes', emoji: '😐', color: 'from-amber-500 to-yellow-500', ring: 'ring-amber-500/40' },
+  { value: 4, label: 'Frequente', short: 'Frequente', emoji: '😊', color: 'from-emerald-500 to-emerald-600', ring: 'ring-emerald-500/40' },
+  { value: 5, label: 'Sempre', short: 'Sempre', emoji: '🌟', color: 'from-green-500 to-green-600', ring: 'ring-green-500/40' },
 ];
 
 // ============================================
@@ -129,7 +129,7 @@ function getXpReward(surveyId: string) {
   }
 }
 
-const CHAT_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/diagnostic-chat`;
+const CHAT_URL = `${getFunctionsBaseUrl()}/diagnostic-chat`;
 
 // ============================================
 // CONFETTI HELPER — uses HSL design tokens

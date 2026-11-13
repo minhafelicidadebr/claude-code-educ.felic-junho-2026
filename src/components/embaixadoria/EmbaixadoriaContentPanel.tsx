@@ -19,8 +19,9 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
 import ReactMarkdown from 'react-markdown';
+import { getFunctionsBaseUrl } from '@/integrations/supabase/client';
 
-const AI_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/embaixadoria-ai`;
+const AI_URL = `${getFunctionsBaseUrl()}/embaixadoria-ai`;
 
 const ICON_MAP: Record<string, React.ReactNode> = {
   BookOpen: <BookOpen className="h-4 w-4" />,

@@ -12,7 +12,7 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { Badge } from '@/components/ui/badge';
 import { Send, Sparkles, ShieldCheck, Loader2, AlertTriangle } from 'lucide-react';
 import { toast } from 'sonner';
-import { supabase } from '@/integrations/supabase/client';
+import { supabase, getFunctionsBaseUrl } from '@/integrations/supabase/client';
 
 type Msg = { role: 'user' | 'assistant'; content: string };
 
@@ -23,7 +23,7 @@ const SUGGESTIONS = [
   'Mapear COPSOQ → Inventário de Risco',
 ];
 
-const CHAT_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/psychosocial-chat`;
+const CHAT_URL = `${getFunctionsBaseUrl()}/psychosocial-chat`;
 
 export function PsychosocialChatbot() {
   const [messages, setMessages] = useState<Msg[]>([
@@ -157,11 +157,10 @@ export function PsychosocialChatbot() {
                   </div>
                 )}
                 <div
-                  className={`max-w-[82%] rounded-2xl px-4 py-3 text-sm shadow-sm ${
-                    m.role === 'user'
-                      ? 'bg-primary text-primary-foreground rounded-tr-sm'
-                      : 'bg-muted/60 rounded-tl-sm'
-                  }`}
+                  className={`max-w-[82%] rounded-2xl px-4 py-3 text-sm shadow-sm ${m.role === 'user'
+                    ? 'bg-primary text-primary-foreground rounded-tr-sm'
+                    : 'bg-muted/60 rounded-tl-sm'
+                    }`}
                 >
                   {m.role === 'assistant' ? (
                     <div className="prose prose-sm dark:prose-invert max-w-none prose-p:my-2 prose-ul:my-2 prose-table:text-xs">

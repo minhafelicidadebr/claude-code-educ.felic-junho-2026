@@ -1,4 +1,5 @@
 import { Role, NavItem } from './types';
+import { SCHOOL_ROUTE_PERMISSIONS } from '@/config/routePermissions';
 
 export const ROLE_HIERARCHY: Role[] = [
   Role.ADMIN_REDE,
@@ -34,7 +35,7 @@ export const SIDEBAR_SECTIONS: NavSection[] = [
   {
     title: 'Aprendizagem',
     items: [
-      { label: "Diagnósticos", to: "/diagnosticos", icon: "ClipboardList", roles: [Role.ESTUDANTE, Role.LIDER_ESTUDANTIL, Role.PROFESSOR_MENTOR, Role.GESTOR_ESCOLAR, Role.ADMIN_REDE, Role.FAMILIA, Role.FUNCIONARIO] },
+      { label: "Diagnósticos", to: "/diagnosticos", icon: "ClipboardList", roles: SCHOOL_ROUTE_PERMISSIONS['/diagnosticos'] },
       { label: "Academia da Felicidade", to: "/educar", icon: "GraduationCap", roles: [Role.ESTUDANTE, Role.LIDER_ESTUDANTIL, Role.PROFESSOR_MENTOR, Role.GESTOR_ESCOLAR, Role.ADMIN_REDE] },
       { label: "Ferramentas PERMA_V", to: "/ferramentas", icon: "LayoutTemplate", roles: [Role.ESTUDANTE, Role.LIDER_ESTUDANTIL, Role.PROFESSOR_MENTOR, Role.GESTOR_ESCOLAR] },
       { label: "VIA Caráter e Virtudes", to: "/educar#via", icon: "Sparkles", roles: [Role.ESTUDANTE, Role.LIDER_ESTUDANTIL, Role.PROFESSOR_MENTOR, Role.GESTOR_ESCOLAR, Role.ADMIN_REDE] },
@@ -45,10 +46,10 @@ export const SIDEBAR_SECTIONS: NavSection[] = [
   {
     title: 'Comunidade',
     items: [
-      { label: "Minha Turma", to: "/turma", icon: "Users", roles: [Role.PROFESSOR_MENTOR, Role.GESTOR_ESCOLAR, Role.ADMIN_REDE, Role.ESTUDANTE, Role.LIDER_ESTUDANTIL] },
+      { label: "Minha Turma", to: "/turma", icon: "Users", roles: SCHOOL_ROUTE_PERMISSIONS['/turma'] },
       { label: "Missões Coletivas", to: "/missoes-coletivas", icon: "Target", roles: [Role.ESTUDANTE, Role.LIDER_ESTUDANTIL, Role.PROFESSOR_MENTOR, Role.GESTOR_ESCOLAR, Role.ADMIN_REDE] },
-      { label: "Embaixadoria", to: "/embaixadoria", icon: "Award", roles: [Role.ESTUDANTE, Role.LIDER_ESTUDANTIL, Role.PROFESSOR_MENTOR, Role.GESTOR_ESCOLAR, Role.ADMIN_REDE] },
-      { label: "Projetos ODS", to: "/projetos-ods", icon: "Globe", roles: [Role.ESTUDANTE, Role.LIDER_ESTUDANTIL, Role.PROFESSOR_MENTOR, Role.GESTOR_ESCOLAR, Role.ADMIN_REDE] },
+      { label: "Embaixadoria", to: "/embaixadoria", icon: "Award", roles: SCHOOL_ROUTE_PERMISSIONS['/embaixadoria'] },
+      { label: "Projetos ODS", to: "/projetos-ods", icon: "Globe", roles: SCHOOL_ROUTE_PERMISSIONS['/projetos-ods'] },
       { label: "Eventos & Família", to: "/eventos", icon: "Zap", roles: 'ALL_AUTHED' },
       { label: "Vitrine de Práticas", to: "/vitrine", icon: "Lightbulb", roles: 'ALL_AUTHED' },
       { label: "Scoreboard", to: "/scoreboard", icon: "Trophy", roles: 'ALL_AUTHED' },
@@ -58,11 +59,11 @@ export const SIDEBAR_SECTIONS: NavSection[] = [
   {
     title: 'Ferramentas',
     items: [
-      { label: "IA Mentora", to: "/ia-mentora", icon: "MessageCircle", roles: [Role.ESTUDANTE, Role.LIDER_ESTUDANTIL, Role.PROFESSOR_MENTOR, Role.FAMILIA] },
+      { label: "IA Mentora", to: "/ia-mentora", icon: "MessageCircle", roles: SCHOOL_ROUTE_PERMISSIONS['/ia-mentora'] },
       { label: "Loja de Recompensas", to: "/loja", icon: "ShoppingBag", roles: 'ALL_AUTHED' },
-      { label: "Escola de Pais", to: "/familia", icon: "HeartHandshake", roles: [Role.FAMILIA, Role.PROFESSOR_MENTOR, Role.GESTOR_ESCOLAR, Role.ADMIN_REDE] },
-      { label: "Loop Semanal", to: "/loop-semanal", icon: "RefreshCw", roles: [Role.ESTUDANTE, Role.LIDER_ESTUDANTIL, Role.PROFESSOR_MENTOR] },
-      { label: "Semana Temática", to: "/semana-tematica", icon: "Calendar", roles: [Role.PROFESSOR_MENTOR, Role.GESTOR_ESCOLAR, Role.ADMIN_REDE, Role.LIDER_ESTUDANTIL] },
+      { label: "Escola de Pais", to: "/familia", icon: "HeartHandshake", roles: SCHOOL_ROUTE_PERMISSIONS['/familia'] },
+      { label: "Loop Semanal", to: "/loop-semanal", icon: "RefreshCw", roles: SCHOOL_ROUTE_PERMISSIONS['/loop-semanal'] },
+      { label: "Semana Temática", to: "/semana-tematica", icon: "Calendar", roles: SCHOOL_ROUTE_PERMISSIONS['/semana-tematica'] },
     ],
   },
   {

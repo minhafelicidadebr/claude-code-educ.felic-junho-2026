@@ -20,6 +20,7 @@ import { Badge } from '@/components/ui/badge';
 import { Card, CardContent } from '@/components/ui/card';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
+import { getFunctionsBaseUrl } from '@/integrations/supabase/client';
 
 // Specialized dynamic components
 import { VideoLab } from '@/components/ia-mentora/VideoLab';
@@ -36,7 +37,7 @@ import { EvidenceExplorer } from '@/components/ia-mentora/EvidenceExplorer';
 // CONSTANTS
 // ============================================
 const ALEGRIA_AVATAR = 'https://static.wixstatic.com/media/575677_a70d7ed8054e4759a5620b12f422e1cb~mv2.png/v1/fill/w_540,h_540,al_c,q_85,enc_avif,quality_auto/avatares%20AI%20(7).png';
-const CHAT_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/ai-mentor`;
+const CHAT_URL = `${getFunctionsBaseUrl()}/ai-mentor`;
 
 // ============================================
 // TYPES
@@ -339,11 +340,11 @@ const IAMentora: React.FC = () => {
 
   const currentDynamic = DYNAMICS.find(d => d.id === activeDynamic)!;
 
-  const PILLAR_MAP: Record<string, 'P'|'E'|'R'|'M'|'A'|'V'> = {
+  const PILLAR_MAP: Record<string, 'P' | 'E' | 'R' | 'M' | 'A' | 'V'> = {
     'Emoções Positivas': 'P', 'Engajamento': 'E', 'Relacionamentos': 'R',
     'Significado': 'M', 'Realização': 'A', 'Vitalidade': 'V',
   };
-  const pillarLetter = (name: string): 'P'|'E'|'R'|'M'|'A'|'V' => PILLAR_MAP[name] ?? 'E';
+  const pillarLetter = (name: string): 'P' | 'E' | 'R' | 'M' | 'A' | 'V' => PILLAR_MAP[name] ?? 'E';
   const activePillarLetter = pillarLetter('Vitalidade');
 
   const getUserContext = () => ({

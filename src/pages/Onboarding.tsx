@@ -195,6 +195,7 @@ export const Onboarding = () => {
     copsoq: false,
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [completionError, setCompletionError] = useState<string | null>(null);
 
   const needsOfficialSchool = [Role.ESTUDANTE, Role.LIDER_ESTUDANTIL, Role.PROFESSOR_MENTOR, Role.GESTOR_ESCOLAR, Role.FUNCIONARIO].includes(role);
   const needsOfficialClass = [Role.ESTUDANTE, Role.LIDER_ESTUDANTIL, Role.PROFESSOR_MENTOR].includes(role);
@@ -244,6 +245,7 @@ export const Onboarding = () => {
   const handleComplete = async () => {
     if (!user) return;
     setIsSubmitting(true);
+    setCompletionError(null);
     try {
       const bioLines: string[] = [];
       if (contextData.school) bioLines.push(`Escola: ${contextData.school}`);
@@ -261,7 +263,7 @@ export const Onboarding = () => {
         review_status: isMinorBand ? 'REVIEW_REQUIRED' : undefined,
       };
 
-      await updateProfile({
+      const { error: profileError } = await updateProfile({
         avatar_id: selectedAvatar || 'avatar-star',
         has_completed_onboarding: true,
         school_id: needsOfficialSchool ? (contextData.school || user?.schoolId || null) : null,
@@ -269,6 +271,7 @@ export const Onboarding = () => {
         bio: bioLines.join(' | ') || null,
         consents: consentPayload,
       });
+      if (profileError) throw profileError;
 
       // Sinaliza para revisão institucional — não bloqueia, não aplica
       // nenhuma regra jurídica automática (essa decisão é da escola).
@@ -286,8 +289,8 @@ export const Onboarding = () => {
       }
 
       navigate('/dashboard', { replace: true });
-    } catch (error) {
-      console.error('Error completing onboarding:', error);
+    } catch {
+      setCompletionError('Não foi possível salvar seu perfil. Suas escolhas continuam nesta tela. Verifique a conexão e tente novamente.');
     } finally {
       setIsSubmitting(false);
     }
@@ -859,7 +862,7 @@ export const Onboarding = () => {
                 <div className="space-y-3">
                   <h2 className="text-3xl font-bold text-foreground font-display">Tudo Pronto! 🚀</h2>
                   <p className="text-muted-foreground text-lg">
-                    Seu perfil de <strong className={roleConfig.color}>{ROLE_LABELS[role]}</strong> está configurado.
+                    Revise seu perfil de <strong className={roleConfig.color}>{ROLE_LABELS[role]}</strong> e confirme para salvar.
                   </p>
                 </div>
 
@@ -907,8 +910,8 @@ export const Onboarding = () => {
                   transition={{ delay: 0.5 }}
                   className="bg-xp/10 border border-xp/30 rounded-xl p-4"
                 >
-                  <p className="text-xp font-bold text-lg">⚡ +100 XP desbloqueados!</p>
-                  <p className="text-muted-foreground text-sm mt-1">Primeiro passo da sua jornada de florescimento</p>
+                  <p className="text-foreground font-bold text-lg">Pronto para salvar</p>
+                  <p className="text-muted-foreground text-sm mt-1">Seu perfil será confirmado após o salvamento.</p>
                 </motion.div>
               </motion.div>
             )}
@@ -919,6 +922,7 @@ export const Onboarding = () => {
 
       {/* Navigation Buttons */}
       <div className="fixed bottom-0 left-0 right-0 bg-background/90 backdrop-blur-md border-t border-border p-4">
+        {completionError && <p role="alert" className="max-w-2xl mx-auto mb-3 text-sm text-destructive">{completionError}</p>}
         <div className="max-w-2xl mx-auto flex gap-3">
           {currentStepIndex > 0 && currentStep !== 'complete' && (
             <Button variant="outline" onClick={handleBack} className="flex-1">

@@ -1,5 +1,6 @@
 import { Routes, Route, Navigate } from "react-router-dom";
 import { Role } from "@/lib/types";
+import { getRouteRoles, type SchoolRoutePath } from "@/config/routePermissions";
 import {
   LazyRoute, PublicRoute, ProtectedRoute, GuardedRoute, OnboardingRoute,
 } from "./RouteWrappers";
@@ -32,6 +33,11 @@ const GESTAO = [Role.GESTOR_ESCOLAR, Role.ADMIN_REDE] as const;
 const GESTAO_PROF = [Role.PROFESSOR_MENTOR, Role.GESTOR_ESCOLAR, Role.ADMIN_REDE] as const;
 const ADMIN_ONLY = [Role.ADMIN_REDE] as const;
 
+// The same policy path supplies menu eligibility and direct URL access.
+const S = ({ path, children }: { path: SchoolRoutePath; children: React.ReactNode }) => (
+  <G roles={getRouteRoles(path)}>{children}</G>
+);
+
 const AppRoutes = () => (
   <Routes>
     {/* ── Público ── */}
@@ -62,29 +68,29 @@ const AppRoutes = () => (
     {/* ── Aprendizagem ── */}
     <Route path="/ferramentas" element={<P><Ferramentas /></P>} />
     <Route path="/ferramentas/:id" element={<P><Ferramentas /></P>} />
-    <Route path="/diagnosticos" element={<P><Diagnosticos /></P>} />
-    <Route path="/diagnosticos/:id" element={<P><Diagnosticos /></P>} />
+    <Route path="/diagnosticos" element={<S path="/diagnosticos"><Diagnosticos /></S>} />
+    <Route path="/diagnosticos/:id" element={<S path="/diagnosticos"><Diagnosticos /></S>} />
     <Route path="/educar" element={<P><Academia /></P>} />
     <Route path="/academia" element={<P><Academia /></P>} />
     <Route path="/academia/:courseId" element={<P><Academia /></P>} />
     <Route path="/academia/:courseId/:moduleId" element={<P><Academia /></P>} />
     <Route path="/praticas" element={<P><Praticas /></P>} />
     <Route path="/bemestartv" element={<P><BemEstarTV /></P>} />
-    <Route path="/ia-mentora" element={<P><IAMentora /></P>} />
+    <Route path="/ia-mentora" element={<S path="/ia-mentora"><IAMentora /></S>} />
 
     {/* ── Comunidade ── */}
-    <Route path="/turma" element={<P><MinhaTurma /></P>} />
+    <Route path="/turma" element={<S path="/turma"><MinhaTurma /></S>} />
     <Route path="/missoes-coletivas" element={<P><MissoesColetivas /></P>} />
-    <Route path="/embaixadoria" element={<P><Embaixadoria /></P>} />
-    <Route path="/projetos-ods" element={<P><ProjetosODS /></P>} />
+    <Route path="/embaixadoria" element={<S path="/embaixadoria"><Embaixadoria /></S>} />
+    <Route path="/projetos-ods" element={<S path="/projetos-ods"><ProjetosODS /></S>} />
     <Route path="/eventos" element={<P><EventosComunidade /></P>} />
     <Route path="/vitrine" element={<P><VitrinePraticas /></P>} />
     <Route path="/circulos-restaurativos" element={<P><CirculosRestaurativos /></P>} />
 
     {/* ── Ferramentas extras ── */}
-    <Route path="/familia" element={<P><EscolaDePais /></P>} />
-    <Route path="/loop-semanal" element={<P><LoopSemanal /></P>} />
-    <Route path="/semana-tematica" element={<P><SemanaTematica /></P>} />
+    <Route path="/familia" element={<S path="/familia"><EscolaDePais /></S>} />
+    <Route path="/loop-semanal" element={<S path="/loop-semanal"><LoopSemanal /></S>} />
+    <Route path="/semana-tematica" element={<S path="/semana-tematica"><SemanaTematica /></S>} />
 
     {/* ── Corporativo (NR-1) ── */}
     <Route path="/bem-estar-trabalho" element={<G roles={[...GESTAO_PROF]}><BemEstarTrabalho /></G>} />

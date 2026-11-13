@@ -24,6 +24,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { VIA_VIRTUES, VIA_QUESTIONS } from '@/lib/via-data';
+import { getFunctionsBaseUrl } from '@/integrations/supabase/client';
 import { CelebrationParticles } from '@/components/checkin/CelebrationParticles';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
 
@@ -132,7 +133,7 @@ const VIAChatPanel: React.FC<{ open: boolean; onClose: () => void; suggestedVirt
     };
 
     try {
-      const url = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/wwp-alegria-chat`;
+      const url = `${getFunctionsBaseUrl()}/wwp-alegria-chat`;
       const resp = await fetch(url, {
         method: 'POST',
         headers: {

@@ -14,6 +14,7 @@ import { MessageCircle, X, Send, Sparkles, Loader2, ArrowRight, Shield } from 'l
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import alegriaAvatar from '@/assets/alegria-avatar.jpg';
+import { getFunctionsBaseUrl } from '@/integrations/supabase/client';
 
 type Msg = { role: 'user' | 'assistant'; content: string };
 
@@ -32,7 +33,7 @@ const CTA_MAP: Record<string, { label: string; href: string }> = {
   '/diagnosticos': { label: 'Fazer diagnóstico', href: '/diagnosticos' },
 };
 
-const CHAT_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/alegria-landing-chat`;
+const CHAT_URL = `${getFunctionsBaseUrl()}/alegria-landing-chat`;
 
 // Renderiza markdown leve + transforma [CTA:/rota] em botões
 const renderMessage = (text: string) => {
