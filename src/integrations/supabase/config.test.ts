@@ -71,4 +71,16 @@ describe('shared Supabase configuration', () => {
   ])('rejects private credentials without disclosing values %#', privateEnv => {
     expect(() => resolveSupabaseConfig({ ...local, ...privateEnv })).toThrow(/credencial privada/);
   });
+
+  it('uses the managed hosted connection when a managed build has no .env values', () => {
+    const bare = { VITE_GAME_HOSTED_BUILD: 'true' };
+    const config = resolveSupabaseConfig(bare);
+    expect(config.target).toBe('production');
+    expect(config.url).toBe('https://kyiovirzsjhltxyhwakf.supabase.co');
+    expect(() => assertBuildTarget(bare, 'build', 'development')).not.toThrow();
+  });
+
+  it('keeps requiring an explicit connection outside managed builds', () => {
+    expect(() => resolveSupabaseConfig({ VITE_SUPABASE_TARGET: 'local' })).toThrow();
+  });
 });
