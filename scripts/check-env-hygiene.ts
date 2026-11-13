@@ -14,6 +14,7 @@ import { execSync } from 'node:child_process';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { productionRefViolations } from './lib/production-ref-policy';
+import { PRODUCTION_ENV_FILE, productionEnvFileViolations } from './lib/production-env-file';
 
 const ROOT = resolve(fileURLToPath(new URL('.', import.meta.url)), '..');
 
@@ -31,8 +32,15 @@ function fail(msg: string) { failures.push(msg); }
     const base = f.split('/').pop() ?? '';
     if (!base.startsWith('.env')) return false;
     // Templates são permitidos e desejáveis.
-    return !(base === '.env.example' || base.endsWith('.example') || base.endsWith('.template'));
+    if (base === '.env.example' || base.endsWith('.example') || base.endsWith('.template')) return false;
+    // Única exceção: config pública do build de release na raiz, validada abaixo.
+    return f !== PRODUCTION_ENV_FILE;
   });
+  if (tracked.includes(PRODUCTION_ENV_FILE)) {
+    for (const v of productionEnvFileViolations(readFileSync(resolve(ROOT, PRODUCTION_ENV_FILE), 'utf8'))) {
+      fail(`${PRODUCTION_ENV_FILE}: ${v}. Só a conexão pública (target/URL/ref/chave anon) é permitida.`);
+    }
+  }
   if (trackedEnv.length > 0) {
     fail(`Arquivo(s) .env real(is) rastreado(s) pelo git: ${trackedEnv.join(', ')}. Remova do índice (git rm --cached) e confirme rotação se houve exposição.`);
   }
