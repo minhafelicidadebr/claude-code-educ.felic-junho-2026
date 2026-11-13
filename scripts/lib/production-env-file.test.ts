@@ -13,19 +13,22 @@ const file = (overrides: Record<string, string> = {}, extra = '') => Object.entr
   VITE_SUPABASE_URL: `https://${ref}.supabase.co`, VITE_SUPABASE_PUBLISHABLE_KEY: jwt({ role: 'anon', ref }), ...overrides,
 }).map(([k, v]) => `${k}=${v}`).join('\n') + extra;
 
+const committed = () => Object.fromEntries(readFileSync(resolve(ROOT, PRODUCTION_ENV_FILE), 'utf8').split(/\r?\n/)
+  .filter(l => /^[A-Z]/.test(l)).map(l => [l.slice(0, l.indexOf('=')), l.slice(l.indexOf('=') + 1)]));
+
 describe('versioned production build env', () => {
   it('the committed file passes the public-only allowlist', () => {
     expect(productionEnvFileViolations(readFileSync(resolve(ROOT, PRODUCTION_ENV_FILE), 'utf8'))).toEqual([]);
   });
   it('lets the default `vite build` (production mode) resolve the release target with no process env', () => {
-    const env = loadEnv('production', ROOT, '');
-    const fileOnly = Object.fromEntries(Object.entries(env).filter(([k]) => !(k in process.env)));
-    expect(() => assertBuildTarget({ ...env }, 'build', 'production')).not.toThrow();
+    const fromFiles = loadEnv('production', ROOT, '');
+    const fileOnly = Object.fromEntries(Object.entries(fromFiles).filter(([k]) => !(k in process.env)));
+    expect(() => assertBuildTarget(fileOnly, 'build', 'production')).not.toThrow();
     expect(resolveSupabaseConfig(fileOnly).target).toBe('production');
   });
   it('refuses to serve the release config (vite preview / dev server)', () => {
-    const env = Object.fromEntries(readFileSync(resolve(ROOT, PRODUCTION_ENV_FILE), 'utf8').split('\n').filter(l => /^[A-Z]/.test(l)).map(l => l.split('=') as [string, string]));
-    expect(() => assertBuildTarget(env, 'serve', 'production')).toThrow(/alvo local/);
+    expect(() => assertBuildTarget(committed(), 'serve', 'production')).toThrow(/alvo local/);
+    expect(() => assertBuildTarget(committed(), 'build', 'development')).toThrow(/alvo local/);
   });
   it('accepts a synthetic public file', () => {
     expect(productionEnvFileViolations(file())).toEqual([]);
