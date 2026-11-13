@@ -27,6 +27,8 @@ dist-ssr
 .env
 .env.*
 !.env.example
+# Config pública do build de release (validada por check-env-hygiene)
+!.env.production
 
 # Playwright (Bloco A Fase 3)
 /test-results/
