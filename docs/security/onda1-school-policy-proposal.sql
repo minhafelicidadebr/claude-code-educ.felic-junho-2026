@@ -1,17 +1,6 @@
 -- PROPOSAL ONLY — review and test before creating a canonical migration.
 -- Do not run this file with psql, Supabase CLI, or any database connection.
 --
--- Review against main commit 2672cc4 and drizzle/migrations/0000_tighten_permissive_policies.sql:
--- * Main replaces "Authenticated can view partners" with "View partners own school".
---   That policy allows school_id IS NULL, created_by = auth.uid(), or an admin.
---   This proposal drops the current policy name before considering a narrower rule.
--- * Main drops "Anon can view school nodes for signup" and adds list_signup_schools().
---   It does not drop the historical "Anyone can view school nodes" policy; an earlier
---   migration explicitly keeps the directory public. The RPC does not prove it is the
---   only anonymous read path. Confirm grants and product scope before changing access.
--- * This file remains an unapplied proposal; the main migration file is not proof that
---   any database has received it. No SQL or migration was run during this review.
---
 -- Candidate scope: retain the documented public school directory, but prevent
 -- school managers from writing other schools; limit partner contact data to
 -- the actor's own school or the network administrator.
@@ -48,7 +37,6 @@ CREATE POLICY "Admins and gestors manage own school node"
 -- Keep authenticated signup able to read the intended public directory:
 -- "Anyone can view school nodes" is intentionally not dropped here.
 
-DROP POLICY IF EXISTS "View partners own school" ON public.territory_partners;
 DROP POLICY IF EXISTS "Authenticated can view partners" ON public.territory_partners;
 CREATE POLICY "School members view own school partners"
   ON public.territory_partners FOR SELECT TO authenticated
