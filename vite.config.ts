@@ -12,12 +12,6 @@ export default defineConfig(({ mode, command }) => {
   if (command === 'build' && isManagedCloudBuild(process.argv)) {
     env.VITE_GAME_HOSTED_BUILD = 'true';
   }
-  if (isManagedCloudEnvironment(env) && mode !== 'production') {
-    const production = loadEnv('production', process.cwd(), 'VITE_SUPABASE_');
-    for (const key of ['VITE_SUPABASE_PROJECT_ID', 'VITE_SUPABASE_URL', 'VITE_SUPABASE_PUBLISHABLE_KEY'] as const) {
-      env[key] ??= production[key];
-    }
-  }
   assertBuildTarget(env, command, mode);
   const config = resolveSupabaseConfig(env);
   const managedCloud = isManagedCloudEnvironment(env);
@@ -27,9 +21,6 @@ export default defineConfig(({ mode, command }) => {
   define: managedCloud ? {
     'import.meta.env.VITE_GAME_HOSTED_BUILD': JSON.stringify('true'),
     'import.meta.env.DEV': 'false',
-    'import.meta.env.VITE_SUPABASE_PROJECT_ID': JSON.stringify(env.VITE_SUPABASE_PROJECT_ID),
-    'import.meta.env.VITE_SUPABASE_URL': JSON.stringify(config.url),
-    'import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY': JSON.stringify(config.publicKey),
   } : {},
   server: {
     host: "::",

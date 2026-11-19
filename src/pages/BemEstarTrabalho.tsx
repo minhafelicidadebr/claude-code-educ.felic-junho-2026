@@ -21,8 +21,8 @@ import { WelcomeDeck } from '@/components/wwp/WelcomeDeck';
 import { useWWPProgress } from '@/hooks/useWWPProgress';
 
 const Icon = ({ name, className }: { name: string; className?: string }) => {
-  const C = (LucideIcons as any)[name];
-  return C ? <C className={className} /> : <LucideIcons.Circle className={className} />;
+  const IconComponent = (LucideIcons as unknown as Record<string, React.ComponentType<{ className?: string }>>)[name];
+  return IconComponent ? <IconComponent className={className} /> : <LucideIcons.Circle className={className} />;
 };
 
 // ── Hero Section ──

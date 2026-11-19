@@ -34,8 +34,25 @@ export function assertPublicEnvironment(env: Environment): void {
   }
 }
 
+/** Public (publishable) connection of this project's managed Lovable Cloud backend. */
+export const MANAGED_CLOUD_CONNECTION = {
+  VITE_SUPABASE_PROJECT_ID: 'kyiovirzsjhltxyhwakf',
+  VITE_SUPABASE_URL: 'https://kyiovirzsjhltxyhwakf.supabase.co',
+  VITE_SUPABASE_PUBLISHABLE_KEY: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imt5aW92aXJ6c2pobHR4eWh3YWtmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODEwNTI0OTcsImV4cCI6MjA5NjYyODQ5N30.OE277Rg6H26TCAO-0aslAvpUCX1fpbs9_7e-CXJWKN0',
+} as const;
+
+/** Managed builds may run without a project .env; fill only absent public values. */
+function withManagedDefaults(env: Environment): Environment {
+  if (!isManagedCloudEnvironment(env)) return env;
+  const filled: Environment = { ...env };
+  for (const [name, value] of Object.entries(MANAGED_CLOUD_CONNECTION)) {
+    if (typeof filled[name] !== 'string' || !filled[name]) filled[name] = value;
+  }
+  return filled;
+}
+
 export function resolveSupabaseDestination(input: Environment) {
-  const env = input;
+  const env = withManagedDefaults(input);
   assertPublicEnvironment(env);
   const target = isManagedCloudEnvironment(env) ? 'production' : env.VITE_SUPABASE_TARGET;
   if (target !== 'local' && target !== 'staging' && target !== 'production') {
@@ -67,7 +84,7 @@ export function resolveSupabaseDestination(input: Environment) {
 }
 
 export function resolveSupabaseConfig(input: Environment) {
-  const env = input;
+  const env = withManagedDefaults(input);
   const destination = resolveSupabaseDestination(env);
   const publicKey = env.VITE_SUPABASE_PUBLISHABLE_KEY;
   if (typeof publicKey !== 'string' || !publicKey.trim()) {
