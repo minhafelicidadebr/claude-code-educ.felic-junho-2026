@@ -22,6 +22,30 @@ export type EvidenceItem = {
 
 /** Evidências canônicas - subset curado do Playbook 2.0 + clássicos */
 export const WWP_EVIDENCE: EvidenceItem[] = [
+  {
+    id: 'WWP-2-0',
+    driver: '*',
+    titlePt: 'Work Wellbeing Playbook 2.0',
+    authors: 'Regier et al. · World Wellbeing Movement',
+    year: 2025,
+    studyType: 'systematic-review',
+    url: 'https://worldwellbeingmovement.org/playbook-2025/',
+    linkCheck: { status: 'VERIFIED', checkedAt: '2026-11-19' },
+    mechanism: 'Índice da revisão viva de intervenções de bem-estar no trabalho.',
+    accessType: 'OPEN',
+  },
+  {
+    id: 'WWP-2-0-LEARNING',
+    driver: 'learning',
+    titlePt: 'Aprendizagem · Work Wellbeing Playbook 2.0, página 3',
+    authors: 'Regier et al. · World Wellbeing Movement',
+    year: 2025,
+    studyType: 'systematic-review',
+    url: 'https://worldwellbeingmovement.org/wp-content/uploads/2025/11/Learning-2.0.pdf#page=3',
+    linkCheck: { status: 'VERIFIED', checkedAt: '2026-11-19' },
+    mechanism: 'O capítulo identifica diferentes tipos de formação e recomenda levantar necessidades de aprendizagem.',
+    accessType: 'OPEN',
+  },
   // — Playbook oficial (anchor)
   {
     id: 'PB-2024',

@@ -188,7 +188,7 @@ export const WWP_DRIVERS: WWPDriver[] = [
 export const WWP_CANONICAL_ORDER: DriverSlug[] = WWP_DRIVERS.map(d => d.slug);
 
 export const WWP_OPEN_PLAYBOOK_URL =
-  'https://worldwellbeingmovement.org/wp-content/uploads/2024/11/Work-Wellbeing-Playbook.pdf';
+  'https://worldwellbeingmovement.org/playbook-2025/';
 
 export function getDriver(slug: DriverSlug | string): WWPDriver | undefined {
   return WWP_DRIVERS.find(d => d.slug === slug);
