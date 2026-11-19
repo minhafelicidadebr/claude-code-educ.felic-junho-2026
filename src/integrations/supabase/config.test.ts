@@ -72,14 +72,9 @@ describe('shared Supabase configuration', () => {
     expect(() => resolveSupabaseConfig({ ...local, ...privateEnv })).toThrow(/credencial privada/);
   });
 
-  it('uses the managed hosted connection when a managed build has no .env values', () => {
-    const bare = { VITE_GAME_HOSTED_BUILD: 'true' };
-    const config = resolveSupabaseConfig(bare);
-    expect(config.target).toBe('production');
-    expect(config.url).toBe('https://kyiovirzsjhltxyhwakf.supabase.co');
-    expect(() => assertBuildTarget(bare, 'build', 'development')).not.toThrow();
+  it('requires explicit connection values in a managed build', () => {
+    expect(() => resolveSupabaseConfig({ VITE_GAME_HOSTED_BUILD: 'true' })).toThrow(/VITE_SUPABASE_URL/);
   });
-
   it('keeps requiring an explicit connection outside managed builds', () => {
     expect(() => resolveSupabaseConfig({ VITE_SUPABASE_TARGET: 'local' })).toThrow();
   });
@@ -116,11 +111,11 @@ describe('shared Supabase configuration', () => {
     });
     it.each([{ LOVABLE_PROJECT_ID: 'managed-project' }, { VITE_GAME_HOSTED_BUILD: 'true' }])(
       'uses the managed connection for a marked Lovable preview with explicit production %#', marker => {
-        const env = { VITE_SUPABASE_TARGET: 'production', GAME_BUILD_TARGET: 'production', ...marker };
+        const env = { ...hosted, VITE_SUPABASE_TARGET: 'production', GAME_BUILD_TARGET: 'production', ...marker };
         expect(isManagedCloudEnvironment(env)).toBe(true);
         const config = resolveSupabaseConfig(env);
         expect(config.target).toBe('production');
-        expect(config.url).toBe('https://kyiovirzsjhltxyhwakf.supabase.co');
+        expect(config.url).toBe(hosted.VITE_SUPABASE_URL);
         expect(() => assertBuildTarget(env, 'serve', 'development')).not.toThrow();
         expect(() => assertBuildTarget(env, 'serve', 'test')).toThrow();
       });
