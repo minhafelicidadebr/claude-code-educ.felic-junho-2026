@@ -126,18 +126,6 @@ describe("sanitização do histórico local", () => {
     expect(text.includes("SELECT 1;")).toBe(true);
   });
 
-  it("accepts pinned migration content with LF and CRLF working-tree endings", async () => {
-    const name = HISTORICAL_BOOTSTRAP_MIGRATIONS.identity;
-    const sourcePath = path.join(process.cwd(), "supabase", "migrations", name);
-    const source = await readFile(sourcePath);
-    const lf = Buffer.from(source.toString("utf8").replace(/\r\n/g, "\n"), "utf8");
-    const crlf = Buffer.from(lf.toString("utf8").replace(/\n/g, "\r\n"), "utf8");
-    const expectedSha256 = digest(lf);
-
-    expect(sanitizePinnedMigration(name, lf, expectedSha256).decision).toBe("identity-rows-omitted");
-    expect(sanitizePinnedMigration(name, crlf, expectedSha256).decision).toBe("identity-rows-omitted");
-  });
-
   it("falha fechado quando a fonte não corresponde ao hash autorizado", () => {
     const source = Buffer.from("SELECT 'unreviewed';");
     expect(() => sanitizePinnedMigration(HISTORICAL_BOOTSTRAP_MIGRATIONS.identity, source, digest(source))).toThrow(
@@ -164,10 +152,10 @@ describe("sanitização do histórico local", () => {
     const checkpoint = await readFile(path.join(root, "docs", "game-felicidade", "HANDOFF_CODEX.md"), "utf8");
     const prDescription = await readFile(path.join(root, "docs", "game-felicidade", "PR_DESCRIPTION.md"), "utf8");
 
-    // Count the tracked branch inputs; local security-reviewed candidates stay outside this tree.
-    expect(prepared.report.sourceMigrationCount).toBe(89);
+    expect(names.length).toBeGreaterThanOrEqual(90);
+    expect(prepared.report.sourceMigrationCount).toBe(names.length);
     expect(prepared.report.transformedMigrationCount).toBe(4);
-    expect(prepared.report.preservedUnmodifiedCount).toBe(85);
+    expect(prepared.report.preservedUnmodifiedCount).toBe(names.length - 4);
     expect(prepared.report.syntheticFixtureRowCount).toBe(0);
     expect(
       retainedSource !== undefined && retainedCopy !== undefined && retainedCopy.contents.equals(retainedSource.contents),

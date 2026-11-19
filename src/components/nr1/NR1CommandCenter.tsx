@@ -1,59 +1,13 @@
-/**
- * NR1CommandCenter — orquestrador do Centro de Comando NR-1.
- * Junta:
- *  - JourneyConnector (Bem-Estar → Psicossocial → NR-1)
- *  - Próximas melhores ações (motor determinístico)
- *  - Hint de Plano de Ação (Fase C.1)
- *
- * Recebe scores agregados (já vindos da RPC com N≥5) + role + schoolId.
- * Fase B.1 do plano NR-1 Wellbeing OS.
- */
-import { useMemo } from 'react';
 import { motion } from 'framer-motion';
 import { Card, CardContent } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { ShieldCheck, Info } from 'lucide-react';
-import { NR1NextBestActions } from './NR1NextBestActions';
 import { NR1JourneyConnector } from './NR1JourneyConnector';
-import {
-  computeNR1Recommendation,
-  type AggregatedCopsoqInput,
-  type RecommendationContext,
-} from '@/lib/recommendation/nr1PlaybookRecommendationEngine';
+import { WorkloadLearningCard } from './WorkloadLearningCard';
 import { CONFIDENTIALITY_LABELS } from '@/lib/nr1/confidentialityCopy';
 
-interface Props {
-  schoolId: string;
-  role: RecommendationContext['role'];
-  aggregatedScores: AggregatedCopsoqInput[];
-  completedTrails?: string[];
-  existingActionIds?: string[];
-  onOpenAction?: (actionId: string) => void;
-  onPromoteAction?: (
-    action: ReturnType<typeof computeNR1Recommendation>['recommendedActions'][number],
-  ) => void;
-}
-
-export function NR1CommandCenter({
-  schoolId,
-  role,
-  aggregatedScores,
-  completedTrails,
-  existingActionIds,
-  onOpenAction,
-  onPromoteAction,
-}: Props) {
-  const recommendation = useMemo(
-    () =>
-      computeNR1Recommendation(aggregatedScores, {
-        role,
-        schoolId,
-        completedTrails,
-        existingActionIds,
-      }),
-    [aggregatedScores, role, schoolId, completedTrails, existingActionIds],
-  );
-
+export function NR1CommandCenter({ onOpenCampaigns }: { onOpenCampaigns: () => void }) {
   return (
     <motion.div
       initial={{ opacity: 0, y: 12 }}
@@ -77,9 +31,7 @@ export function NR1CommandCenter({
               </Badge>
             </div>
             <p className="text-xs text-muted-foreground leading-relaxed max-w-3xl">
-              Visão integrada de risco psicossocial → driver Playbook → ação preventiva → evidência.
-              Recomendações são <strong>determinísticas e auditáveis</strong>; nenhuma decisão automática
-              substitui revisão humana qualificada (SESMT, médico do trabalho, psicólogo organizacional).
+              Selecione uma campanha encerrada para ligar a dimensão coletiva à aprendizagem e à revisão de uma ação.
             </p>
           </div>
         </CardContent>
@@ -87,11 +39,8 @@ export function NR1CommandCenter({
 
       <NR1JourneyConnector currentStage="nr1" />
 
-      <NR1NextBestActions
-        recommendation={recommendation}
-        onOpenAction={onOpenAction}
-        onPromoteAction={onPromoteAction}
-      />
+      <Button className="min-h-11" onClick={onOpenCampaigns}>Abrir resultados de campanhas</Button>
+      <WorkloadLearningCard />
 
       {/* Transparency footer */}
       <Card className="border-dashed border-border bg-card/60">

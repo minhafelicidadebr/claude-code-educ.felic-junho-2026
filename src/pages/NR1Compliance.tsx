@@ -20,14 +20,11 @@ import { RiskMatrix5x5 } from '@/components/diagnostics/RiskMatrix5x5';
 import { MapaConexoesNR1 } from '@/components/diagnostics/MapaConexoesNR1';
 import { NR1CommandCenter } from '@/components/nr1/NR1CommandCenter';
 import { NR1ActionPlanBoard } from '@/components/nr1/NR1ActionPlanBoard';
-import { PromoteRecommendationDialog } from '@/components/nr1/PromoteRecommendationDialog';
 import { NR1ReadinessExportCard } from '@/components/nr1/NR1ReadinessExportCard';
 import { NR1BenchmarkCard } from '@/components/nr1/NR1BenchmarkCard';
-import { NR1AISuggestionsCard } from '@/components/nr1/NR1AISuggestionsCard';
 import { NR1PulseSentinel } from '@/components/nr1/NR1PulseSentinel';
 import { NR1EvidenceChain } from '@/components/nr1/NR1EvidenceChain';
 import { NR1DigitalTwin } from '@/components/nr1/NR1DigitalTwin';
-import { useCopsoqAggregated } from '@/hooks/useCopsoqAggregated';
 import { useNR1ActionPlans } from '@/hooks/useNR1ActionPlans';
 import { useSupabaseAuth } from '@/hooks/useAuth';
 import { useOrganization } from '@/hooks/useOrganization';
@@ -35,8 +32,8 @@ import { CampaignManagerPanel } from '@/components/nr1/CampaignManagerPanel';
 import { CampaignResultsDashboard } from '@/components/nr1/CampaignResultsDashboard';
 
 const Icon = ({ name, className }: { name: string; className?: string }) => {
-  const C = (LucideIcons as any)[name];
-  return C ? <C className={className} /> : <LucideIcons.Circle className={className} />;
+  const IconComponent = (LucideIcons as unknown as Record<string, React.ComponentType<{ className?: string }>>)[name];
+  return IconComponent ? <IconComponent className={className} /> : <LucideIcons.Circle className={className} />;
 };
 
 // ── Compliance Score Ring ──
@@ -513,7 +510,7 @@ const ReadinessChecklist = () => {
 
 // ── Campaigns Tab ──
 const NR1CampaignsTabContent = () => {
-  const { org } = useOrganization() as any;
+  const { org } = useOrganization();
   return (
     <div className="space-y-4">
       <CampaignManagerPanel orgId={org?.id ?? null} />
@@ -526,23 +523,9 @@ const NR1CampaignsTabContent = () => {
 const NR1Compliance = () => {
   const [selectedMotor, setSelectedMotor] = useState<NR1Motor | null>(null);
   const [activeTab, setActiveTab] = useState('command');
-  const [highlightedActionId, setHighlightedActionId] = useState<string | undefined>(undefined);
-  const [promoteTarget, setPromoteTarget] = useState<any | null>(null);
-
-  const handleOpenAction = (actionId: string) => {
-    setHighlightedActionId(actionId);
-    setActiveTab('action-plan');
-  };
-
-  const handlePromoteAction = (action: any) => setPromoteTarget(action);
-  const handleCreated = (newId: string) => {
-    setHighlightedActionId(newId);
-    setActiveTab('action-plan');
-  };
   const compliance = useComplianceScore();
   const { profile } = useSupabaseAuth();
   const schoolId = profile?.school_id ?? null;
-  const { rows: copsoqRows } = useCopsoqAggregated(schoolId, 5);
   const { items: actionItems, isMock: actionsAreMock } = useNR1ActionPlans(schoolId);
 
   // KPIs reais para a QuickStats (Onda 7) — só contam como "real" quando há
@@ -550,18 +533,6 @@ const NR1Compliance = () => {
   const kpisReal = compliance.hasData && !actionsAreMock;
   const evidenceCount = actionItems.reduce((n, a) => n + (a.evidences?.length ?? 0), 0);
   const pendingCount = actionItems.filter((a) => a.status !== 'concluida').length;
-
-  const aggregatedScores = useMemo(
-    () =>
-      copsoqRows
-        .filter((r) => r.meets_min_n && r.avg_score != null)
-        .map((r) => ({
-          subscale: r.factor,
-          avgScore: Number(r.avg_score),
-          respondents: Number(r.respondents),
-        })),
-    [copsoqRows],
-  );
 
   const selectedMotorScore = useMemo(
     () => (selectedMotor ? compliance.motorScores.find(m => m.motorId === selectedMotor.id) ?? null : null),
@@ -630,17 +601,11 @@ const NR1Compliance = () => {
           </TabsList>
 
           <TabsContent value="command" className="mt-4">
-            <NR1CommandCenter
-              schoolId={schoolId ?? ''}
-              role="gestor_escolar"
-              aggregatedScores={aggregatedScores}
-              onOpenAction={handleOpenAction}
-              onPromoteAction={handlePromoteAction}
-            />
+            <NR1CommandCenter onOpenCampaigns={() => setActiveTab('campaigns')} />
           </TabsContent>
 
           <TabsContent value="action-plan" className="mt-4">
-            <NR1ActionPlanBoard schoolId={schoolId} highlightedActionId={highlightedActionId} />
+            <NR1ActionPlanBoard schoolId={schoolId} />
           </TabsContent>
 
           <TabsContent value="campaigns" className="mt-4">
@@ -733,13 +698,13 @@ const NR1Compliance = () => {
                 globalScore: compliance.globalScore,
                 defensabilidade: compliance.defensabilidade,
                 motorScores: compliance.motorScores,
-                aggregatedScores,
+                aggregatedScores: [],
                 actions: actionItems,
                 role: 'gestor_escolar',
               }}
             />
             <NR1BenchmarkCard schoolId={schoolId ?? null} />
-            <NR1AISuggestionsCard schoolId={schoolId ?? null} rows={copsoqRows} />
+            <p className="text-sm text-muted-foreground">Consulte os resultados por campanha na aba Campanhas. O resumo de prontidão reúne o plano e seus registros operacionais.</p>
             <div className="grid md:grid-cols-2 gap-4">
               <ReadinessChecklist />
               <Card className="bg-card border-border">
@@ -828,13 +793,6 @@ const NR1Compliance = () => {
           onClose={() => setSelectedMotor(null)}
         />
 
-        <PromoteRecommendationDialog
-          open={!!promoteTarget}
-          onOpenChange={(o) => !o && setPromoteTarget(null)}
-          schoolId={schoolId}
-          recommendation={promoteTarget}
-          onCreated={handleCreated}
-        />
       </div>
     </ScrollArea>
   );
