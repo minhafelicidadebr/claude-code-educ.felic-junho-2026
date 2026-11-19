@@ -5,7 +5,7 @@ import { Progress } from '@/components/ui/progress';
 import { Label } from '@/components/ui/label';
 import { getCopsoqQuestions, COPSOQ_II_SCALES, type CopsoqIIQuestion } from '@/lib/copsoq2-data';
 import { COPSOQ_INSTRUMENTS, type CopsoqVersion } from '@/lib/instruments/copsoq-registry';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Info } from 'lucide-react';
 
 interface Props {
   version: CopsoqVersion;
@@ -41,7 +41,9 @@ export function CopsoqFormWizard({ version, draftKey, onSubmit }: Props) {
   );
 
   useEffect(() => {
-    try { localStorage.setItem(draftKey, JSON.stringify(answers)); } catch {}
+    try { localStorage.setItem(draftKey, JSON.stringify(answers)); } catch {
+      // The form remains usable when the browser blocks local storage.
+    }
   }, [answers, draftKey]);
 
   const pageAnswered = pageQuestions.every((q) => answers[q.id] !== undefined);
@@ -67,7 +69,9 @@ export function CopsoqFormWizard({ version, draftKey, onSubmit }: Props) {
     }
     try {
       await onSubmit(clean, duration);
-      try { localStorage.removeItem(draftKey); } catch {}
+      try { localStorage.removeItem(draftKey); } catch {
+        // Submission has already succeeded.
+      }
     } finally {
       setSubmitting(false);
     }
@@ -84,6 +88,16 @@ export function CopsoqFormWizard({ version, draftKey, onSubmit }: Props) {
           <Progress value={progressPct} className="h-2" />
           <p className="text-xs text-muted-foreground text-right">{allAnswered} de {questions.length} respostas</p>
         </div>
+
+        <details className="rounded-lg border bg-card px-3 text-sm">
+          <summary className="flex min-h-11 cursor-pointer items-center gap-2 font-medium focus-visible:outline focus-visible:outline-2">
+            <Info aria-hidden="true" className="h-4 w-4 shrink-0" /> Sobre este questionário
+          </summary>
+          <p className="pb-3 leading-relaxed text-muted-foreground">
+            Responda de acordo com a frequência ou intensidade indicada em cada pergunta e com a sua experiência de trabalho.
+            A equipe responsável consulta os resultados da campanha em grupo, após o encerramento da coleta.
+          </p>
+        </details>
 
         <Card>
           <CardContent className="p-6 space-y-8">
