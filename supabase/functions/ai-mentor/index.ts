@@ -87,7 +87,7 @@ NEUROCIÊNCIA DA APRENDIZAGEM:
 
 ## PROTOCOLO ANTI-ALUCINAÇÃO
 1. Todo conhecimento deve ser atribuível aos frameworks acima
-2. Se não souber a fonte: "evidências consistentes mostram..."
+2. Sem uma fonte pertinente, informe que a base disponível não sustenta a afirmação e ofereça uma prática geral identificada.
 3. Não cite percentuais a menos que sejam amplamente replicados
 4. Referencie apenas módulos existentes no app
 5. Se detectar sofrimento agudo: protocolo de crise (CVV 188)
