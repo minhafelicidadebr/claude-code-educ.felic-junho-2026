@@ -43,7 +43,7 @@ export function exportCopsoqPdf({ campaignTitle, orgName, aggregate, narrative }
   if (orgName) { doc.setFontSize(10); doc.setTextColor(90); doc.text(orgName, M, y); y += 14; }
   doc.setTextColor(20);
   doc.setFontSize(10);
-  doc.text(`Respostas válidas: ${aggregate.totalResponses}  ·  Índice global de risco: ${aggregate.overallRisk}/100`, M, y);
+  doc.text(`Sessões consideradas: ${aggregate.totalResponses}  ·  Média das dimensões publicadas: ${aggregate.overallRisk}/100`, M, y);
   y += 18;
 
   // Top risks block
@@ -52,7 +52,7 @@ export function exportCopsoqPdf({ campaignTitle, orgName, aggregate, narrative }
   doc.setTextColor(20); doc.setFontSize(10);
 
   if (aggregate.topRisks.length === 0) {
-    doc.text('Nenhum fator com risco moderado/elevado detectado.', M, y); y += 16;
+    doc.text('Nenhuma dimensão publicada está na faixa moderada ou elevada.', M, y); y += 16;
   } else {
     aggregate.topRisks.forEach((s) => {
       ensureSpace(22);
@@ -102,7 +102,7 @@ export function exportCopsoqPdf({ campaignTitle, orgName, aggregate, narrative }
     doc.setTextColor(20); doc.setFontSize(10);
     aggregate.sectors.forEach((sec) => {
       ensureSpace(16);
-      doc.text(`• ${sec.sector} (n=${sec.n}) — risco médio ${sec.overallRisk}/100`, M, y);
+      doc.text(`• ${sec.sector} — média das dimensões publicadas ${sec.overallRisk}/100`, M, y);
       y += 14;
     });
   }
@@ -112,7 +112,7 @@ export function exportCopsoqPdf({ campaignTitle, orgName, aggregate, narrative }
     y += 10;
     ensureSpace(30);
     doc.setFontSize(12); doc.setTextColor(15, 118, 110);
-    doc.text('Leitura técnica (AlegrIA)', M, y); y += 14;
+    doc.text('Leitura coletiva da campanha', M, y); y += 14;
     doc.setTextColor(20); doc.setFontSize(10);
     const lines = doc.splitTextToSize(narrative, W - M * 2) as string[];
     lines.forEach((line) => {
