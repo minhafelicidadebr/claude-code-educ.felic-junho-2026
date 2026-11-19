@@ -52,7 +52,185 @@ const HeroSection = () => {
           Bem-Estar Científico no Trabalho
         </h1>
         <p className="text-muted-foreground max-w-2xl mb-4">
-          12 drivers baseados em evidências para transformar o bem…2241 tokens truncated…lassName="flex items-center justify-between text-xs">
+          12 drivers baseados em evidências para transformar o bem-estar organizacional.
+          Explore cada driver, domine dinâmicas de aprendizagem e ganhe IFT.
+        </p>
+        <p className="text-sm italic text-primary/80">"{quote}"</p>
+      </div>
+
+      {/* IFT Score floating */}
+      <div className="absolute top-6 right-6 hidden md:flex flex-col items-center gap-1">
+        <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-amber-500/20 to-amber-600/10 border border-amber-500/30 flex items-center justify-center">
+          <LucideIcons.Coins className="h-7 w-7 text-amber-400" />
+        </div>
+        <span className="text-xs font-bold text-amber-400">IFT</span>
+      </div>
+    </motion.div>
+  );
+};
+
+// ── Driver Card ──
+const DriverCard = ({
+  driver,
+  index,
+  onOpen,
+}: {
+  driver: WellbeingDriver;
+  index: number;
+  onOpen: () => void;
+}) => (
+  <motion.div
+    initial={{ opacity: 0, y: 20 }}
+    animate={{ opacity: 1, y: 0 }}
+    transition={{ delay: index * 0.05 }}
+    whileHover={{ y: -4, scale: 1.01 }}
+    className="cursor-pointer"
+    onClick={onOpen}
+  >
+    <Card className={`h-full bg-gradient-to-br ${driver.bgGradient} border ${driver.borderColor} hover:shadow-lg hover:shadow-primary/5 transition-all duration-300`}>
+      <CardContent className="p-5">
+        <div className="flex items-start justify-between mb-3">
+          <div className={`p-2.5 rounded-xl ${driver.bgGradient.replace('from-', 'bg-').split(' ')[0]}`}>
+            <Icon name={driver.icon} className={`h-5 w-5 ${driver.color}`} />
+          </div>
+          <Badge variant="outline" className="text-[10px] border-border/50">
+            Driver {index + 1}
+          </Badge>
+        </div>
+        <h3 className="font-bold text-foreground text-sm mb-0.5">{driver.namePt}</h3>
+        <p className="text-[11px] text-muted-foreground/80 italic mb-3">{driver.name}</p>
+        <p className="text-xs text-muted-foreground leading-relaxed line-clamp-2">
+          {driver.tagline}
+        </p>
+        <div className="mt-4 flex items-center gap-2">
+          <Progress value={Math.floor(Math.random() * 60) + 10} className="h-1.5 flex-1" />
+          <span className="text-[10px] text-muted-foreground font-medium">
+            +{Math.floor(Math.random() * 50 + 10)} IFT
+          </span>
+        </div>
+      </CardContent>
+    </Card>
+  </motion.div>
+);
+
+// ── Driver Detail Modal ──
+const DriverDetailModal = ({
+  driver,
+  open,
+  onClose,
+}: {
+  driver: WellbeingDriver | null;
+  open: boolean;
+  onClose: () => void;
+}) => {
+  if (!driver) return null;
+  return (
+    <Dialog open={open} onOpenChange={onClose}>
+      <DialogContent className="max-w-2xl max-h-[85vh] overflow-y-auto bg-card border-border">
+        <DialogHeader>
+          <div className="flex items-center gap-3 mb-2">
+            <div className={`p-3 rounded-xl ${driver.bgGradient.replace('from-', 'bg-').split(' ')[0]}`}>
+              <Icon name={driver.icon} className={`h-6 w-6 ${driver.color}`} />
+            </div>
+            <div>
+              <DialogTitle className="text-xl">{driver.namePt}</DialogTitle>
+              <p className="text-xs text-muted-foreground italic">{driver.name}</p>
+            </div>
+          </div>
+        </DialogHeader>
+
+        <div className="space-y-5 mt-2">
+          {/* Description */}
+          <p className="text-sm text-muted-foreground leading-relaxed">{driver.description}</p>
+
+          {/* Key Insight */}
+          <div className="rounded-xl bg-primary/5 border border-primary/20 p-4">
+            <div className="flex items-center gap-2 mb-2">
+              <LucideIcons.Lightbulb className="h-4 w-4 text-primary" />
+              <span className="text-xs font-bold text-primary uppercase tracking-wider">Insight Científico</span>
+            </div>
+            <p className="text-sm text-foreground">{driver.keyInsight}</p>
+          </div>
+
+          {/* Practices */}
+          <div>
+            <h4 className="text-sm font-bold text-foreground mb-3 flex items-center gap-2">
+              <LucideIcons.CheckCircle2 className="h-4 w-4 text-emerald-400" />
+              Práticas Recomendadas
+            </h4>
+            <div className="grid gap-2">
+              {driver.practices.map((p, i) => (
+                <div key={i} className="flex items-center gap-3 rounded-lg bg-secondary/50 px-3 py-2.5">
+                  <div className="w-6 h-6 rounded-full bg-emerald-500/20 flex items-center justify-center text-[10px] font-bold text-emerald-400">
+                    {i + 1}
+                  </div>
+                  <span className="text-sm text-foreground">{p}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Metrics */}
+          <div>
+            <h4 className="text-sm font-bold text-foreground mb-3 flex items-center gap-2">
+              <LucideIcons.BarChart3 className="h-4 w-4 text-sky-400" />
+              Métricas de Acompanhamento
+            </h4>
+            <div className="flex flex-wrap gap-2">
+              {driver.metrics.map((m, i) => (
+                <Badge key={i} variant="outline" className="text-xs border-sky-500/30 text-sky-400">
+                  {m}
+                </Badge>
+              ))}
+            </div>
+          </div>
+
+          {/* Learning Dynamics CTA */}
+          <div className="rounded-xl bg-gradient-to-r from-primary/10 to-accent/10 border border-primary/20 p-4">
+            <h4 className="text-sm font-bold text-foreground mb-2">Dinâmicas de Aprendizagem</h4>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              {LEARNING_DYNAMICS.slice(0, 4).map((d) => (
+                <div
+                  key={d.id}
+                  className="flex flex-col items-center gap-1.5 p-3 rounded-xl bg-card/80 border border-border hover:border-primary/30 transition-colors cursor-pointer"
+                >
+                  <Icon name={d.icon} className="h-5 w-5 text-primary" />
+                  <span className="text-[10px] font-medium text-foreground text-center">{d.name}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* IFT rewards */}
+          <div className="flex items-center gap-3 rounded-xl bg-amber-500/5 border border-amber-500/20 p-3">
+            <LucideIcons.Coins className="h-5 w-5 text-amber-400" />
+            <div>
+              <span className="text-xs font-bold text-amber-400">Ganhe até 50 IFT</span>
+              <p className="text-[10px] text-muted-foreground">ao completar todas as dinâmicas deste driver</p>
+            </div>
+          </div>
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+};
+
+// ── IFT Economy Panel ──
+const IFTEconomyPanel = () => (
+  <Card className="bg-gradient-to-br from-amber-500/5 to-card border-amber-500/20">
+    <CardContent className="p-5">
+      <div className="flex items-center gap-3 mb-4">
+        <div className="p-2.5 rounded-xl bg-amber-500/20">
+          <LucideIcons.Coins className="h-5 w-5 text-amber-400" />
+        </div>
+        <div>
+          <h3 className="text-sm font-bold text-foreground">Economia IFT</h3>
+          <p className="text-[10px] text-muted-foreground">{IFT_ECONOMY.currencyName}</p>
+        </div>
+      </div>
+      <div className="space-y-2">
+        {IFT_ECONOMY.earnRules.slice(0, 5).map((rule, i) => (
+          <div key={i} className="flex items-center justify-between text-xs">
             <span className="text-muted-foreground">{rule.action}</span>
             <Badge variant="outline" className="text-amber-400 border-amber-500/30 text-[10px]">
               +{rule.ift} IFT
