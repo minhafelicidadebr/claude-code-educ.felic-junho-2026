@@ -254,6 +254,31 @@ export const WWP_QUIZ_BANK: DriverQuiz[] = [
       },
     ],
   },
+  {
+    driverSlug: 'learning',
+    questions: [
+      {
+        id: 'learning-opportunity-1',
+        level: 'applied',
+        stem: 'Como apoiar docentes e pessoal de apoio a aprender um novo procedimento durante o trabalho?',
+        options: [
+          'Entregar o mesmo material a todos para estudar fora do expediente.',
+          'Ouvir as necessidades, reservar tempo na jornada e praticar em uma tarefa real.',
+          'Avaliar o aprendizado apenas pelo tempo de tela.',
+          'Pedir que cada pessoa resolva sozinha as barreiras.',
+        ],
+        correct: 1,
+        rationale: [
+          'Verifique a pertinência do conteúdo e o tempo disponível para estudar.',
+          'A formação pode partir das necessidades da equipe e ser testada na rotina.',
+          'Tempo de tela indica participação. Praticar uma tarefa mostra o que foi aprendido.',
+          'A organização pode remover barreiras de tempo, acesso e recursos.',
+        ],
+        evidenceId: 'WWP-2-0-LEARNING',
+        mechanism: 'O capítulo de aprendizagem propõe oferecer oportunidades pertinentes e variadas. A aplicação escolar é uma adaptação autoral.',
+      },
+    ],
+  },
 ];
 
 /** Garante que todo driver tenha ao menos um conjunto fallback */
@@ -261,22 +286,22 @@ const FALLBACK_QUIZ: QuizQuestion[] = [
   {
     id: 'fallback-q1',
     level: 'foundation',
-    stem: 'Segundo o Work Wellbeing Playbook 2.0, bem-estar no trabalho é melhor entendido como:',
+    stem: 'Como começar a investigar uma dificuldade recorrente no trabalho?',
     options: [
-      'Benefício individual (ex.: ginástica, fruta)',
-      'Sistema de 12 drivers interconectados que precisa ser desenhado',
-      'Resultado direto do salário oferecido',
-      'Responsabilidade do RH apenas',
+      'Aplicar o mesmo treinamento em todas as equipes.',
+      'Conversar com quem realiza o trabalho e identificar a condição que pode ser mudada.',
+      'Escolher uma solução somente pelo título de um driver.',
+      'Tratar a situação apenas como uma questão individual.',
     ],
     correct: 1,
     rationale: [
-      'Benefícios pontuais são apoio, não estrutura.',
-      '✅ WWP 2.0: bem-estar emerge de 12 drivers — gestão, confiança, propósito, etc. — desenhados juntos.',
-      'Salário tem efeito limitado acima do necessário (Easterlin).',
-      'É responsabilidade sistêmica de gestão + cultura + design do trabalho.',
+      'Descubra primeiro quais condições e recursos são relevantes para aquela equipe.',
+      'A escuta ajuda a identificar a condição de trabalho e a escolher o que acompanhar.',
+      'O tema indica por onde investigar. A equipe precisa confirmar a situação concreta.',
+      'Considere também tarefas, prazos, recursos e regras que a organização pode mudar.',
     ],
-    evidenceId: 'PB-2024',
-    mechanism: 'Bem-estar é infraestrutura sistêmica, não amenidade individual.',
+    evidenceId: 'WWP-2-0',
+    mechanism: 'Medir, compreender a situação de trabalho e decidir em equipe o que vale testar.',
   },
 ];
 

@@ -9,7 +9,7 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { WELLBEING_DRIVERS, IFT_ECONOMY, LEARNING_DYNAMICS, type WellbeingDriver } from '@/lib/wellbeing-drivers-data';
-import { WWP_DRIVERS, type WWPDriver } from '@/lib/wwp/drivers';
+import { WWP_DRIVERS, WWP_OPEN_PLAYBOOK_URL, type WWPDriver } from '@/lib/wwp/drivers';
 import { DriverWorld } from '@/components/wwp/DriverWorld';
 import { WWPAnalyticsDashboard } from '@/components/wwp/WWPAnalyticsDashboard';
 import { useIFTWallet } from '@/hooks/useIFTWallet';
@@ -21,8 +21,8 @@ import { WelcomeDeck } from '@/components/wwp/WelcomeDeck';
 import { useWWPProgress } from '@/hooks/useWWPProgress';
 
 const Icon = ({ name, className }: { name: string; className?: string }) => {
-  const C = (LucideIcons as any)[name];
-  return C ? <C className={className} /> : <LucideIcons.Circle className={className} />;
+  const IconComponent = (LucideIcons as unknown as Record<string, React.ComponentType<{ className?: string }>>)[name];
+  return IconComponent ? <IconComponent className={className} /> : <LucideIcons.Circle className={className} />;
 };
 
 // ── Hero Section ──
@@ -335,11 +335,21 @@ const BemEstarTrabalho = () => {
             <div className="rounded-2xl border border-primary/20 bg-gradient-to-r from-primary/5 via-amber-500/5 to-transparent px-5 py-4">
               <p className="text-sm font-semibold text-foreground flex items-center gap-2">
                 <LucideIcons.GraduationCap className="h-4 w-4 text-primary" />
-                12 caminhos · 9 jornadas pedagógicas cada · mentor IA com ciência verificada
+                12 caminhos de aprendizagem no app
               </p>
               <p className="text-xs text-muted-foreground mt-1">
                 Toque em um caminho para entrar na <strong>experiência imersiva</strong>: pratique, converse com a AlegrIA e ganhe IFT por ações reais. Use a ✦ <strong>MaestrIA</strong> a qualquer momento.
               </p>
+              <details className="mt-2 border-t border-primary/15 text-sm">
+                <summary className="flex min-h-11 cursor-pointer items-center gap-2 font-medium focus-visible:outline focus-visible:outline-2">
+                  <LucideIcons.Info aria-hidden="true" className="h-4 w-4 shrink-0" /> Como os caminhos se ligam ao Playbook
+                </summary>
+                <p className="text-muted-foreground">Os 12 caminhos do app trabalham parte dos 18 temas da edição 2.0. As atividades foram elaboradas para a realidade escolar.</p>
+                <a className="inline-flex min-h-11 items-center font-medium text-primary underline underline-offset-4"
+                  href={WWP_OPEN_PLAYBOOK_URL} target="_blank" rel="noreferrer">
+                  Consultar a edição oficial (nova aba)
+                </a>
+              </details>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
               {WWP_DRIVERS.map((d, i) => (
