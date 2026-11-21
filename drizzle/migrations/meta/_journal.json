@@ -36,6 +36,13 @@
       "when": 1795227166284,
       "tag": "0004_fix_class_stats_apikeys_wallet",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1795232212704,
+      "tag": "0005_season_guide_visitor_access",
+      "breakpoints": true
     }
   ]
 }

@@ -6371,6 +6371,11 @@ export type Database = {
           similarity: number
         }[]
       }
+      season_guide_reserve_attempt: { Args: never; Returns: number }
+      season_guide_visit: {
+        Args: { p_action: string; p_digest: string }
+        Returns: boolean
+      }
       send_social_gift: {
         Args: {
           p_gift_type?: string
