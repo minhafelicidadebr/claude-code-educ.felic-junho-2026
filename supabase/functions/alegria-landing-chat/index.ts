@@ -9,7 +9,7 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.4";
 import {
   jsonResponse, detectCrisis, crisisStreamResponse, checkIpRateLimit,
-  fetchWithTimeout,
+  fetchWithTimeout, requireUser,
 } from "../_shared/ai-guard.ts";
 
 const corsHeaders = {
@@ -80,6 +80,9 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
   try {
+    const auth = await requireUser(req);
+    if (!auth.ok) return auth.response;
+
     const { messages } = (await req.json()) as { messages: ChatMsg[] };
     if (!Array.isArray(messages) || messages.length === 0) {
       return new Response(JSON.stringify({ error: "messages[] obrigatório" }), {
