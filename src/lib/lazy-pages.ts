@@ -7,6 +7,7 @@ import { lazy } from 'react';
 
 // PRINCIPAL
 export const Dashboard = lazy(() => import("@/pages/Dashboard"));
+export const SeasonGuide = lazy(() => import("@/pages/SeasonGuide"));
 export const CheckIn = lazy(() => import("@/pages/CheckIn"));
 export const Missions = lazy(() => import("@/pages/Missions"));
 export const Notificacoes = lazy(() => import("@/pages/Notificacoes"));

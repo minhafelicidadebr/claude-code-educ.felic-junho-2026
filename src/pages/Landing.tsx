@@ -1102,6 +1102,9 @@ const CycleSection = () => {
           >
             Uma rede inteira muda.
           </motion.h3>
+          <Button asChild variant="outline" className="mt-5 min-h-11">
+            <Link to="/guia-da-temporada?entrada=inicial">Guia da Temporada</Link>
+          </Button>
         </div>
 
         {/* Cycle Steps */}

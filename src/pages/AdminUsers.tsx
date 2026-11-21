@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
 import { useSupabaseAuth } from '@/hooks/useAuth';
 import { Role } from '@/lib/types';
@@ -700,6 +700,10 @@ const AdminUsers: React.FC = () => {
           Atualizar
         </Button>
       </div>
+
+      <Button asChild variant="outline" className="min-h-11">
+        <Link to="/guia-da-temporada" state={{ from: '/admin/usuarios' }}>Guia da Temporada</Link>
+      </Button>
 
       {/* Tabs */}
       <Tabs value={activeTab} onValueChange={setActiveTab}>
