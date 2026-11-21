@@ -1,0 +1,66 @@
+{
+    "ADMIN_REDE":  {
+                       "manual":  "04_Manual_Administrador_da_Rede.md",
+                       "mission":  "Criar condições para que escolas diferentes consigam aprender e entregar com qualidade, respeitando seus contextos.",
+                       "limits":  "Abrir respostas íntimas; comparar escolas por XP bruto; exigir felicidade declarada; emitir selo sem critério e evidência.",
+                       "contribution":  "Consolidação semanal das exceções, providências, responsáveis e prazos; decisões D1, D2 e D3 com evidência.",
+                       "reviewer":  "Responsável institucional pelo programa e responsáveis pedagógicos e pelos dados, conforme a decisão.",
+                       "quality":  "Cobertura de escolas aptas; pendências de revisão; barreiras solucionadas; custo e horas de suporte por escola; evidências de aprendizagem e aplicação, sempre separadas de participação."
+                   },
+    "GESTOR_ESCOLAR":  {
+                           "manual":  "05_Manual_Gestor_Escolar.md",
+                           "mission":  "Transformar a proposta em agenda possível, com responsáveis, recursos e apoio para a comunidade escolar.",
+                           "limits":  "Ler respostas pessoais de estudantes ou trabalhadores; alterar critério após conhecer resultados; aprovar sozinho o próprio selo.",
+                           "contribution":  "Ata objetiva de decisões, plano de recursos e três reuniões de comissão: semanas 2, 5 e 9; fechamento na semana 10.",
+                           "reviewer":  "Comissão escolar e coordenação de rede, conforme competência e impedimentos.",
+                           "quality":  "Entregas revisadas no prazo; tempo docente; turmas com caminho acessível; recursos disponíveis; projetos executados com medida; decisões cumpridas."
+                       },
+    "PROFESSOR_MENTOR":  {
+                             "manual":  "06_Manual_Professor_Mentor.md",
+                             "mission":  "Fazer cada atividade produzir compreensão e aplicação, com feedback que ajude a próxima tentativa.",
+                             "limits":  "Comparar felicidade individual; ler respostas ocupacionais de colegas; usar IA para decidir nota, risco pessoal ou certificação sem revisão.",
+                             "contribution":  "Uma evidência coletiva por marco, retorno acionável e amostra de aprendizagem individual; ajustes registrados sem coleção excessiva de dados.",
+                             "reviewer":  "Coordenação pedagógica acompanha coerência; gestor garante condições; outro revisor assume quando houver conflito de autoria.",
+                             "quality":  "Capacidade de explicar, executar e transferir; qualidade das revisões; práticas externas aplicadas; minutos reais gastos com revisão; acesso equivalente."
+                         },
+    "LIDER_ESTUDANTIL":  {
+                             "manual":  "07_Manual_Lider_Estudantil.md",
+                             "mission":  "Ajudar a turma a cooperar e garantir que diferentes pessoas possam contribuir.",
+                             "limits":  "Aprovar a própria entrega; dar pontuação a colegas; ver respostas privadas; obrigar relatos emocionais ou resolver sozinho situações de violência.",
+                             "contribution":  "Registro coletivo com contribuições, origem das práticas, ajustes e envio ao professor.",
+                             "reviewer":  "Professor da turma; gestor apoia quando é preciso recurso ou mudança de horário.",
+                             "quality":  "Distribuição de contribuições; entrega compreensível; ajustes incorporados; três práticas de outras embaixadorias com evidência; ajuda recebida e oferecida."
+                         },
+    "ESTUDANTE":  {
+                      "manual":  "08_Manual_Estudante.md",
+                      "mission":  "Aprender uma ideia, experimentar uma prática e contribuir para uma mudança possível na escola.",
+                      "limits":  "Acessar registros de colegas; mudar pontuação ou aprovação; publicar informações pessoais de outra pessoa.",
+                      "contribution":  "Um registro simples do que fez, como fez e o que aprendeu; contribuição para o produto coletivo quando combinado.",
+                      "reviewer":  "Seu professor; o líder ajuda na organização, mas não decide a avaliação.",
+                      "quality":  "Conseguir explicar a ideia, aplicar com cuidado e dizer onde poderia usá-la novamente. Pontos reconhecem entregas validadas; não medem seu valor ou seus sentimentos."
+                  },
+    "FAMILIA":  {
+                    "manual":  "09_Manual_Familia.md",
+                    "mission":  "Apoiar a participação com escuta e práticas simples, respeitando a rotina e a privacidade de cada pessoa.",
+                    "limits":  "Consultar respostas íntimas do estudante pelo app; responder por ele a um instrumento pessoal; transformar participação em cobrança de felicidade.",
+                    "contribution":  "Retorno breve e opcional sobre uma prática ou condição de participação, sem detalhes íntimos.",
+                    "reviewer":  "Equipe escolar designada recebe o registro; professor integra apenas o que for pertinente à atividade educativa.",
+                    "quality":  "Viabilidade da prática, clareza da orientação e barreiras removidas. Quantidade de mensagens ou exposição da vida familiar não são critérios de sucesso."
+                },
+    "PARCEIRO":  {
+                     "manual":  "10_Manual_Parceiro_do_Territorio.md",
+                     "mission":  "Oferecer recursos, conhecimento ou espaços que tornem uma ação educativa possível e útil.",
+                     "limits":  "Acessar lista ampla de estudantes, diagnósticos ou contatos privados; usar participação para publicidade ou publicar imagens sem o procedimento autorizado.",
+                     "contribution":  "Compromisso com escopo, datas, responsável e recursos; registro da entrega e retorno sobre o que funcionou.",
+                     "reviewer":  "Gestor ou responsável escolar designado; professor avalia adequação pedagógica.",
+                     "quality":  "Compromissos cumpridos, adequação ao objetivo, recursos entregues, aplicação e condições para continuidade. Não medir sucesso pelo acesso a dados ou divulgação da marca."
+                 },
+    "FUNCIONARIO":  {
+                        "manual":  "11_Manual_Funcionario.md",
+                        "mission":  "Contribuir com o conhecimento da rotina escolar e participar de melhorias em condições adequadas de trabalho.",
+                        "limits":  "Consultar respostas dos colegas; acessar gestão ocupacional apenas por ser trabalhador; responder em nome de outra pessoa.",
+                        "contribution":  "Contribuição para a prática ou melhoria acordada; retorno sobre viabilidade e condições de participação.",
+                        "reviewer":  "Responsável escolar pela atividade. Campanha ocupacional segue a governança própria e não é avaliada pelo conteúdo de respostas pessoais.",
+                        "quality":  "Condições de participação, contribuição reconhecida e melhoria observável da rotina. Resposta a questionário e relato emocional não viram pontuação ou avaliação de desempenho."
+                    }
+}

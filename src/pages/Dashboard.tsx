@@ -24,7 +24,7 @@ import {
   Brain, Sparkles, Award, Star, ArrowRight, Clock,
   Shield, Loader2
 } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import { format, parseISO, isToday, parse } from 'date-fns';
@@ -544,6 +544,9 @@ export const Dashboard = () => {
   return (
     <div className="space-y-6 animate-fade-in pb-20 md:pb-0">
       <SeasonBanner variant="compact" />
+      <Button asChild variant="outline" className="min-h-11">
+        <Link to="/guia-da-temporada" state={{ from: '/dashboard' }}>Guia da Temporada</Link>
+      </Button>
       <WelcomeBanner userName={user.name} xp={stats.xp} streak={stats.streak} level={levelInfo} />
       <div className="flex items-center gap-2">
         <LeagueBadge showLabel />

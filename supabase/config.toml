@@ -24,3 +24,6 @@ pop3_port = 54326
 [db.pooler]
 enabled = false
 port = 54329
+
+[functions.season-guide]
+verify_jwt = false

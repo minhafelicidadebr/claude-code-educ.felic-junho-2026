@@ -5,7 +5,7 @@ import {
   LazyRoute, PublicRoute, ProtectedRoute, GuardedRoute, OnboardingRoute,
 } from "./RouteWrappers";
 import {
-  Landing, LandingV2, Auth, Dashboard, Missions, Profile, Scoreboard,
+  Landing, LandingV2, Auth, Dashboard, SeasonGuide, Missions, Profile, Scoreboard,
   Ferramentas, Diagnosticos, Academia, IAMentora, Loja, CheckIn,
   Onboarding, NotFound, PsychosocialDashboard, BemEstarTV,
   MinhaTurma, Praticas, DashboardMultiNivel, AdminHealth,
@@ -46,6 +46,7 @@ const AppRoutes = () => (
     <Route path="/florescer-os" element={<LazyRoute><LandingV2 /></LazyRoute>} />
     <Route path="/florescer" element={<Navigate to="/florescer-os" replace />} />
     <Route path="/game" element={<LazyRoute><Landing /></LazyRoute>} />
+    <Route path="/guia-da-temporada" element={<LazyRoute><SeasonGuide /></LazyRoute>} />
     <Route path="/auth" element={<LazyRoute><PublicRoute><Auth /></PublicRoute></LazyRoute>} />
     <Route path="/login" element={<Navigate to="/auth" replace />} />
     <Route path="/onboarding" element={<LazyRoute><OnboardingRoute><Onboarding /></OnboardingRoute></LazyRoute>} />
