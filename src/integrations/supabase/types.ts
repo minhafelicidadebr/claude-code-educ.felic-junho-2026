@@ -5950,6 +5950,9 @@ export type Database = {
         Args: { p_school_id: string }
         Returns: string
       }
+      _rpc_can_access_school: { Args: { _school: string }; Returns: boolean }
+      _rpc_can_access_user: { Args: { _target: string }; Returns: boolean }
+      _rpc_is_service: { Args: never; Returns: boolean }
       activate_subscription_from_mp: {
         Args: {
           p_external_reference: string
