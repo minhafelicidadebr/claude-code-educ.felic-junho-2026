@@ -88,6 +88,13 @@ Deno.serve(async (req) => {
       });
     }
 
+    // Only user/assistant turns, bounded size — blocks prompt override and cost abuse.
+    if (messages.length > 20 || !messages.every((m) =>
+      m && (m.role === "user" || m.role === "assistant") &&
+      typeof m.content === "string" && m.content.length > 0 && m.content.length <= 2000)) {
+      return jsonResponse({ error: "Mensagem inválida" }, 400);
+    }
+
     const lastUser = messages.filter((m) => m.role === "user").pop();
     if (lastUser && detectCrisis(lastUser.content)) {
       return crisisStreamResponse();

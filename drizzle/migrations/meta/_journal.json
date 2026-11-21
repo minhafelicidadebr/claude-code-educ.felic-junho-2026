@@ -29,6 +29,13 @@
       "when": 1795226738822,
       "tag": "0003_guard_definer_functions",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1795227166284,
+      "tag": "0004_fix_class_stats_apikeys_wallet",
+      "breakpoints": true
     }
   ]
 }
