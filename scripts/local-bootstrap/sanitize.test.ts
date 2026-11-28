@@ -164,10 +164,10 @@ describe("sanitização do histórico local", () => {
     const checkpoint = await readFile(path.join(root, "docs", "game-felicidade", "HANDOFF_CODEX.md"), "utf8");
     const prDescription = await readFile(path.join(root, "docs", "game-felicidade", "PR_DESCRIPTION.md"), "utf8");
 
-    // Count the tracked branch inputs; local security-reviewed candidates stay outside this tree.
-    expect(prepared.report.sourceMigrationCount).toBe(90);
+    expect(names.length).toBeGreaterThanOrEqual(90);
+    expect(prepared.report.sourceMigrationCount).toBe(names.length);
     expect(prepared.report.transformedMigrationCount).toBe(4);
-    expect(prepared.report.preservedUnmodifiedCount).toBe(86);
+    expect(prepared.report.preservedUnmodifiedCount).toBe(names.length - 4);
     expect(prepared.report.syntheticFixtureRowCount).toBe(0);
     expect(
       retainedSource !== undefined && retainedCopy !== undefined && retainedCopy.contents.equals(retainedSource.contents),

@@ -6,6 +6,12 @@
       "runtimeExecutable": "bun",
       "runtimeArgs": ["run", "dev"],
       "port": 8080
+    },
+    {
+      "name": "felic-demo-sua-semana",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["--env-file=scripts/demo/sua-semana.env", "node_modules/vite/bin/vite.js"],
+      "port": 8081
     }
   ]
 }

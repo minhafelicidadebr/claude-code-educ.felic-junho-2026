@@ -802,7 +802,7 @@ export const PsychosocialDashboard = () => {
           <div className="rounded-2xl border border-border bg-gradient-to-br from-primary/[0.04] via-background to-accent/[0.04] p-5 md:p-6 shadow-sm">
             <div className="flex flex-col xl:flex-row xl:items-start xl:justify-between gap-4">
               <div className="flex items-start gap-3 min-w-0">
-                <div className="h-11 w-11 rounded-xl bg-gradient-to-br from-primary to-accent grid place-items-center text-white shadow-md flex-shrink-0">
+                <div className="h-11 w-11 rounded-xl bg-gradient-to-br from-primary to-accent grid place-items-center text-accent-foreground shadow-md flex-shrink-0">
                   <ShieldCheck className="h-5 w-5" />
                 </div>
                 <div className="min-w-0">
@@ -871,7 +871,7 @@ export const PsychosocialDashboard = () => {
                 mapa de conexões NR-1 e playbook COPSOQ II × 12 Drivers.
               </p>
               <div className="flex flex-wrap gap-2 justify-center">
-                <Button asChild className="bg-gradient-to-r from-primary to-accent hover:opacity-90">
+                <Button asChild className="bg-gradient-to-r from-primary to-accent hover:brightness-95">
                   <Link to="/diagnosticos"><PlayCircle className="h-4 w-4 mr-2" />Aplicar COPSOQ II</Link>
                 </Button>
                 <Button asChild variant="outline">
@@ -936,7 +936,7 @@ export const PsychosocialDashboard = () => {
       <div className="rounded-2xl border border-border bg-gradient-to-br from-primary/[0.04] via-background to-accent/[0.04] p-5 md:p-6 shadow-sm">
         <div className="flex flex-col xl:flex-row xl:items-start xl:justify-between gap-4">
           <div className="flex items-start gap-3 min-w-0">
-            <div className="h-11 w-11 rounded-xl bg-gradient-to-br from-primary to-accent grid place-items-center text-white shadow-md flex-shrink-0">
+            <div className="h-11 w-11 rounded-xl bg-gradient-to-br from-primary to-accent grid place-items-center text-accent-foreground shadow-md flex-shrink-0">
               <ShieldCheck className="h-5 w-5" />
             </div>
             <div className="min-w-0">
@@ -992,7 +992,7 @@ export const PsychosocialDashboard = () => {
             <Button
               onClick={handleExportPDF}
               disabled={isExporting}
-              className="bg-gradient-to-r from-primary to-accent hover:opacity-90"
+              className="bg-gradient-to-r from-primary to-accent hover:brightness-95"
             >
               {isExporting ? (
                 <><Loader2 className="h-4 w-4 mr-2 animate-spin" /> Gerando...</>

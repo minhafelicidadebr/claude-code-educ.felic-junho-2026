@@ -6197,6 +6197,10 @@ export type Database = {
         }[]
       }
       get_nr1_campaign_by_token: { Args: { p_token: string }; Returns: Json }
+      get_nr1_campaign_dimension_aggregates: {
+        Args: { p_campaign_id: string }
+        Returns: Json
+      }
       get_nr1_campaign_raw_responses: {
         Args: { p_campaign_id: string }
         Returns: Json

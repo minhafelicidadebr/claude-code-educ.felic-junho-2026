@@ -30,6 +30,7 @@ import { Progress } from '@/components/ui/progress';
 import { format, parseISO, isToday, parse } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { SeasonBanner } from '@/components/season/SeasonBanner';
+import { describeTiming } from '@/lib/season-state';
 import { LeagueBadge } from '@/components/dashboard/LeagueBadge';
 import {
   RadarChart, Radar, PolarGrid, PolarAngleAxis, PolarRadiusAxis,
@@ -523,6 +524,8 @@ function getSmartActions(stats: any, diagnosticResults: any[], wellbeingState: s
 export const Dashboard = () => {
   const { user } = useSupabaseAuth();
   const { stats, wellbeingState, diagnosticResults, isLoading } = useGamification();
+  const { currentChapter, weekNumber, stage, timing } = useCurrentChapter();
+  const navigate = useNavigate();
   
   if (!user) return null;
 
@@ -537,9 +540,6 @@ export const Dashboard = () => {
   const lastDiagnostic = diagnosticResults[0];
   const levelInfo = calculateLevel(stats.xp);
   const smartActions = getSmartActions(stats, diagnosticResults, wellbeingState);
-
-  const { currentChapter, weekNumber, weekProgress } = useCurrentChapter();
-  const navigate = useNavigate();
 
   return (
     <div className="space-y-6 animate-fade-in pb-20 md:pb-0">
@@ -559,7 +559,10 @@ export const Dashboard = () => {
           <SeasonChapterHero
             chapter={currentChapter}
             weekNumber={weekNumber}
-            weekProgress={weekProgress}
+            stage={stage}
+            timingLabel={timing ? describeTiming(timing) : undefined}
+            stageDay={timing?.stageDay}
+            stageDays={timing?.stageDays}
             onViewMissions={() => navigate('/missoes')}
           />
         )}

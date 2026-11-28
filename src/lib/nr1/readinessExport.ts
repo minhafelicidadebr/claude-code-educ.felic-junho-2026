@@ -278,7 +278,7 @@ export async function generateNR1ReadinessPdf(
 
   // KPIs em destaque
   const kpis = [
-    { k: 'Subescalas válidas', v: String(input.aggregatedScores.length), c: IFT.ciano, sub: 'COPSOQ II · N≥5' },
+    { k: 'Dimensões no relatório', v: input.aggregatedScores.length ? String(input.aggregatedScores.length) : '—', c: IFT.ciano, sub: 'COPSOQ II por campanha' },
     { k: 'Ações no plano', v: String(input.actions.length), c: IFT.lima, sub: 'rastreáveis' },
     { k: 'Evidências', v: String(input.actions.reduce((a, x) => a + x.evidences.length, 0)), c: IFT.amarelo, sub: 'documentadas' },
   ];
@@ -428,7 +428,7 @@ export async function generateNR1ReadinessPdf(
 
   if (topRisks.length === 0) {
     setText(doc, IFT.muted, 9);
-    doc.text('Sem subescalas com N≥5 até o momento. Continue a campanha COPSOQ II.', PAGE.mx, y);
+    doc.text('Consulte os resultados COPSOQ II no relatório da campanha correspondente.', PAGE.mx, y);
     y += 8;
   } else {
     const colW = (PAGE.w - 2*PAGE.mx - 6) / 2;
@@ -729,7 +729,7 @@ export async function generateNR1ReadinessPdf(
     ['Gerado por (papel)', input.generatedByRole],
     ['Score Global', `${input.globalScore}%`],
     ['Defensabilidade', `${input.defensabilidade}%`],
-    ['Subescalas válidas (N≥5)', String(input.aggregatedScores.length)],
+    ['Dimensões no relatório', input.aggregatedScores.length ? String(input.aggregatedScores.length) : 'Ver relatório da campanha'],
     ['Ações no plano', String(input.actions.length)],
     ['Evidências documentadas', String(input.actions.reduce((a, x) => a + x.evidences.length, 0))],
     ['Hash SHA-256 (integridade)', hash],

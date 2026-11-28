@@ -1189,7 +1189,7 @@ const AnimatedPhoneMockup = () => {
               </motion.h3>
             </div>
             <motion.div 
-              className="w-10 h-10 rounded-full bg-gradient-to-br from-primary to-accent flex items-center justify-center text-white text-sm font-bold"
+              className="w-10 h-10 rounded-full bg-gradient-to-br from-primary to-accent flex items-center justify-center text-accent-foreground text-sm font-bold"
               initial={{ scale: 0 }}
               animate={{ scale: 1 }}
               transition={{ delay: 0.4, type: "spring" }}
@@ -1200,7 +1200,7 @@ const AnimatedPhoneMockup = () => {
           
           {/* XP Card */}
           <motion.div 
-            className="bg-gradient-to-r from-primary to-accent rounded-2xl p-4 text-white"
+            className="bg-gradient-to-r from-primary to-accent rounded-2xl p-4 text-accent-foreground"
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.5 }}
@@ -1324,7 +1324,7 @@ const AnimatedPhoneMockup = () => {
             </motion.div>
             
             <motion.button 
-              className="w-full bg-gradient-to-r from-primary to-accent text-white rounded-xl py-3 font-medium text-sm flex items-center justify-center gap-2"
+              className="w-full bg-gradient-to-r from-primary to-accent text-primary-foreground rounded-xl py-3 font-medium text-sm flex items-center justify-center gap-2"
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.9 }}

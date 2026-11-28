@@ -1,6 +1,7 @@
-import React, { useState, useMemo } from 'react';
+import React, { useRef, useState, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import * as LucideIcons from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -20,14 +21,11 @@ import { RiskMatrix5x5 } from '@/components/diagnostics/RiskMatrix5x5';
 import { MapaConexoesNR1 } from '@/components/diagnostics/MapaConexoesNR1';
 import { NR1CommandCenter } from '@/components/nr1/NR1CommandCenter';
 import { NR1ActionPlanBoard } from '@/components/nr1/NR1ActionPlanBoard';
-import { PromoteRecommendationDialog } from '@/components/nr1/PromoteRecommendationDialog';
 import { NR1ReadinessExportCard } from '@/components/nr1/NR1ReadinessExportCard';
 import { NR1BenchmarkCard } from '@/components/nr1/NR1BenchmarkCard';
-import { NR1AISuggestionsCard } from '@/components/nr1/NR1AISuggestionsCard';
 import { NR1PulseSentinel } from '@/components/nr1/NR1PulseSentinel';
 import { NR1EvidenceChain } from '@/components/nr1/NR1EvidenceChain';
 import { NR1DigitalTwin } from '@/components/nr1/NR1DigitalTwin';
-import { useCopsoqAggregated } from '@/hooks/useCopsoqAggregated';
 import { useNR1ActionPlans } from '@/hooks/useNR1ActionPlans';
 import { useSupabaseAuth } from '@/hooks/useAuth';
 import { useOrganization } from '@/hooks/useOrganization';
@@ -372,7 +370,7 @@ const JourneyActorTabs = () => {
 };
 
 // ── Journey Phase Accordion ──
-const JourneyPhaseAccordion = () => (
+const JourneyPhaseAccordion = ({ onNavigate }: { onNavigate: (phaseId: number) => void }) => (
   <Accordion type="single" collapsible className="space-y-2">
     {JOURNEY_PHASES.map((phase) => {
       const phaseIcons = ['FileText', 'Radar', 'BarChart3', 'Zap', 'GraduationCap', 'FileCheck'];
@@ -410,7 +408,11 @@ const JourneyPhaseAccordion = () => (
                   <span className="text-sm text-foreground">{step}</span>
                 </motion.div>
               ))}
-              <Button variant="link" className="text-primary text-xs p-0 h-auto mt-2 pl-8">
+              <Button
+                variant="link"
+                className="text-primary text-xs p-0 h-auto mt-2 pl-8"
+                onClick={() => onNavigate(phase.id)}
+              >
                 {phase.linkLabel} →
               </Button>
             </div>
@@ -452,7 +454,7 @@ const ComplianceBadges = () => {
             <Icon name={b.icon} className={`h-6 w-6 ${b.color}`} />
             {b.earned && (
               <div className="absolute -top-1 -right-1 w-3 h-3 rounded-full bg-emerald-500 flex items-center justify-center">
-                <LucideIcons.Check className="h-2 w-2 text-white" />
+                <LucideIcons.Check className="h-2 w-2 text-emerald-950" />
               </div>
             )}
           </div>
@@ -526,23 +528,11 @@ const NR1CampaignsTabContent = () => {
 const NR1Compliance = () => {
   const [selectedMotor, setSelectedMotor] = useState<NR1Motor | null>(null);
   const [activeTab, setActiveTab] = useState('command');
-  const [highlightedActionId, setHighlightedActionId] = useState<string | undefined>(undefined);
-  const [promoteTarget, setPromoteTarget] = useState<any | null>(null);
-
-  const handleOpenAction = (actionId: string) => {
-    setHighlightedActionId(actionId);
-    setActiveTab('action-plan');
-  };
-
-  const handlePromoteAction = (action: any) => setPromoteTarget(action);
-  const handleCreated = (newId: string) => {
-    setHighlightedActionId(newId);
-    setActiveTab('action-plan');
-  };
+  const tabsListRef = useRef<HTMLDivElement>(null);
+  const navigate = useNavigate();
   const compliance = useComplianceScore();
   const { profile } = useSupabaseAuth();
   const schoolId = profile?.school_id ?? null;
-  const { rows: copsoqRows } = useCopsoqAggregated(schoolId, 5);
   const { items: actionItems, isMock: actionsAreMock } = useNR1ActionPlans(schoolId);
 
   // KPIs reais para a QuickStats (Onda 7) — só contam como "real" quando há
@@ -551,22 +541,34 @@ const NR1Compliance = () => {
   const evidenceCount = actionItems.reduce((n, a) => n + (a.evidences?.length ?? 0), 0);
   const pendingCount = actionItems.filter((a) => a.status !== 'concluida').length;
 
-  const aggregatedScores = useMemo(
-    () =>
-      copsoqRows
-        .filter((r) => r.meets_min_n && r.avg_score != null)
-        .map((r) => ({
-          subscale: r.factor,
-          avgScore: Number(r.avg_score),
-          respondents: Number(r.respondents),
-        })),
-    [copsoqRows],
-  );
-
   const selectedMotorScore = useMemo(
     () => (selectedMotor ? compliance.motorScores.find(m => m.motorId === selectedMotor.id) ?? null : null),
     [selectedMotor, compliance.motorScores]
   );
+
+  const navigateToTab = (tab: string) => {
+    setActiveTab(tab);
+    tabsListRef.current?.querySelector<HTMLElement>(`#nr1-tab-${tab}`)?.focus();
+    tabsListRef.current?.scrollIntoView({ behavior: 'auto', block: 'start' });
+  };
+
+  const navigateToJourneyPhase = (phaseId: number) => {
+    const destinations: Record<number, { tab?: string; path?: string }> = {
+      1: { tab: 'command' },
+      2: { tab: 'campaigns' },
+      3: { path: '/psychosocial-dashboard' },
+      4: { tab: 'action-plan' },
+      5: { path: '/bem-estar-trabalho' },
+      6: { tab: 'readiness' },
+    };
+    const destination = destinations[phaseId];
+    if (!destination) return;
+    if (destination.path) {
+      navigate(destination.path);
+      return;
+    }
+    if (destination.tab) navigateToTab(destination.tab);
+  };
 
   return (
     <ScrollArea className="h-[calc(100vh-4rem)]">
@@ -586,16 +588,16 @@ const NR1Compliance = () => {
         />
 
         <Tabs value={activeTab} onValueChange={setActiveTab}>
-          <TabsList className="bg-secondary/50 border border-border flex-wrap h-auto gap-1">
-            <TabsTrigger value="command" className="text-xs">
+          <TabsList ref={tabsListRef} className="bg-secondary/50 border border-border flex-wrap h-auto gap-1">
+            <TabsTrigger id="nr1-tab-command" value="command" className="text-xs">
               <LucideIcons.Compass className="h-3.5 w-3.5 mr-1.5" />
               Centro de Comando
             </TabsTrigger>
-            <TabsTrigger value="action-plan" className="text-xs">
+            <TabsTrigger id="nr1-tab-action-plan" value="action-plan" className="text-xs">
               <LucideIcons.ClipboardList className="h-3.5 w-3.5 mr-1.5" />
               Plano de Ação
             </TabsTrigger>
-            <TabsTrigger value="campaigns" className="text-xs">
+            <TabsTrigger id="nr1-tab-campaigns" value="campaigns" className="text-xs">
               <LucideIcons.Link2 className="h-3.5 w-3.5 mr-1.5" />
               Campanhas
             </TabsTrigger>
@@ -615,7 +617,7 @@ const NR1Compliance = () => {
               <LucideIcons.Award className="h-3.5 w-3.5 mr-1.5" />
               Conquistas
             </TabsTrigger>
-            <TabsTrigger value="readiness" className="text-xs">
+            <TabsTrigger id="nr1-tab-readiness" value="readiness" className="text-xs">
               <LucideIcons.ClipboardCheck className="h-3.5 w-3.5 mr-1.5" />
               Prontidão
             </TabsTrigger>
@@ -630,17 +632,11 @@ const NR1Compliance = () => {
           </TabsList>
 
           <TabsContent value="command" className="mt-4">
-            <NR1CommandCenter
-              schoolId={schoolId ?? ''}
-              role="gestor_escolar"
-              aggregatedScores={aggregatedScores}
-              onOpenAction={handleOpenAction}
-              onPromoteAction={handlePromoteAction}
-            />
+            <NR1CommandCenter onOpenCampaigns={() => setActiveTab('campaigns')} />
           </TabsContent>
 
           <TabsContent value="action-plan" className="mt-4">
-            <NR1ActionPlanBoard schoolId={schoolId} highlightedActionId={highlightedActionId} />
+            <NR1ActionPlanBoard schoolId={schoolId} />
           </TabsContent>
 
           <TabsContent value="campaigns" className="mt-4">
@@ -665,7 +661,7 @@ const NR1Compliance = () => {
             <Card className="bg-gradient-to-br from-primary/[0.04] via-card to-accent/[0.04] border-primary/20">
               <CardContent className="p-5">
                 <div className="flex items-start gap-3">
-                  <div className="h-10 w-10 rounded-xl bg-gradient-to-br from-primary to-accent grid place-items-center text-white shadow-md flex-shrink-0">
+                  <div className="h-10 w-10 rounded-xl bg-gradient-to-br from-primary to-accent grid place-items-center text-accent-foreground shadow-md flex-shrink-0">
                     <LucideIcons.Network className="h-5 w-5" />
                   </div>
                   <div>
@@ -687,7 +683,7 @@ const NR1Compliance = () => {
 
           <TabsContent value="journey" className="mt-4 space-y-5">
             <JourneyActorTabs />
-            <JourneyPhaseAccordion />
+            <JourneyPhaseAccordion onNavigate={navigateToJourneyPhase} />
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
@@ -705,7 +701,10 @@ const NR1Compliance = () => {
               </div>
             </motion.div>
             <div className="flex justify-center">
-              <Button className="bg-primary text-primary-foreground px-8 py-3 text-sm font-bold rounded-xl">
+              <Button
+                className="bg-primary text-primary-foreground px-8 py-3 text-sm font-bold rounded-xl"
+                onClick={() => navigateToTab('command')}
+              >
                 <LucideIcons.Rocket className="h-4 w-4 mr-2" />
                 Iniciar Jornada
               </Button>
@@ -733,13 +732,13 @@ const NR1Compliance = () => {
                 globalScore: compliance.globalScore,
                 defensabilidade: compliance.defensabilidade,
                 motorScores: compliance.motorScores,
-                aggregatedScores,
+                aggregatedScores: [],
                 actions: actionItems,
                 role: 'gestor_escolar',
               }}
             />
             <NR1BenchmarkCard schoolId={schoolId ?? null} />
-            <NR1AISuggestionsCard schoolId={schoolId ?? null} rows={copsoqRows} />
+            <p className="text-sm text-muted-foreground">Consulte os resultados por campanha na aba Campanhas. O resumo de prontidão reúne o plano e seus registros operacionais.</p>
             <div className="grid md:grid-cols-2 gap-4">
               <ReadinessChecklist />
               <Card className="bg-card border-border">
@@ -776,7 +775,7 @@ const NR1Compliance = () => {
             <Card className="bg-gradient-to-br from-primary/[0.04] via-card to-accent/[0.04] border-primary/20">
               <CardContent className="p-5">
                 <div className="flex items-start gap-3">
-                  <div className="h-10 w-10 rounded-xl bg-gradient-to-br from-primary to-accent grid place-items-center text-white shadow-md flex-shrink-0">
+                  <div className="h-10 w-10 rounded-xl bg-gradient-to-br from-primary to-accent grid place-items-center text-accent-foreground shadow-md flex-shrink-0">
                     <LucideIcons.Atom className="h-5 w-5" />
                   </div>
                   <div>
@@ -802,7 +801,7 @@ const NR1Compliance = () => {
             <Card className="bg-gradient-to-br from-primary/[0.04] via-card to-accent/[0.04] border-primary/20">
               <CardContent className="p-5">
                 <div className="flex items-start gap-3">
-                  <div className="h-10 w-10 rounded-xl bg-gradient-to-br from-primary to-accent grid place-items-center text-white shadow-md flex-shrink-0">
+                  <div className="h-10 w-10 rounded-xl bg-gradient-to-br from-primary to-accent grid place-items-center text-accent-foreground shadow-md flex-shrink-0">
                     <LucideIcons.Sparkles className="h-5 w-5" />
                   </div>
                   <div>
@@ -828,13 +827,6 @@ const NR1Compliance = () => {
           onClose={() => setSelectedMotor(null)}
         />
 
-        <PromoteRecommendationDialog
-          open={!!promoteTarget}
-          onOpenChange={(o) => !o && setPromoteTarget(null)}
-          schoolId={schoolId}
-          recommendation={promoteTarget}
-          onCreated={handleCreated}
-        />
       </div>
     </ScrollArea>
   );

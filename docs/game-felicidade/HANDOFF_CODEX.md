@@ -2,6 +2,60 @@
 
 Atualizado em **29/10/2026**, consolidado do primeiro pull autorizado às 22:00 (America/Sao_Paulo). Worktree: `C:\Users\FIB2030\claude-code-educ-game-onda1`; branch `feat/game-felicidade-onda1-acesso`; HEAD `696ee75770e90d3384fd9b7c0fed663e396ff6eb`, inalterados. Recebidos e mantidos **82 caminhos (34 modificados, 48 não rastreados), índice limpo**. Nesta tentativa só o checkpoint e o registro da rodada foram atualizados; evidência de pull em diretório ignorado. Sem staging, commit, push, checkout, merge ou deploy; alterações recebidas preservadas.
 
+## Snapshot vigente — 21/11/2026 (passagem para Claude Code)
+
+Seção mais recente; as seções abaixo são histórico preservado. Levantamento somente leitura, sem fetch/pull/stash/staging/commit/push/deploy, sem leitura de `.env` ou valores de secrets.
+
+**Worktree — Confirmado localmente**
+- Branch `feat/game-felicidade-onda1-acesso`; HEAD `696ee75770e90d3384fd9b7c0fed663e396ff6eb`; upstream configurado `origin/main` (não existe branch remota homônima).
+- Ref local `origin/main` = `304df09` (09/11/2026): HEAD está 0 à frente / 4 atrás dessa ref (`77e9913`, `1f92c35`, `7837d8a`, `304df09`).
+- **102 caminhos**: 68 modificados (+981/−950 no diff rastreado) e 34 entradas não rastreadas; índice limpo. Áreas: `src/components` (28), `src/pages` (15), `src/lib` (9), `scripts/lib` (6), `supabase/functions` (5), `src/integrations` (5), `supabase/migrations` (3 novas), `src/hooks` (3), docs de engenharia/segurança, `.github/workflows` (2), `package.json`, `bun.lock`, `supabase/config.toml`, `vite.config.ts`.
+- Não rastreados relevantes: `AGENTS.md`, este checkpoint e quase toda `docs/game-felicidade/`; `src/pages/SeasonGuide.tsx`, `src/components/season-guide/`, `supabase/functions/season-guide/`; migrations `20260922110404_gate09_disable_sre_cron_local_default.sql`, `20261119152358_nr1_campaign_dimension_aggregates.sql`, `20261120213000_season_guide_visitor_access.sql`; testes novos e `scripts/local-bootstrap/`. Um clone limpo do GitHub não contém nada disso.
+- Delta desde o checkpoint de 29/10 (82 caminhos: 34 M / 48 ??): agora 102 (68 M / 34 ??). Não classificado arquivo a arquivo nesta passagem.
+
+**GitHub — Não confirmado (sem fetch)**
+- `git ls-remote` (leitura) mostrou `refs/heads/main` = `80adef36084c…`, ausente do repositório local; a ref local `origin/main` está desatualizada. Conteúdo de `80adef3` e sua relação com o diff local: **Não confirmado**.
+- Branch remota `codex/season-guide-activation-2026-11-20` (`b4eb81c`) existe; conteúdo não comparado.
+
+**Lovable/Supabase — Relatado pelo Lovable, não confirmado independentemente**
+- Revisão `80adef3`; coincidência com o `main` remoto do `ls-remote` é **Inferido**, não prova de sincronização.
+- Página em `https://gamedafelicidade.com.br/guia-da-temporada`, função `season-guide` no projeto de produção, allowlist CORS exata e migration `20261120213000` aplicada: relatos do Lovable.
+
+**Guia da Temporada**
+- Código local (Confirmado localmente): rota `/guia-da-temporada` em `src/components/routing/AppRoutes.tsx`; a função lê os nomes `SEASON_GUIDE_ORIGINS` e `SEASON_GUIDE_PASSWORD_HASH`; a migration cria schema `season_guide_private` com RLS, RPCs `security definer` com `search_path = ''`, `EXECUTE` revogado de `public/anon/authenticated` e concedido apenas a `service_role`.
+- **Secret `SEASON_GUIDE_PASSWORD_HASH`: Não confirmado** que esteja salvo em Secrets; o diagnóstico anterior indicava ausência (função respondia "indisponível" antes de comparar senha). **Acesso no link oficial: Não confirmado.** Não marcar o Guia como funcional até ambos serem verificados (presença do secret apenas pelo nome).
+
+**Ferramentas e verificações — Bloqueado**
+- No shell desta sessão: `node`/`npm` presentes; `bun`, `deno` e CLI `supabase` ausentes do PATH. Typecheck, testes, cobertura e build não foram reexecutados (os PASS acima são históricos). npm não deve substituir Bun.
+- Homologação local/comercial continua **BLOCKED** conforme as seções abaixo.
+
+**Atualização 21/11 (tarde) — Dashboard da temporada:** Bun 1.3.14 **existe** em `~/.bun/bin`, mas fora do PATH. Corrige a linha acima: usar `export PATH="$HOME/.bun/bin:$PATH"`. Onda 0 (auditoria estática) e Onda 1, incremento 1 (resolvedor puro de etapa `src/lib/season-calendar.ts` com 12 testes PASS e typecheck PASS), estão registradas em [DASHBOARD_TEMPORADA_ONDAS.md](DASHBOARD_TEMPORADA_ONDAS.md). Gate novo: as policies de `season_tasks`/`season_checkpoints` não restringem `school_id` (achado T4 lá). Entradas em `git status --short`: 102 → 104. Há 3 arquivos novos, e o doc entra na pasta `docs/game-felicidade/`, que já era não rastreada. Nenhum arquivo existente foi alterado além deste checkpoint.
+
+**Atualização 21/11 (noite), Onda 1, incremento 2:** `useActiveSeason` e `useCurrentChapter` passaram a usar uma fonte única (`src/lib/season-state.ts`). A temporada fictícia foi substituída por estados explícitos: sem temporada, múltiplas ativas, erro e inválida. O avanço é exibido como tempo decorrido. Verificação: suíte completa 672/672 PASS e typecheck PASS. T4 segue bloqueador. Detalhes em [DASHBOARD_TEMPORADA_ONDAS.md](DASHBOARD_TEMPORADA_ONDAS.md#onda-1--incremento-2-hooks-unificados-e-estados-explícitos-implementado-localmente-21112026).
+
+**Atualização 21/11, Onda 2:** "Sua semana" S01→S02 para estudante, professor e gestor existe **só** como demonstração sintética em `/demo/sua-semana`. A rota é registrada apenas em dev, os dados ficam em memória e há zero consultas ao Supabase. O preview `felic-demo-sua-semana` usa a env sintética em `scripts/demo/sua-semana.env`. Suíte 689/689 PASS e typecheck PASS. Verificados no navegador: teclado, 320 px e temas claro e escuro. Pendentes: leitor de tela, movimento reduzido e zoom de 200%. O Dashboard real não muda além de dois ajustes de layout e contraste no banner e no herói. Roteiro e evidências estão no mesmo documento.
+
+**Atualização 21/11, fechamento da demo e parecer:**
+- A demo foi validada com 4 correções de acessibilidade confirmadas: foco, anúncios, movimento reduzido e layout no tablet.
+- O build de produção local não contém a rota de demo. Suíte 692/692 PASS.
+- Decisão: a entrega persistente usará `evidence_items` + `evidence_reviews`.
+- Novo gate raiz **T5**: o usuário pode alterar o próprio `profiles.school_id`/`class_id`, base de todo escopo por escola. Achado estático, não confirmado em runtime.
+- Também: `evidence_reviews` sem escopo e `evidence_items` permitindo autoaprovação.
+- Parecer, aceite com duas escolas e Incremento 3 em [DASHBOARD_TEMPORADA_ONDAS.md](DASHBOARD_TEMPORADA_ONDAS.md#parecer-revisável--t4-e-isolamento-da-fatia-21112026).
+
+**Atualização 21/11, Incremento 3:** porta `SeasonDeliveryRepository` e adaptador em memória criados em `src/lib/season-delivery/`. A demo passou a usar o adaptador. Suíte 702/702 PASS. O adaptador Supabase segue bloqueado pelos gates. Próximo: Incremento 4, o pacote de revisão do gate, ainda não executado.
+
+**Atualização 21/11, Incremento 4 (escrito, NÃO aplicado):**
+- `docs/security/season-delivery-gate-proposal.sql`: T5, T4b–d, dependências, rubrica e funções DEFINER.
+- `docs/security/season-delivery-gate-cases.md`: 63 casos allow/deny com duas escolas.
+- Nada foi executado, e as migrations e a configuração estão intactas.
+- A atribuição docente (C3) falha fechado. Também pendentes: C1 (primeiro vínculo autodeclarado) e C4 (provisionamento).
+- Homologação: revisão humana → decisões C1/C3/C4 → ambiente isolado → 63 casos.
+
+**Pendências documentais**: `CLAUDE.md` aponta `HANDOFF.md`, enquanto `AGENTS.md` aponta este arquivo (seguir `AGENTS.md` nesta worktree); `CLAUDE.md` cita 22 functions/70 migrations, hoje 27/92; `DECISIONS.md`, `QUALITY_LEDGER.md`, `RELEASE_GATES.md`, `EXTERNAL_ACTIONS.md` inexistentes; `AGENTS.md` não versionado.
+
+**Próxima ação segura**: (1) a proprietária confirma, pelo nome, a presença de `SEASON_GUIDE_PASSWORD_HASH` nos Secrets e testa o acesso no link oficial; (2) com autorização explícita, `git fetch` somente leitura para comparar `80adef3` e `codex/season-guide-activation-2026-11-20` com o diff local; (3) classificar os 102 caminhos (já no remoto / só local / sensível); (4) disponibilizar Bun para reexecutar typecheck/testes/build. Nenhuma sincronização, commit ou publicação sem nova autorização.
+
 ## Estado consolidado — Bun adquirido, memória bloqueia a continuação
 
 Três leituras Windows com Docker aberto: **2,953 / 3,029 / 3,012 GiB às 21:58:25 / 21:58:28 / 21:58:31**, total 15,788 GiB, via Bun `node:os` nativo. Preflight imediato posterior passou o piso: **3,169 GiB às 21:59:49**, 3,126 GiB ao fim das leituras e **3,149 GiB antes do pull às 22:00:39**. Engine Linux x86_64, Docker 29.6.2, 8 CPUs / limite 7,648 GiB. Referências completas conferidas com proposta/runner, redes sem sobreposição e portas 54480/54481 sem listener/exclusão. As três imagens estavam ausentes antes da obtenção.
@@ -373,3 +427,168 @@ Validação offline: **41 testes PASS em 7 arquivos** (fixtures, Auth guard, cor
 Medição após testes/typecheck: **2,48 GiB de RAM livre**, abaixo do piso ≥3 GiB. Nenhum Docker, Supabase, banco, Auth, endpoint, canário de rede, SQL, migration, seed ou deploy foi iniciado/executado; não houve consulta Yale. Portanto nenhum ID, label, estado ou saúde Yale foi observado nesta execução; registros Yale anteriores permanecem históricos, sem alteração ou reinício. Nenhuma imagem foi verificada, pois isso exigiria Docker.
 
 **Aceite atual: `BLOCKED`.** Bloqueios seguintes: memória suficiente em preflight imediato; baseline Yale atualizado quando autorizado; imagem auxiliar já disponível por digest e endpoint HTTPS controlado; rede interna validada; probes executáveis próprios de Postgres/Edge preparados antes do start; depois inspeção da configuração efetiva e resultados dos probes em runtime; só então bootstrap Auth e testes API/RLS com sessões individuais. A sequência normativa foi atualizada em [local-homologation-procedure.md](../engineering/local-homologation-procedure.md).
+
+**Atualização 21/11, memo de decisão:**
+- [MEMO_DECISAO_VINCULOS_E_ENTREGAS.md](MEMO_DECISAO_VINCULOS_E_ENTREGAS.md) traz C0/C1/C3/C4.
+- **C0, crítico:** o cadastro concede o papel escolhido pelo usuário, inclusive `admin_rede`. Achado estático; verificar produção primeiro.
+- A proposta A1 foi corrigida para não bloquear convites.
+- Roteiro somente leitura para verificar C0 em produção: [C0_ROTEIRO_VERIFICACAO_PRODUCAO.md](../security/C0_ROTEIRO_VERIFICACAO_PRODUCAO.md). Execução parcial em [C0_RESULTADOS_2026-11-21.md](../security/C0_RESULTADOS_2026-11-21.md):
+  - condições de banco confirmadas pela proprietária (função lê o papel; gatilho ativo; 1 `admin_rede` sinalizado para revisão);
+  - **cadastro público NÃO VERIFICADO** (painel de Auth inacessível), então C0 segue não confirmado e não descartado;
+  - T6 não confirmado.
+
+**Atualização 22/11, C0 (análise estática e proposta):**
+- Análise: [C0_ANALISE_E_PROPOSTA.md](../security/C0_ANALISE_E_PROPOSTA.md). Proposta NÃO APLICADA: [c0-signup-role-fix-proposal.sql](../security/c0-signup-role-fix-proposal.sql).
+- **C0 segue nem confirmado nem descartado**: itens de Auth 1.1–1.3 não verificados.
+- Nenhuma divergência produção × repositório nos itens relatados; a assinatura md5 está pendente.
+- Riscos adjacentes registrados:
+  - A1: possível EXECUTE de anon em `consume_invite_token`;
+  - A2: autoatendimento de escola;
+  - A3: convite como token portador;
+  - A4: papel duplo na rota AcceptInvite.
+- Verificações: migration-parity e check-rls PASS; 35 testes de convite/onboarding/auth PASS.
+- Pendências humanas: Auth-1/2, D0–D3, H1–H2.
+
+**Atualização 22/11, C0 CONFIRMADO em produção:**
+- Endpoint público `/auth/v1/settings`, com autorização da proprietária: `disable_signup = false`, `mailer_autoconfirm = true`, só `email`.
+- Somado à função e ao gatilho relatados, qualquer cadastro pode obter `admin_rede` sem confirmar e-mail.
+- Nada foi alterado. A contenção (D0) e a correção dependem de decisão humana.
+- Detalhes: [C0_RESULTADOS_2026-11-21.md](../security/C0_RESULTADOS_2026-11-21.md).- **D0 decidido em 22/11:** desligar o cadastro público (execução pela proprietária no painel; verificação `disable_signup = true` pendente). Durante a janela, contas novas, inclusive por convite pelo app, não são criadas.
+- **22/11, conector Lovable:**
+  - projeto "Claude code - educ.felic - junho - 2026" com `latest_commit_sha 80adef3`; **Lovable = GitHub main confirmado**;
+  - 2.1/2.2 reconfirmados por SELECT (md5 `00b8486b…`); `anon` sem EXECUTE em `consume_invite_token` (A1 não confirmado);
+  - desligar o cadastro pelo agente Lovable falhou por **falta de créditos**; nada foi alterado. D0 continua pendente de execução pela proprietária.
+
+### Atualização 23/11/2026: contenção C0 (D0) aplicada
+- A proprietária ativou "Disable sign-up" no Lovable Cloud.
+- O endpoint confirma `disable_signup = true` no projeto `kyiovirzsjhltxyhwakf`.
+- C0 está **contido, não corrigido**: não religar o cadastro antes da correção de `handle_new_user`.
+- Detalhes em `docs/security/C0_RESULTADOS_2026-11-21.md`.
+- 23/11: D1–D3 preparadas para decisão em `docs/security/C0_DECISOES_D1_D3.md`. Há fatos novos: SetupEscola só para gestor; `create_school_with_admin` sem checagem de papel; divergência de REVOKE entre produção e repositório; autoconfirmação de e-mail anula a checagem de e-mail do convite. Somente documentação.
+- 23/11: **decisões da proprietária registradas** em `docs/security/C0_DECISOES_D1_D3.md`:
+  - **D1-C:** sem papel por autocadastro e cadastro fechado; `estudante` como padrão seguro no gatilho; `familia` fora até DM08.
+  - **D2-B:** fechar o autoatendimento de escola.
+  - **D3:** ordem ajustada; cadastro fechado até H2, aplicação e verificação; confirmação de e-mail e envio verificado antes de qualquer reabertura.
+  - Pendentes: contagem agregada de escolas por autoatendimento (leitura em produção, a autorizar); verificação de e-mail; origem de F4; H2 BLOCKED. **H1 e DM08 não decididos.** Somente documentação.
+- 23/11: contagem agregada D2-B feita (uma consulta de leitura, autorizada). Resultado: 1 escola; autor indeterminável (sem `school_created` no `audit_log`); 0 escolas sem turmas e sem pessoas. Não há evidência de que a escola atual tenha sido criada por `create_school_with_admin`, mas a consulta não prova que a função nunca foi usada (p.ex. escolas removidas ou histórico de auditoria incompleto). Detalhes em `docs/security/C0_DECISOES_D1_D3.md`.
+- 23/11: proposta D2-B **não aplicada** em `docs/security/D2B_PROPOSTA_CRIACAO_ESCOLA.md` + `d2b-create-school-restriction-proposal.sql`:
+  - `create_school_with_admin` só para `admin_rede`; `gestor_escolar` substitui o papel anterior.
+  - Achado: hoje um admin sem alvo é movido para a escola nova e acumula `gestor_escolar`.
+  - Abertas: Q1–Q6 (inclui convite de gestor por admin para escola nova, checkout e UI do SetupEscola e da landing).
+  - Depende de H2 (BLOCKED). Somente documentação.
+- 23/11: Q1–Q6 de D2-B preparadas em `docs/security/D2B_DECISOES_Q1_Q6.md`:
+  - **Q4:** a rede não consegue convidar gestor para escola nova; resgatar convite soma papéis.
+  - **Q5:** o checkout cria escola e convite, mas o link leva a um cadastro fechado.
+  - Achado a avaliar (T8): `get_invite_for_intent` entrega token de gestor a `anon` pela referência da URL.
+  - Pauta H1 ganhou H1-b: checagem somente leitura do banimento previsto em `20260709180000`; coincidência não é prova.
+  - Proposta D2-B continua não aplicada. Somente documentação.
+- 23/11: **Q1–Q6 decididas** (registro em `docs/security/D2B_DECISOES_Q1_Q6.md`):
+  - Q1-B: gestor obrigatório ao criar escola.
+  - Q2-A: negar alvo que já tem escola.
+  - Q3-B: lista permitida de papéis (`estudante`, `professor_mentor`, `funcionario`, `gestor_escolar` sem escola); `familia` recusada até DM08; `granted_at` renovado.
+  - Q4: indicação de conta existente agora; RPC de convite depois, com correção de `redeem`.
+  - Q5-B: checkout suspenso, também no servidor.
+  - Q6-A: CTA para contato.
+  - Pendentes: ajustar o SQL D2-B; procedimento de conta pelo painel; leitura do checkout; T8; H1-b (proprietária); H2 BLOCKED.
+- 23/11 (continuidade): **supera** a nota anterior "Proposta SQL ainda na versão anterior". A proposta D2-B (`docs/security/d2b-create-school-restriction-proposal.sql`) e os casos já refletem Q1–Q6:
+  - gestor obrigatório;
+  - lista Q3-B;
+  - `granted_at` renovado;
+  - recusa de `familia`/`lider_estudantil`/`parceiro`, sem papel, múltiplos papéis e `class_id` sem escola;
+  - escritas num bloco único, com recusa em JSON;
+  - casos N19–N22 com o comportamento atual dos fluxos concorrentes.
+  
+  Revisão estática registrada (§8 do documento D2-B), com os achados RV1–RV6. **RV5 é preexistente:** `audit_log` aceita INSERT de qualquer autenticado, então a auditoria não é prova à prova de adulteração. Continua **não aplicada e não pronta**.
+  
+  Bloqueios:
+  - H2 BLOCKED;
+  - procedimento de conta pelo painel e UI admin (Q4-C);
+  - comparação com produção, só leitura e a autorizar;
+  - checkout/T8, H1/H1-b, DM08, Q6 e Q4-B em trabalhos separados.
+  
+  Cadastro segue **desligado**; C0 contido, não corrigido.
+- 23/11: procedimento Q4-C (conta pelo painel) em `docs/security/Q4C_PROCEDIMENTO_CRIACAO_CONTA.md`. **Não adotado e não executado.**
+  - Recomendação: implementar primeiro o fluxo mínimo de senha e o convite do painel. Senha temporária só com aceite de risco.
+  - Achados:
+    - **PA1 (P1):** policy `FOR ALL` de `school_nodes` deixa qualquer gestor inserir, alterar ou apagar qualquer escola (`20260308230301:100`; produção não verificada).
+    - **PA2:** `AdminUsers` falha em silêncio ao vincular escola de outra pessoa.
+    - **PA3:** o app não tem troca nem recuperação de senha.
+    - Site URL de Auth num subdomínio `lovable.app`.
+  - Pendentes PQ1–PQ6. H2 BLOCKED.
+- 23/11: proposta PA1 **não aplicada** em `docs/security/PA1_POLICY_ESCOLAS.md` + `pa1-school-nodes-policy-proposal.sql`.
+  - Conteúdo: remove a policy `FOR ALL` de `school_nodes`; admin e gestor só fazem UPDATE (gestor só da própria escola); sem INSERT/DELETE pelo cliente; privilégio por coluna.
+  - O gestor hoje pode até **apagar** escola de outro tenant (CASCADE em 4 tabelas).
+  - Depende de T5; quebra o "criar escola" do `AdminUsers` e o nível de selo de `Certificacao` (PB1/PB2).
+  - `class_teams` já tinha sido corrigida em `20260725170000`.
+  - Pendentes: PB1–PB3, leitura autorizada em produção, H2.
+- 23/11: **consulta somente de leitura em produção (PA1), autorizada pela proprietária**; uma consulta só de catálogo e contagens:
+  - **PA1 confirmado:** policy `FOR ALL` para o gestor, sem `WITH CHECK`.
+  - **Divergência:** o SELECT de `school_nodes` em produção é `"Members view own school node"` (própria escola ou admin), que não está no repositório; as policies públicas do repositório não existem lá.
+  - Efeito: conta sem escola não vê escolas, e o caminho Q4-C pelo onboarding não funciona.
+  - `anon` e `authenticated` têm todos os privilégios de tabela (a escrita é contida só pela RLS).
+  - 1 escola; 0 com selo.
+  - A proposta PA1 passou a revogar também TRUNCATE, REFERENCES e TRIGGER.
+- 23/11 (revisão PA1): proposta revisada em `docs/security/PA1_POLICY_ESCOLAS.md` + `pa1-school-nodes-policy-proposal.sql`. Segue a classificação.
+
+  **Confirmado em produção** (consulta somente de leitura autorizada pela proprietária, 23/11):
+  - policy `FOR ALL` de `school_nodes` para gestor, sem `WITH CHECK` (PA1);
+  - leitura só por `"Members view own school node"` (própria escola ou admin);
+  - `anon`/`authenticated` com todos os privilégios de tabela; UPDATE nas 16 colunas;
+  - 1 escola, 0 selos.
+
+  **Confirmado no repositório:**
+  - a mesma policy de escrita;
+  - duas policies de leitura pública que não existem em produção;
+  - nenhuma migration cria a policy de leitura de produção;
+  - exclusão de escola apaga em cascata `subscriptions`, `onboarding_state`, `onboarding_events` e `csv_import_batches`, faz `SET NULL` em `purchase_intents` e deixa órfãos perfis, turmas e convites (sem FK).
+
+  **Proposto (não aplicado):**
+  - recriar a leitura de produção e remover as públicas (banco recriado não abre escolas a visitantes);
+  - `REVOKE SELECT` de `anon`;
+  - UPDATE só para admin (todas) e gestor (própria), só em colunas descritivas;
+  - sem INSERT/DELETE pelo cliente;
+  - revogar TRUNCATE/REFERENCES/TRIGGER;
+  - 19 casos e 4 invariantes.
+
+  **Não confirmado:**
+  - origem da policy de leitura de produção;
+  - backup/PITR;
+  - efeito da leitura restrita nas telas de mapa e ranking;
+  - privilégios de outras tabelas.
+
+  **Pendentes:** PB1–PB4, T5 (bloqueia E2 entre escolas), H2 BLOCKED. Risco atual: qualquer gestor pode apagar a própria escola em produção.
+- 23/11: PB1–PB4, T5 e a contenção da exclusão de escolas preparadas para decisão em `docs/security/PA1_T5_DECISOES.md`. Nada decidido nem executado.
+
+  **Observado em produção:** PA1 (gestor apaga qualquer escola, inclusive a própria); 1 escola; cadastro fechado; o painel mostrou 1 usuário (papel e escola não lidos).
+
+  **No repositório:**
+  - não existe staging (`environments.md`), então provas fora de produção dependem só de H2;
+  - a trava T5 do gate (A1) libera o primeiro vínculo;
+  - o onboarding grava `school_id: null` em papéis sem escola oficial.
+
+  **Proposto:**
+  - K1 (leitura agregada da exposição), K2 (congelar novos gestores) e K3 (conferir backup) sem escrita;
+  - K4 (restringir DELETE/TRUNCATE em produção) só como exceção explícita, se K1 mostrar exposição;
+  - PB1–PB4 = A;
+  - T5-A2 (trava de troca e de primeiro vínculo), que implica C1-C provisório e exige corrigir o onboarding e criar uma função administrativa de vínculo.
+
+  **Não confirmado:** quantidade de gestores e de contas sem escola; backup/PITR; corpo das RPCs em produção; origem da policy de leitura. H2 BLOCKED.
+- 23/11: **K1 feito** (consulta somente de leitura, só contagens, autorizada pela proprietária).
+  - Resultado: 1 conta, que é `admin_rede` e tem escola; 0 gestores; 0 contas sem escola; 0 banimentos ativos (contagem incluída fora da lista autorizada, registrada por transparência).
+  - **Exposição de PA1 por gestores nula hoje.** K4 não é necessária; manter D0 + K2 e esperar H2 para PA1+T5.
+  - **H1 passa a ser a pendência principal:** a única conta tem `admin_rede` e nenhum banimento está ativo. Coincidência não é prova; é decisão institucional.
+  - K3 (backup) segue pendente.
+
+- 23/11: **H1-b verificado por consulta direcionada somente de leitura**, solicitada pela proprietária via Lovable Cloud. Resultado sem identificadores: alvo único; banimento ativo não; migration registrada no ledger sim; papel admin_rede atual sim; mesma conta que os sinais H1-a sim. O estado atual diverge dos efeitos de banimento/remoção de papel previstos na migration; motivo e legitimidade não confirmados. Nenhuma escrita. H1 permanece decisão institucional.
+- 23/11: **H1-c** (duas leituras sim/não autorizadas pela proprietária, sem identificadores): `admin_rede` atual concedido depois de 09/07/2026 = **sim**; ação `user_modified` no log do Auth sobre a conta depois dessa data = **não** (não conclusivo: SQL direto não passa por esse log; retenção não verificada). Indica papel regravado depois da migration; autoria e legitimidade não confirmadas. Nenhuma escrita. Detalhe em `docs/security/C0_RESULTADOS_2026-11-21.md` §H1-c.
+- 23/11: **Pauta H1** em `docs/security/H1_PAUTA_DECISAO.md`. Fato [R]: a conta foi criada pela migration `20260529181632` ("Demo Admin Rede") com senha em texto no SQL; re-execução desse bloco restauraria essa senha e o papel. Repo não visível anonimamente [I]. Recomendado: H1-C (trocar senha pelo painel) já; depois H1-A (manter) ou H1-B (novo admin legítimo → banir antiga). Nada executado.
+- 23/11: **H1-B passos 1–2 executados** com autorização explícita da proprietária: conta própria nova criada por ela no painel; agente trocou o único papel dela de `estudante` para `admin_rede` (1 linha). Conferido: 2 contas `admin_rede` (nova + demo). Pendente: confirmar acesso da nova e, com novo sim, desativar a demo. Detalhe em `docs/security/H1_PAUTA_DECISAO.md` §7.
+- 23/11: **H1-B concluído** com autorização explícita da proprietária: conta demo (a da migration `20260529181632`) com senha aleatória, banida, sem papéis, sessões encerradas (4). Produção agora tem **1 `admin_rede`**, a conta própria da proprietária. Pendências: autoria da reversão (HQ2), convite fixo de admin não conferido, revisão de acessos, risco de reexecução do seed. Detalhe em `docs/security/H1_PAUTA_DECISAO.md` §8.
+- 23/11: convite fixo de admin conferido (leitura): revogado e expirado; **já tinha sido usado** (data/autor não verificados); 0 convites `admin_rede` ativos.
+- 23/11: uso do convite fixo de admin foi **antes** de 09/07/2026 (leitura sim/não); não indica atividade posterior à correção.
+- 23/11: Q4C atualizado com a criação real da conta (Add user define senha; nasce `estudante` com perfil; tela falha fechada). Proposta **não aplicada** de trilha de auditoria de papéis e banimento/senha: `docs/security/h1-role-audit-trail-proposal.sql` (H1 §9; casos AT1–AT11; bloqueada por H2).
+- 23/11: **PA2/RV4 corrigido no código (não commitado):** a ficha de usuário em `AdminUsers` deixa de mostrar "Perfil atualizado!" quando nada foi gravado. Cada gravação usa `.select()` e é classificada (ok / 0 linhas / erro) por `src/lib/admin/adminUserSave.ts`; perfil só é enviado se mudou; resultado parcial é informado. Testes 710/710 (8 novos), typecheck PASS, lint sem erro novo (3 `any` pré-existentes). Não verificado no navegador: exige login admin em produção. Não resolve F4 (admin continua sem poder gravar perfil alheio): só torna a falha visível.
+- 23/11: lista de **ações humanas pendentes** criada em `docs/game-felicidade/ACOES_HUMANAS_PENDENTES.md` (HA1 = conferir AdminUsers; HA10 = staging é o destravador).
+- 23/11: **Onda 2 a11y:** zoom 200% (reflow e texto) e movimento reduzido verificados na demo; 6 tamanhos `px` → `rem` em `SeasonBanner`/`SeasonChapterHero`. 710/710 PASS, typecheck PASS. Leitor de tela, celular e reduce-motion do SO ficam em HA2. Não commitado.
+- 24/11: **Incremento 5 "Sua semana"** (só demo, não commitado; AGENTS.md proíbe commit nesta execução): especificação em `docs/game-felicidade/SUA_SEMANA_ESPECIFICACAO.md`; ajuda sob demanda, avisos, faixa de etapas, missões da etapa, retomada S01 e pausa. 726/726 PASS. Pendentes humanos em HA2.
+- 24/11: "Sua semana", continuação (só demo, não commitado): estado da entrega no cartão principal; aviso de prazo remarcado com motivo; link ao Guia; retorno F04; comparação Caderno×contrato×matriz (§12) e formato do catálogo versionado (§13); 2 ações da demo alinhadas ao contrato. 732/732 PASS, typecheck e lint OK. Classificação do que falta em SUA_SEMANA_ESPECIFICACAO §11.

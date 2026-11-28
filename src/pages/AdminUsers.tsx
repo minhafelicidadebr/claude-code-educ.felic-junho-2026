@@ -14,6 +14,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter, DialogClose } from '@/components/ui/dialog';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { toast } from '@/hooks/use-toast';
+import { classifyWrite, summarizeSave, type WriteOutcome } from '@/lib/admin/adminUserSave';
 import {
   Users, Search, Shield, GraduationCap, BookOpen, Building2,
   HeartHandshake, Briefcase, Globe, Star, ChevronDown, Check,
@@ -101,22 +102,34 @@ const UserDetailModal = ({ user, schools, onUpdate }: { user: UserRecord; school
   const handleSave = async () => {
     setSaving(true);
     try {
-      // Update profile
-      await supabase.from('profiles').update({
-        name: form.name,
-        bio: form.bio || null,
-        school_id: form.school_id || null,
-        class_id: form.class_id || null,
-      }).eq('user_id', user.user_id);
+      // Com RLS, UPDATE negado afeta 0 linhas sem erro: conferir linhas (PA2/RV4).
+      const profileChanged =
+        form.name !== user.name ||
+        (form.bio || '') !== (user.bio || '') ||
+        (form.school_id || '') !== (user.school_id || '') ||
+        (form.class_id || '') !== (user.class_id || '');
 
-      // Update role if changed
-      if (form.role !== user.role) {
-        await supabase.from('user_roles').update({ role: form.role }).eq('user_id', user.user_id);
+      let profileOutcome: WriteOutcome = 'skipped';
+      if (profileChanged) {
+        const res = await supabase.from('profiles').update({
+          name: form.name,
+          bio: form.bio || null,
+          school_id: form.school_id || null,
+          class_id: form.class_id || null,
+        }).eq('user_id', user.user_id).select('user_id');
+        profileOutcome = classifyWrite(res);
       }
 
-      toast({ title: 'Perfil atualizado!', description: `${form.name} foi atualizado com sucesso.` });
-      setEditing(false);
-      onUpdate();
+      let roleOutcome: WriteOutcome = 'skipped';
+      if (form.role !== user.role) {
+        const res = await supabase.from('user_roles').update({ role: form.role }).eq('user_id', user.user_id).select('user_id');
+        roleOutcome = classifyWrite(res);
+      }
+
+      const summary = summarizeSave(profileOutcome, roleOutcome, form.name);
+      toast({ title: summary.title, description: summary.description, variant: summary.variant });
+      if (summary.ok) setEditing(false);
+      if (summary.changed) onUpdate();
     } catch (e) {
       toast({ title: 'Erro', description: 'Falha ao atualizar perfil.', variant: 'destructive' });
     } finally {
@@ -136,7 +149,7 @@ const UserDetailModal = ({ user, schools, onUpdate }: { user: UserRecord; school
       <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-3">
-            <div className="h-12 w-12 rounded-xl bg-gradient-to-br from-primary to-accent flex items-center justify-center text-white font-bold text-lg shadow-lg">
+            <div className="h-12 w-12 rounded-xl bg-gradient-to-br from-primary to-accent flex items-center justify-center text-accent-foreground font-bold text-lg shadow-lg">
               {user.name?.charAt(0).toUpperCase()}
             </div>
             <div>
@@ -372,7 +385,7 @@ const SchoolManagement = ({ schools, onRefresh }: { schools: SchoolNode[]; onRef
           >
             <div className="flex items-start justify-between mb-3">
               <div className="flex items-center gap-3">
-                <div className="h-10 w-10 rounded-xl bg-gradient-to-br from-primary to-accent flex items-center justify-center text-white font-bold shadow-sm">
+                <div className="h-10 w-10 rounded-xl bg-gradient-to-br from-primary to-accent flex items-center justify-center text-accent-foreground font-bold shadow-sm">
                   <Building2 className="h-5 w-5" />
                 </div>
                 <div>
@@ -800,7 +813,7 @@ const AdminUsers: React.FC = () => {
                     transition={{ delay: Math.min(i * 0.015, 0.3) }}
                     className="flex items-center gap-4 p-4 hover:bg-secondary/30 transition-colors"
                   >
-                    <div className="h-10 w-10 rounded-xl bg-gradient-to-br from-primary to-accent flex items-center justify-center text-white font-bold text-sm shrink-0 shadow-sm">
+                    <div className="h-10 w-10 rounded-xl bg-gradient-to-br from-primary to-accent flex items-center justify-center text-accent-foreground font-bold text-sm shrink-0 shadow-sm">
                       {u.name?.charAt(0).toUpperCase() || 'U'}
                     </div>
                     <div className="flex-1 min-w-0">

@@ -69,7 +69,7 @@ const SkillTree: React.FC<SkillTreeProps> = ({
         {/* Level Badge */}
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-primary to-primary/50 flex items-center justify-center">
+            <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-primary to-accent flex items-center justify-center">
               <span className="text-xl font-bold text-primary-foreground">{level}</span>
             </div>
             <div>

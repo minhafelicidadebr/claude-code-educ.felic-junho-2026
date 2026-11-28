@@ -1,3 +1,4 @@
+import { lazy } from "react";
 import { Routes, Route, Navigate } from "react-router-dom";
 import { Role } from "@/lib/types";
 import { getRouteRoles, type SchoolRoutePath } from "@/config/routePermissions";
@@ -19,6 +20,10 @@ import {
   AdminFairness, AdminApiKeys, MeusDados, MinhasCredenciais,
   Contratar, ContratarSucesso, GestorConvites, SurveyPublicPage, Radar,
 } from "@/lib/lazy-pages";
+
+// Demonstração local isolada (dados sintéticos). Em produção, import.meta.env.DEV
+// é false e o import dinâmico é eliminado do bundle.
+const DemoSuaSemana = import.meta.env.DEV ? lazy(() => import("@/pages/DemoSuaSemana")) : null;
 
 // Helper to reduce boilerplate
 const P = ({ children }: { children: React.ReactNode }) => (
@@ -47,6 +52,10 @@ const AppRoutes = () => (
     <Route path="/florescer" element={<Navigate to="/florescer-os" replace />} />
     <Route path="/game" element={<LazyRoute><Landing /></LazyRoute>} />
     <Route path="/guia-da-temporada" element={<LazyRoute><SeasonGuide /></LazyRoute>} />
+    {/* Demonstração sintética "Sua semana": só existe no build de desenvolvimento. */}
+    {import.meta.env.DEV && DemoSuaSemana && (
+      <Route path="/demo/sua-semana" element={<LazyRoute><DemoSuaSemana /></LazyRoute>} />
+    )}
     <Route path="/auth" element={<LazyRoute><PublicRoute><Auth /></PublicRoute></LazyRoute>} />
     <Route path="/login" element={<Navigate to="/auth" replace />} />
     <Route path="/onboarding" element={<LazyRoute><OnboardingRoute><Onboarding /></OnboardingRoute></LazyRoute>} />
@@ -100,7 +109,8 @@ const AppRoutes = () => (
     {/* ── Gestão ── */}
     <Route path="/painel-impacto" element={<G roles={[Role.ESTUDANTE, Role.LIDER_ESTUDANTIL, ...GESTAO_PROF]}><DashboardMultiNivel /></G>} />
     <Route path="/devolutivas" element={<G roles={[...GESTAO_PROF]}><DevolutivasIA /></G>} />
-    <Route path="/gestao-psicossocial" element={<G roles={[...GESTAO_PROF]}><PsychosocialDashboard /></G>} />
+    <Route path="/gestao-psicossocial" element={<G roles={getRouteRoles('/gestao-psicossocial')}><PsychosocialDashboard /></G>} />
+    <Route path="/psychosocial-dashboard" element={<G roles={getRouteRoles('/psychosocial-dashboard')}><PsychosocialDashboard /></G>} />
     <Route path="/mapa-territorial" element={<G roles={[...GESTAO]}><MapaTerritorial /></G>} />
     <Route path="/certificacao" element={<G roles={[...GESTAO]}><Certificacao /></G>} />
     <Route path="/relatorios" element={<G roles={[...GESTAO_PROF]}><Relatorios /></G>} />
