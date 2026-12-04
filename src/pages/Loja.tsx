@@ -32,7 +32,7 @@ import { Role } from '@/lib/types';
 // ICON HELPER
 // ============================================
 const Icon: React.FC<{ name: string; className?: string }> = ({ name, className }) => {
-  const IconComponent = (LucideIcons as unknown as Record<string, React.ComponentType<{ className?: string }>>)[name];
+  const IconComponent = (LucideIcons as unknown as Record<string, React.ComponentType<{ className?: string; 'aria-hidden'?: boolean }>>)[name];
   return IconComponent ? <IconComponent className={className} /> : null;
 };
 
@@ -729,7 +729,7 @@ const CampaignStudio: React.FC = () => {
     if (!name || !goal || !partner) { toast({ title: 'Complete os três campos', description: 'Informe campanha, propósito e tipo de parceiro.' }); return; }
     setMaterials([
       { label: 'Mensagem para WhatsApp', text: `Olá! Somos da comunidade escolar e estamos organizando “${name}”. Nosso propósito é ${goal}. Gostaríamos de conversar com ${partner} sobre uma possível parceria. A participação é voluntária e as condições serão combinadas com transparência. Podemos marcar uma conversa?` },
-      { label: 'E-mail de convite', text: `Assunto: Convite para conversar sobre “${name}”\\n\\nOlá,\\n\\nA comunidade escolar está planejando uma iniciativa para ${goal}. Queremos conhecer a possibilidade de parceria com ${partner}, respeitando disponibilidade e condições que possamos acordar.\\n\\nNão presumimos compromisso, desconto ou divulgação: gostaríamos primeiro de apresentar a ideia e ouvir sua avaliação.\\n\\nPodemos agendar uma conversa?\\n\\nAtenciosamente,\\nEquipe escolar` },
+      { label: 'E-mail de convite', text: `Assunto: Convite para conversar sobre “${name}”\n\nOlá,\n\nA comunidade escolar está planejando uma iniciativa para ${goal}. Queremos conhecer a possibilidade de parceria com ${partner}, respeitando disponibilidade e condições que possamos acordar.\n\nNão presumimos compromisso, desconto ou divulgação: gostaríamos primeiro de apresentar a ideia e ouvir sua avaliação.\n\nPodemos agendar uma conversa?\n\nAtenciosamente,\nEquipe escolar` },
       { label: 'Post para redes sociais', text: `Nossa escola está preparando “${name}”: ${goal}. Estamos ouvindo parceiros do território e construindo a proposta com a comunidade. As ofertas só serão divulgadas após confirmação das condições.` },
       { label: 'Briefing para MIA ou outra IA', text: `Crie alternativas de comunicação para uma campanha escolar chamada “${name}”. Objetivo informado pela escola: ${goal}. Público parceiro a convidar: ${partner}. Gere versões para WhatsApp, e-mail e redes sociais em português do Brasil, com tom claro e respeitoso. Não invente dados, parceiros confirmados, descontos, resultados ou depoimentos. Não inclua nomes ou dados pessoais de estudantes. Liste o que a escola precisa confirmar e entregue textos editáveis para revisão humana. Não publique nem envie mensagens.` },
     ]);
