@@ -26,12 +26,13 @@ import {
   ItemRarity,
 } from '@/lib/store-data';
 import { PERMA_CONFIG } from '@/lib/gamification-data';
+import { Role } from '@/lib/types';
 
 // ============================================
 // ICON HELPER
 // ============================================
 const Icon: React.FC<{ name: string; className?: string }> = ({ name, className }) => {
-  const IconComponent = (LucideIcons as unknown as Record<string, React.ComponentType<{ className?: string }>>)[name];
+  const IconComponent = (LucideIcons as unknown as Record<string, React.ComponentType<{ className?: string; 'aria-hidden'?: boolean }>>)[name];
   return IconComponent ? <IconComponent className={className} /> : null;
 };
 
@@ -641,6 +642,129 @@ const MyCollectionPreview: React.FC<{
   );
 };
 
+
+const COMMUNITY_BENEFITS = [
+  { title: 'Roda de leitura da comunidade', group: 'Cuidar de nós', text: 'Uma experiência coletiva de leitura e conversa, organizada pela escola com um espaço cultural do território.', time: '45 min', ft: 20, icon: 'BookOpen' },
+  { title: 'Oficina criativa em grupo', group: 'Cuidar de mim', text: 'Uma atividade prática de expressão e criação, com participação voluntária e possibilidade de adaptação.', time: '60 min', ft: 30, icon: 'Palette' },
+  { title: 'Horta de aprendizagem', group: 'Cuidar da sociedade', text: 'Um pequeno projeto compartilhado para aprender e cuidar de um espaço comum, aproximando diferentes gerações.', time: 'Projeto coletivo', ft: 25, icon: 'Sprout' },
+  { title: 'Encontro de saberes do bairro', group: 'Cuidar de alguém', text: 'Uma atividade de troca de conhecimentos com uma pessoa ou organização convidada pela escola.', time: '40 min', ft: 25, icon: 'Users' },
+] as const;
+
+const CommunityMarketplace: React.FC<{ balance: number; canManage: boolean; onStudio: () => void }> = ({ balance, canManage, onStudio }) => {
+  const [selected, setSelected] = useState<(typeof COMMUNITY_BENEFITS)[number] | null>(null);
+  const [scienceOpen, setScienceOpen] = useState(false);
+  return (
+    <section aria-labelledby="community-marketplace-title" className="space-y-6">
+      <div className="rounded-3xl border border-primary/20 bg-gradient-to-br from-card via-card to-primary/10 p-6 md:p-8">
+        <div className="flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
+          <div className="max-w-2xl">
+            <Badge variant="outline" className="mb-3 border-primary/30 text-primary">Catálogo demonstrativo</Badge>
+            <h1 id="community-marketplace-title" className="text-2xl font-bold text-foreground md:text-3xl">Benefícios que aproximam a escola do território</h1>
+            <p className="mt-3 text-base leading-relaxed text-muted-foreground">A escola pode organizar experiências de cuidado, aprendizagem e participação com famílias e parceiros locais. Os exemplos mostram como o catálogo pode funcionar.</p>
+          </div>
+          <div className="rounded-2xl border border-border bg-background/80 p-4 md:min-w-52">
+            <p className="text-sm text-muted-foreground">Saldo atual no app</p>
+            <p className="mt-1 flex items-center gap-2 text-2xl font-bold text-foreground"><LucideIcons.Coins className="h-5 w-5 text-amber-500" />{balance.toLocaleString('pt-BR')} moedas</p>
+            <p className="mt-1 text-xs text-muted-foreground">Não utilizado neste catálogo demonstrativo.</p>
+          </div>
+        </div>
+      </div>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div><h2 className="text-xl font-semibold text-foreground">Ideias de benefícios</h2><p className="mt-1 text-sm text-muted-foreground">A escola valida disponibilidade, acessibilidade e responsáveis antes de publicar uma oferta.</p></div>
+        <Button variant="outline" onClick={() => setScienceOpen(true)} className="min-h-11 gap-2"><LucideIcons.Info className="h-4 w-4" />Entenda a proposta</Button>
+      </div>
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        {COMMUNITY_BENEFITS.map((benefit) => {
+          const BenefitIcon = (LucideIcons as unknown as Record<string, React.ComponentType<{ className?: string }>>)[benefit.icon] || LucideIcons.Sparkles;
+          return <article key={benefit.title} className="flex h-full flex-col rounded-2xl border border-border bg-card p-5">
+            <div className="mb-4 flex items-center justify-between gap-3"><span className="rounded-full bg-primary/10 px-3 py-1 text-xs font-medium text-primary">{benefit.group}</span><BenefitIcon className="h-5 w-5 text-primary" aria-hidden="true" /></div>
+            <h3 className="text-lg font-semibold text-foreground">{benefit.title}</h3>
+            <p className="mt-2 flex-1 text-sm leading-relaxed text-muted-foreground">{benefit.text}</p>
+            <div className="mt-5 space-y-2 border-t border-border pt-4 text-sm">
+              <p><strong className="text-foreground">Tempo:</strong> <span className="text-muted-foreground">{benefit.time}</span></p>
+              <p><strong className="text-foreground">Custo ilustrativo:</strong> <span className="text-muted-foreground">{benefit.ft} FT</span></p>
+              <p className="text-xs text-muted-foreground">Parceiro e disponibilidade não confirmados.</p>
+            </div>
+            <Button className="mt-4 min-h-11 w-full" variant="outline" onClick={() => setSelected(benefit)}>Ver como funcionaria</Button>
+          </article>;
+        })}
+      </div>
+      <div className="rounded-2xl border border-border bg-muted/30 p-5 md:p-6">
+        <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+          <div className="max-w-2xl"><h2 className="text-lg font-semibold text-foreground">Da ideia à parceria local</h2><p className="mt-1 text-sm leading-relaxed text-muted-foreground">A equipe escolar escolhe a jornada, conversa com um parceiro, valida a oferta e só então publica as regras para a comunidade.</p></div>
+          {canManage && <Button onClick={onStudio} className="min-h-11 gap-2"><LucideIcons.Megaphone className="h-4 w-4" />Abrir Estúdio de Campanhas</Button>}
+        </div>
+      </div>
+      <Dialog open={Boolean(selected)} onOpenChange={(open) => !open && setSelected(null)}>
+        <DialogContent className="sm:max-w-lg"><DialogHeader><DialogTitle>{selected?.title}</DialogTitle><DialogDescription>Exemplo de planejamento — não é oferta ativa e não realiza resgate.</DialogDescription></DialogHeader>
+          {selected && <div className="space-y-3 text-sm leading-relaxed"><p>{selected.text}</p><p><strong>Etapas:</strong> a escola valida parceiro e condições, apresenta a atividade, registra participação conforme suas regras e comunica o encerramento.</p><p><strong>Custo ilustrativo:</strong> {selected.ft} FT. Não debita moedas nem cria voucher.</p><Button className="min-h-11 w-full" onClick={() => setSelected(null)}>Entendi</Button></div>}
+        </DialogContent>
+      </Dialog>
+      <Dialog open={scienceOpen} onOpenChange={setScienceOpen}>
+        <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-2xl"><DialogHeader><DialogTitle>Por que organizar benefícios em uma jornada?</DialogTitle><DialogDescription>Uma explicação breve para apoiar a decisão da escola, sem promessa de efeito garantido.</DialogDescription></DialogHeader>
+          <div className="space-y-4 text-sm leading-relaxed text-muted-foreground">
+            <p><strong className="text-foreground">A ideia:</strong> benefícios podem tornar visíveis oportunidades de participação e conexão. Devem apoiar a aprendizagem e a escolha, sem substituir o sentido da ação.</p>
+            <p><strong className="text-foreground">O limite:</strong> revisões sobre gamificação encontram resultados variados. Autonomia, clareza das regras e adequação ao contexto importam; pontos não comprovam melhora de aprendizagem ou bem-estar.</p>
+            <ul className="list-disc space-y-2 pl-5">
+              <li><a className="underline underline-offset-4 hover:text-foreground" href="https://link.springer.com/article/10.1007/s11423-023-10337-7" target="_blank" rel="noreferrer">Meta-análise sobre gamificação, motivação, autonomia e pertencimento (2024)</a></li>
+              <li><a className="underline underline-offset-4 hover:text-foreground" href="https://doi.org/10.1016/j.edurev.2026.100766" target="_blank" rel="noreferrer">Revisão de estratégias de recompensa em aprendizagem gamificada (2026)</a></li>
+              <li><a className="underline underline-offset-4 hover:text-foreground" href="https://www.education.gov.au/supporting-family-school-community-partnerships-learning/family-school-partnerships" target="_blank" rel="noreferrer">Orientação sobre parcerias entre famílias, escolas e comunidades</a></li>
+            </ul>
+            <p>Os exemplos desta tela são demonstrativos. Antes de oferecer um benefício real, a escola valida parceiro, condições, acessibilidade, supervisão e forma de entrega.</p>
+          </div>
+        </DialogContent>
+      </Dialog>
+    </section>
+  );
+};
+
+const CampaignStudio: React.FC = () => {
+  const { toast } = useToast();
+  const [campaignName, setCampaignName] = useState('');
+  const [purpose, setPurpose] = useState('');
+  const [partnerType, setPartnerType] = useState('');
+  const [materials, setMaterials] = useState<{ label: string; text: string }[]>([]);
+  const generate = () => {
+    const name = campaignName.trim().slice(0, 100), goal = purpose.trim().slice(0, 400), partner = partnerType.trim().slice(0, 100);
+    if (!name || !goal || !partner) { toast({ title: 'Complete os três campos', description: 'Informe campanha, propósito e tipo de parceiro.' }); return; }
+    setMaterials([
+      { label: 'Mensagem para WhatsApp', text: `Olá! Somos da comunidade escolar e estamos organizando “${name}”. Nosso propósito é ${goal}. Gostaríamos de conversar com ${partner} sobre uma possível parceria. A participação é voluntária e as condições serão combinadas com transparência. Podemos marcar uma conversa?` },
+      { label: 'E-mail de convite', text: `Assunto: Convite para conversar sobre “${name}”\n\nOlá,\n\nA comunidade escolar está planejando uma iniciativa para ${goal}. Queremos conhecer a possibilidade de parceria com ${partner}, respeitando disponibilidade e condições que possamos acordar.\n\nNão presumimos compromisso, desconto ou divulgação: gostaríamos primeiro de apresentar a ideia e ouvir sua avaliação.\n\nPodemos agendar uma conversa?\n\nAtenciosamente,\nEquipe escolar` },
+      { label: 'Post para redes sociais', text: `Nossa escola está preparando “${name}”: ${goal}. Estamos ouvindo parceiros do território e construindo a proposta com a comunidade. As ofertas só serão divulgadas após confirmação das condições.` },
+      { label: 'Briefing para MIA ou outra IA', text: `Crie alternativas de comunicação para uma campanha escolar chamada “${name}”. Objetivo informado pela escola: ${goal}. Público parceiro a convidar: ${partner}. Gere versões para WhatsApp, e-mail e redes sociais em português do Brasil, com tom claro e respeitoso. Não invente dados, parceiros confirmados, descontos, resultados ou depoimentos. Não inclua nomes ou dados pessoais de estudantes. Liste o que a escola precisa confirmar e entregue textos editáveis para revisão humana. Não publique nem envie mensagens.` },
+    ]);
+  };
+  const copy = async (text: string) => {
+    try { await navigator.clipboard.writeText(text); toast({ title: 'Texto copiado', description: 'Revise e adapte antes de compartilhar.' }); }
+    catch { toast({ title: 'Não foi possível copiar', description: 'Selecione e copie o texto manualmente.' }); }
+  };
+  return <section aria-labelledby="campaign-studio-title" className="space-y-6">
+    <div className="rounded-3xl border border-primary/20 bg-gradient-to-br from-primary/10 via-card to-card p-6 md:p-8">
+      <Badge variant="outline" className="mb-3 border-primary/30 text-primary">Rascunhos locais · não enviados</Badge>
+      <h1 id="campaign-studio-title" className="text-2xl font-bold text-foreground md:text-3xl">Estúdio de Campanhas</h1>
+      <p className="mt-3 max-w-2xl text-base leading-relaxed text-muted-foreground">Prepare um convite transparente para um comércio ou organização do território. A escola revisa e decide o que será compartilhado.</p>
+    </div>
+    <div className="grid gap-6 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)]">
+      <div className="space-y-4 rounded-2xl border border-border bg-card p-5">
+        <h2 className="text-lg font-semibold">1. Conte a ideia</h2>
+        <div className="space-y-2"><label htmlFor="campaign-name" className="text-sm font-medium">Nome da campanha</label><input id="campaign-name" maxLength={100} value={campaignName} onChange={(e) => setCampaignName(e.target.value)} className="min-h-11 w-full rounded-md border border-input bg-background px-3 py-2 text-base text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" placeholder="Ex.: Semana de convivência" /></div>
+        <div className="space-y-2"><label htmlFor="campaign-purpose" className="text-sm font-medium">O que a comunidade quer realizar?</label><textarea id="campaign-purpose" maxLength={400} value={purpose} onChange={(e) => setPurpose(e.target.value)} className="min-h-28 w-full rounded-md border border-input bg-background px-3 py-2 text-base text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" placeholder="Descreva a proposta sem incluir dados pessoais." /></div>
+        <div className="space-y-2"><label htmlFor="partner-type" className="text-sm font-medium">Que tipo de parceiro a escola quer convidar?</label><input id="partner-type" maxLength={100} value={partnerType} onChange={(e) => setPartnerType(e.target.value)} className="min-h-11 w-full rounded-md border border-input bg-background px-3 py-2 text-base text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" placeholder="Ex.: biblioteca, espaço cultural, comércio local" /></div>
+        <p className="text-xs leading-relaxed text-muted-foreground">Não informe nomes de estudantes, dados de saúde, contatos privados ou informações sensíveis.</p>
+        <Button onClick={generate} className="min-h-11 w-full gap-2"><LucideIcons.Sparkles className="h-4 w-4" />Preparar rascunhos</Button>
+      </div>
+      <div className="space-y-4 rounded-2xl border border-border bg-card p-5">
+        <h2 className="text-lg font-semibold">2. Revise os materiais</h2>
+        {materials.length === 0 ? <div className="rounded-xl border border-dashed border-border bg-muted/20 p-6 text-sm leading-relaxed text-muted-foreground">Preencha os campos para criar convite, e-mail, post e briefing para a MIA. Nada será enviado automaticamente.</div> : materials.map((item) => <div key={item.label} className="space-y-2">
+          <div className="flex flex-wrap items-center justify-between gap-2"><label htmlFor={`material-${item.label}`} className="text-sm font-medium">{item.label}</label><Button variant="outline" size="sm" className="min-h-11" onClick={() => void copy(item.text)}>Copiar texto</Button></div>
+          <textarea id={`material-${item.label}`} readOnly value={item.text} rows={item.label.startsWith('Briefing') ? 6 : 4} className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm leading-relaxed text-foreground" />
+        </div>)}
+      </div>
+    </div>
+    <div className="rounded-2xl border border-border bg-muted/30 p-5 text-sm leading-relaxed text-muted-foreground"><strong className="text-foreground">Próximo passo:</strong> confirme internamente a proposta, convide o parceiro sem presumir aceite, registre condições e responsável, e só depois divulgue o benefício.</div>
+  </section>;
+};
+
 // ============================================
 // MAIN LOJA PAGE
 // ============================================
@@ -648,6 +772,8 @@ const Loja: React.FC = () => {
   const { stats, refreshData } = useGamification();
   const { user } = useSupabaseAuth();
   const { toast } = useToast();
+  const canManageCampaign = user?.role === Role.ADMIN_REDE || user?.role === Role.GESTOR_ESCOLAR || user?.role === Role.PROFESSOR_MENTOR;
+  const [activeSection, setActiveSection] = useState<'marketplace' | 'store' | 'studio'>('marketplace');
   
   const [categoryFilter, setCategoryFilter] = useState<ItemCategory | 'ALL'>('ALL');
   const [rarityFilter, setRarityFilter] = useState<ItemRarity | 'ALL'>('ALL');
@@ -734,6 +860,15 @@ const Loja: React.FC = () => {
   return (
     <div className="min-h-screen p-4 md:p-8 pb-24 md:pb-8">
       <div className="max-w-7xl mx-auto">
+        <div aria-label="Áreas de benefícios e recompensas" className="mb-6 flex flex-wrap gap-2">
+          <Button type="button" variant={activeSection === 'marketplace' ? 'default' : 'outline'} className="min-h-11" aria-pressed={activeSection === 'marketplace'} onClick={() => setActiveSection('marketplace')}>Benefícios da comunidade</Button>
+          <Button type="button" variant={activeSection === 'store' ? 'default' : 'outline'} className="min-h-11" aria-pressed={activeSection === 'store'} onClick={() => setActiveSection('store')}>Itens digitais</Button>
+          {canManageCampaign && <Button type="button" variant={activeSection === 'studio' ? 'default' : 'outline'} className="min-h-11" aria-pressed={activeSection === 'studio'} onClick={() => setActiveSection('studio')}>Estúdio de Campanhas</Button>}
+        </div>
+        {activeSection === 'marketplace' && <CommunityMarketplace balance={userCoins} canManage={canManageCampaign} onStudio={() => setActiveSection('studio')} />}
+        {activeSection === 'studio' && canManageCampaign && <CampaignStudio />}
+        {activeSection === 'store' && (
+          <>
         {/* Header */}
         <StoreHeader />
         
@@ -769,6 +904,9 @@ const Loja: React.FC = () => {
             <h3 className="text-xl font-semibold mb-2">Nenhum item encontrado</h3>
             <p className="text-muted-foreground">Tente ajustar os filtros</p>
           </div>
+        )}
+
+          </>
         )}
       </div>
       
