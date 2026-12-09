@@ -127,7 +127,7 @@ export function PsychosocialChatbot() {
         <div className="flex items-center justify-between gap-3 flex-wrap">
           <div className="flex items-center gap-3">
             <div className="relative">
-              <div className="h-10 w-10 rounded-full bg-gradient-to-br from-primary to-accent grid place-items-center text-white shadow-md">
+              <div className="h-10 w-10 rounded-full bg-gradient-to-br from-primary to-accent grid place-items-center text-accent-foreground shadow-md">
                 <Sparkles className="h-5 w-5" />
               </div>
               <span className="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full bg-emerald-500 ring-2 ring-background" />
@@ -152,7 +152,7 @@ export function PsychosocialChatbot() {
             {messages.map((m, i) => (
               <div key={i} className={`flex gap-3 ${m.role === 'user' ? 'justify-end' : 'justify-start'}`}>
                 {m.role === 'assistant' && (
-                  <div className="h-8 w-8 rounded-full bg-gradient-to-br from-primary to-accent grid place-items-center text-white text-xs flex-shrink-0">
+                  <div className="h-8 w-8 rounded-full bg-gradient-to-br from-primary to-accent grid place-items-center text-accent-foreground text-xs flex-shrink-0">
                     F
                   </div>
                 )}
@@ -174,7 +174,7 @@ export function PsychosocialChatbot() {
             ))}
             {isLoading && (
               <div className="flex gap-3">
-                <div className="h-8 w-8 rounded-full bg-gradient-to-br from-primary to-accent grid place-items-center text-white text-xs">F</div>
+                <div className="h-8 w-8 rounded-full bg-gradient-to-br from-primary to-accent grid place-items-center text-accent-foreground text-xs">F</div>
                 <div className="bg-muted/60 rounded-2xl rounded-tl-sm px-4 py-3 flex items-center gap-2">
                   <Loader2 className="h-4 w-4 animate-spin text-primary" />
                   <span className="text-xs text-muted-foreground">FIBia está pensando…</span>
