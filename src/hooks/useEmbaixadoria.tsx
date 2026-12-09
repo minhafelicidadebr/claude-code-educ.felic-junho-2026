@@ -4,6 +4,7 @@
 // ============================================
 
 import { useState, useEffect, useCallback } from 'react';
+import type { PostgrestError } from '@supabase/supabase-js';
 import { supabase } from '@/integrations/supabase/client';
 import { useSupabaseAuth } from '@/hooks/useAuth';
 import { useClassTeam } from '@/hooks/useClassTeam';
@@ -68,7 +69,7 @@ export function useEmbaixadoria() {
         .from('embaixadoria_content')
         .select('*')
         .eq('team_id', team.id)
-        .order('created_at', { ascending: false }) as { data: EmbaixadoriaContent[] | null, error: any };
+        .order('created_at', { ascending: false }) as { data: EmbaixadoriaContent[] | null, error: PostgrestError | null };
 
       if (error) throw error;
       setContent(teamContent || []);
@@ -79,7 +80,7 @@ export function useEmbaixadoria() {
         .select('*')
         .eq('status', 'published')
         .order('published_at', { ascending: false })
-        .limit(50) as { data: EmbaixadoriaContent[] | null, error: any };
+        .limit(50) as { data: EmbaixadoriaContent[] | null, error: PostgrestError | null };
 
       if (!pubError) {
         setAllPublishedContent(published || []);
@@ -193,7 +194,7 @@ export function useEmbaixadoria() {
           status: 'draft',
         })
         .select()
-        .single() as { data: EmbaixadoriaContent | null, error: any };
+        .single() as { data: EmbaixadoriaContent | null, error: PostgrestError | null };
 
       if (error) throw error;
 

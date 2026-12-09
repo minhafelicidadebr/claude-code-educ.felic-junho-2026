@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useSupabaseAuth } from '@/hooks/useAuth';
+import type { Json } from '@/integrations/supabase/types';
 
 export interface BossBattle {
   id: string;
@@ -13,7 +14,7 @@ export interface BossBattle {
   starts_at: string;
   ends_at: string;
   status: string;
-  winner_summary: any;
+  winner_summary: Json | null;
 }
 
 export interface BattleHero {
@@ -36,7 +37,7 @@ export function useBossBattle(battleId?: string) {
       .select('user_id, damage_dealt')
       .eq('battle_id', bId);
     if (data) {
-      const grouped = data.reduce((acc: Record<string, BattleHero>, row: any) => {
+      const grouped = data.reduce((acc: Record<string, BattleHero>, row) => {
         if (!acc[row.user_id]) acc[row.user_id] = { user_id: row.user_id, total_damage: 0, actions_count: 0 };
         acc[row.user_id].total_damage += row.damage_dealt;
         acc[row.user_id].actions_count += 1;
@@ -50,17 +51,17 @@ export function useBossBattle(battleId?: string) {
     if (!battleId) {
       // Find active battle for user's school
       supabase.from('boss_battles').select('*').eq('status', 'active').order('starts_at', { ascending: false }).limit(1)
-        .then(({ data }) => { if (data?.[0]) { setBattle(data[0] as any); fetchLeaderboard(data[0].id); } setIsLoading(false); });
+        .then(({ data }) => { if (data?.[0]) { setBattle(data[0] as BossBattle); fetchLeaderboard(data[0].id); } setIsLoading(false); });
       return;
     }
 
     supabase.from('boss_battles').select('*').eq('id', battleId).single()
-      .then(({ data }) => { if (data) { setBattle(data as any); fetchLeaderboard(data.id); } setIsLoading(false); });
+      .then(({ data }) => { if (data) { setBattle(data as BossBattle); fetchLeaderboard(data.id); } setIsLoading(false); });
 
     const channel = supabase
       .channel(`boss:${battleId}`)
       .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'boss_battles', filter: `id=eq.${battleId}` },
-        (payload) => setBattle(payload.new as any))
+        (payload) => setBattle(payload.new as BossBattle))
       .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'boss_damage_log', filter: `battle_id=eq.${battleId}` },
         () => fetchLeaderboard(battleId))
       .subscribe();

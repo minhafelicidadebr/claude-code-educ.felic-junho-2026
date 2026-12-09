@@ -84,7 +84,7 @@ export const Auth = () => {
     const fetchSchools = async () => {
       setLoadingSchools(true);
       const { data } = await untypedDb.rpc('list_signup_schools');
-      if (data) setSchools(data as any);
+      if (data) setSchools(data as SchoolNode[]);
       setLoadingSchools(false);
     };
     fetchSchools();
@@ -92,7 +92,7 @@ export const Auth = () => {
 
   useEffect(() => {
     if (user && !isLoading) {
-      const from = (location.state as any)?.from?.pathname || '/dashboard';
+      const from = (location.state as { from?: { pathname?: string } } | null)?.from?.pathname || '/dashboard';
       navigate(from, { replace: true });
     }
   }, [user, isLoading, navigate, location]);
@@ -140,7 +140,7 @@ export const Auth = () => {
 
     setIsSubmitting(true);
 
-    const metadata: Record<string, any> = {
+    const metadata: Record<string, unknown> = {
       role: selectedRole,
       school_id: (!isCreatingSchool && needsSchool) ? selectedSchool : null,
     };

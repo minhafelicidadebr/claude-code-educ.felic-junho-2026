@@ -346,7 +346,7 @@ const ToolDetail: React.FC<{ toolId: string }> = ({ toolId }) => {
   const tool = getToolById(toolId);
   
   const [currentStep, setCurrentStep] = useState(0);
-  const [responses, setResponses] = useState<Record<string, any>>({});
+  const [responses, setResponses] = useState<Record<string, StepValue>>({});
   const [isComplete, setIsComplete] = useState(false);
   const [showInfo, setShowInfo] = useState(false);
   
@@ -395,7 +395,7 @@ const ToolDetail: React.FC<{ toolId: string }> = ({ toolId }) => {
     }
   };
   
-  const updateResponse = (value: any) => {
+  const updateResponse = (value: StepValue) => {
     setResponses(prev => ({
       ...prev,
       [step.id]: value
@@ -601,10 +601,13 @@ const ToolDetail: React.FC<{ toolId: string }> = ({ toolId }) => {
 // ============================================
 // STEP INPUT COMPONENT
 // ============================================
+/** Resposta de um passo: texto/opção, número (slider/rating) ou lista (multi-seleção). */
+type StepValue = string | number | string[] | undefined;
+
 interface StepInputProps {
   step: ToolStep;
-  value: any;
-  onChange: (value: any) => void;
+  value: StepValue;
+  onChange: (value: StepValue) => void;
   gradient: string;
 }
 
@@ -631,7 +634,7 @@ const StepInput: React.FC<StepInputProps> = ({ step, value, onChange, gradient }
       );
       
     case 'SLIDER': {
-      const sliderValue = value || step.min || 1;
+      const sliderValue = (typeof value === 'number' && value) || step.min || 1;
       return (
         <div className="space-y-4">
           <div className="flex justify-between items-center">
@@ -663,7 +666,7 @@ const StepInput: React.FC<StepInputProps> = ({ step, value, onChange, gradient }
     case 'SINGLE_SELECT':
       return (
         <RadioGroup
-          value={value || ''}
+          value={typeof value === 'string' ? value : ''}
           onValueChange={onChange}
           className="space-y-3"
         >
@@ -689,7 +692,7 @@ const StepInput: React.FC<StepInputProps> = ({ step, value, onChange, gradient }
       
     case 'MULTI_SELECT':
     case 'CHECKBOX_LIST': {
-      const selected = value || [];
+      const selected = Array.isArray(value) ? value : [];
       return (
         <div className="space-y-3">
           {step.options?.map((option, idx) => {
@@ -730,7 +733,7 @@ const StepInput: React.FC<StepInputProps> = ({ step, value, onChange, gradient }
       
     }
     case 'RATING': {
-      const ratingValue = value || 0;
+      const ratingValue = typeof value === 'number' ? value : 0;
       return (
         <div className="flex items-center justify-center gap-2">
           {[1, 2, 3, 4, 5].map((star) => (
@@ -761,7 +764,7 @@ const StepInput: React.FC<StepInputProps> = ({ step, value, onChange, gradient }
 // ============================================
 interface ToolCompletionProps {
   tool: ToolData;
-  responses: Record<string, any>;
+  responses: Record<string, StepValue>;
   onBack: () => void;
 }
 

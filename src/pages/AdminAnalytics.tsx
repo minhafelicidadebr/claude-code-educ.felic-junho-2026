@@ -43,6 +43,18 @@ const ACQUISITION_EVENTS = [
   { type: 'whatsapp_cta_click', label: 'Clique · Agendar (WhatsApp)' },
 ];
 
+/** Linha de `get_network_health_scores` (RPC fora do types.ts gerado). */
+interface NetworkHealthScore {
+  school_id: string;
+  node_name: string | null;
+  score: number | string;
+  churn_risk: string;
+  dau_7d: number;
+  mau: number;
+  total_users: number;
+  last_computed: string | null;
+}
+
 const AdminAnalytics = () => {
   const queryClient = useQueryClient();
 
@@ -50,7 +62,7 @@ const AdminAnalytics = () => {
     queryKey: ['network-health-scores'],
     queryFn: async () => {
       const { data } = await untypedDb.rpc('get_network_health_scores');
-      return data || [];
+      return (data || []) as NetworkHealthScore[];
     },
   });
 
@@ -64,7 +76,7 @@ const AdminAnalytics = () => {
       const counts: Record<string, number> = {};
       const userSets: Record<string, Set<string>> = {};
       // We only have event_type here, count rows as approximation
-      data.forEach((row: any) => {
+      (data as Array<{ event_type: string }>).forEach((row) => {
         counts[row.event_type] = (counts[row.event_type] || 0) + 1;
       });
       return FUNNEL_EVENTS.map(e => ({
@@ -100,7 +112,7 @@ const AdminAnalytics = () => {
 
   const recalculate = useMutation({
     mutationFn: async () => {
-      const schools = networkScores.map((s: any) => s.school_id);
+      const schools = networkScores.map((s) => s.school_id);
       for (const sid of schools) {
         await untypedDb.rpc('compute_school_health_score', { p_school_id: sid });
       }
@@ -112,12 +124,12 @@ const AdminAnalytics = () => {
     onError: () => toast.error('Erro ao recalcular. Tente novamente.'),
   });
 
-  const riskCounts = networkScores.reduce((acc: Record<string, number>, s: any) => {
+  const riskCounts = networkScores.reduce((acc: Record<string, number>, s) => {
     acc[s.churn_risk] = (acc[s.churn_risk] || 0) + 1;
     return acc;
   }, {});
 
-  const signupCount = funnelData.find((f: any) => f.type === 'signup')?.count || 1;
+  const signupCount = funnelData.find((f) => f.type === 'signup')?.count || 1;
   const landingViews = acquisitionData.find((f) => f.type === 'landing_view')?.count || 0;
 
   const getScoreColor = (score: number) => {
@@ -211,7 +223,7 @@ const AdminAnalytics = () => {
                   </tr>
                 </thead>
                 <tbody>
-                  {networkScores.map((s: any, i: number) => {
+                  {networkScores.map((s, i) => {
                     const risk = RISK_CONFIG[s.churn_risk] || RISK_CONFIG.low;
                     return (
                       <motion.tr
@@ -300,7 +312,7 @@ const AdminAnalytics = () => {
             Funil de Ativação
           </h2>
           <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3">
-            {funnelData.map((event: any, i: number) => {
+            {funnelData.map((event, i) => {
               const pct = signupCount > 0 ? Math.round((event.count / signupCount) * 100) : 0;
               return (
                 <motion.div

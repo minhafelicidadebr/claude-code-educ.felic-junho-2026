@@ -16,6 +16,7 @@ import {
   calculateScores,
   FACTOR_DETAILS,
   type PermaFactor,
+  type DiagnosticQuestion,
 } from '@/lib/diagnostics-data';
 import { FIB_ESCOLAR_QUESTIONS, calculateFibScores } from '@/lib/fib-escolar-data';
 import { VIA_QUESTIONS, calculateViaScores } from '@/lib/via-data';
@@ -109,6 +110,9 @@ const MICRO_ENCOURAGEMENTS = [
 // ============================================
 // HELPERS
 // ============================================
+/** Rótulo do badge: fator PERMA (PERMA/FIB/VIA) ou dimensão (COPSOQ). */
+type QuestionTag = { factor?: string; dimension?: string };
+
 function getSurveyQuestions(surveyId: string) {
   switch (surveyId) {
     case 'perma-pro': return PERMA_PROFILER_QUESTIONS;
@@ -276,7 +280,7 @@ const DiagnosticChatbot: React.FC<DiagnosticChatbotProps> = ({ avatar, onBack })
       scores = fibResult.scores as unknown as Record<string, number>;
       overallScore = fibResult.overallScore;
     } else {
-      const result = calculateScores(finalAnswers, questions as any);
+      const result = calculateScores(finalAnswers, questions as DiagnosticQuestion[]);
       scores = result.scores;
       overallScore = result.overallScore;
     }
@@ -541,9 +545,9 @@ const DiagnosticChatbot: React.FC<DiagnosticChatbotProps> = ({ avatar, onBack })
                 <img src={avatar.image} alt="" className="w-full h-full object-cover" />
               </div>
               <Badge variant="outline" className="text-[10px] sm:text-xs px-2 py-0.5 bg-secondary/50">
-                {(currentQuestion as any).factor
-                  ? FACTOR_DETAILS[(currentQuestion as any).factor as PermaFactor]?.name || (currentQuestion as any).factor
-                  : (currentQuestion as any).dimension || 'Pergunta'}
+                {(currentQuestion as QuestionTag).factor
+                  ? FACTOR_DETAILS[(currentQuestion as QuestionTag).factor as PermaFactor]?.name || (currentQuestion as QuestionTag).factor
+                  : (currentQuestion as QuestionTag).dimension || 'Pergunta'}
               </Badge>
             </motion.div>
           )}

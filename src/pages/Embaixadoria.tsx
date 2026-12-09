@@ -3,7 +3,7 @@ import { useEmbaixadoria } from '@/hooks/useEmbaixadoria';
 import { useClassTeam } from '@/hooks/useClassTeam';
 import { useSupabaseAuth } from '@/hooks/useAuth';
 import { Role } from '@/lib/types';
-import { PERMA_MODULES } from '@/lib/embaixadoria-data';
+import { PERMA_MODULES, type PermaModule } from '@/lib/embaixadoria-data';
 import { EmbaixadoriaModuleCard, LotteryAnimation } from '@/components/embaixadoria/EmbaixadoriaModuleCard';
 import { EmbaixadoriaContentPanel } from '@/components/embaixadoria/EmbaixadoriaContentPanel';
 import { Card, CardContent } from '@/components/ui/card';
@@ -21,13 +21,25 @@ import { useNavigate } from 'react-router-dom';
 import { cn } from '@/lib/utils';
 import { FeatureShowcase } from '@/components/showcase/FeatureShowcase';
 
+/**
+ * Campos de stats lidos pela tela. Hoje useEmbaixadoria só entrega
+ * drafts/submitted/published/totalXp: totalContent/Views/Likes chegam
+ * indefinidos e caem no `?? 0` (comportamento preservado).
+ */
+interface EmbaixadoriaStatsView {
+  totalContent?: number;
+  totalViews?: number;
+  totalLikes?: number;
+  totalXp?: number;
+}
+
 // ============================================
 // HERO BANNER
 // ============================================
 const EmbaixadoriaHero: React.FC<{
   teamName: string;
-  assignedModule: any;
-  stats: any;
+  assignedModule: PermaModule | null;
+  stats: EmbaixadoriaStatsView;
   onRunLottery: () => void;
   isAssigning: boolean;
 }> = ({ teamName, assignedModule, stats, onRunLottery, isAssigning }) => {
@@ -135,7 +147,7 @@ const EmbaixadoriaHero: React.FC<{
 // ============================================
 // CONTENT QUALITY INDICATOR
 // ============================================
-const ContentQualityBar: React.FC<{ stats: any }> = ({ stats }) => {
+const ContentQualityBar: React.FC<{ stats: EmbaixadoriaStatsView }> = ({ stats }) => {
   const published = stats?.totalContent ?? 0;
   const target = 5; // Target of 5 published contents
   const progress = Math.min(100, (published / target) * 100);
@@ -172,7 +184,7 @@ const ContentQualityBar: React.FC<{ stats: any }> = ({ stats }) => {
 // ============================================
 // IMPACT CARDS
 // ============================================
-const ImpactCards: React.FC<{ assignedModule: any; stats: any }> = ({ assignedModule, stats }) => (
+const ImpactCards: React.FC<{ assignedModule: PermaModule; stats: EmbaixadoriaStatsView }> = ({ assignedModule, stats }) => (
   <motion.div
     initial={{ opacity: 0, y: 10 }}
     animate={{ opacity: 1, y: 0 }}
