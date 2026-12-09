@@ -22,8 +22,7 @@ import {
 import * as LucideIcons from 'lucide-react';
 
 const Icon = ({ name, className }: { name: string; className?: string }) => {
-  // @ts-ignore
-  const IconComponent = LucideIcons[name];
+  const IconComponent = (LucideIcons as unknown as Record<string, React.ComponentType<{ className?: string }> | undefined>)[name];
   return IconComponent ? <IconComponent className={className} /> : <Sparkles className={className} />;
 };
 

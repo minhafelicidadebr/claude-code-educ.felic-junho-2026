@@ -35,15 +35,12 @@ export function MaestroDialog({
 
 /** Floating Action Button persistente */
 export function MaestroFAB({ onOpen }: { onOpen: () => void }) {
-  const [hovered, setHovered] = useState(false);
   return (
     <motion.button
       initial={{ opacity: 0, scale: 0.8, y: 20 }}
       animate={{ opacity: 1, scale: 1, y: 0 }}
       transition={{ delay: 0.8, type: 'spring', stiffness: 200 }}
       onClick={onOpen}
-      onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => setHovered(false)}
       className="fixed bottom-6 right-6 z-50 group"
       aria-label="Abrir conversa com o MaestrIA do Bem-Estar"
     >
@@ -56,7 +53,7 @@ export function MaestroFAB({ onOpen }: { onOpen: () => void }) {
       <div className="relative flex items-center gap-3 pl-2 pr-4 py-2 rounded-full shadow-2xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 transition-all border-2 border-amber-300/50">
         <MaestroAvatar size="sm" pulse online />
         <AnimatePresence>
-          {(hovered || true) && (
+          {(
             <motion.span
               key="label"
               initial={{ opacity: 0, width: 0 }}

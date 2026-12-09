@@ -39,13 +39,13 @@ const readStorage = (key: string): AppRole | null => {
 const writeStorage = (key: string, role: AppRole) => {
   try {
     sessionStorage.setItem(key, role);
-  } catch {}
+  } catch { /* armazenamento indisponível: seguir sem persistir */ }
 };
 
 const removeStorage = (key: string) => {
   try {
     sessionStorage.removeItem(key);
-  } catch {}
+  } catch { /* armazenamento indisponível: seguir sem persistir */ }
 };
 
 export const mapDbRoleToRole = (dbRole: AppRole): Role => roleMap[dbRole] || Role.ESTUDANTE;

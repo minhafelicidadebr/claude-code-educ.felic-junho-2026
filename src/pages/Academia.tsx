@@ -709,7 +709,7 @@ const ContentViewer: React.FC<ContentViewerProps> = ({
   
   const renderContent = () => {
     switch (content.type) {
-      case 'VIDEO':
+      case 'VIDEO': {
         // Extract YouTube video ID from URL
         const getYouTubeId = (url: string): string | null => {
           const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|&v=)([^#&?]*).*/;
@@ -753,6 +753,7 @@ const ContentViewer: React.FC<ContentViewerProps> = ({
           </div>
         );
         
+      }
       case 'ARTICLE':
         return (
           <div className="prose prose-invert max-w-none">
@@ -800,7 +801,7 @@ const ContentViewer: React.FC<ContentViewerProps> = ({
           </div>
         );
         
-      case 'QUIZ':
+      case 'QUIZ': {
         const calculateQuizScore = (): number => {
           if (!content.quizQuestions) return 0;
           const correct = content.quizQuestions.filter(q => quizAnswers[q.id] === q.correctIndex).length;
@@ -888,6 +889,7 @@ const ContentViewer: React.FC<ContentViewerProps> = ({
           </div>
         );
         
+      }
       case 'EXERCISE':
       case 'REFLECTION':
         return (

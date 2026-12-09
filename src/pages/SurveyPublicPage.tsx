@@ -39,7 +39,7 @@ function generateSessionHash(token: string): string {
   let h = localStorage.getItem(key);
   if (!h) {
     h = crypto.randomUUID();
-    try { localStorage.setItem(key, h); } catch {}
+    try { localStorage.setItem(key, h); } catch { /* armazenamento indisponível: seguir sem persistir */ }
   }
   return h;
 }

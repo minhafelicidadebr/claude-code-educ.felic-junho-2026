@@ -30,7 +30,7 @@ const LS = {
     try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : fallback; }
     catch { return fallback; }
   },
-  set<T>(k: string, v: T) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
+  set<T>(k: string, v: T) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* armazenamento indisponível: seguir sem persistir */ } },
 };
 const todayKey = () => new Date().toISOString().slice(0, 10);
 

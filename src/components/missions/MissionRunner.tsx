@@ -10,8 +10,7 @@ import { PERMA_CONFIG } from '@/lib/gamification-data';
 import * as LucideIcons from 'lucide-react';
 
 const I = ({ name, className }: { name: string; className?: string }) => {
-  // @ts-ignore
-  const C = LucideIcons[name];
+  const C = (LucideIcons as unknown as Record<string, React.ComponentType<{ className?: string }> | undefined>)[name];
   return C ? <C className={className} /> : <Target className={className} />;
 };
 

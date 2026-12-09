@@ -58,6 +58,9 @@ export const AccessibilityProvider: React.FC<{ children: ReactNode }> = ({ child
   );
 };
 
+/** Versão sem exceção, para hooks que funcionam com ou sem o provider. */
+export const useOptionalAccessibility = () => useContext(AccessibilityContext);
+
 export const useAccessibility = () => {
   const context = useContext(AccessibilityContext);
   if (!context) throw new Error('useAccessibility must be used within AccessibilityProvider');

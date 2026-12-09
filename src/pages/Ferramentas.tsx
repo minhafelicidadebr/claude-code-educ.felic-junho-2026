@@ -630,7 +630,7 @@ const StepInput: React.FC<StepInputProps> = ({ step, value, onChange, gradient }
         />
       );
       
-    case 'SLIDER':
+    case 'SLIDER': {
       const sliderValue = value || step.min || 1;
       return (
         <div className="space-y-4">
@@ -659,6 +659,7 @@ const StepInput: React.FC<StepInputProps> = ({ step, value, onChange, gradient }
         </div>
       );
       
+    }
     case 'SINGLE_SELECT':
       return (
         <RadioGroup
@@ -687,7 +688,7 @@ const StepInput: React.FC<StepInputProps> = ({ step, value, onChange, gradient }
       );
       
     case 'MULTI_SELECT':
-    case 'CHECKBOX_LIST':
+    case 'CHECKBOX_LIST': {
       const selected = value || [];
       return (
         <div className="space-y-3">
@@ -727,7 +728,8 @@ const StepInput: React.FC<StepInputProps> = ({ step, value, onChange, gradient }
         </div>
       );
       
-    case 'RATING':
+    }
+    case 'RATING': {
       const ratingValue = value || 0;
       return (
         <div className="flex items-center justify-center gap-2">
@@ -748,6 +750,7 @@ const StepInput: React.FC<StepInputProps> = ({ step, value, onChange, gradient }
         </div>
       );
       
+    }
     default:
       return <p className="text-muted-foreground">Tipo de input não suportado</p>;
   }

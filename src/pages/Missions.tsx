@@ -19,8 +19,7 @@ import {
 } from '@/components/missions/MissionsExtras';
 
 const Icon = ({ name, className }: { name: string; className?: string }) => {
-  // @ts-ignore
-  const IconComponent = LucideIcons[name];
+  const IconComponent = (LucideIcons as unknown as Record<string, React.ComponentType<{ className?: string }> | undefined>)[name];
   return IconComponent ? <IconComponent className={className} /> : <Target className={className} />;
 };
 
@@ -482,7 +481,7 @@ export const Missions = () => {
     // Persistir no dia para Combo PERMA + Mapa de consistência
     const nextDone = Array.from(new Set([...todayDoneIds, mission.id]));
     setTodayDoneIds(nextDone);
-    try { localStorage.setItem(`missions:done:${todayKey}`, JSON.stringify(nextDone)); } catch {}
+    try { localStorage.setItem(`missions:done:${todayKey}`, JSON.stringify(nextDone)); } catch { /* armazenamento indisponível: seguir sem persistir */ }
     setRunningMission(null);
     setCelebratingMission(mission);
     toast.success('Reflexão registrada', { description: 'AlegrIA usará esses sinais para calibrar próximas missões.' });

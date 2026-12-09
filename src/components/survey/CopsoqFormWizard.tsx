@@ -41,7 +41,7 @@ export function CopsoqFormWizard({ version, draftKey, onSubmit }: Props) {
   );
 
   useEffect(() => {
-    try { localStorage.setItem(draftKey, JSON.stringify(answers)); } catch {}
+    try { localStorage.setItem(draftKey, JSON.stringify(answers)); } catch { /* armazenamento indisponível: seguir sem persistir */ }
   }, [answers, draftKey]);
 
   const pageAnswered = pageQuestions.every((q) => answers[q.id] !== undefined);
@@ -67,7 +67,7 @@ export function CopsoqFormWizard({ version, draftKey, onSubmit }: Props) {
     }
     try {
       await onSubmit(clean, duration);
-      try { localStorage.removeItem(draftKey); } catch {}
+      try { localStorage.removeItem(draftKey); } catch { /* armazenamento indisponível: seguir sem persistir */ }
     } finally {
       setSubmitting(false);
     }
