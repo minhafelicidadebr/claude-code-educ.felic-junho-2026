@@ -73,3 +73,18 @@ export function matchCredentialVerifyPath(path: string): string | null {
   const m = /^\/v1\/credentials\/([^/]+)\/verify$/.exec(path);
   return m ? m[1] : null;
 }
+
+/**
+ * Converte `period=YYYY-MM` nos limites INCLUSIVOS do mês, porque a RPC
+ * get_wellbeing_index_v1 filtra com `BETWEEN p_period_start AND p_period_end`.
+ * Antes o fim era o dia 1 do mês seguinte, e o BETWEEN inclusivo contava os
+ * check-ins desse dia no mês pedido. Retorna null para formato inválido
+ * (o handler então cai no default da RPC: últimos 30 dias).
+ */
+export function monthPeriodBounds(period: string | null): { start: string; end: string } | null {
+  if (!period || !/^\d{4}-\d{2}$/.test(period)) return null;
+  const [y, m] = period.split("-").map(Number);
+  if (m < 1 || m > 12) return null;
+  const lastDay = new Date(Date.UTC(y, m, 0)); // dia 0 do mês seguinte = último dia deste
+  return { start: `${period}-01`, end: lastDay.toISOString().slice(0, 10) };
+}

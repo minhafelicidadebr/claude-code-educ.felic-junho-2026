@@ -25,6 +25,7 @@ import {
   matchCredentialVerifyPath,
   rateLimitHeaders as computeRateLimitHeaders,
   type ErrorCode,
+  monthPeriodBounds,
 } from "./logic.ts";
 
 const corsHeaders = {
@@ -200,15 +201,9 @@ async function handleWellbeingIndex(
   url: URL,
   rateHeaders: Record<string, string>,
 ) {
-  const period = url.searchParams.get("period"); // YYYY-MM
-  let periodStart: string | undefined;
-  let periodEnd: string | undefined;
-  if (period && /^\d{4}-\d{2}$/.test(period)) {
-    periodStart = `${period}-01`;
-    const [y, m] = period.split("-").map(Number);
-    const nextMonth = new Date(Date.UTC(y, m, 1));
-    periodEnd = nextMonth.toISOString().slice(0, 10);
-  }
+  const bounds = monthPeriodBounds(url.searchParams.get("period")); // YYYY-MM
+  const periodStart = bounds?.start;
+  const periodEnd = bounds?.end;
 
   const { data, error } = await admin.rpc("get_wellbeing_index_v1", {
     p_school_id: schoolId,
