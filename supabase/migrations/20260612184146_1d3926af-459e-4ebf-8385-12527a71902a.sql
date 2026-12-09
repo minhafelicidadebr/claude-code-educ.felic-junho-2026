@@ -50,28 +50,7 @@ BEGIN
     'school_id', v_inv.school_id, 'role', v_inv.role, 'email', v_inv.email);
 END $function$;
 
--- 3) Backfill the dev admin user that signed up but has no profile/role
-INSERT INTO public.profiles (user_id, name, email, school_id, has_completed_onboarding)
-VALUES (
-  'a4892dbc-430c-4f8a-b25c-a4bb1eecf8b6',
-  'Dev Admin',
-  'fluxo9d@gmail.com',
-  'dev-sandbox',
-  true
-)
-ON CONFLICT (user_id) DO UPDATE
-  SET school_id = 'dev-sandbox', has_completed_onboarding = true;
-
-INSERT INTO public.user_roles (user_id, role)
-VALUES ('a4892dbc-430c-4f8a-b25c-a4bb1eecf8b6', 'admin_rede')
-ON CONFLICT (user_id, role) DO NOTHING;
-
-INSERT INTO public.gamification_stats (user_id)
-VALUES ('a4892dbc-430c-4f8a-b25c-a4bb1eecf8b6')
-ON CONFLICT (user_id) DO NOTHING;
-
--- Mark the dev invite as consumed by this user
-UPDATE public.invite_tokens
-SET used_at = COALESCE(used_at, now()),
-    used_by = COALESCE(used_by, 'a4892dbc-430c-4f8a-b25c-a4bb1eecf8b6')
-WHERE token = 'DEV-ADMIN-2026';
+-- 3) Neutralizado em 9/12/2026 (achado F-003): o seed de perfil, papel,
+-- estatística e convite de uma conta de desenvolvimento foi removido.
+-- A RPC public.consume_invite_token acima permanece.
+SELECT 1;
