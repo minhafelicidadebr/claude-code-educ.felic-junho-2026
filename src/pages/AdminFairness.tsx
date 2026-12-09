@@ -15,6 +15,7 @@ import { ShieldAlert, ShieldCheck, AlertTriangle, RefreshCw, CheckCircle2, Scale
 import { toast } from "@/hooks/use-toast";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
+import { errorMessage } from '@/lib/errors';
 
 const SEVERITY_STYLES: Record<string, string> = {
   critical: "bg-destructive/10 text-destructive border-destructive/30",
@@ -39,8 +40,8 @@ const AdminFairness: React.FC = () => {
     try {
       await runAudit.mutateAsync();
       toast({ title: "Auditoria executada", description: "Novos resultados processados." });
-    } catch (e: any) {
-      toast({ title: "Erro", description: e.message, variant: "destructive" });
+    } catch (e) {
+      toast({ title: "Erro", description: errorMessage(e), variant: "destructive" });
     }
   };
 

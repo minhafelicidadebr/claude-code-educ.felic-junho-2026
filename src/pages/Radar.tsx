@@ -31,6 +31,7 @@ import { estimateFine, estimateTurnoverCost, brl } from '@/config/nr1-exposure';
 import RadarPremium, { type RadarDatum } from '@/components/diagnostics/viz/RadarPremium';
 import { generateRadarPdf } from '@/lib/radar-pdf';
 import { untypedDb } from '@/integrations/supabase/untyped';
+import { errorMessage } from '@/lib/errors';
 
 type Phase = 'intro' | 'questions' | 'processing' | 'result';
 
@@ -149,8 +150,8 @@ const Radar: React.FC = () => {
       setDownloaded(true);
       setLeadOpen(false);
       toast.success('Diagnóstico enviado. O PDF baixou automaticamente.');
-    } catch (e: any) {
-      const msg = e?.message?.includes('rate_limited')
+    } catch (e) {
+      const msg = errorMessage(e)?.includes('rate_limited')
         ? 'Muitas submissões deste IP. Tente novamente em 1 hora.'
         : 'Não conseguimos processar agora. Tente novamente em instantes.';
       toast.error(msg);

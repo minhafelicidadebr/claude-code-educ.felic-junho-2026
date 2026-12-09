@@ -27,6 +27,7 @@ import {
 } from '@/lib/store-data';
 import { PERMA_CONFIG } from '@/lib/gamification-data';
 import { Role } from '@/lib/types';
+import { errorMessage } from '@/lib/errors';
 
 // ============================================
 // ICON HELPER
@@ -850,8 +851,8 @@ const Loja: React.FC = () => {
 
       // Refresh gamification data
       await refreshData();
-    } catch (err: any) {
-      toast({ title: "Erro na compra", description: err.message, variant: "destructive" });
+    } catch (err) {
+      toast({ title: "Erro na compra", description: errorMessage(err), variant: "destructive" });
     } finally {
       setIsPurchasing(false);
     }

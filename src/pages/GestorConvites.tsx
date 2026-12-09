@@ -19,6 +19,7 @@ import {
   Copy, Mail, Send, Trash2, Users, Loader2, RefreshCw, Search, ShieldAlert, CheckCircle2, Clock, XCircle,
 } from 'lucide-react';
 import { untypedDb } from '@/integrations/supabase/untyped';
+import { errorMessage } from '@/lib/errors';
 
 type InviteRow = {
   id: string;
@@ -92,8 +93,8 @@ const GestorConvites: React.FC = () => {
       if (invitesRes.error) throw invitesRes.error;
       setUsage(usageRes.data as SeatUsage);
       setInvites(invitesRes.data as InviteRow[]);
-    } catch (err: any) {
-      toast.error(err.message ?? 'Falha ao carregar convites');
+    } catch (err) {
+      toast.error(errorMessage(err) ?? 'Falha ao carregar convites');
     } finally {
       setLoadingList(false);
     }
@@ -136,8 +137,8 @@ const GestorConvites: React.FC = () => {
       toast.success(`${created.length} convite(s) gerado(s)${skipped.length ? ` · ${skipped.length} ignorado(s)` : ''}`);
       setEmails(''); setNote('');
       await load();
-    } catch (err: any) {
-      toast.error(err.message ?? 'Falha ao gerar convites');
+    } catch (err) {
+      toast.error(errorMessage(err) ?? 'Falha ao gerar convites');
     } finally {
       setSubmitting(false);
     }
@@ -160,8 +161,8 @@ const GestorConvites: React.FC = () => {
       handleCopy(row.token);
       toast.success('Convite renovado por +7 dias');
       load();
-    } catch (err: any) {
-      toast.error(err.message ?? 'Falha ao renovar');
+    } catch (err) {
+      toast.error(errorMessage(err) ?? 'Falha ao renovar');
     }
   };
 
@@ -173,8 +174,8 @@ const GestorConvites: React.FC = () => {
       if (!data?.success) throw new Error(data?.error || 'Falha');
       toast.success('Convite revogado');
       load();
-    } catch (err: any) {
-      toast.error(err.message ?? 'Erro');
+    } catch (err) {
+      toast.error(errorMessage(err) ?? 'Erro');
     }
   };
 

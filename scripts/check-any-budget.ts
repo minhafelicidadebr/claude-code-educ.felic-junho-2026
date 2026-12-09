@@ -22,7 +22,7 @@ import { fileURLToPath } from "node:url";
 // NUNCA subir — só descer.
 // 277 → 270 — remoção de @ts-ignore em lookups de ícones e ajustes de lint (9/12/2026).
 // 270 → 195 — chamadas `supabase as any` trocadas pelo cliente `untypedDb` (9/12/2026).
-const BUDGET = 195;
+const BUDGET = 165;
 
 const SRC = resolve(fileURLToPath(new URL(".", import.meta.url)), "../src");
 const RE = /: any\b|as any\b|<any>|any\[\]|Record<string, any>|Array<any>/;

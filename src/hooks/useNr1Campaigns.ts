@@ -74,7 +74,7 @@ export function useCreateNr1Campaign() {
       qc.invalidateQueries({ queryKey: ['nr1-campaigns', data.org_id] });
       toast.success('Campanha criada com sucesso.');
     },
-    onError: (e: any) => toast.error(e?.message ?? 'Erro ao criar campanha.'),
+    onError: (e: Error) => toast.error(e?.message ?? 'Erro ao criar campanha.'),
   });
 }
 
@@ -95,6 +95,6 @@ export function useUpdateNr1CampaignStatus() {
       qc.invalidateQueries({ queryKey: ['nr1-campaigns', data.org_id] });
       toast.success('Status atualizado.');
     },
-    onError: (e: any) => toast.error(e?.message ?? 'Erro ao atualizar status.'),
+    onError: (e: Error) => toast.error(e?.message ?? 'Erro ao atualizar status.'),
   });
 }

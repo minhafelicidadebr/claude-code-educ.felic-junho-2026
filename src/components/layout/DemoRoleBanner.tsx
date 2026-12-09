@@ -7,6 +7,7 @@ import {
   clearDemoSession,
   getDemoOriginalRole,
 } from '@/lib/demo-role';
+import { errorMessage } from '@/lib/errors';
 
 export const DemoRoleBanner: React.FC = () => {
   const { user, refreshProfile } = useSupabaseAuth();
@@ -23,8 +24,8 @@ export const DemoRoleBanner: React.FC = () => {
       await refreshProfile();
       toast({ title: 'Modo demo encerrado', description: 'Você voltou ao seu perfil original.' });
       navigate('/admin/usuarios');
-    } catch (e: any) {
-      toast({ title: 'Erro ao restaurar', description: e.message, variant: 'destructive' });
+    } catch (e) {
+      toast({ title: 'Erro ao restaurar', description: errorMessage(e), variant: 'destructive' });
     } finally {
       setRestoring(false);
     }

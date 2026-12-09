@@ -14,6 +14,7 @@ import { Download, FileJson, Trash2, Edit3, Eye, Copy, Lock, Clock, CheckCircle2
 import { toast } from "@/hooks/use-toast";
 import { format, formatDistanceToNow } from "date-fns";
 import { ptBR } from "date-fns/locale";
+import { errorMessage } from '@/lib/errors';
 
 const REQUEST_TYPES: { type: LGPDRequestType; icon: any; label: string; description: string; tone: string; article: string }[] = [
   { type: "access", icon: Eye, label: "Acessar dados", description: "Confirmação de quais dados pessoais possuímos sobre você", tone: "primary", article: "Art. 18, I" },
@@ -47,8 +48,8 @@ const MeusDados: React.FC = () => {
       setOpen(false);
       setReason("");
       setSelectedType(null);
-    } catch (e: any) {
-      toast({ title: "Erro", description: e.message, variant: "destructive" });
+    } catch (e) {
+      toast({ title: "Erro", description: errorMessage(e), variant: "destructive" });
     }
   };
 
@@ -56,8 +57,8 @@ const MeusDados: React.FC = () => {
     try {
       const res = await downloadExport(id);
       toast({ title: "Download iniciado", description: `SHA-256: ${res.sha256.slice(0, 16)}…` });
-    } catch (e: any) {
-      toast({ title: "Erro no download", description: e.message, variant: "destructive" });
+    } catch (e) {
+      toast({ title: "Erro no download", description: errorMessage(e), variant: "destructive" });
     }
   };
 
