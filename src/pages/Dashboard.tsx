@@ -523,7 +523,9 @@ function getSmartActions(stats: any, diagnosticResults: any[], wellbeingState: s
 export const Dashboard = () => {
   const { user } = useSupabaseAuth();
   const { stats, wellbeingState, diagnosticResults, isLoading } = useGamification();
-  
+  const { currentChapter, weekNumber, weekProgress } = useCurrentChapter();
+  const navigate = useNavigate();
+
   if (!user) return null;
 
   if (isLoading) {
@@ -537,9 +539,6 @@ export const Dashboard = () => {
   const lastDiagnostic = diagnosticResults[0];
   const levelInfo = calculateLevel(stats.xp);
   const smartActions = getSmartActions(stats, diagnosticResults, wellbeingState);
-
-  const { currentChapter, weekNumber, weekProgress } = useCurrentChapter();
-  const navigate = useNavigate();
 
   return (
     <div className="space-y-6 animate-fade-in pb-20 md:pb-0">

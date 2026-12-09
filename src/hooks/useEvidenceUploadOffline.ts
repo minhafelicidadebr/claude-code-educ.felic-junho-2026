@@ -47,7 +47,7 @@ export function useEvidenceUploadOffline() {
           mime_type = payload.file.type;
           setProgress(60);
         }
-      } catch {}
+      } catch { /* armazenamento indisponível: seguir sem persistir */ }
     }
 
     if (payload.file && !file_url) {
@@ -62,9 +62,8 @@ export function useEvidenceUploadOffline() {
       if ('serviceWorker' in navigator && 'SyncManager' in window) {
         try {
           const reg = await navigator.serviceWorker.ready;
-          // @ts-ignore
           await (reg as any).sync.register('evidence-sync');
-        } catch {}
+        } catch { /* armazenamento indisponível: seguir sem persistir */ }
       }
 
       setUploadState('queued');

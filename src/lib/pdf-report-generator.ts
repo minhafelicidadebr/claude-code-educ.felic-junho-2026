@@ -294,7 +294,7 @@ export const generatePsychosocialReport = async (
     { key: 'critical', label: 'Crítico', color: RISK_COLORS.critical },
   ];
   
-  let barX = margin + 5;
+  const barX = margin + 5;
   const barY = currentY + 20;
   const barHeight = 12;
   const barMaxWidth = contentWidth - 80;

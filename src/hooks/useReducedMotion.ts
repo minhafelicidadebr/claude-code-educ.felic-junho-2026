@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { useAccessibility } from '@/contexts/AccessibilityContext';
+import { useOptionalAccessibility } from '@/contexts/AccessibilityContext';
 
 /**
  * Hook that respects both OS-level prefers-reduced-motion AND
@@ -19,12 +19,8 @@ export const useReducedMotion = (): boolean => {
     return () => mq.removeEventListener('change', handler);
   }, []);
 
-  try {
-    const { settings } = useAccessibility();
-    return osPrefersReduced || settings.reducedMotion;
-  } catch {
-    return osPrefersReduced;
-  }
+  const accessibility = useOptionalAccessibility();
+  return osPrefersReduced || Boolean(accessibility?.settings.reducedMotion);
 };
 
 /** Framer Motion transition that respects reduced motion */

@@ -20,7 +20,8 @@ import { fileURLToPath } from "node:url";
 // seasons); os `as any` que sobraram são só para RPCs novos ainda fora
 // do types.ts gerado (advance_onboarding_step, get_onboarding_progress).
 // NUNCA subir — só descer.
-const BUDGET = 277;
+// 277 → 270 — remoção de @ts-ignore em lookups de ícones e ajustes de lint (9/12/2026).
+const BUDGET = 270;
 
 const SRC = resolve(fileURLToPath(new URL(".", import.meta.url)), "../src");
 const RE = /: any\b|as any\b|<any>|any\[\]|Record<string, any>|Array<any>/;

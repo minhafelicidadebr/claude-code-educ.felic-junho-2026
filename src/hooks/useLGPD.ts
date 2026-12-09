@@ -72,7 +72,7 @@ export function useLGPD() {
   });
 
   const activeConsents = consents.reduce((acc: Record<string, boolean>, c: any) => {
-    if (!acc.hasOwnProperty(c.consent_type)) acc[c.consent_type] = c.granted;
+    if (!Object.prototype.hasOwnProperty.call(acc, c.consent_type)) acc[c.consent_type] = c.granted;
     return acc;
   }, {} as Record<string, boolean>);
 
