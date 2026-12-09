@@ -40,12 +40,12 @@ export function CampaignResultsDashboard({ orgId, orgName }: Props) {
   const [aiLoading, setAiLoading] = useState(false);
 
   const activeCampaigns = useMemo(
-    () => campaigns.filter((c: any) => c.status === 'active' || c.status === 'closed'),
+    () => campaigns.filter((c) => c.status === 'active' || c.status === 'closed'),
     [campaigns],
   );
 
   const selectedCampaign = useMemo(
-    () => campaigns.find((c: any) => c.id === campaignId) ?? null,
+    () => campaigns.find((c) => c.id === campaignId) ?? null,
     [campaigns, campaignId],
   );
 
@@ -64,7 +64,7 @@ export function CampaignResultsDashboard({ orgId, orgName }: Props) {
         body: { campaign_id: campaignId },
       });
       if (error) throw error;
-      const narrative = (data as any)?.narrative ?? null;
+      const narrative = (data as { narrative?: string } | null)?.narrative ?? null;
       if (!narrative) throw new Error('Sem resposta da IA');
       setAiNarrative(narrative);
       toast.success('Análise AlegrIA gerada.');
@@ -78,7 +78,7 @@ export function CampaignResultsDashboard({ orgId, orgName }: Props) {
   const handleDownloadPdf = () => {
     if (!aggregate || !selectedCampaign) return;
     const blob = exportCopsoqPdf({
-      campaignTitle: (selectedCampaign as any).title,
+      campaignTitle: selectedCampaign.title,
       orgName,
       aggregate,
       narrative: aiNarrative,
@@ -86,7 +86,7 @@ export function CampaignResultsDashboard({ orgId, orgName }: Props) {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `nr1-copsoq-${(selectedCampaign as any).title.replace(/\s+/g, '-').toLowerCase()}.pdf`;
+    a.download = `nr1-copsoq-${selectedCampaign.title.replace(/\s+/g, '-').toLowerCase()}.pdf`;
     a.click();
     URL.revokeObjectURL(url);
     toast.success('PDF gerado.');
@@ -121,7 +121,7 @@ export function CampaignResultsDashboard({ orgId, orgName }: Props) {
                 <SelectContent>
                   {activeCampaigns.length === 0 ? (
                     <div className="px-3 py-2 text-xs text-muted-foreground">Nenhuma campanha ativa/encerrada.</div>
-                  ) : activeCampaigns.map((c: any) => (
+                  ) : activeCampaigns.map((c) => (
                     <SelectItem key={c.id} value={c.id}>
                       {c.title} — {c.status}
                     </SelectItem>

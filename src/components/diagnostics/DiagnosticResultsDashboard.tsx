@@ -30,6 +30,9 @@ import { useSupabaseAuth } from '@/hooks/useAuth';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 
+/** Campos comuns de virtude (VIA) e fator (PERMA) usados nos cards de destaque. */
+type HighlightItem = { score?: number; fullName?: string; description?: string; tips?: string[] };
+
 // ============================================
 // TYPES
 // ============================================
@@ -408,7 +411,7 @@ const DiagnosticResultsDashboard: React.FC<DiagnosticResultsDashboardProps> = ({
                     <Star className="h-3 w-3 mr-1" />
                     Score: {overallScore.toFixed(2)}/{maxScore}.0
                   </Badge>
-                  <Badge className={cn('bgColor' in level ? level.bgColor : (level as any).bg, level.color, 'border-0')}>
+                  <Badge className={cn('bgColor' in level ? level.bgColor : (level as { bg?: string }).bg, level.color, 'border-0')}>
                     {level.emoji} {level.label}
                   </Badge>
                 </div>
@@ -711,16 +714,16 @@ const DiagnosticResultsDashboard: React.FC<DiagnosticResultsDashboardProps> = ({
                       {(isVia ? topVirtues : strengths).map((item, i) => (
                         <div key={i} className="flex items-start gap-3 p-3 rounded-xl bg-card/60 border border-emerald-500/10">
                           <div className="w-10 h-10 rounded-lg bg-emerald-500/20 flex items-center justify-center text-emerald-400 font-black text-lg shrink-0">
-                            {(item as any).score?.toFixed(1)}
+                            {(item as HighlightItem).score?.toFixed(1)}
                           </div>
                           <div>
                             <p className="font-bold text-foreground text-sm">
-                              {isVia ? (item as any).fullName : (item as any).fullName}
+                              {(item as HighlightItem).fullName}
                             </p>
                             <p className="text-[11px] text-muted-foreground mt-0.5">
                               {isVia
-                                ? (item as any).description
-                                : (item as any).tips?.[0]
+                                ? (item as HighlightItem).description
+                                : (item as HighlightItem).tips?.[0]
                               }
                             </p>
                           </div>
@@ -742,16 +745,16 @@ const DiagnosticResultsDashboard: React.FC<DiagnosticResultsDashboardProps> = ({
                       {(isVia ? growthVirtues : growth).map((item, i) => (
                         <div key={i} className="flex items-start gap-3 p-3 rounded-xl bg-card/60 border border-amber-500/10">
                           <div className="w-10 h-10 rounded-lg bg-amber-500/20 flex items-center justify-center text-amber-400 font-black text-lg shrink-0">
-                            {(item as any).score?.toFixed(1)}
+                            {(item as HighlightItem).score?.toFixed(1)}
                           </div>
                           <div>
                             <p className="font-bold text-foreground text-sm">
-                              {isVia ? (item as any).fullName : (item as any).fullName}
+                              {(item as HighlightItem).fullName}
                             </p>
                             <p className="text-[11px] text-muted-foreground mt-0.5">
                               {isVia
-                                ? (item as any).description
-                                : (item as any).tips?.[0]
+                                ? (item as HighlightItem).description
+                                : (item as HighlightItem).tips?.[0]
                               }
                             </p>
                           </div>

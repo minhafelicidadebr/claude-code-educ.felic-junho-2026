@@ -71,7 +71,7 @@ const EngagementChart: React.FC<{ schoolId?: string | null }> = ({ schoolId }) =
         'get_school_engagement_timeseries',
         { p_school_id: schoolId, p_weeks: 10 }
       );
-      return (data || []).map((d: any) => ({
+      return ((data || []) as Array<{ week_label: string; checkins: number | string; missions: number | string }>).map((d) => ({
         week: d.week_label,
         checkins: Number(d.checkins),
         missions: Number(d.missions),
@@ -163,7 +163,16 @@ const RoleDistributionChart: React.FC<{ data: Array<{ role: string; count: numbe
 };
 
 // ─── Quick Stats ───
-const QuickStats: React.FC<{ stats: any }> = ({ stats }) => {
+interface QuickStatsData {
+  total_users?: number | null;
+  total_teams?: number | null;
+  total_xp?: number | null;
+  total_missions?: number | null;
+  total_practices?: number | null;
+  avg_mood?: number | string | null;
+}
+
+const QuickStats: React.FC<{ stats: QuickStatsData | null | undefined }> = ({ stats }) => {
   const items = [
     { label: 'Usuários', value: stats?.total_users || 0, icon: <Users className="h-5 w-5" />, color: 'text-primary' },
     { label: 'Turmas', value: stats?.total_teams || 0, icon: <Target className="h-5 w-5" />, color: 'text-accent' },
@@ -224,7 +233,7 @@ const Relatorios: React.FC = () => {
         familia: 'Famílias', funcionario: 'Funcionários',
         parceiro: 'Parceiros', admin_rede: 'Admins',
       };
-      return (data || []).map((d: any) => ({
+      return ((data || []) as Array<{ role: string; count: number | string }>).map((d) => ({
         role: ROLE_PT[d.role] || d.role,
         count: Number(d.count),
       }));
@@ -292,7 +301,7 @@ const Relatorios: React.FC = () => {
 
         doc.setFontSize(11);
         doc.setFont('helvetica', 'normal');
-        permaData.forEach((d: any, i: number) => {
+        permaData.forEach((d, i) => {
           const score = Number(d.avg_score);
           const barW = (score / 5) * 60;
           doc.setTextColor(80, 80, 80);

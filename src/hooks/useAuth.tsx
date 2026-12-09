@@ -34,7 +34,7 @@ interface AuthContextType {
   stats: GamificationStats | null;
   isLoading: boolean;
   accessIssue: AccessIssue;
-  signUp: (email: string, password: string, name?: string, metadata?: Record<string, any>) => Promise<{ error: Error | null }>;
+  signUp: (email: string, password: string, name?: string, metadata?: Record<string, unknown>) => Promise<{ error: Error | null }>;
   signIn: (email: string, password: string) => Promise<{ error: Error | null }>;
   signOut: () => Promise<void>;
   updateProfile: (updates: Partial<Profile>) => Promise<{ error: Error | null }>;
@@ -160,7 +160,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     };
   }, [applySession]);
 
-  const signUp = async (email: string, password: string, name?: string, metadata?: Record<string, any>) => {
+  const signUp = async (email: string, password: string, name?: string, metadata?: Record<string, unknown>) => {
     try {
       const redirectUrl = `${window.location.origin}/`;
       

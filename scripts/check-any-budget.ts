@@ -22,7 +22,9 @@ import { fileURLToPath } from "node:url";
 // NUNCA subir — só descer.
 // 277 → 270 — remoção de @ts-ignore em lookups de ícones e ajustes de lint (9/12/2026).
 // 270 → 195 — chamadas `supabase as any` trocadas pelo cliente `untypedDb` (9/12/2026).
-const BUDGET = 165;
+// 195 → 165 — catch/onError tipados com errorMessage (9/12/2026).
+// 165 → 114 — tipos explícitos em dashboards, Auth, Ferramentas, Boss Battle e Embaixadoria (9/12/2026).
+const BUDGET = 114;
 
 const SRC = resolve(fileURLToPath(new URL(".", import.meta.url)), "../src");
 const RE = /: any\b|as any\b|<any>|any\[\]|Record<string, any>|Array<any>/;
