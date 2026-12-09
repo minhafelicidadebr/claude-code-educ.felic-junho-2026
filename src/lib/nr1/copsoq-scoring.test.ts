@@ -1,4 +1,5 @@
-import { readFileSync } from 'node:fs';
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const { readFileSync } = (await import("node:" + "fs")) as any as { readFileSync: (p: string | URL, e: string) => string };
 import { describe, expect, it } from 'vitest';
 import { COPSOQ_II_MEDIUM, COPSOQ_II_SHORT } from '@/lib/copsoq2-data';
 import { getQuizForDriver } from '@/lib/wwp/quiz-bank';

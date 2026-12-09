@@ -25,7 +25,7 @@ export function useNr1CampaignResults(campaignId: string | null) {
     enabled: !!campaignId && !!user?.id,
     queryFn: async (): Promise<CampaignResults> => {
       if (!campaignId) throw new Error('Campanha não selecionada.');
-      const { data, error } = await supabase.rpc('get_nr1_campaign_dimension_aggregates', {
+      const { data, error } = await (supabase.rpc as unknown as (fn: string, args: object) => ReturnType<typeof supabase.rpc>)('get_nr1_campaign_dimension_aggregates', {
         p_campaign_id: campaignId,
       });
       if (error || !data) throw error ?? new Error('Resultado indisponível.');

@@ -68,7 +68,7 @@ export async function seedAILogs(
       messages_json: [
         { role: 'user', content: topic.userMsg, at: timestamp.toISOString() },
         { role: 'assistant', content: topic.assistantMsg, at: timestamp.toISOString() },
-      ] as Json,
+      ] as NonNullable<Json>,
       created_at: timestamp.toISOString(),
     });
 
