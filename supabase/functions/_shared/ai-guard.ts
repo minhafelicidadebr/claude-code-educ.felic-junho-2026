@@ -51,11 +51,8 @@ export async function requireUser(req: Request): Promise<
 // ── §2 · Guarda clínica (fonte única de keywords) ───────────────────
 // Antes desta wrapper, ai-mentor e psychosocial-chat mantinham duas
 // listas de palavras de crise divergentes. Uma lista, um protocolo.
-export const CRISIS_KEYWORDS = [
-  "suicídio", "suicidio", "me matar", "quero morrer", "não quero mais viver",
-  "não aguento mais", "autolesão", "automutilação", "me machucar", "cortar",
-  "acabar com tudo", "desistir de tudo", "overdose", "fim da vida", "me mato",
-];
+// A detecção mora em ./crisis-guard.ts (pura, avaliada com corpus simulado).
+export { CRISIS_PHRASES as CRISIS_KEYWORDS, detectCrisis } from "./crisis-guard.ts";
 
 export const CRISIS_RESPONSE = `💛 Percebo que você está passando por um momento muito difícil.
 
@@ -69,10 +66,6 @@ agora — psicólogo(a) escolar, professor(a), um adulto responsável.
 
 Você importa. Sua vida tem valor. 🌱`;
 
-export function detectCrisis(text: string): boolean {
-  const lower = text.toLowerCase();
-  return CRISIS_KEYWORDS.some((k) => lower.includes(k));
-}
 
 /** SSE de resposta de crise pronta para retornar no lugar de chamar o gateway. */
 export function crisisStreamResponse(): Response {
