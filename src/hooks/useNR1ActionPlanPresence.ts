@@ -45,10 +45,10 @@ export function useNR1ActionPlanPresence({ schoolId, onRemoteChange, enabled = t
     const me: PresentEditor = {
       userId: user.id,
       initials: deriveInitials(
-        (user as any)?.user_metadata?.full_name,
-        (user as any)?.email,
+        user.name,
+        user.email,
       ),
-      role: (user as any)?.role ?? 'gestor',
+      role: user.role ?? 'gestor',
       joinedAt: new Date().toISOString(),
     };
 

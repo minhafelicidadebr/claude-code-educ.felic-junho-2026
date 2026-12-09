@@ -6,6 +6,7 @@
 import { useMemo, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import * as Lucide from 'lucide-react';
+import type { IconRegistry } from '@/lib/icon-registry';
 import jsPDF from 'jspdf';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -56,7 +57,7 @@ export function PdfPlanForge({
   const [generated, setGenerated] = useState(false);
   const evidence = useMemo(() => getEvidenceByDriver(driver.slug).slice(0, 3), [driver.slug]);
   const step = STEPS[stepIdx];
-  const Icon = (Lucide as any)[step.icon] ?? Lucide.Circle;
+  const Icon = (Lucide as unknown as IconRegistry)[step.icon] ?? Lucide.Circle;
 
   function isStepValid(): boolean {
     switch (step.id) {

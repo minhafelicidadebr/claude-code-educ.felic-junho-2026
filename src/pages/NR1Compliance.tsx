@@ -513,7 +513,7 @@ const ReadinessChecklist = () => {
 
 // ── Campaigns Tab ──
 const NR1CampaignsTabContent = () => {
-  const { org } = useOrganization() as any;
+  const { org } = useOrganization();
   return (
     <div className="space-y-4">
       <CampaignManagerPanel orgId={org?.id ?? null} />

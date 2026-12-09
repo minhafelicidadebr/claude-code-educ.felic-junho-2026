@@ -83,7 +83,7 @@ export function useFairnessAudit() {
 
   const acknowledgeFinding = useMutation({
     mutationFn: async ({ findingId, resolved }: { findingId: string; resolved?: boolean }) => {
-      const update: any = { acknowledged_at: new Date().toISOString() };
+      const update: { acknowledged_at: string; resolved_at?: string } = { acknowledged_at: new Date().toISOString() };
       if (resolved) update.resolved_at = new Date().toISOString();
       const { error } = await untypedDb.from("fairness_findings").update(update).eq("id", findingId);
       if (error) throw error;

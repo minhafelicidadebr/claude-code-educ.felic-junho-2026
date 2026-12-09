@@ -8,6 +8,7 @@
 import { useMemo } from 'react';
 import { motion } from 'framer-motion';
 import * as Lucide from 'lucide-react';
+import type { IconRegistry } from '@/lib/icon-registry';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -299,7 +300,7 @@ function StatCard({ icon, label, value, tone }: { icon: string; label: string; v
     emerald: 'bg-emerald-500/10 text-emerald-600 border-emerald-500/20',
     amber: 'bg-amber-500/10 text-amber-600 border-amber-500/20',
   }[tone];
-  const Icon = (Lucide as any)[icon] ?? Lucide.Circle;
+  const Icon = (Lucide as unknown as IconRegistry)[icon] ?? Lucide.Circle;
   return (
     <Card className={`border ${toneCls}`}>
       <CardContent className="p-3">
