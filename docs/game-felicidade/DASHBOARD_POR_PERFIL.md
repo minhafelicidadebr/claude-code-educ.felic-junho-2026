@@ -2,8 +2,11 @@
 
 9/12/2026. Implementado como lógica pura em
 `src/lib/season-delivery/next-action.ts` (`deriveProfilePanel`), com testes.
-Ainda sem tela: a UI entra na demo quando a rota `/demo/sua-semana` for
-decidida, e no `/dashboard` real só na Fase 4 (persistência).
+Componente de UI pronto e testado, sem rota: `src/components/season/ProfilePanelCard.tsx`
+(recebe o `ProfilePanel`, mostra uma ação primária, progresso obrigatório,
+fila de revisão e dependências; `null` aparece como indisponível). Entra na
+demo quando a rota `/demo/sua-semana` for decidida, e no `/dashboard` real
+só na Fase 4 (persistência).
 
 ## Regra: uma ação primária por perfil
 
