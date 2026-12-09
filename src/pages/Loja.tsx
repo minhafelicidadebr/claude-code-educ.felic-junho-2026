@@ -836,7 +836,7 @@ const Loja: React.FC = () => {
 
       if (error) throw error;
 
-      const result = data as any;
+      const result = data as { success?: boolean; error?: string; new_coins?: number } | null;
       if (!result?.success) {
         toast({ title: "Erro", description: result?.error || "Compra falhou", variant: "destructive" });
         return;
@@ -844,7 +844,7 @@ const Loja: React.FC = () => {
 
       // Update local state
       setOwnedItems(prev => [...prev, selectedItem.id]);
-      setUserCoins(result.new_coins);
+      if (typeof result.new_coins === 'number') setUserCoins(result.new_coins);
       setShowPurchaseDialog(false);
       setPurchasedItem(selectedItem);
       setShowSuccess(true);

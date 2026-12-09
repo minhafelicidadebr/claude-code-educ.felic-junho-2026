@@ -66,7 +66,7 @@ export default function SurveyPublicPage() {
         setErrorMsg('Não foi possível carregar a pesquisa.');
         return;
       }
-      const d = data as any;
+      const d = data as (CampaignData & { error?: string }) | null;
       if (!d || d.error) {
         setStage('error');
         setErrorMsg('Esta pesquisa não está disponível no momento.');
@@ -88,7 +88,7 @@ export default function SurveyPublicPage() {
       p_device_type: getDeviceType(),
       p_duration_sec: durationSec,
     });
-    const d = data as any;
+    const d = data as { ok?: boolean; error?: string } | null;
     if (error || !d?.ok) {
       const code = d?.error ?? 'unknown';
       const msg =

@@ -15,6 +15,17 @@ export interface OrgSummary {
   subdomain?: string | null;
 }
 
+export interface OrgSchool {
+  school_id: string;
+  node_name: string;
+  node_motto: string | null;
+  certification_level: string | null;
+  total_xp: number | null;
+  city: string | null;
+  state: string | null;
+  ra_code: string | null;
+}
+
 interface OrgMembership {
   org_id: string;
   role: string | null;
@@ -64,7 +75,7 @@ export function useOrganization() {
         .select('school_id, node_name, node_motto, certification_level, total_xp, city, state, ra_code')
         .eq('org_id', org.id)
         .order('node_name');
-      return data || [];
+      return (data || []) as OrgSchool[];
     },
     enabled: !!org?.id,
   });

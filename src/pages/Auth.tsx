@@ -149,7 +149,11 @@ export const Auth = () => {
     }
     if (inviteToken) metadata.invite_token = inviteToken;
 
-    const { error: authError, data: authData } = await signUp(data.email, data.password, data.name, metadata) as any;
+    const { error: authError, data: authData } = await signUp(data.email, data.password, data.name, metadata) as {
+      error: Error | null;
+      // signUp hoje NÃO devolve data: o bloco do convite abaixo nunca roda (achado de 9/12, ver PR).
+      data?: { user?: { id: string } | null };
+    };
 
     if (authError) {
       setError(getAuthErrorMessage(authError));

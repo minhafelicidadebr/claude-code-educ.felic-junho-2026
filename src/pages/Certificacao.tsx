@@ -181,7 +181,7 @@ const Certificacao: React.FC = () => {
       ]);
 
       const row = basicData?.[0];
-      const snap = (snapResult as any)?.data || {};
+      const snap = ((snapResult as { data?: unknown } | null)?.data || {}) as Record<string, number | undefined>;
 
       return {
         totalXp: Number(row?.total_xp || 0),
@@ -249,7 +249,7 @@ const Certificacao: React.FC = () => {
         odsDistinct: schoolStats.odsDistinct,
       },
       awarded_by: user.id,
-    } as any);
+    });
 
     if (!error) {
       toast.success(`Selo ${level} emitido com ${score}% dos critérios atingidos!`);

@@ -82,7 +82,7 @@ const PermaRadar: React.FC<{ data: { factor: string; avg_score: number }[] }> = 
 };
 
 // ── TEAM RANKING TABLE ──
-const TeamRankingTable: React.FC<{ teams: any[] }> = ({ teams }) => (
+const TeamRankingTable: React.FC<{ teams: NonNullable<ReturnType<typeof useTeamRanking>['data']> }> = ({ teams }) => (
   <div className="space-y-2">
     {teams.slice(0, 10).map((team, idx) => (
       <motion.div
@@ -123,7 +123,7 @@ const TeamRankingTable: React.FC<{ teams: any[] }> = ({ teams }) => (
 );
 
 // ── SCHOOL RANKING TABLE ──
-const SchoolRankingTable: React.FC<{ schools: any[] }> = ({ schools }) => {
+const SchoolRankingTable: React.FC<{ schools: NonNullable<ReturnType<typeof useSchoolRanking>['data']> }> = ({ schools }) => {
   const certColors: Record<string, string> = {
     none: 'text-muted-foreground',
     bronze: 'text-amber-500',
@@ -159,7 +159,7 @@ const SchoolRankingTable: React.FC<{ schools: any[] }> = ({ schools }) => {
             </div>
           </div>
           <div className="flex items-center gap-3">
-            <Badge variant="outline" className={cn("text-[9px] font-bold", certColors[school.certification_level] || certColors.none)}>
+            <Badge variant="outline" className={cn("text-[9px] font-bold", certColors[school.certification_level ?? 'none'] || certColors.none)}>
               {school.certification_level === 'none' ? '—' : `Selo ${school.certification_level}`}
             </Badge>
             <span className="text-xs font-bold text-[hsl(var(--xp-gold))]">

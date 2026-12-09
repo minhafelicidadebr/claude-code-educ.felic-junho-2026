@@ -89,7 +89,7 @@ Responda SOMENTE com o JSON array.`;
     try {
       const match = aiResponse.match(/\[[\s\S]*\]/);
       if (match) {
-        const parsed = JSON.parse(match[0]).map((c: any) => ({ ...c, interval: 1 }));
+        const parsed = (JSON.parse(match[0]) as Omit<Flashcard, 'interval'>[]).map((c) => ({ ...c, interval: 1 }));
         setCards(parsed); setTotalCards(parsed.length); setIsLoading(false);
         localStorage.setItem(`rbe_flashcards_${currentModule}`, JSON.stringify(parsed));
       }

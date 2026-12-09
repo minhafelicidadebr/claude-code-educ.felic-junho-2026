@@ -52,7 +52,8 @@ export const BentoStat: React.FC<BentoStatProps> = ({
   }[size];
 
   const isInteractive = !!onClick;
-  const Component: any = isInteractive ? motion.button : motion.div;
+  // Mesmo conjunto de props nos dois casos; `type`/`onClick` só valem quando é botão.
+  const Component = (isInteractive ? motion.button : motion.div) as typeof motion.button;
   const positiveIsGood = delta?.positiveIsGood ?? true;
   const deltaUp = (delta?.value ?? 0) > 0;
   const deltaIsGood = positiveIsGood ? deltaUp : !deltaUp;

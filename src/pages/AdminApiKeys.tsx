@@ -62,7 +62,7 @@ const AdminApiKeys: React.FC = () => {
         .select("id, name, key_prefix, scopes, rate_limit_per_minute, created_at, expires_at, last_used_at, revoked_at")
         .order("created_at", { ascending: false });
       if (error) throw error;
-      return (data ?? []).map((k: any) => ({
+      return ((data ?? []) as Array<Omit<ApiKey, 'scopes'> & { scopes: string[] | { scopes?: string[] } | null }>).map((k) => ({
         ...k,
         scopes: Array.isArray(k.scopes) ? k.scopes : (k.scopes?.scopes ?? []),
       }));

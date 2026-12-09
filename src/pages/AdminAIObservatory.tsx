@@ -25,6 +25,16 @@ const PERIOD_OPTIONS = [
   { value: '90', label: '90 dias' },
 ];
 
+/** Linha de `get_ai_dynamics_breakdown` (RPC fora do types.ts gerado). */
+interface AiDynamicRow {
+  dynamic_type: string;
+  total: number;
+  safety_flags: number;
+  flag_rate_pct: number | null;
+  avg_response_ms: number | null;
+  avg_rating: number | null;
+}
+
 const AdminAIObservatory: React.FC = () => {
   const [periodDays, setPeriodDays] = useState(7);
 
@@ -44,11 +54,11 @@ const AdminAIObservatory: React.FC = () => {
     },
   });
 
-  const { data: dynamics, isLoading: loadingDynamics } = useQuery({
+  const { data: dynamics = [], isLoading: loadingDynamics } = useQuery({
     queryKey: ['ai-dynamics-breakdown', periodDays],
     queryFn: async () => {
       const { data } = await untypedDb.rpc('get_ai_dynamics_breakdown', { p_days: periodDays });
-      return data || [];
+      return (data || []) as AiDynamicRow[];
     },
   });
 
@@ -195,7 +205,7 @@ const AdminAIObservatory: React.FC = () => {
                   </tr>
                 </thead>
                 <tbody>
-                  {dynamics.map((d: any) => (
+                  {dynamics.map((d) => (
                     <tr key={d.dynamic_type} className="border-b border-border/50 hover:bg-muted/30">
                       <td className="py-2.5 px-3 font-medium text-foreground capitalize">{d.dynamic_type}</td>
                       <td className="py-2.5 px-3 text-right text-muted-foreground">{d.total}</td>

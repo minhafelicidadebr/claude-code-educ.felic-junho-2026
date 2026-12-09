@@ -63,7 +63,7 @@ export function useEvidenceUploadOffline() {
       if ('serviceWorker' in navigator && 'SyncManager' in window) {
         try {
           const reg = await navigator.serviceWorker.ready;
-          await (reg as any).sync.register('evidence-sync');
+          await (reg as ServiceWorkerRegistration & { sync: { register(tag: string): Promise<void> } }).sync.register('evidence-sync');
         } catch { /* armazenamento indisponível: seguir sem persistir */ }
       }
 

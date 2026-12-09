@@ -118,7 +118,7 @@ const TypingIndicator = () => (
 // ============================================
 // PERMA CONTEXT BAR
 // ============================================
-const PermaContextBar: React.FC<{ stats: any }> = ({ stats }) => {
+const PermaContextBar: React.FC<{ stats: ReturnType<typeof useGamification>['stats'] }> = ({ stats }) => {
   const items = [
     { label: 'XP', value: stats.xp.toLocaleString(), icon: Zap, color: 'text-xp' },
     { label: 'Streak', value: `${stats.streak}d`, icon: Activity, color: 'text-streak' },
