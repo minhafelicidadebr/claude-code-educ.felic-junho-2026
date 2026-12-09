@@ -3,9 +3,9 @@ import { Link, useSearchParams } from "react-router-dom";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { CheckCircle2, Clock, Copy, ArrowRight, Loader2 } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import logo from "@/assets/logo-rede-bem-estar.png";
+import { untypedDb } from '@/integrations/supabase/untyped';
 
 export default function ContratarSucesso() {
   const [params] = useSearchParams();
@@ -21,7 +21,7 @@ export default function ContratarSucesso() {
     let tries = 0;
     const poll = async () => {
       tries++;
-      const { data } = await (supabase as any).rpc("get_invite_for_intent", { p_reference: ref });
+      const { data } = await untypedDb.rpc("get_invite_for_intent", { p_reference: ref });
       if (data?.ok) {
         setState({
           loading: false, status: data.status, invite_token: data.invite_token,

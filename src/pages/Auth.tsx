@@ -18,11 +18,11 @@ import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue
 } from '@/components/ui/select';
 import { useSupabaseAuth } from '@/hooks/useAuth';
-import { supabase } from '@/integrations/supabase/client';
 import {
   signInSchema, signUpSchema, SignInFormData, SignUpFormData, getAuthErrorMessage
 } from '@/lib/validations/auth';
 import appFlowerIcon from '@/assets/instituto-logo.png';
+import { untypedDb } from '@/integrations/supabase/untyped';
 
 const PERMA_ICONS = [
   { icon: Heart, color: 'text-yellow-400', label: 'P', delay: 0 },
@@ -83,7 +83,7 @@ export const Auth = () => {
   useEffect(() => {
     const fetchSchools = async () => {
       setLoadingSchools(true);
-      const { data } = await (supabase as any).rpc('list_signup_schools');
+      const { data } = await untypedDb.rpc('list_signup_schools');
       if (data) setSchools(data as any);
       setLoadingSchools(false);
     };
@@ -160,7 +160,7 @@ export const Auth = () => {
     // Consome o invite token (gera vínculo escola+role no servidor)
     if (inviteToken && authData?.user?.id) {
       try {
-        await (supabase as any).rpc('consume_invite_token', {
+        await untypedDb.rpc('consume_invite_token', {
           p_token: inviteToken, p_user_id: authData.user.id,
         });
       } catch (e) {

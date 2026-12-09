@@ -1,7 +1,7 @@
 import { useMutation } from '@tanstack/react-query';
-import { supabase } from '@/integrations/supabase/client';
 import { useSupabaseAuth } from '@/hooks/useAuth';
 import { getRegistryEntry, getFallbackMessage, validateOutput, type DynamicType } from '@/lib/ai/promptRegistry';
+import { untypedDb } from '@/integrations/supabase/untyped';
 
 interface LogParams {
   dynamicType: DynamicType;
@@ -19,7 +19,7 @@ export function useAIGovernance() {
     mutationFn: async (params: LogParams) => {
       if (!user?.id) return;
       const entry = getRegistryEntry(params.dynamicType);
-      await (supabase as any).from('ai_interaction_log').insert({
+      await untypedDb.from('ai_interaction_log').insert({
         user_id: user.id,
         dynamic_type: params.dynamicType,
         prompt_version: entry?.version || '1.0',
@@ -35,7 +35,7 @@ export function useAIGovernance() {
   const submitFeedback = useMutation({
     mutationFn: async ({ interactionId, rating, comment }: { interactionId?: string; rating: number; comment?: string }) => {
       if (!user?.id) return;
-      await (supabase as any).from('ai_feedback').insert({
+      await untypedDb.from('ai_feedback').insert({
         interaction_id: interactionId || null,
         user_id: user.id,
         rating,

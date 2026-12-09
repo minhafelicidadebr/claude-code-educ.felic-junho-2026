@@ -1,8 +1,8 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { supabase } from '@/integrations/supabase/client';
 import { useSupabaseAuth } from '@/hooks/useAuth';
 import { useActiveSeason } from '@/hooks/useActiveSeason';
 import { toast } from 'sonner';
+import { untypedDb } from '@/integrations/supabase/untyped';
 
 export interface PhaseProgress {
   id: string;
@@ -24,8 +24,8 @@ export function usePhaseProgression(schoolId?: string) {
     queryKey: ['phase-progress', schoolId, season?.id],
     queryFn: async () => {
       if (!schoolId || !season?.id) return null;
-      const { data, error } = await supabase
-        .from('season_phase_progress' as any)
+      const { data, error } = await untypedDb
+        .from('season_phase_progress')
         .select('*')
         .eq('school_id', schoolId)
         .eq('season_id', season.id)
@@ -40,7 +40,7 @@ export function usePhaseProgression(schoolId?: string) {
   const recalculate = useMutation({
     mutationFn: async () => {
       if (!schoolId || !season?.id) throw new Error('Missing school or season');
-      const { error } = await (supabase.rpc as any)('calculate_completion_rates', {
+      const { error } = await untypedDb.rpc('calculate_completion_rates', {
         p_school_id: schoolId,
         p_season_id: season.id,
       });
@@ -56,7 +56,7 @@ export function usePhaseProgression(schoolId?: string) {
   const advancePhase = useMutation({
     mutationFn: async () => {
       if (!schoolId || !season?.id) throw new Error('Missing data');
-      const { error } = await (supabase as any)
+      const { error } = await untypedDb
         .from('season_phase_progress' as any)
         .update({
           current_phase: 'educar',

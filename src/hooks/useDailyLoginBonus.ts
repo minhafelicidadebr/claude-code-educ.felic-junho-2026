@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useSupabaseAuth } from '@/hooks/useAuth';
+import { untypedDb } from '@/integrations/supabase/untyped';
 
 interface LoginBonusResult {
   success: boolean;
@@ -76,7 +77,7 @@ export const useDailyLoginBonus = (): DailyLoginBonusState => {
     if (!user || claimed) return null;
     setLoading(true);
 
-    const { data, error } = await (supabase as any).rpc('claim_daily_login_bonus', {
+    const { data, error } = await untypedDb.rpc('claim_daily_login_bonus', {
       p_user_id: user.id,
     });
 

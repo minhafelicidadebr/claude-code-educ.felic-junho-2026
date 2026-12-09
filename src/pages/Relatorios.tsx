@@ -20,6 +20,7 @@ import {
   BookOpen, Target, Award, Sparkles, Info,
 } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
+import { untypedDb } from '@/integrations/supabase/untyped';
 
 const PERMA_LABELS: Record<string, string> = {
   P: 'Emoções Positivas', E: 'Engajamento', R: 'Relacionamentos',
@@ -66,7 +67,7 @@ const EngagementChart: React.FC<{ schoolId?: string | null }> = ({ schoolId }) =
     queryKey: ['engagement-timeseries', schoolId],
     queryFn: async () => {
       if (!schoolId) return [];
-      const { data } = await (supabase as any).rpc(
+      const { data } = await untypedDb.rpc(
         'get_school_engagement_timeseries',
         { p_school_id: schoolId, p_weeks: 10 }
       );
@@ -215,7 +216,7 @@ const Relatorios: React.FC = () => {
     queryKey: ['role-distribution', user?.schoolId],
     queryFn: async () => {
       if (!user?.schoolId) return [];
-      const { data } = await (supabase as any)
+      const { data } = await untypedDb
         .rpc('get_school_role_distribution', { p_school_id: user.schoolId });
       const ROLE_PT: Record<string, string> = {
         estudante: 'Estudantes', professor_mentor: 'Professores',

@@ -5,6 +5,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { logger } from "@/lib/observability/logger";
 import { metrics } from "@/lib/observability/metrics";
+import { untypedDb } from '@/integrations/supabase/untyped';
 
 export interface FairnessAudit {
   id: string;
@@ -41,7 +42,7 @@ export function useFairnessAudit() {
   const auditsQuery = useQuery<FairnessAudit[]>({
     queryKey: ["fairness-audits"],
     queryFn: async () => {
-      const { data, error } = await (supabase as any)
+      const { data, error } = await untypedDb
         .from("fairness_audits")
         .select("*")
         .order("computed_at", { ascending: false })
@@ -54,7 +55,7 @@ export function useFairnessAudit() {
   const findingsQuery = useQuery<FairnessFinding[]>({
     queryKey: ["fairness-findings"],
     queryFn: async () => {
-      const { data, error } = await (supabase as any)
+      const { data, error } = await untypedDb
         .from("fairness_findings")
         .select("*")
         .is("resolved_at", null)
@@ -84,7 +85,7 @@ export function useFairnessAudit() {
     mutationFn: async ({ findingId, resolved }: { findingId: string; resolved?: boolean }) => {
       const update: any = { acknowledged_at: new Date().toISOString() };
       if (resolved) update.resolved_at = new Date().toISOString();
-      const { error } = await (supabase as any).from("fairness_findings").update(update).eq("id", findingId);
+      const { error } = await untypedDb.from("fairness_findings").update(update).eq("id", findingId);
       if (error) throw error;
     },
     onSuccess: () => qc.invalidateQueries({ queryKey: ["fairness-findings"] }),

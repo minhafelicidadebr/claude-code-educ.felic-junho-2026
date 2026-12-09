@@ -13,6 +13,7 @@ import {
   Loader2, ShieldAlert, ShieldCheck, Shield, Eye, School
 } from 'lucide-react';
 import { motion } from 'framer-motion';
+import { untypedDb } from '@/integrations/supabase/untyped';
 
 const RISK_CONFIG: Record<string, { color: string; bg: string; border: string; icon: typeof ShieldAlert }> = {
   critical: { color: 'text-rose-600', bg: 'bg-rose-500/10', border: 'border-rose-500/30', icon: ShieldAlert },
@@ -48,7 +49,7 @@ const AdminAnalytics = () => {
   const { data: networkScores = [], isLoading } = useQuery({
     queryKey: ['network-health-scores'],
     queryFn: async () => {
-      const { data } = await (supabase as any).rpc('get_network_health_scores');
+      const { data } = await untypedDb.rpc('get_network_health_scores');
       return data || [];
     },
   });
@@ -56,7 +57,7 @@ const AdminAnalytics = () => {
   const { data: funnelData = [] } = useQuery({
     queryKey: ['activation-funnel'],
     queryFn: async () => {
-      const { data } = await (supabase as any)
+      const { data } = await untypedDb
         .from('activation_events')
         .select('event_type');
       if (!data) return [];
@@ -101,7 +102,7 @@ const AdminAnalytics = () => {
     mutationFn: async () => {
       const schools = networkScores.map((s: any) => s.school_id);
       for (const sid of schools) {
-        await (supabase as any).rpc('compute_school_health_score', { p_school_id: sid });
+        await untypedDb.rpc('compute_school_health_score', { p_school_id: sid });
       }
     },
     onSuccess: () => {

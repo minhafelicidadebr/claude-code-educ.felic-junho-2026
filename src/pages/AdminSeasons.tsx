@@ -19,6 +19,7 @@ import {
   Play, Pause, ChevronRight
 } from 'lucide-react';
 import type { Database } from '@/integrations/supabase/types';
+import { untypedDb } from '@/integrations/supabase/untyped';
 
 type Season = Database['public']['Tables']['seasons']['Row'];
 type SeasonPhase = Database['public']['Enums']['season_phase'];
@@ -291,7 +292,7 @@ const AdminSeasons: React.FC = () => {
               variant="outline"
               onClick={async () => {
                 try {
-                  const { data } = await (supabase as any).rpc('compute_league_season_results', { p_season_id: s.id });
+                  const { data } = await untypedDb.rpc('compute_league_season_results', { p_season_id: s.id });
                   toast({ title: `Ligas calculadas: ${data?.promoted || 0} promovidas, ${data?.relegated || 0} rebaixadas` });
                   queryClient.invalidateQueries({ queryKey: ['admin-seasons'] });
                 } catch {

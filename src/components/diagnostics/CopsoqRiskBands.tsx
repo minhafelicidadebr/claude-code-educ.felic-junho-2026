@@ -1,6 +1,5 @@
 import React from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { supabase } from '@/integrations/supabase/client';
 import { COPSOQ_FACTORS, CopsoqFactor } from '@/lib/copsoq-data';
 import { Progress } from '@/components/ui/progress';
 import { Badge } from '@/components/ui/badge';
@@ -8,6 +7,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { AlertTriangle, CheckCircle2, AlertCircle, Info } from 'lucide-react';
 import { motion } from 'framer-motion';
+import { untypedDb } from '@/integrations/supabase/untyped';
 
 interface CopsoqScoreRow {
   factor: string;
@@ -29,7 +29,7 @@ export const CopsoqRiskBands: React.FC<{ schoolId: string; onScoresLoaded?: (sco
   const { data: scores, isLoading } = useQuery({
     queryKey: ['copsoq-school-scores', schoolId],
     queryFn: async () => {
-      const { data } = await (supabase as any).rpc('get_copsoq_school_scores', { p_school_id: schoolId });
+      const { data } = await untypedDb.rpc('get_copsoq_school_scores', { p_school_id: schoolId });
       const result = data || [];
       onScoresLoaded?.(result);
       return result as CopsoqScoreRow[];

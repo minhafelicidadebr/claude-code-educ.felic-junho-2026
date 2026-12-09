@@ -4,13 +4,13 @@ import { useReducedMotion, safeTransition } from '@/hooks/useReducedMotion';
 import { useSubscription } from '@/hooks/useSubscription';
 import { useSeatUsage } from '@/hooks/useSeatUsage';
 import { useSupabaseAuth } from '@/hooks/useAuth';
-import { supabase } from '@/integrations/supabase/client';
 import { useQuery } from '@tanstack/react-query';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import { CreditCard, CheckCircle2, Clock, Zap, AlertTriangle, Users, X, ExternalLink, Ban, RotateCcw } from 'lucide-react';
+import { untypedDb } from '@/integrations/supabase/untyped';
 
 const PLAN_LABELS: Record<string, { label: string; color: string; bg: string }> = {
   free: { label: 'Free', color: 'text-muted-foreground', bg: 'bg-muted' },
@@ -59,8 +59,8 @@ const AdminBilling = () => {
     queryKey: ['invoices', user?.schoolId],
     queryFn: async () => {
       if (!user?.schoolId) return [];
-      const { data } = await supabase
-        .from('invoices' as any)
+      const { data } = await untypedDb
+        .from('invoices')
         .select('*')
         .eq('school_id', user.schoolId)
         .order('created_at', { ascending: false })

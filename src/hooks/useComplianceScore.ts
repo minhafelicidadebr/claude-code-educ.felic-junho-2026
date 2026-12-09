@@ -21,6 +21,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useOrganization } from '@/hooks/useOrganization';
+import { untypedDb } from '@/integrations/supabase/untyped';
 
 export type MotorId = 1 | 2 | 3 | 4 | 5;
 export type Trend = 'up' | 'down' | 'stable';
@@ -91,8 +92,8 @@ async function fetchRawMetrics(orgId: string | null) {
   // 4. Tamanho da org (para taxa de resposta)
   let totalColaboradores = 50; // fallback razoável para escola média
   if (orgId) {
-    const { count } = await supabase
-      .from('org_members' as any)
+    const { count } = await untypedDb
+      .from('org_members')
       .select('*', { count: 'exact', head: true })
       .eq('org_id', orgId);
     if (count && count > 0) totalColaboradores = count;

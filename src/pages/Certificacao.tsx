@@ -15,6 +15,7 @@ import {
   Users, BookOpen, Heart, Zap, Target,
   Lock, Sparkles, Globe, Megaphone
 } from 'lucide-react';
+import { untypedDb } from '@/integrations/supabase/untyped';
 
 // ─── Types ───
 interface CertCriterion {
@@ -172,7 +173,7 @@ const Certificacao: React.FC = () => {
       const [{ data: basicData }, snapResult] = await Promise.all([
         supabase.rpc('get_school_dashboard_stats', { p_school_id: user.schoolId }),
         season?.id
-          ? supabase.rpc('compute_school_cert_snapshot' as any, {
+          ? untypedDb.rpc('compute_school_cert_snapshot', {
               p_school_id: user.schoolId,
               p_season_id: season.id,
             })
@@ -233,7 +234,7 @@ const Certificacao: React.FC = () => {
       levelDef.criteria.map(c => [c.id, { label: c.label, met: c.check(schoolStats) }])
     );
 
-    const { error } = await supabase.from('certification_awards' as any).insert({
+    const { error } = await untypedDb.from('certification_awards').insert({
       school_id: user.schoolId,
       season_id: season.id,
       level,

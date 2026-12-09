@@ -9,7 +9,7 @@
  * absorvidos silenciosamente para não quebrar o funil.
  */
 import { useCallback, useMemo } from 'react';
-import { supabase } from '@/integrations/supabase/client';
+import { untypedDb } from '@/integrations/supabase/untyped';
 
 const ANON_ID_KEY = 'florescer_anon_id';
 const FIRED = new Set<string>();
@@ -54,7 +54,7 @@ export function useAnonymousAnalytics(page: string) {
         FIRED.add(key);
       }
       try {
-        await (supabase as any).from('landing_events').insert({
+        await untypedDb.from('landing_events').insert({
           anon_id: anonId,
           page,
           event_type: eventType,

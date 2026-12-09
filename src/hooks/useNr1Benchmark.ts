@@ -3,7 +3,7 @@
  * Anonimato garantido: N≥5 escolas no recorte; caso contrário, retorna `anonymized=false`.
  */
 import { useEffect, useState } from 'react';
-import { supabase } from '@/integrations/supabase/client';
+import { untypedDb } from '@/integrations/supabase/untyped';
 
 export interface Nr1BenchmarkRow {
   own_score: number;
@@ -28,13 +28,13 @@ export function useNr1Benchmark(schoolId: string | null | undefined) {
     if (!schoolId) return;
     let cancelled = false;
     setLoading(true);
-    (supabase.rpc as any)('nr1_benchmark_anonymous', { _school_id: schoolId })
-      .then(({ data, error }: any) => {
+    Promise.resolve(untypedDb.rpc('nr1_benchmark_anonymous', { _school_id: schoolId }))
+      .then(({ data, error }) => {
         if (cancelled) return;
         if (error) setError(error.message);
-        else setData((data?.[0] as Nr1BenchmarkRow) ?? null);
+        else setData(((data as Nr1BenchmarkRow[] | null)?.[0]) ?? null);
       })
-      .finally(() => !cancelled && setLoading(false));
+      .finally(() => { if (!cancelled) setLoading(false); });
     return () => { cancelled = true; };
   }, [schoolId]);
 
