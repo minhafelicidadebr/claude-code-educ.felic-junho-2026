@@ -27,20 +27,13 @@ jobs:
   # nem `|| true`. Um gate que não pode falhar não é um gate.
   # ══════════════════════════════════════════════════════════════════
 
-  # INFORMATIVO — não bloqueia merge. O repo tem ~337 erros de lint
-  # pré-existentes (majoritariamente @typescript-eslint/no-explicit-any
-  # em código anterior ao Bloco A); torná-lo bloqueante hoje deixaria o
-  # CI vermelho desde o primeiro push, e um CI cronicamente vermelho
-  # ensina todo mundo a ignorar o CI.
-  #
-  # CONDIÇÃO DE PROMOÇÃO A BLOQUEANTE (Onda 6J): quando `bun run lint`
-  # chegar a zero erro, remover `continue-on-error` daqui E mudar `lint`
-  # para 'regression' em GATE_CATALOG. O ratchet check-any já impede a
-  # dívida de crescer no meio-tempo — ela só pode diminuir.
+  # BLOQUEANTE desde a Onda de lint-zero (dez/2026): `eslint .` chegou a
+  # 0 erro (any-budget = 0). Warnings seguem permitidos; qualquer erro
+  # novo agora reprova o PR via quality-gate. Histórico: até aqui o job
+  # era informativo (continue-on-error) por ~337 erros legados.
   lint:
-    name: Lint (informativo — ver condição de promoção no comentário)
+    name: Lint
     runs-on: ubuntu-latest
-    continue-on-error: true
     steps:
       - uses: actions/checkout@v4
       - uses: oven-sh/setup-bun@v2
@@ -202,19 +195,20 @@ jobs:
           path: playwright-report/
           retention-days: 14
 
-  # Único check exigido pela proteção de branch. Propositalmente NÃO
-  # inclui lint (ver comentário no job acima) nem e2e (condicional).
+  # Único check exigido pela proteção de branch. Inclui lint (0 erro,
+  # bloqueante); NÃO inclui e2e (condicional).
   quality-gate:
     name: Quality gate
     runs-on: ubuntu-latest
-    needs: [typecheck, test, build]
+    needs: [lint, typecheck, test, build]
     if: always()
     steps:
       - name: Verifica se typecheck/test/build passaram
         run: |
-          if [ "${{ needs.typecheck.result }}" != "success" ] || \
+          if [ "${{ needs.lint.result }}" != "success" ] || \
+             [ "${{ needs.typecheck.result }}" != "success" ] || \
              [ "${{ needs.test.result }}" != "success" ] || \
              [ "${{ needs.build.result }}" != "success" ]; then
-            echo "Um ou mais gates obrigatórios falharam."
+            echo "Um ou mais gates obrigatórios (lint/typecheck/test/build) falharam."
             exit 1
           fi

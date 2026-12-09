@@ -40,7 +40,7 @@ NÃO usar `vita-dev`/`vitalos-dev` — esses lançam projetos irmãos diferentes
 bun run typecheck   # tsc --build --force  ── GATE obrigatório do CI
 bun run test        # Vitest (hooks/lib puros)
 bun run coverage    # Vitest + cobertura (piso em vitest.config.ts) ── GATE do CI
-bun run lint        # ESLint — informativo (há ~337 erros legados de no-explicit-any); não piorar
+bun run lint        # ESLint — BLOQUEANTE (0 erro; any-budget 0). Warnings toleradas
 bun run e2e         # Playwright — 8 fluxos; a maioria exige E2E_ALLOW_WRITES=true +
                     # E2E_EMAIL/E2E_PASSWORD contra STAGING (nunca produção)
 bun run check-env   # valida env obrigatória e ausência de service_role no bundle do cliente
@@ -55,7 +55,7 @@ bun run preview     # servir o build
 
 ## Quality gate do CI
 
-`typecheck` + `test` + `build` bloqueiam merge. `lint` é informativo. `e2e` só em PR com label `e2e`.
+`lint` + `typecheck` + `test` + `build` bloqueiam merge (via quality-gate). `e2e` só em PR com label `e2e`.
 Referência completa: `docs/engineering/environments.md`, `docs/security/environment-policy.md`.
 
 ## Regras de trabalho
