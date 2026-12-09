@@ -181,6 +181,43 @@ if (!isAdminFn) {
   }
 }
 
+// ── Invariante 5: nenhuma tabela NOVA com SELECT USING (true) sem escopo ──
+// Catraca (9/12/2026). Hoje há 22 tabelas assim. As de catálogo foram
+// aceitas; as 10 com dado de pessoa/turma têm proposta de escopo em
+// docs/security/propostas/2026-12-rls-escopo-escola.sql (aviso, não falha,
+// até a migration ser aplicada na homologação). Qualquer outra tabela que
+// passe a ter leitura USING (true) quebra o CI: ou escopa, ou entra aqui
+// com justificativa revisada.
+const UNSCOPED_SELECT_ACCEPTED = new Set([
+  // catálogos e conteúdo editorial
+  "seasons", "quest_chains", "quest_steps", "quiz_item_bank", "plan_features",
+  "plan_catalog_versions", "tournaments", "tournament_brackets",
+  // a confirmar na revisão de produto (sem dado pessoal direto)
+  "boss_battles", "family_missions", "flash_events", "territory_partners",
+]);
+const UNSCOPED_SELECT_PENDING = new Set([
+  "weekly_xp", "embaixadoria_assignments", "tournament_participants", "tournament_results",
+  "boss_damage_log", "practice_likes", "practice_replications", "league_transitions",
+  "story_reactions", "school_nodes",
+]);
+const unscopedSelectTables = new Set(
+  [...finalPolicies.values()]
+    .filter((p) => policyAppliesToOperation(p, "SELECT") && hasUnscopedTrueUsing(p))
+    .map((p) => p.table),
+);
+for (const table of unscopedSelectTables) {
+  if (UNSCOPED_SELECT_ACCEPTED.has(table) || UNSCOPED_SELECT_PENDING.has(table)) continue;
+  violations.push(`${table}: nova policy de SELECT USING(true) sem escopo por escola — escopar ou justificar em UNSCOPED_SELECT_ACCEPTED.`);
+}
+const pendingStill = [...UNSCOPED_SELECT_PENDING].filter((t) => unscopedSelectTables.has(t));
+const pendingDone = [...UNSCOPED_SELECT_PENDING].filter((t) => !unscopedSelectTables.has(t));
+if (pendingStill.length > 0) {
+  console.warn(`⚠️  check-rls-invariants: ${pendingStill.length} tabela(s) com leitura entre escolas pendente de escopo (proposta em docs/security/propostas/): ${pendingStill.join(", ")}.`);
+}
+if (pendingDone.length > 0) {
+  console.warn(`ℹ️  já escopadas — mover de UNSCOPED_SELECT_PENDING para TENANT_TABLES: ${pendingDone.join(", ")}.`);
+}
+
 if (violations.length > 0) {
   console.error(`❌ check-rls-invariants: ${violations.length} violação(ões) de invariante de segurança:\n`);
   violations.forEach((v) => console.error(`   • ${v}`));
