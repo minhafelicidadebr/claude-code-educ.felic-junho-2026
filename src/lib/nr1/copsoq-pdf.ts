@@ -1,11 +1,14 @@
 import jsPDF from 'jspdf';
 import { DOMAIN_LABEL, RISK_BAND_LABEL, type CampaignAggregate } from './copsoq-scoring';
+import { DEFAULT_PDF_PRIMARY, pdfEndorsementLine, type PdfBranding } from '@/lib/pdf/pdf-branding';
 
 interface ExportOpts {
   campaignTitle: string;
   orgName?: string;
   aggregate: CampaignAggregate;
   narrative?: string | null;
+  /** Marca da instituição (resolvePdfBranding). Omitido = layout atual, sem linha de endosso. */
+  branding?: PdfBranding;
 }
 
 const BAND_COLORS = {
@@ -14,7 +17,8 @@ const BAND_COLORS = {
   high: [239, 68, 68] as [number, number, number],
 };
 
-export function exportCopsoqPdf({ campaignTitle, orgName, aggregate, narrative }: ExportOpts): Blob {
+export function exportCopsoqPdf({ campaignTitle, orgName, aggregate, narrative, branding }: ExportOpts): Blob {
+  const accent = branding?.primary ?? DEFAULT_PDF_PRIMARY;
   const doc = new jsPDF({ unit: 'pt', format: 'a4' });
   const W = doc.internal.pageSize.getWidth();
   const M = 40;
@@ -28,7 +32,7 @@ export function exportCopsoqPdf({ campaignTitle, orgName, aggregate, narrative }
   };
 
   // Header
-  doc.setFillColor(15, 118, 110);
+  doc.setFillColor(...accent);
   doc.rect(0, 0, W, 56, 'F');
   doc.setTextColor(255);
   doc.setFontSize(16);
@@ -47,7 +51,7 @@ export function exportCopsoqPdf({ campaignTitle, orgName, aggregate, narrative }
   y += 18;
 
   // Top risks block
-  doc.setFontSize(12); doc.setTextColor(15, 118, 110);
+  doc.setFontSize(12); doc.setTextColor(...accent);
   doc.text('Principais riscos psicossociais', M, y); y += 14;
   doc.setTextColor(20); doc.setFontSize(10);
 
@@ -72,7 +76,7 @@ export function exportCopsoqPdf({ campaignTitle, orgName, aggregate, narrative }
 
   // All subscales
   ensureSpace(30);
-  doc.setFontSize(12); doc.setTextColor(15, 118, 110);
+  doc.setFontSize(12); doc.setTextColor(...accent);
   doc.text('Resultado por subescala', M, y); y += 14;
   doc.setTextColor(20); doc.setFontSize(9);
 
@@ -97,7 +101,7 @@ export function exportCopsoqPdf({ campaignTitle, orgName, aggregate, narrative }
   if (aggregate.sectors.length > 0) {
     y += 8;
     ensureSpace(30);
-    doc.setFontSize(12); doc.setTextColor(15, 118, 110);
+    doc.setFontSize(12); doc.setTextColor(...accent);
     doc.text('Por setor (N≥5)', M, y); y += 14;
     doc.setTextColor(20); doc.setFontSize(10);
     aggregate.sectors.forEach((sec) => {
@@ -111,7 +115,7 @@ export function exportCopsoqPdf({ campaignTitle, orgName, aggregate, narrative }
   if (narrative) {
     y += 10;
     ensureSpace(30);
-    doc.setFontSize(12); doc.setTextColor(15, 118, 110);
+    doc.setFontSize(12); doc.setTextColor(...accent);
     doc.text('Leitura técnica (AlegrIA)', M, y); y += 14;
     doc.setTextColor(20); doc.setFontSize(10);
     const lines = doc.splitTextToSize(narrative, W - M * 2) as string[];
@@ -133,6 +137,7 @@ export function exportCopsoqPdf({ campaignTitle, orgName, aggregate, narrative }
     'Em situações de sofrimento, ligue 188 (CVV) — gratuito, 24h.';
   const dl = doc.splitTextToSize(disclaimer, W - M * 2) as string[];
   dl.forEach((l) => { doc.text(l, M, y); y += 10; });
+  if (branding) { y += 4; doc.text(pdfEndorsementLine(branding), M, y); }
 
   return doc.output('blob');
 }
