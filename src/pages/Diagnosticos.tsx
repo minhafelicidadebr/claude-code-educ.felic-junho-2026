@@ -198,7 +198,9 @@ const QuestionView = ({
             whileHover={{ scale: 1.05 }}
             whileTap={{ scale: 0.95 }}
             onClick={() => onAnswer(option.value)}
-            className={`flex flex-col items-center gap-2 p-4 md:p-6 rounded-2xl border-2 transition-all duration-300 ${
+            aria-pressed={currentAnswer === option.value}
+            aria-label={`${option.value} — ${option.label}`}
+            className={`flex min-w-0 flex-col items-center gap-2 px-1 py-3 sm:p-4 md:p-6 rounded-2xl border-2 transition-all duration-300 ${
               currentAnswer === option.value
                 ? `${option.color} border-transparent text-white shadow-lg`
                 : 'bg-card border-border hover:border-muted-foreground/50'
@@ -207,7 +209,7 @@ const QuestionView = ({
             <span className={`text-2xl md:text-3xl font-bold ${currentAnswer === option.value ? 'text-white' : 'text-foreground'}`}>
               {option.value}
             </span>
-            <span className={`text-[10px] md:text-xs font-medium ${currentAnswer === option.value ? 'text-white/90' : 'text-muted-foreground'}`}>
+            <span className={`w-full text-center text-[10px] md:text-xs font-medium leading-tight [overflow-wrap:anywhere] hyphens-auto ${currentAnswer === option.value ? 'text-white/90' : 'text-muted-foreground'}`}>
               {option.label}
             </span>
           </motion.button>
@@ -651,7 +653,9 @@ const CopsoqQuestionView = ({
             whileHover={{ scale: 1.03 }}
             whileTap={{ scale: 0.97 }}
             onClick={() => onAnswer(option.value)}
-            className={`flex flex-col items-center gap-2 p-3 md:p-4 rounded-xl border-2 transition-all duration-300 ${
+            aria-pressed={currentAnswer === option.value}
+            aria-label={`${option.value} — ${option.label}`}
+            className={`flex min-w-0 flex-col items-center gap-2 px-1 py-3 sm:p-3 md:p-4 rounded-xl border-2 transition-all duration-300 ${
               currentAnswer === option.value
                 ? `${option.color} border-transparent text-white shadow-lg`
                 : 'bg-card border-border hover:border-muted-foreground/50'
@@ -660,7 +664,7 @@ const CopsoqQuestionView = ({
             <span className={`text-xl md:text-2xl font-bold ${currentAnswer === option.value ? 'text-white' : 'text-foreground'}`}>
               {option.value}
             </span>
-            <span className={`text-[9px] md:text-[10px] font-medium text-center leading-tight ${currentAnswer === option.value ? 'text-white/90' : 'text-muted-foreground'}`}>
+            <span className={`w-full text-[9px] md:text-[10px] font-medium text-center leading-tight [overflow-wrap:anywhere] hyphens-auto ${currentAnswer === option.value ? 'text-white/90' : 'text-muted-foreground'}`}>
               {option.label}
             </span>
           </motion.button>
