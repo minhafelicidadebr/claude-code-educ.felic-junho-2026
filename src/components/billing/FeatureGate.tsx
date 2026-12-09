@@ -1,11 +1,12 @@
 import React from 'react';
 import { useSubscription } from '@/hooks/useSubscription';
+import type { BooleanFeatureKey } from '@/lib/saas/features';
 import { Button } from '@/components/ui/button';
 import { Lock, ArrowUpRight } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 
 interface FeatureGateProps {
-  feature: string;
+  feature: BooleanFeatureKey;
   children: React.ReactNode;
   fallback?: React.ReactNode;
   showUpgrade?: boolean;
