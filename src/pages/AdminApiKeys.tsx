@@ -3,7 +3,6 @@
 // ============================================================
 import React, { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { supabase } from "@/integrations/supabase/client";
 import { useSupabaseAuth } from "@/hooks/useAuth";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -18,6 +17,7 @@ import { Key, Plus, Copy, AlertTriangle, Activity, Trash2 } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
 import { format, formatDistanceToNow } from "date-fns";
 import { ptBR } from "date-fns/locale";
+import { untypedDb } from '@/integrations/supabase/untyped';
 
 interface ApiKey {
   id: string;
@@ -57,7 +57,7 @@ const AdminApiKeys: React.FC = () => {
     queryKey: ["api-keys", user?.id],
     enabled: !!user?.id,
     queryFn: async () => {
-      const { data, error } = await (supabase as any)
+      const { data, error } = await untypedDb
         .from("api_keys")
         .select("id, name, key_prefix, scopes, rate_limit_per_minute, created_at, expires_at, last_used_at, revoked_at")
         .order("created_at", { ascending: false });
@@ -79,11 +79,11 @@ const AdminApiKeys: React.FC = () => {
       const hashBuf = await crypto.subtle.digest("SHA-256", encoder.encode(raw));
       const hash = Array.from(new Uint8Array(hashBuf)).map((b) => b.toString(16).padStart(2, "0")).join("");
 
-      const { data: profile } = await (supabase as any)
+      const { data: profile } = await untypedDb
         .from("profiles").select("school_id").eq("user_id", user!.id).single();
       if (!profile?.school_id) throw new Error("Sem escola vinculada");
 
-      const { error } = await (supabase as any).from("api_keys").insert({
+      const { error } = await untypedDb.from("api_keys").insert({
         name, key_prefix: prefix, key_hash: hash, scopes: selectedScopes,
         rate_limit_per_minute: rateLimit, school_id: profile.school_id, created_by: user!.id,
       });
@@ -99,7 +99,7 @@ const AdminApiKeys: React.FC = () => {
 
   const revokeKey = useMutation({
     mutationFn: async (id: string) => {
-      const { error } = await (supabase as any).from("api_keys")
+      const { error } = await untypedDb.from("api_keys")
         .update({ revoked_at: new Date().toISOString() }).eq("id", id);
       if (error) throw error;
     },

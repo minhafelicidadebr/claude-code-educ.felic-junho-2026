@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { supabase } from '@/integrations/supabase/client';
 import { motion } from 'framer-motion';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
@@ -19,6 +18,7 @@ import {
   Download, Eye, ChevronLeft, ChevronRight, Filter, ScrollText, Copy, Loader2,
 } from 'lucide-react';
 import { toast } from 'sonner';
+import { untypedDb } from '@/integrations/supabase/untyped';
 
 const PAGE_SIZE = 50;
 
@@ -64,7 +64,7 @@ const AdminAuditLog: React.FC = () => {
   const { data: rows = [], isLoading, refetch } = useQuery({
     queryKey: ['audit-log', actionFilter, dateFrom, dateTo, page],
     queryFn: async () => {
-      const { data } = await (supabase as any).rpc('get_audit_log_filtered', {
+      const { data } = await untypedDb.rpc('get_audit_log_filtered', {
         p_action: actionFilter === 'all' ? null : actionFilter,
         p_from: dateFrom,
         p_to: dateTo,

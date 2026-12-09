@@ -6,6 +6,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useSupabaseAuth } from "@/hooks/useAuth";
 import { logger } from "@/lib/observability/logger";
 import { metrics } from "@/lib/observability/metrics";
+import { untypedDb } from '@/integrations/supabase/untyped';
 
 export interface VerifiableCredential {
   id: string;
@@ -35,7 +36,7 @@ export function useVerifiableCredentials() {
     queryKey: ["verifiable-credentials", user?.id],
     enabled: !!user?.id,
     queryFn: async () => {
-      const { data, error } = await (supabase as any)
+      const { data, error } = await untypedDb
         .from("verifiable_credentials")
         .select("*")
         .eq("subject_user_id", user!.id)
@@ -68,7 +69,7 @@ export function useVerifiableCredentials() {
 
   const trackShare = useMutation({
     mutationFn: async ({ credentialId, platform }: { credentialId: string; platform: SharePlatform }) => {
-      const { error } = await (supabase as any).from("credential_shares").insert({
+      const { error } = await untypedDb.from("credential_shares").insert({
         credential_id: credentialId,
         user_id: user!.id,
         platform,
@@ -83,7 +84,7 @@ export function useVerifiableCredentials() {
    * só permite ao titular atualizar sua própria linha — nunca a de outrem. */
   const setPublicConsent = useMutation({
     mutationFn: async ({ credentialId, consent }: { credentialId: string; consent: boolean }) => {
-      const { error } = await (supabase as any)
+      const { error } = await untypedDb
         .from("verifiable_credentials")
         .update({ public_consent: consent })
         .eq("id", credentialId);

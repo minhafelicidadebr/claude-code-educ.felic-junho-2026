@@ -15,7 +15,6 @@ import { Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowLeft, ArrowRight, ShieldCheck, Download, Sparkles, Loader2, CheckCircle2, AlertTriangle } from 'lucide-react';
-import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { useAnonymousAnalytics } from '@/hooks/useAnonymousAnalytics';
 import {
@@ -31,6 +30,7 @@ import {
 import { estimateFine, estimateTurnoverCost, brl } from '@/config/nr1-exposure';
 import RadarPremium, { type RadarDatum } from '@/components/diagnostics/viz/RadarPremium';
 import { generateRadarPdf } from '@/lib/radar-pdf';
+import { untypedDb } from '@/integrations/supabase/untyped';
 
 type Phase = 'intro' | 'questions' | 'processing' | 'result';
 
@@ -86,12 +86,12 @@ const Radar: React.FC = () => {
     if (phase !== 'result') return;
     (async () => {
       try {
-        const { count } = await (supabase as any)
+        const { count } = await untypedDb
           .from('radar_leads')
           .select('id', { count: 'exact', head: true });
         setBenchmarkN(count ?? 0);
         if ((count ?? 0) >= 50) {
-          const { count: below } = await (supabase as any)
+          const { count: below } = await untypedDb
             .from('radar_leads')
             .select('id', { count: 'exact', head: true })
             .lt('maturity_level', score.maturity);
@@ -118,7 +118,7 @@ const Radar: React.FC = () => {
           k.startsWith('utm_') || k === 'ref',
         ),
       );
-      const { error } = await (supabase as any).functions.invoke('radar-submit', {
+      const { error } = await untypedDb.functions.invoke('radar-submit', {
         body: {
           school_name: lead.school,
           contact_name: lead.name,

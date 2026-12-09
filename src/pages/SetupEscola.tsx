@@ -11,6 +11,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { CheckCircle2, ChevronRight, Copy, Upload, Users, Calendar, School, Loader2 } from 'lucide-react';
+import { untypedDb } from '@/integrations/supabase/untyped';
 
 const STEPS = [
   { num: 1, label: 'Identidade', icon: School },
@@ -45,7 +46,7 @@ const OUTCOME_LABELS: Record<string, string> = {
 // convite/importação já se confirmam pelo próprio resultado da operação).
 const advanceStep = async (schoolId: string, step: string) => {
   try {
-    const { error } = await (supabase as any).rpc('advance_onboarding_step', { p_school_id: schoolId, p_step: step });
+    const { error } = await untypedDb.rpc('advance_onboarding_step', { p_school_id: schoolId, p_step: step });
     if (error) console.error(`advance_onboarding_step(${step}) falhou:`, error.message);
   } catch (e) {
     console.error(`advance_onboarding_step(${step}) falhou:`, e);

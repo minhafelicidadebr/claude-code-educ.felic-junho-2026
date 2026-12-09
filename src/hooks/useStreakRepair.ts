@@ -1,6 +1,7 @@
 import { useState, useCallback } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useSupabaseAuth } from '@/hooks/useAuth';
+import { untypedDb } from '@/integrations/supabase/untyped';
 
 interface RepairResult {
   success: boolean;
@@ -19,7 +20,7 @@ export const useStreakRepair = () => {
     if (!user) return null;
     setLoading(true);
 
-    const { data, error } = await (supabase as any).rpc('repair_streak', {
+    const { data, error } = await untypedDb.rpc('repair_streak', {
       p_user_id: user.id,
     });
 

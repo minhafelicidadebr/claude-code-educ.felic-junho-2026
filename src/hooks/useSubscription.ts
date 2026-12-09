@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
-import { supabase } from '@/integrations/supabase/client';
 import { useSupabaseAuth } from '@/hooks/useAuth';
+import { untypedDb } from '@/integrations/supabase/untyped';
 
 export function useSubscription() {
   const { user } = useSupabaseAuth();
@@ -9,7 +9,7 @@ export function useSubscription() {
     queryKey: ['subscription-summary', user?.schoolId],
     queryFn: async () => {
       if (!user?.schoolId) return null;
-      const { data } = await (supabase as any).rpc('get_subscription_summary', {
+      const { data } = await untypedDb.rpc('get_subscription_summary', {
         p_school_id: user.schoolId,
       });
       return data;

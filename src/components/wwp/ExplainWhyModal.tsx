@@ -11,6 +11,7 @@ import { Button } from '@/components/ui/button';
 import { ExternalLink, BookOpen, Sparkles, Lock, CheckCircle2 } from 'lucide-react';
 import { getEvidenceById, type EvidenceItem } from '@/lib/wwp/evidence-catalog';
 import { supabase } from '@/integrations/supabase/client';
+import { untypedDb } from '@/integrations/supabase/untyped';
 
 type Props = {
   open: boolean;
@@ -41,7 +42,7 @@ export function ExplainWhyModal({ open, onOpenChange, conceptTitle, mechanism, e
     try {
       const { data } = await supabase.auth.getUser();
       if (data.user) {
-        await (supabase as any).from('wwp_explain_why_views').insert({
+        await untypedDb.from('wwp_explain_why_views').insert({
           user_id: data.user.id,
           concept_id: ev.id,
           driver_slug: driverSlug ?? null,

@@ -1,6 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
+import { untypedDb } from '@/integrations/supabase/untyped';
 
 export interface Nr1Campaign {
   id: string;
@@ -37,8 +37,8 @@ export function useNr1Campaigns(orgId: string | null) {
     queryKey: ['nr1-campaigns', orgId],
     enabled: !!orgId,
     queryFn: async (): Promise<Nr1Campaign[]> => {
-      const { data, error } = await supabase
-        .from('nr1_campaigns' as any)
+      const { data, error } = await untypedDb
+        .from('nr1_campaigns')
         .select('*')
         .eq('org_id', orgId!)
         .order('created_at', { ascending: false });
@@ -52,8 +52,8 @@ export function useCreateNr1Campaign() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: async (input: CreateCampaignInput) => {
-      const { data, error } = await supabase
-        .from('nr1_campaigns' as any)
+      const { data, error } = await untypedDb
+        .from('nr1_campaigns')
         .insert({
           org_id: input.org_id,
           title: input.title,
@@ -82,8 +82,8 @@ export function useUpdateNr1CampaignStatus() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: async ({ id, status }: { id: string; status: 'draft' | 'active' | 'closed' }) => {
-      const { data, error } = await supabase
-        .from('nr1_campaigns' as any)
+      const { data, error } = await untypedDb
+        .from('nr1_campaigns')
         .update({ status })
         .eq('id', id)
         .select()

@@ -7,6 +7,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useSupabaseAuth } from "@/hooks/useAuth";
 import { logger } from "@/lib/observability/logger";
 import { metrics } from "@/lib/observability/metrics";
+import { untypedDb } from '@/integrations/supabase/untyped';
 
 export type LGPDRequestType = "export" | "deletion" | "rectification" | "portability" | "access";
 export type LGPDRequestStatus = "pending" | "processing" | "ready" | "delivered" | "expired" | "failed" | "rejected";
@@ -30,7 +31,7 @@ export function useLGPDPortal() {
     queryKey: ["lgpd-requests", user?.id],
     enabled: !!user?.id,
     queryFn: async () => {
-      const { data, error } = await (supabase as any)
+      const { data, error } = await untypedDb
         .from("lgpd_data_requests")
         .select("id, request_type, status, requested_at, completed_at, expires_at, reason")
         .eq("user_id", user!.id)
@@ -42,7 +43,7 @@ export function useLGPDPortal() {
 
   const createRequest = useMutation({
     mutationFn: async (params: { type: LGPDRequestType; reason?: string }) => {
-      const { data, error } = await supabase.rpc("request_lgpd_export" as any, {
+      const { data, error } = await untypedDb.rpc("request_lgpd_export", {
         p_request_type: params.type,
         p_reason: params.reason ?? null,
       });
@@ -64,7 +65,7 @@ export function useLGPDPortal() {
   const downloadExport = useCallback(async (requestId: string) => {
     setDownloading(true);
     try {
-      const { data: artifacts, error } = await (supabase as any)
+      const { data: artifacts, error } = await untypedDb
         .from("lgpd_export_artifacts")
         .select("storage_path, file_size_bytes, sha256_hash")
         .eq("request_id", requestId)

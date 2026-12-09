@@ -1,7 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
 import { useSupabaseAuth } from '@/hooks/useAuth';
-import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -19,6 +18,7 @@ import {
 import {
   Copy, Mail, Send, Trash2, Users, Loader2, RefreshCw, Search, ShieldAlert, CheckCircle2, Clock, XCircle,
 } from 'lucide-react';
+import { untypedDb } from '@/integrations/supabase/untyped';
 
 type InviteRow = {
   id: string;
@@ -85,8 +85,8 @@ const GestorConvites: React.FC = () => {
     setLoadingList(true);
     try {
       const [usageRes, invitesRes] = await Promise.all([
-        (supabase as any).rpc('get_school_seat_usage', { p_school_id: schoolId }),
-        (supabase as any).from('invite_tokens').select('*').eq('school_id', schoolId).order('created_at', { ascending: false }).limit(500),
+        untypedDb.rpc('get_school_seat_usage', { p_school_id: schoolId }),
+        untypedDb.from('invite_tokens').select('*').eq('school_id', schoolId).order('created_at', { ascending: false }).limit(500),
       ]);
       if (usageRes.error) throw usageRes.error;
       if (invitesRes.error) throw invitesRes.error;
@@ -126,7 +126,7 @@ const GestorConvites: React.FC = () => {
     }
     setSubmitting(true);
     try {
-      const { data, error } = await (supabase as any).rpc('bulk_create_invites', {
+      const { data, error } = await untypedDb.rpc('bulk_create_invites', {
         p_school_id: schoolId, p_emails: list, p_role: role, p_note: note || null,
       });
       if (error) throw error;
@@ -151,7 +151,7 @@ const GestorConvites: React.FC = () => {
 
   const handleResend = async (row: InviteRow) => {
     try {
-      const { error } = await (supabase as any).from('invite_tokens').update({
+      const { error } = await untypedDb.from('invite_tokens').update({
         resend_count: (row.resend_count ?? 0) + 1,
         last_sent_at: new Date().toISOString(),
         expires_at: new Date(Date.now() + 7 * 86400_000).toISOString(),
@@ -168,7 +168,7 @@ const GestorConvites: React.FC = () => {
   const handleRevoke = async (row: InviteRow) => {
     if (!confirm(`Revogar convite para ${row.email}?`)) return;
     try {
-      const { data, error } = await (supabase as any).rpc('revoke_invite_token', { p_token_id: row.id });
+      const { data, error } = await untypedDb.rpc('revoke_invite_token', { p_token_id: row.id });
       if (error) throw error;
       if (!data?.success) throw new Error(data?.error || 'Falha');
       toast.success('Convite revogado');

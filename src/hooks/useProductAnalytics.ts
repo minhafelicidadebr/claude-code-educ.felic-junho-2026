@@ -1,6 +1,6 @@
 import { useCallback } from 'react';
-import { supabase } from '@/integrations/supabase/client';
 import { useSupabaseAuth } from '@/hooks/useAuth';
+import { untypedDb } from '@/integrations/supabase/untyped';
 
 const FIRED = new Set<string>();
 
@@ -15,7 +15,7 @@ export function useProductAnalytics() {
       FIRED.add(key);
 
       try {
-        await (supabase as any).from('activation_events').insert({
+        await untypedDb.from('activation_events').insert({
           user_id: user.id,
           school_id: user.schoolId || null,
           event_type: eventType,

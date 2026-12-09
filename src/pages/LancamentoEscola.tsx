@@ -14,6 +14,7 @@ import {
 import { resolveNextActionCopy } from '@/lib/onboarding/next-action-copy';
 import { computeOperationalRisks } from '@/lib/onboarding/mission-control-risks';
 import { isOpenActionStatus } from '@/lib/nr1/actionPlanMock';
+import { untypedDb } from '@/integrations/supabase/untyped';
 
 // Plano Master Plus, Onda 4 → evoluído na Onda 7B pra Mission Control:
 // além do "onde estou / o que fazer agora" do onboarding, agora também
@@ -59,7 +60,7 @@ const LancamentoEscola = () => {
 
   useEffect(() => {
     if (!user?.schoolId) { setProgress(null); return; }
-    (supabase as any)
+    untypedDb
       .rpc('get_onboarding_progress', { p_school_id: user.schoolId })
       .then(({ data, error }: { data: OnboardingProgress | null; error: unknown }) => {
         if (error || !data || data.error) { setProgress(null); return; }

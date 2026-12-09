@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
-import { supabase } from '@/integrations/supabase/client';
 import { useSupabaseAuth } from '@/hooks/useAuth';
+import { untypedDb } from '@/integrations/supabase/untyped';
 
 export function useOrganization() {
   const { user } = useSupabaseAuth();
@@ -9,8 +9,8 @@ export function useOrganization() {
     queryKey: ['org-membership', user?.id],
     queryFn: async () => {
       if (!user?.id) return null;
-      const { data } = await supabase
-        .from('org_members' as any)
+      const { data } = await untypedDb
+        .from('org_members')
         .select('org_id, role, organizations(id, name, slug, type, logo_url, primary_color, accent_color)')
         .eq('user_id', user.id)
         .maybeSingle();
@@ -28,7 +28,7 @@ export function useOrganization() {
     queryKey: ['org-dashboard', org?.id],
     queryFn: async () => {
       if (!org?.id) return null;
-      const { data } = await (supabase as any).rpc('get_org_dashboard', { p_org_id: org.id });
+      const { data } = await untypedDb.rpc('get_org_dashboard', { p_org_id: org.id });
       return data;
     },
     enabled: !!org?.id,
@@ -39,8 +39,8 @@ export function useOrganization() {
     queryKey: ['org-schools', org?.id],
     queryFn: async () => {
       if (!org?.id) return [];
-      const { data } = await supabase
-        .from('school_nodes' as any)
+      const { data } = await untypedDb
+        .from('school_nodes')
         .select('school_id, node_name, node_motto, certification_level, total_xp, city, state, ra_code')
         .eq('org_id', org.id)
         .order('node_name');

@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { supabase } from '@/integrations/supabase/client';
 import { PROMPT_REGISTRY } from '@/lib/ai/promptRegistry';
 import { motion } from 'framer-motion';
 import {
@@ -17,6 +16,7 @@ import {
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
+import { untypedDb } from '@/integrations/supabase/untyped';
 
 const PERIOD_OPTIONS = [
   { value: '7', label: '7 dias' },
@@ -31,7 +31,7 @@ const AdminAIObservatory: React.FC = () => {
   const { data: summary, isLoading: loadingSummary, refetch: refetchSummary } = useQuery({
     queryKey: ['ai-observatory-summary', periodDays],
     queryFn: async () => {
-      const { data } = await (supabase as any).rpc('get_ai_observatory_summary', { p_days: periodDays });
+      const { data } = await untypedDb.rpc('get_ai_observatory_summary', { p_days: periodDays });
       return data;
     },
   });
@@ -39,7 +39,7 @@ const AdminAIObservatory: React.FC = () => {
   const { data: timeline, isLoading: loadingTimeline } = useQuery({
     queryKey: ['ai-safety-timeline', periodDays],
     queryFn: async () => {
-      const { data } = await (supabase as any).rpc('get_ai_safety_timeline', { p_days: periodDays });
+      const { data } = await untypedDb.rpc('get_ai_safety_timeline', { p_days: periodDays });
       return data || [];
     },
   });
@@ -47,7 +47,7 @@ const AdminAIObservatory: React.FC = () => {
   const { data: dynamics, isLoading: loadingDynamics } = useQuery({
     queryKey: ['ai-dynamics-breakdown', periodDays],
     queryFn: async () => {
-      const { data } = await (supabase as any).rpc('get_ai_dynamics_breakdown', { p_days: periodDays });
+      const { data } = await untypedDb.rpc('get_ai_dynamics_breakdown', { p_days: periodDays });
       return data || [];
     },
   });
