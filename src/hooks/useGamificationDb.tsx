@@ -1,6 +1,6 @@
 import { useCallback, useMemo } from 'react';
 import { supabase } from '@/integrations/supabase/client';
-import type { Database } from '@/integrations/supabase/types';
+import type { Database, Json } from '@/integrations/supabase/types';
 import { DiagnosticResult } from '@/lib/types';
 
 type GamificationStats = Database['public']['Tables']['gamification_stats']['Row'];
@@ -200,9 +200,9 @@ export const useGamificationDb = () => {
       .insert({
         user_id: userId,
         survey_id: result.surveyId,
-        scores: result.scores as any,
+        scores: result.scores as Json,
         overall_score: result.overallScore,
-        answers: result.answers as any,
+        answers: result.answers as Json,
         time_spent: result.timeSpent
       });
 

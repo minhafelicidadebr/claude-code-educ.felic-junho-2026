@@ -30,7 +30,7 @@ export function useOfflineStatus() {
     }
   }, []);
 
-  const addPending = useCallback(async (action: { type: EntityType; data: Record<string, any> }) => {
+  const addPending = useCallback(async (action: { type: EntityType; data: Record<string, unknown> }) => {
     await enqueue(action.type, action.data);
     await refreshStats();
   }, [refreshStats]);

@@ -7,6 +7,7 @@ import { useSupabaseAuth } from "@/hooks/useAuth";
 import { logger } from "@/lib/observability/logger";
 import { metrics } from "@/lib/observability/metrics";
 import { untypedDb } from '@/integrations/supabase/untyped';
+import type { Json } from '@/integrations/supabase/types';
 
 export interface VerifiableCredential {
   id: string;
@@ -23,7 +24,7 @@ export interface VerifiableCredential {
   /** Bloco E: exige opt-in explícito (setPublicConsent) — sem isto,
    * /c/{id} nunca expõe esta credencial, mesmo com public_share_id. */
   public_consent: boolean;
-  vc_json: any;
+  vc_json: Json;
 }
 
 export type SharePlatform = "linkedin" | "email" | "twitter" | "whatsapp" | "direct_link" | "qr_code";

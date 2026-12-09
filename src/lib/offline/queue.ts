@@ -5,7 +5,7 @@ function generateId(): string {
   return `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
 }
 
-function generateIdempotencyKey(entityType: string, payload: Record<string, any>): string {
+function generateIdempotencyKey(entityType: string, payload: Record<string, unknown>): string {
   const userKey = payload.user_id || 'anon';
   const dateKey = payload.check_in_date || payload.completed_at || new Date().toISOString().slice(0, 10);
   return `${entityType}:${userKey}:${dateKey}:${Date.now()}`;
@@ -15,7 +15,7 @@ function generateIdempotencyKey(entityType: string, payload: Record<string, any>
 
 export async function enqueue(
   entity_type: EntityType,
-  payload: Record<string, any>,
+  payload: Record<string, unknown>,
   operation: QueueItem['operation'] = 'insert'
 ): Promise<QueueItem> {
   const db = await getDB();

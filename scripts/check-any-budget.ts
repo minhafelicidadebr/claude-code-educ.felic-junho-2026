@@ -24,7 +24,8 @@ import { fileURLToPath } from "node:url";
 // 270 → 195 — chamadas `supabase as any` trocadas pelo cliente `untypedDb` (9/12/2026).
 // 195 → 165 — catch/onError tipados com errorMessage (9/12/2026).
 // 165 → 114 — tipos explícitos em dashboards, Auth, Ferramentas, Boss Battle e Embaixadoria (9/12/2026).
-const BUDGET = 114;
+// 114 → 71 — ícones por nome (IconRegistry), hooks de dashboard/SRE/offline tipados (9/12/2026).
+const BUDGET = 71;
 
 const SRC = resolve(fileURLToPath(new URL(".", import.meta.url)), "../src");
 const RE = /: any\b|as any\b|<any>|any\[\]|Record<string, any>|Array<any>/;

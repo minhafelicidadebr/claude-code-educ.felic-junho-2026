@@ -6,6 +6,7 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import * as Lucide from 'lucide-react';
+import type { IconRegistry } from '@/lib/icon-registry';
 import jsPDF from 'jspdf';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -59,7 +60,7 @@ export function PdfPoemForge({
 
   const prompts = getPrompts(driver, tone);
   const meta = TONE_META[tone];
-  const ToneIcon = (Lucide as any)[meta.icon] ?? Lucide.PenTool;
+  const ToneIcon = (Lucide as unknown as IconRegistry)[meta.icon] ?? Lucide.PenTool;
 
   const wordCount = (s: string) => s.trim().split(/\s+/).filter(Boolean).length;
   const totalWords = wordCount(v1) + wordCount(v2) + wordCount(v3) + wordCount(reflection);
@@ -199,7 +200,7 @@ export function PdfPoemForge({
           <div className="grid grid-cols-3 gap-2">
             {(Object.keys(TONE_META) as Tone[]).map((t) => {
               const m = TONE_META[t];
-              const TIcon = (Lucide as any)[m.icon] ?? Lucide.PenTool;
+              const TIcon = (Lucide as unknown as IconRegistry)[m.icon] ?? Lucide.PenTool;
               const active = tone === t;
               return (
                 <button
