@@ -1,0 +1,154 @@
+diff --git a/src/lib/wwp/drivers.ts b/src/lib/wwp/drivers.ts
+index e01d9ac..73a46f0 100644
+--- a/src/lib/wwp/drivers.ts
++++ b/src/lib/wwp/drivers.ts
+@@ -188,7 +188,7 @@ export const WWP_DRIVERS: WWPDriver[] = [
+ export const WWP_CANONICAL_ORDER: DriverSlug[] = WWP_DRIVERS.map(d => d.slug);
+ 
+ export const WWP_OPEN_PLAYBOOK_URL =
+-  'https://worldwellbeingmovement.org/wp-content/uploads/2024/11/Work-Wellbeing-Playbook.pdf';
++  'https://worldwellbeingmovement.org/playbook-2025/';
+ 
+ export function getDriver(slug: DriverSlug | string): WWPDriver | undefined {
+   return WWP_DRIVERS.find(d => d.slug === slug);
+diff --git a/src/lib/wwp/evidence-catalog.ts b/src/lib/wwp/evidence-catalog.ts
+index c0a5a91..114ba4e 100644
+--- a/src/lib/wwp/evidence-catalog.ts
++++ b/src/lib/wwp/evidence-catalog.ts
+@@ -22,6 +22,30 @@ export type EvidenceItem = {
+ 
+ /** Evidências canônicas - subset curado do Playbook 2.0 + clássicos */
+ export const WWP_EVIDENCE: EvidenceItem[] = [
++  {
++    id: 'WWP-2-0',
++    driver: '*',
++    titlePt: 'Work Wellbeing Playbook 2.0',
++    authors: 'Regier et al. · World Wellbeing Movement',
++    year: 2025,
++    studyType: 'systematic-review',
++    url: 'https://worldwellbeingmovement.org/playbook-2025/',
++    linkCheck: { status: 'VERIFIED', checkedAt: '2026-11-19' },
++    mechanism: 'Índice da revisão viva de intervenções de bem-estar no trabalho.',
++    accessType: 'OPEN',
++  },
++  {
++    id: 'WWP-2-0-LEARNING',
++    driver: 'learning',
++    titlePt: 'Aprendizagem · Work Wellbeing Playbook 2.0, página 3',
++    authors: 'Regier et al. · World Wellbeing Movement',
++    year: 2025,
++    studyType: 'systematic-review',
++    url: 'https://worldwellbeingmovement.org/wp-content/uploads/2025/11/Learning-2.0.pdf#page=3',
++    linkCheck: { status: 'VERIFIED', checkedAt: '2026-11-19' },
++    mechanism: 'O capítulo identifica diferentes tipos de formação e recomenda levantar necessidades de aprendizagem.',
++    accessType: 'OPEN',
++  },
+   // — Playbook oficial (anchor)
+   {
+     id: 'PB-2024',
+diff --git a/src/lib/wwp/quiz-bank.ts b/src/lib/wwp/quiz-bank.ts
+index a1d21af..cde5193 100644
+--- a/src/lib/wwp/quiz-bank.ts
++++ b/src/lib/wwp/quiz-bank.ts
+@@ -254,6 +254,31 @@ export const WWP_QUIZ_BANK: DriverQuiz[] = [
+       },
+     ],
+   },
++  {
++    driverSlug: 'learning',
++    questions: [
++      {
++        id: 'learning-opportunity-1',
++        level: 'applied',
++        stem: 'Como apoiar docentes e pessoal de apoio a aprender um novo procedimento durante o trabalho?',
++        options: [
++          'Entregar o mesmo material a todos para estudar fora do expediente.',
++          'Ouvir as necessidades, reservar tempo na jornada e praticar em uma tarefa real.',
++          'Avaliar o aprendizado apenas pelo tempo de tela.',
++          'Pedir que cada pessoa resolva sozinha as barreiras.',
++        ],
++        correct: 1,
++        rationale: [
++          'Verifique a pertinência do conteúdo e o tempo disponível para estudar.',
++          'A formação pode partir das necessidades da equipe e ser testada na rotina.',
++          'Tempo de tela indica participação. Praticar uma tarefa mostra o que foi aprendido.',
++          'A organização pode remover barreiras de tempo, acesso e recursos.',
++        ],
++        evidenceId: 'WWP-2-0-LEARNING',
++        mechanism: 'O capítulo de aprendizagem propõe oferecer oportunidades pertinentes e variadas. A aplicação escolar é uma adaptação autoral.',
++      },
++    ],
++  },
+ ];
+ 
+ /** Garante que todo driver tenha ao menos um conjunto fallback */
+@@ -261,22 +286,22 @@ const FALLBACK_QUIZ: QuizQuestion[] = [
+   {
+     id: 'fallback-q1',
+     level: 'foundation',
+-    stem: 'Segundo o Work Wellbeing Playbook 2.0, bem-estar no trabalho é melhor entendido como:',
++    stem: 'Como começar a investigar uma dificuldade recorrente no trabalho?',
+     options: [
+-      'Benefício individual (ex.: ginástica, fruta)',
+-      'Sistema de 12 drivers interconectados que precisa ser desenhado',
+-      'Resultado direto do salário oferecido',
+-      'Responsabilidade do RH apenas',
++      'Aplicar o mesmo treinamento em todas as equipes.',
++      'Conversar com quem realiza o trabalho e identificar a condição que pode ser mudada.',
++      'Escolher uma solução somente pelo título de um driver.',
++      'Tratar a situação apenas como uma questão individual.',
+     ],
+     correct: 1,
+     rationale: [
+-      'Benefícios pontuais são apoio, não estrutura.',
+-      '✅ WWP 2.0: bem-estar emerge de 12 drivers — gestão, confiança, propósito, etc. — desenhados juntos.',
+-      'Salário tem efeito limitado acima do necessário (Easterlin).',
+-      'É responsabilidade sistêmica de gestão + cultura + design do trabalho.',
++      'Descubra primeiro quais condições e recursos são relevantes para aquela equipe.',
++      'A escuta ajuda a identificar a condição de trabalho e a escolher o que acompanhar.',
++      'O tema indica por onde investigar. A equipe precisa confirmar a situação concreta.',
++      'Considere também tarefas, prazos, recursos e regras que a organização pode mudar.',
+     ],
+-    evidenceId: 'PB-2024',
+-    mechanism: 'Bem-estar é infraestrutura sistêmica, não amenidade individual.',
++    evidenceId: 'WWP-2-0',
++    mechanism: 'Medir, compreender a situação de trabalho e decidir em equipe o que vale testar.',
+   },
+ ];
+ 
+diff --git a/src/pages/BemEstarTrabalho.tsx b/src/pages/BemEstarTrabalho.tsx
+index efb145a..dae3bb7 100644
+--- a/src/pages/BemEstarTrabalho.tsx
++++ b/src/pages/BemEstarTrabalho.tsx
+@@ -9,7 +9,7 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
+ import { ScrollArea } from '@/components/ui/scroll-area';
+ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+ import { WELLBEING_DRIVERS, IFT_ECONOMY, LEARNING_DYNAMICS, type WellbeingDriver } from '@/lib/wellbeing-drivers-data';
+-import { WWP_DRIVERS, type WWPDriver } from '@/lib/wwp/drivers';
++import { WWP_DRIVERS, WWP_OPEN_PLAYBOOK_URL, type WWPDriver } from '@/lib/wwp/drivers';
+ import { DriverWorld } from '@/components/wwp/DriverWorld';
+ import { WWPAnalyticsDashboard } from '@/components/wwp/WWPAnalyticsDashboard';
+ import { useIFTWallet } from '@/hooks/useIFTWallet';
+@@ -335,11 +335,21 @@ const BemEstarTrabalho = () => {
+             <div className="rounded-2xl border border-primary/20 bg-gradient-to-r from-primary/5 via-amber-500/5 to-transparent px-5 py-4">
+               <p className="text-sm font-semibold text-foreground flex items-center gap-2">
+                 <LucideIcons.GraduationCap className="h-4 w-4 text-primary" />
+-                12 caminhos · 9 jornadas pedagógicas cada · mentor IA com ciência verificada
++                12 caminhos de aprendizagem no app
+               </p>
+               <p className="text-xs text-muted-foreground mt-1">
+                 Toque em um caminho para entrar na <strong>experiência imersiva</strong>: pratique, converse com a AlegrIA e ganhe IFT por ações reais. Use a ✦ <strong>MaestrIA</strong> a qualquer momento.
+               </p>
++              <details className="mt-2 border-t border-primary/15 text-sm">
++                <summary className="flex min-h-11 cursor-pointer items-center gap-2 font-medium focus-visible:outline focus-visible:outline-2">
++                  <LucideIcons.Info aria-hidden="true" className="h-4 w-4 shrink-0" /> Como os caminhos se ligam ao Playbook
++                </summary>
++                <p className="text-muted-foreground">Os 12 caminhos do app trabalham parte dos 18 temas da edição 2.0. As atividades foram elaboradas para a realidade escolar.</p>
++                <a className="inline-flex min-h-11 items-center font-medium text-primary underline underline-offset-4"
++                  href={WWP_OPEN_PLAYBOOK_URL} target="_blank" rel="noreferrer">
++                  Consultar a edição oficial (nova aba)
++                </a>
++              </details>
+             </div>
+             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+               {WWP_DRIVERS.map((d, i) => (
