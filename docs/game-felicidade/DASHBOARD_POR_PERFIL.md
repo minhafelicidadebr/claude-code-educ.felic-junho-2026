@@ -4,7 +4,10 @@
 `src/lib/season-delivery/next-action.ts` (`deriveProfilePanel`), com testes.
 Componente de UI pronto e testado, sem rota: `src/components/season/ProfilePanelCard.tsx`
 (recebe o `ProfilePanel`, mostra uma ação primária, progresso obrigatório,
-fila de revisão e dependências; `null` aparece como indisponível). Entra na
+fila de revisão e dependências; `null` aparece como indisponível).
+`loadProfilePanel` (`src/lib/season-delivery/load-panel.ts`) liga a porta
+`SeasonDeliveryRepository` ao componente: mesma chamada para o adaptador em
+memória e para o futuro adaptador Supabase. Entra na
 demo quando a rota `/demo/sua-semana` for decidida, e no `/dashboard` real
 só na Fase 4 (persistência).
 
