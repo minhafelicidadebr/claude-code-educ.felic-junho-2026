@@ -255,7 +255,7 @@ const Radar: React.FC = () => {
 
                 <button
                   onClick={handleStart}
-                  className="mt-8 w-full inline-flex items-center justify-center gap-2 rounded-xl bg-primary text-primary-foreground py-4 px-6 font-semibold hover:bg-primary/90 transition-colors min-h-[48px]"
+                  className="mt-8 w-full inline-flex items-center justify-center gap-2 rounded-xl bg-primary text-primary-foreground py-4 px-6 font-semibold hover:bg-primary/95 transition-colors min-h-[48px]"
                 >
                   Começar o Radar <ArrowRight className="w-4 h-4" />
                 </button>
@@ -505,7 +505,7 @@ const Radar: React.FC = () => {
                       trackEvent('radar_lead_open');
                       setLeadOpen(true);
                     }}
-                    className="inline-flex items-center justify-center gap-2 rounded-xl bg-primary text-primary-foreground py-4 px-6 font-semibold hover:bg-primary/90 min-h-[48px]"
+                    className="inline-flex items-center justify-center gap-2 rounded-xl bg-primary text-primary-foreground py-4 px-6 font-semibold hover:bg-primary/95 min-h-[48px]"
                   >
                     <Download className="w-4 h-4" /> Baixar diagnóstico em PDF
                   </button>
@@ -513,7 +513,7 @@ const Radar: React.FC = () => {
                   <Link
                     to={`/contratar?utm_source=radar&utm_medium=cta_result&utm_content=level_${score.maturity}`}
                     onClick={() => trackEvent('radar_cta_contratar', { maturity: score.maturity })}
-                    className="inline-flex items-center justify-center gap-2 rounded-xl bg-primary text-primary-foreground py-4 px-6 font-semibold hover:bg-primary/90 min-h-[48px]"
+                    className="inline-flex items-center justify-center gap-2 rounded-xl bg-primary text-primary-foreground py-4 px-6 font-semibold hover:bg-primary/95 min-h-[48px]"
                   >
                     Ver o plano completo para sair do nível {score.maturity} <ArrowRight className="w-4 h-4" />
                   </Link>
@@ -614,7 +614,7 @@ const Radar: React.FC = () => {
                 <button
                   onClick={submitLead}
                   disabled={submitting}
-                  className="flex-1 rounded-lg bg-primary text-primary-foreground py-3 px-4 font-semibold hover:bg-primary/90 min-h-[44px] inline-flex items-center justify-center gap-2 disabled:opacity-60"
+                  className="flex-1 rounded-lg bg-primary text-primary-foreground py-3 px-4 font-semibold hover:bg-primary/95 min-h-[44px] inline-flex items-center justify-center gap-2 disabled:opacity-60"
                 >
                   {submitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Download className="w-4 h-4" />}
                   {submitting ? 'Enviando…' : 'Baixar PDF'}

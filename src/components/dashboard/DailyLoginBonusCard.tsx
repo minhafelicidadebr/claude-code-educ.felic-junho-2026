@@ -79,7 +79,7 @@ export const DailyLoginBonusCard: React.FC = () => {
           <Button
             onClick={handleClaim}
             disabled={loading}
-            className="w-full gap-2 bg-gradient-to-r from-primary to-accent hover:opacity-90"
+            className="w-full gap-2 bg-gradient-to-r from-primary to-accent hover:brightness-95"
             aria-label={`Coletar bônus do dia ${currentDay}: ${BONUS_SCHEDULE[currentDay - 1]?.xp} XP e ${BONUS_SCHEDULE[currentDay - 1]?.coins} moedas`}
           >
             {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}

@@ -167,7 +167,7 @@ const ModuleCard: React.FC<{
       {/* Status pill */}
       <div className="absolute top-3 right-3 flex items-center gap-1.5">
         {completed && (
-          <span className="text-[9px] font-bold uppercase tracking-wider bg-emerald-500 text-white px-2 py-0.5 rounded-full inline-flex items-center gap-1">
+          <span className="text-[9px] font-bold uppercase tracking-wider bg-emerald-500 text-emerald-950 px-2 py-0.5 rounded-full inline-flex items-center gap-1">
             <CheckCircle2 className="h-2.5 w-2.5" /> Concluído
           </span>
         )}
@@ -179,11 +179,11 @@ const ModuleCard: React.FC<{
       <div className="flex items-start gap-3 mb-3">
         <div
           className={cn(
-            'h-12 w-12 rounded-2xl flex items-center justify-center text-white shadow-lg transition-transform group-hover:scale-110 group-hover:rotate-3',
+            'h-12 w-12 rounded-2xl flex items-center justify-center text-primary-foreground shadow-lg transition-transform group-hover:scale-110 group-hover:rotate-3',
             'bg-gradient-to-br',
             featured ? 'h-14 w-14' : '',
           )}
-          style={{ background: `linear-gradient(135deg, hsl(var(--primary)), ${f.glow})` }}
+          style={{ background: 'linear-gradient(135deg, hsl(var(--primary)), hsl(var(--accent)))' }}
         >
           <Icon className={cn(featured ? 'h-7 w-7' : 'h-5 w-5')} />
         </div>
@@ -350,8 +350,8 @@ export const VIALearningLab: React.FC = () => {
                 <DialogHeader className="space-y-2">
                   <div className="flex items-center gap-3">
                     <div
-                      className="h-12 w-12 rounded-2xl flex items-center justify-center text-white shadow-lg"
-                      style={{ background: `linear-gradient(135deg, hsl(var(--primary)), ${selected.glow})` }}
+                      className="h-12 w-12 rounded-2xl flex items-center justify-center text-primary-foreground shadow-lg"
+                      style={{ background: 'linear-gradient(135deg, hsl(var(--primary)), hsl(var(--accent)))' }}
                     >
                       {React.createElement(selected.icon, { className: 'h-6 w-6' })}
                     </div>
@@ -430,7 +430,7 @@ export const VIALearningLab: React.FC = () => {
                 <div className="flex flex-col sm:flex-row gap-2 pt-3 mt-3 border-t border-border/30">
                   <Button
                     onClick={() => { setChatFeature(selected); setSelected(null); }}
-                    className="flex-1 bg-gradient-to-r from-primary to-accent hover:opacity-90"
+                    className="flex-1 bg-gradient-to-r from-primary to-accent hover:brightness-95"
                   >
                     <MessageCircle className="mr-2 h-4 w-4" />
                     Conversar com AlegrIA

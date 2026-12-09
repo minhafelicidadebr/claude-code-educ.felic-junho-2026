@@ -138,7 +138,7 @@ export const Sidebar: React.FC = () => {
             location.pathname === '/perfil' && "bg-primary/10 border border-primary/20"
           )}
         >
-          <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-primary to-accent flex items-center justify-center text-white text-sm font-bold shadow-md shadow-primary/20">
+          <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-primary to-accent flex items-center justify-center text-accent-foreground text-sm font-bold shadow-md shadow-primary/20">
             {user.name?.charAt(0).toUpperCase() || 'U'}
           </div>
           <div className="flex-1 min-w-0">

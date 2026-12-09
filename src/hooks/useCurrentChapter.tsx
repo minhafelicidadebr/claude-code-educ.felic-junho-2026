@@ -1,69 +1,34 @@
 // ============================================
 // HOOK: useCurrentChapter
-// Calcula automaticamente qual capítulo está ativo
-// baseado na start_date da temporada
+// Capítulo vigente a partir da MESMA resolução de useActiveSeason
+// (src/lib/season-state.ts). Banner e herói não podem divergir.
+// Tempo decorrido não é conclusão: não há "capítulo completo" por data.
 // ============================================
 
-import { useMemo } from 'react';
-import { useActiveSeason } from '@/hooks/useActiveSeason';
-import { SEASON_CHAPTERS, SeasonChapter } from '@/lib/season-data';
-import { differenceInWeeks, differenceInDays, parseISO, isMonday, isWednesday } from 'date-fns';
+import { useActiveSeason, type SeasonProgress, type SeasonStatus } from '@/hooks/useActiveSeason';
+import type { SeasonChapter } from '@/lib/season-data';
+import type { SeasonStageId } from '@/lib/season-calendar';
 
 export interface CurrentChapterData {
-  currentChapter: SeasonChapter;
+  status: SeasonStatus;
+  currentChapter: SeasonChapter | null;
   nextChapter: SeasonChapter | null;
-  weekNumber: number;
-  isChapterComplete: boolean;
-  phraseCombat: string;
-  antagonist: string;
-  weekProgress: number; // 0-100 progress within the week
-  isNewChapterDay: boolean;
-  isMidWeekReminder: boolean;
+  /** Semana do calendário da temporada (1-based); null fora do período ou sem temporada. */
+  weekNumber: number | null;
+  stage: SeasonStageId | null;
+  source: 'legacy' | 'calendar' | null;
+  timing: SeasonProgress | null;
 }
 
 export const useCurrentChapter = (): CurrentChapterData => {
-  const { season } = useActiveSeason();
-
-  return useMemo(() => {
-    const defaults: CurrentChapterData = {
-      currentChapter: SEASON_CHAPTERS[0],
-      nextChapter: SEASON_CHAPTERS[1] || null,
-      weekNumber: 0,
-      isChapterComplete: false,
-      phraseCombat: SEASON_CHAPTERS[0].phraseCombat,
-      antagonist: SEASON_CHAPTERS[0].antagonist,
-      weekProgress: 0,
-      isNewChapterDay: false,
-      isMidWeekReminder: false,
-    };
-
-    if (!season?.startDate) return defaults;
-
-    const now = new Date();
-    const startDate = parseISO(season.startDate);
-    const weeksSinceStart = differenceInWeeks(now, startDate);
-    const daysSinceStart = differenceInDays(now, startDate);
-
-    const chapterIndex = Math.max(0, Math.min(weeksSinceStart, SEASON_CHAPTERS.length - 1));
-    const currentChapter = SEASON_CHAPTERS[chapterIndex];
-    const nextChapter = chapterIndex < SEASON_CHAPTERS.length - 1
-      ? SEASON_CHAPTERS[chapterIndex + 1]
-      : null;
-
-    // Progress within the current week (0-100)
-    const daysIntoWeek = daysSinceStart % 7;
-    const weekProgress = Math.round((daysIntoWeek / 7) * 100);
-
-    return {
-      currentChapter,
-      nextChapter,
-      weekNumber: chapterIndex,
-      isChapterComplete: weekProgress >= 85,
-      phraseCombat: currentChapter.phraseCombat,
-      antagonist: currentChapter.antagonist,
-      weekProgress,
-      isNewChapterDay: isMonday(now),
-      isMidWeekReminder: isWednesday(now),
-    };
-  }, [season]);
+  const { status, chapter, nextChapter, progress, stage, source } = useActiveSeason();
+  return {
+    status,
+    currentChapter: chapter,
+    nextChapter,
+    weekNumber: progress?.currentWeek ?? null,
+    stage,
+    source,
+    timing: progress,
+  };
 };

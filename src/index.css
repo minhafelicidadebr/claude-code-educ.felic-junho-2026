@@ -50,8 +50,8 @@
     --popover-foreground: 210 40% 98%;
 
     /* === PRIMARY: Fuchsia Neon === */
-    --primary: 292 91% 53%;
-    --primary-foreground: 0 0% 100%;
+    --primary: 292 91% 59%;
+    --primary-foreground: 222 47% 5%;
 
     /* === SECONDARY: Deep Slate === */
     --secondary: 220 40% 13%;
@@ -59,7 +59,7 @@
 
     /* === MUTED === */
     --muted: 220 40% 15%;
-    --muted-foreground: 215 20% 55%;
+    --muted-foreground: 215 20% 57%;
 
     /* === ACCENT: Cyan Neon === */
     --accent: 183 100% 50%;
@@ -67,12 +67,12 @@
 
     /* === DESTRUCTIVE === */
     --destructive: 0 84% 60%;
-    --destructive-foreground: 0 0% 100%;
+    --destructive-foreground: 222 47% 5%;
 
     /* === BORDERS & INPUTS === */
     --border: 220 30% 18%;
     --input: 220 30% 18%;
-    --ring: 292 91% 53%;
+    --ring: 292 91% 59%;
 
     --radius: 0.75rem;
 
@@ -91,7 +91,7 @@
     --badge-purple: 280 80% 60%;
 
     /* === GRADIENTS === */
-    --gradient-neon: linear-gradient(135deg, hsl(292 91% 53%), hsl(280 90% 45%));
+    --gradient-neon: linear-gradient(135deg, hsl(292 91% 45%), hsl(280 90% 38%));
     --gradient-accent: linear-gradient(135deg, hsl(183 100% 50%), hsl(200 100% 50%));
     --gradient-warm: linear-gradient(135deg, hsl(25 100% 55%), hsl(45 100% 60%));
     --gradient-success: linear-gradient(135deg, hsl(160 84% 40%), hsl(130 70% 50%));
@@ -106,12 +106,12 @@
     /* === SIDEBAR === */
     --sidebar-background: 222 47% 5%;
     --sidebar-foreground: 215 20% 70%;
-    --sidebar-primary: 292 91% 53%;
-    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-primary: 292 91% 59%;
+    --sidebar-primary-foreground: 222 47% 5%;
     --sidebar-accent: 220 40% 12%;
     --sidebar-accent-foreground: 210 40% 98%;
     --sidebar-border: 220 30% 15%;
-    --sidebar-ring: 292 91% 53%;
+    --sidebar-ring: 292 91% 59%;
   }
 
   /* Light mode override */
@@ -122,19 +122,19 @@
     --card-foreground: 220 20% 14%;
     --popover: 0 0% 100%;
     --popover-foreground: 220 20% 14%;
-    --primary: 171 76% 32%;
+    --primary: 171 76% 24%;
     --primary-foreground: 0 0% 100%;
     --secondary: 210 18% 94%;
     --secondary-foreground: 220 20% 14%;
     --muted: 210 18% 94%;
-    --muted-foreground: 220 9% 46%;
-    --accent: 171 76% 32%;
+    --muted-foreground: 220 9% 43%;
+    --accent: 171 76% 24%;
     --accent-foreground: 0 0% 100%;
-    --destructive: 0 84% 60%;
+    --destructive: 0 84% 48%;
     --destructive-foreground: 0 0% 100%;
     --border: 220 13% 88%;
     --input: 220 13% 88%;
-    --ring: 171 76% 32%;
+    --ring: 171 76% 24%;
 
     --perma-p: 45 90% 48%;
     --perma-e: 25 85% 48%;
@@ -148,23 +148,23 @@
     --streak-orange: 25 85% 48%;
     --badge-purple: 280 65% 50%;
 
-    --gradient-neon: linear-gradient(135deg, hsl(171 76% 32%), hsl(171 76% 26%));
-    --gradient-accent: linear-gradient(135deg, hsl(171 76% 32%), hsl(200 70% 40%));
+    --gradient-neon: linear-gradient(135deg, hsl(171 76% 24%), hsl(171 76% 22%));
+    --gradient-accent: linear-gradient(135deg, hsl(171 76% 24%), hsl(200 70% 32%));
     --gradient-warm: linear-gradient(135deg, hsl(25 85% 48%), hsl(45 90% 48%));
     --gradient-success: linear-gradient(135deg, hsl(160 70% 32%), hsl(130 55% 40%));
 
-    --shadow-neon: 0 4px 20px hsl(171 76% 32% / 0.15);
-    --shadow-accent: 0 4px 20px hsl(171 76% 32% / 0.15);
+    --shadow-neon: 0 4px 20px hsl(171 76% 24% / 0.15);
+    --shadow-accent: 0 4px 20px hsl(171 76% 24% / 0.15);
     --shadow-card: 0 4px 24px hsl(220 20% 14% / 0.06);
 
     --sidebar-background: 0 0% 100%;
     --sidebar-foreground: 220 9% 46%;
-    --sidebar-primary: 171 76% 32%;
+    --sidebar-primary: 171 76% 24%;
     --sidebar-primary-foreground: 0 0% 100%;
     --sidebar-accent: 210 18% 96%;
     --sidebar-accent-foreground: 220 20% 14%;
     --sidebar-border: 220 13% 90%;
-    --sidebar-ring: 171 76% 32%;
+    --sidebar-ring: 171 76% 24%;
   }
 }
 

@@ -377,7 +377,7 @@ export const VIACharacterStrengthsSection: React.FC = () => {
             <div className="mt-5 flex flex-wrap gap-2">
               <Button
                 onClick={() => { resetQuiz(); setQuizOpen(true); }}
-                className="bg-gradient-to-r from-primary to-accent hover:opacity-90 group"
+                className="bg-gradient-to-r from-primary to-accent hover:brightness-95 group"
               >
                 <Play className="mr-2 h-4 w-4" />
                 Jogar "Descubra sua Virtude"
@@ -623,7 +623,7 @@ export const VIACharacterStrengthsSection: React.FC = () => {
                   <div className="mt-5 flex flex-col sm:flex-row gap-2">
                     <Button
                       onClick={() => { setQuizOpen(false); setChatOpen(true); }}
-                      className="flex-1 bg-gradient-to-r from-primary to-accent hover:opacity-90"
+                      className="flex-1 bg-gradient-to-r from-primary to-accent hover:brightness-95"
                     >
                       <Sparkles className="mr-2 h-4 w-4" />
                       Falar com AlegrIA
