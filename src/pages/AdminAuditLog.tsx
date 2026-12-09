@@ -168,7 +168,7 @@ const AdminAuditLog: React.FC = () => {
                       </td>
                       <td className="py-2.5 px-4 text-muted-foreground text-xs">{row.resource || '--'}</td>
                       <td className="py-2.5 px-4 text-center">
-                        <Button size="icon" variant="ghost" onClick={() => setDetailRow(row)}>
+                        <Button size="icon" aria-label="Ver detalhes do registro" variant="ghost" onClick={() => setDetailRow(row)}>
                           <Eye className="h-4 w-4" />
                         </Button>
                       </td>

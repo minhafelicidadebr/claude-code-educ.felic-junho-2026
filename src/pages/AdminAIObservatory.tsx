@@ -114,7 +114,7 @@ const AdminAIObservatory: React.FC = () => {
               {PERIOD_OPTIONS.map(o => <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>)}
             </SelectContent>
           </Select>
-          <Button variant="outline" size="icon" onClick={() => refetchSummary()}>
+          <Button variant="outline" size="icon" aria-label="Atualizar dados" onClick={() => refetchSummary()}>
             <RefreshCw className="h-4 w-4" />
           </Button>
         </div>

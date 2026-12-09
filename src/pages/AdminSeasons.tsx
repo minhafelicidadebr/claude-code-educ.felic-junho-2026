@@ -54,7 +54,7 @@ const SeasonCard: React.FC<{ season: Season; onEdit: () => void; onToggle: () =>
           </div>
           <div className="flex items-center gap-2">
             <Switch checked={season.is_active} onCheckedChange={onToggle} />
-            <Button size="icon" variant="ghost" onClick={onEdit}>
+            <Button size="icon" aria-label="Editar temporada" variant="ghost" onClick={onEdit}>
               <Edit2 className="h-4 w-4" />
             </Button>
           </div>

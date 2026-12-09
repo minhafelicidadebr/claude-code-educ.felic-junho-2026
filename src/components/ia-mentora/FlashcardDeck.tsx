@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button';
 import { PERMA_CONFIG } from '@/lib/gamification-data';
 import { BookOpen, RotateCcw, Zap, Sparkles, GraduationCap, Layers } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { onActivateKey } from "@/lib/a11y/activate-on-key";
 
 interface Flashcard {
   id: string; front: string; back: string;
@@ -192,6 +193,9 @@ Responda SOMENTE com o JSON array.`;
       {/* 3D Flashcard */}
       <div className="relative w-full aspect-[4/3] cursor-pointer select-none"
         style={{ perspective: '1200px' }}
+        role="button" tabIndex={0} aria-pressed={isFlipped}
+        aria-label={isFlipped ? 'Mostrar pergunta' : 'Virar cartão e ver resposta'}
+        onKeyDown={onActivateKey(() => setIsFlipped(!isFlipped))}
         onClick={() => setIsFlipped(!isFlipped)}>
         <motion.div
           animate={{ rotateY: isFlipped ? 180 : 0 }}

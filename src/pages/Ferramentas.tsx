@@ -451,7 +451,7 @@ const ToolDetail: React.FC<{ toolId: string }> = ({ toolId }) => {
           <div className="flex items-center gap-3">
             <Button 
               variant="ghost" 
-              size="icon"
+              size="icon" aria-label={showInfo ? "Ocultar informações" : "Mostrar informações"} aria-expanded={showInfo}
               className="text-white/80 hover:text-white hover:bg-white/20"
               onClick={() => setShowInfo(!showInfo)}
             >
@@ -485,7 +485,7 @@ const ToolDetail: React.FC<{ toolId: string }> = ({ toolId }) => {
           <CardHeader className="pb-2">
             <div className="flex items-center justify-between">
               <CardTitle className="text-lg">Sobre esta ferramenta</CardTitle>
-              <Button variant="ghost" size="icon" onClick={() => setShowInfo(false)}>
+              <Button variant="ghost" size="icon" aria-label="Fechar informações" onClick={() => setShowInfo(false)}>
                 <X className="h-4 w-4" />
               </Button>
             </div>

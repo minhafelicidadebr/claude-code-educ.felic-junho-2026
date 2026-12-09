@@ -70,6 +70,7 @@ export const NotificationBell: React.FC = () => {
             {/* Backdrop */}
             <div
               className="fixed inset-0 z-40"
+              aria-hidden="true"
               onClick={() => setIsOpen(false)}
             />
 
@@ -105,7 +106,7 @@ export const NotificationBell: React.FC = () => {
                   )}
                   <Button
                     variant="ghost"
-                    size="icon"
+                    size="icon" aria-label="Fechar notificações"
                     onClick={() => setIsOpen(false)}
                     className="h-7 w-7"
                   >

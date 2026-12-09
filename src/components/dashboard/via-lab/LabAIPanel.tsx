@@ -199,7 +199,7 @@ export const LabAIPanel: React.FC<{
           className="flex-1 rounded-xl bg-secondary/60 border border-border/50 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary/40"
           aria-label="Mensagem para AlegrIA"
         />
-        <Button type="submit" size="icon" disabled={!input.trim() || streaming} className="bg-gradient-to-br from-primary to-accent">
+        <Button type="submit" size="icon" aria-label="Enviar mensagem" disabled={!input.trim() || streaming} className="bg-gradient-to-br from-primary to-accent">
           {streaming ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
         </Button>
       </form>

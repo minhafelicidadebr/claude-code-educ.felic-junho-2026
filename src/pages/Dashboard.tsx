@@ -36,6 +36,7 @@ import {
   RadarChart, Radar, PolarGrid, PolarAngleAxis, PolarRadiusAxis,
   ResponsiveContainer, AreaChart, Area, XAxis, YAxis, Tooltip
 } from 'recharts';
+import { onActivateKey } from "@/lib/a11y/activate-on-key";
 
 const parseCheckInDate = (dateStr: string): Date => {
   if (dateStr.length === 10 && dateStr.includes('-')) {
@@ -362,6 +363,9 @@ const WellbeingPulse = () => {
 
       <div 
         onClick={() => navigate('/diagnosticos')}
+        role="link"
+        tabIndex={0}
+        onKeyDown={onActivateKey(() => navigate('/diagnosticos'))}
         className="mt-3 pt-3 border-t border-border cursor-pointer group"
       >
         <div className="flex items-center justify-between">
