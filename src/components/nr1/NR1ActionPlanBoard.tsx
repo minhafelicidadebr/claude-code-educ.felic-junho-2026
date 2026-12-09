@@ -57,6 +57,7 @@ import { CONFIDENTIALITY_LABELS } from '@/lib/nr1/confidentialityCopy';
 import { useNR1ActionPlans } from '@/hooks/useNR1ActionPlans';
 import { useNR1ActionPlanPresence } from '@/hooks/useNR1ActionPlanPresence';
 import { NR1PresenceBar } from './NR1PresenceBar';
+import { errorMessage } from '@/lib/errors';
 
 interface Props {
   schoolId?: string | null;
@@ -113,13 +114,13 @@ export function NR1ActionPlanBoard({ schoolId, highlightedActionId, items: items
       await hook.updateStatus(id, status);
       toast({ title: 'Status atualizado', description: ACTION_STATUS_META[status].label });
       setOpenItem((prev) => (prev ? { ...prev, status } : prev));
-    } catch (e: any) {
+    } catch (e) {
       // Guarda de dados (Onda 7): concluir sem evidência é rejeitado no
       // servidor, não só na UI — traduz o código técnico pra uma
       // mensagem que orienta a próxima ação em vez de expor a exceção crua.
-      const description = e.message?.includes('nr1_action_completion_requires_evidence')
+      const description = errorMessage(e)?.includes('nr1_action_completion_requires_evidence')
         ? 'Anexe pelo menos 1 evidência antes de marcar esta ação como concluída.'
-        : e.message;
+        : errorMessage(e);
       toast({ title: 'Não foi possível atualizar', description, variant: 'destructive' });
     } finally {
       setBusy(false);
@@ -141,8 +142,8 @@ export function NR1ActionPlanBoard({ schoolId, highlightedActionId, items: items
       });
       toast({ title: 'Evidência anexada' });
       setEvidenceDraft({ kind: 'documento', description: '', validatedByRole: '' });
-    } catch (e: any) {
-      toast({ title: 'Falha ao anexar', description: e.message, variant: 'destructive' });
+    } catch (e) {
+      toast({ title: 'Falha ao anexar', description: errorMessage(e), variant: 'destructive' });
     } finally {
       setBusy(false);
     }

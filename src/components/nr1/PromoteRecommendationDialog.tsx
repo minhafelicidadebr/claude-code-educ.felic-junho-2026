@@ -34,6 +34,7 @@ import { Loader2, ShieldAlert, Sparkles } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { useNR1ActionPlans } from '@/hooks/useNR1ActionPlans';
 import type { RecommendedAction } from '@/lib/recommendation/nr1PlaybookRecommendationEngine';
+import { errorMessage } from '@/lib/errors';
 
 interface Props {
   open: boolean;
@@ -102,10 +103,10 @@ export function PromoteRecommendationDialog({
       // reset
       setOwnerScope('');
       setValidationRole('');
-    } catch (e: any) {
+    } catch (e) {
       toast({
         title: 'Não foi possível criar',
-        description: e.message ?? 'Verifique se você tem papel de gestor da escola.',
+        description: errorMessage(e) ?? 'Verifique se você tem papel de gestor da escola.',
         variant: 'destructive',
       });
     } finally {

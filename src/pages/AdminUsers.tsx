@@ -23,6 +23,7 @@ import {
   UserPlus, Settings, Download, Upload, Filter, LogIn, Sparkles
 } from 'lucide-react';
 import type { Database } from '@/integrations/supabase/types';
+import { errorMessage } from '@/lib/errors';
 
 type AppRole = Database['public']['Enums']['app_role'];
 
@@ -296,8 +297,8 @@ const SchoolManagement = ({ schools, onRefresh }: { schools: SchoolNode[]; onRef
       setForm({ school_id: '', node_name: '', node_motto: '' });
       setCreating(false);
       onRefresh();
-    } catch (e: any) {
-      toast({ title: 'Erro', description: e.message || 'Falha ao criar escola.', variant: 'destructive' });
+    } catch (e) {
+      toast({ title: 'Erro', description: errorMessage(e) || 'Falha ao criar escola.', variant: 'destructive' });
     } finally {
       setSaving(false);
     }
@@ -457,8 +458,8 @@ const TeamManagement = ({ schools, teams, onRefresh }: { schools: SchoolNode[]; 
       setForm({ school_id: '', segment: 'ensino-medio', yearLabel: '', section: '' });
       setCreating(false);
       onRefresh();
-    } catch (e: any) {
-      toast({ title: 'Erro', description: e.message || 'Falha ao criar turma.', variant: 'destructive' });
+    } catch (e) {
+      toast({ title: 'Erro', description: errorMessage(e) || 'Falha ao criar turma.', variant: 'destructive' });
     } finally {
       setSaving(false);
     }
@@ -608,8 +609,8 @@ const AdminUsers: React.FC = () => {
       });
       // Smart routing: admin_rede → /admin/usuarios, todos os outros → /dashboard
       navigate(targetRole === 'admin_rede' ? '/admin/usuarios' : '/dashboard');
-    } catch (e: any) {
-      toast({ title: 'Erro ao entrar em modo demo', description: e.message, variant: 'destructive' });
+    } catch (e) {
+      toast({ title: 'Erro ao entrar em modo demo', description: errorMessage(e), variant: 'destructive' });
     } finally {
       setSwitchingRole(null);
     }

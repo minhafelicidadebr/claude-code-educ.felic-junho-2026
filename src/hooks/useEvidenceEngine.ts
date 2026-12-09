@@ -137,7 +137,7 @@ export function useEvidenceEngine(scopeType?: string, scopeId?: string) {
       toast.success('Evidência enviada com sucesso!');
       setUploadProgress(0);
     },
-    onError: (err: any) => {
+    onError: (err: Error) => {
       toast.error(err.message || 'Erro ao enviar evidência');
       setUploadProgress(0);
     },

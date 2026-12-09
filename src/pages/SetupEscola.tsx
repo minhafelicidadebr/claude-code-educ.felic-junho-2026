@@ -12,6 +12,7 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { CheckCircle2, ChevronRight, Copy, Upload, Users, Calendar, School, Loader2 } from 'lucide-react';
 import { untypedDb } from '@/integrations/supabase/untyped';
+import { errorMessage } from '@/lib/errors';
 
 const STEPS = [
   { num: 1, label: 'Identidade', icon: School },
@@ -147,8 +148,8 @@ const SetupEscola = () => {
       } else {
         toast.error(result?.message || 'Erro ao criar escola');
       }
-    } catch (err: any) {
-      toast.error(err.message || 'Erro ao criar escola');
+    } catch (err) {
+      toast.error(errorMessage(err) || 'Erro ao criar escola');
     } finally {
       setLoading(false);
     }
@@ -176,8 +177,8 @@ const SetupEscola = () => {
 
       toast.success(error ? 'Turma já existia — seguindo em frente.' : 'Turma criada!');
       setStep(3);
-    } catch (err: any) {
-      toast.error(err.message);
+    } catch (err) {
+      toast.error(errorMessage(err));
     } finally {
       setLoading(false);
     }
@@ -200,8 +201,8 @@ const SetupEscola = () => {
       setInviteLinks(created.map((c) => `${window.location.origin}/convite/${c.token}`));
       toast.success(`${created.length} convite(s) gerado(s)${skipped.length ? ` · ${skipped.length} ignorado(s)` : ''}`);
       if (created.length > 0) await advanceStep(schoolId, 'members_added');
-    } catch (err: any) {
-      toast.error(err.message);
+    } catch (err) {
+      toast.error(errorMessage(err));
     } finally {
       setLoading(false);
     }
@@ -241,8 +242,8 @@ const SetupEscola = () => {
       if (!data?.success) throw new Error(data?.message || 'Falha ao validar o arquivo');
       setCorrelationId(newCorrelationId);
       setDryRunResult(data.batch);
-    } catch (err: any) {
-      toast.error(err.message || 'Falha ao validar o arquivo');
+    } catch (err) {
+      toast.error(errorMessage(err) || 'Falha ao validar o arquivo');
     } finally {
       setImporting(false);
     }
@@ -261,8 +262,8 @@ const SetupEscola = () => {
       setCommitResult(data.batch);
       toast.success(data.idempotent ? 'Esta importação já havia sido confirmada — nada foi duplicado.' : `${data.batch.created_count} membro(s) importado(s).`);
       if (schoolId && data.batch.created_count > 0) await advanceStep(schoolId, 'members_added');
-    } catch (err: any) {
-      toast.error(err.message || 'Falha ao confirmar a importação');
+    } catch (err) {
+      toast.error(errorMessage(err) || 'Falha ao confirmar a importação');
     } finally {
       setImporting(false);
     }

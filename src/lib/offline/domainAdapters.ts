@@ -1,5 +1,6 @@
 import { supabase } from '@/integrations/supabase/client';
 import type { EntityType } from '@/types/offline';
+import { errorMessage } from '@/lib/errors';
 
 type SyncResult = { success: boolean; error?: string };
 
@@ -41,7 +42,7 @@ export async function syncItem(entityType: EntityType, payload: Record<string, a
   
   try {
     return await adapter(payload);
-  } catch (err: any) {
-    return { success: false, error: err?.message || 'Unknown sync error' };
+  } catch (err) {
+    return { success: false, error: errorMessage(err, 'Unknown sync error') };
   }
 }

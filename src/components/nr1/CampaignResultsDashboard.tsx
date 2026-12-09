@@ -14,6 +14,7 @@ import { useNr1Campaigns } from '@/hooks/useNr1Campaigns';
 import { useNr1CampaignRawResponses } from '@/hooks/useNr1Results';
 import { aggregateCampaign, DOMAIN_LABEL, RISK_BAND_LABEL, type SubscaleScore } from '@/lib/nr1/copsoq-scoring';
 import { exportCopsoqPdf } from '@/lib/nr1/copsoq-pdf';
+import { errorMessage } from '@/lib/errors';
 
 interface Props {
   orgId: string | null;
@@ -67,8 +68,8 @@ export function CampaignResultsDashboard({ orgId, orgName }: Props) {
       if (!narrative) throw new Error('Sem resposta da IA');
       setAiNarrative(narrative);
       toast.success('Análise AlegrIA gerada.');
-    } catch (e: any) {
-      toast.error(e?.message ?? 'Falha ao consultar AlegrIA.');
+    } catch (e) {
+      toast.error(errorMessage(e, 'Falha ao consultar AlegrIA.'));
     } finally {
       setAiLoading(false);
     }

@@ -12,6 +12,7 @@ import { Award, Linkedin, Twitter, MessageCircle, Mail, Link2, QrCode, ShieldChe
 import { toast } from "@/hooks/use-toast";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
+import { errorMessage } from '@/lib/errors';
 
 const STATUS_BADGE: Record<string, { label: string; variant: any }> = {
   active: { label: "Ativa", variant: "default" },
@@ -44,8 +45,8 @@ const MinhasCredenciais: React.FC = () => {
       } else {
         window.open(url, "_blank", "noopener");
       }
-    } catch (e: any) {
-      toast({ title: "Erro", description: e.message, variant: "destructive" });
+    } catch (e) {
+      toast({ title: "Erro", description: errorMessage(e), variant: "destructive" });
     }
   };
 

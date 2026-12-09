@@ -163,8 +163,8 @@ export function MaestroChat({
           }
         }
       }
-    } catch (e: any) {
-      if (e?.name !== 'AbortError') upsert('\n\n_⚠️ Conexão interrompida._');
+    } catch (e) {
+      if ((e as { name?: string } | null)?.name !== 'AbortError') upsert('\n\n_⚠️ Conexão interrompida._');
     } finally {
       setStreaming(false);
       abortRef.current = null;

@@ -351,10 +351,10 @@ const DiagnosticChatbot: React.FC<DiagnosticChatbotProps> = ({ avatar, onBack })
         }
       }
       if (!reportContent) throw new Error('Empty AI response');
-    } catch (error: any) {
+    } catch (error) {
       clearTimeout(timeoutId);
       console.error('Report AI error:', error);
-      const isTimeout = error?.name === 'AbortError';
+      const isTimeout = (error as { name?: string } | null)?.name === 'AbortError';
       const fallbackTitle = isTimeout ? '⏱️ Tempo esgotado' : '📊 Seus Resultados';
       const fallbackNote = isTimeout
         ? 'A IA demorou demais. Aqui estão seus resultados calculados:'
