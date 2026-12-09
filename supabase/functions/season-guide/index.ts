@@ -1,5 +1,6 @@
 import contract from './season-contract.json' with { type: 'json' };
 import guides from './role-guides.json' with { type: 'json' };
+import examples from './guide-examples.json' with { type: 'json' };
 import { createSeasonGuideHandler } from './handler.ts';
 
 // Types for the standalone offline compiler used by the review workflow.
@@ -57,7 +58,7 @@ async function institutionalRole(token: string) {
 Deno.serve(createSeasonGuideHandler({
   origins,
   verifier: serviceKey ? verifier : undefined,
-  content: { contract, guides },
+  content: { contract, guides, examples },
   institutionalRole,
   reserveAttempt: async () =>
     (await request<number>('/rest/v1/rpc/season_guide_reserve_attempt', serviceKey, serviceKey, {})) ?? -1,

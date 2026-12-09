@@ -1,7 +1,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import {
   CORS_HEADERS as corsHeaders, jsonResponse, requireUser, checkRateLimit,
-  resolvePlanId, routeModel, fetchWithTimeout, logAiUsage, estimateTokens,
+  resolvePlanId, sanitizeChatMessages, routeModel, fetchWithTimeout, logAiUsage, estimateTokens,
 } from "../_shared/ai-guard.ts";
 
 // ============================================================================
@@ -132,7 +132,7 @@ serve(async (req) => {
     }
 
     const model = routeModel(planId, "simple");
-    const finalMessages = [{ role: "system", content: fullPrompt }, ...messages];
+    const finalMessages = [{ role: "system", content: fullPrompt }, ...sanitizeChatMessages(messages)];
 
     const response = await fetchWithTimeout("https://ai.gateway.lovable.dev/v1/chat/completions", {
       method: "POST",

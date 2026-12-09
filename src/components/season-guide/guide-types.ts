@@ -24,7 +24,14 @@ export interface GuideManual {
   quality: string;
 }
 
+export interface GuideExamples {
+  story: { title: string; text: string }[];
+  practiceByPhase: Record<string, { situation: string; apply: string }>;
+  feedback: string;
+}
+
 export interface GuideContent {
   contract: { document_version: string; weeks: GuideWeek[]; roles: GuideRole[] };
   guides: Record<string, GuideManual>;
+  examples?: GuideExamples;
 }

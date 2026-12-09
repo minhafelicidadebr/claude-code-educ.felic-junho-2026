@@ -111,7 +111,25 @@ export async function checkRateLimit(
 export async function resolvePlanId(client: SupabaseClient, schoolId: string | null): Promise<string> {
   if (!schoolId) return "free";
   const { data } = await client.rpc("get_subscription_summary", { p_school_id: schoolId });
-  return (data as { plan?: string } | null)?.plan ?? "free";
+  return effectivePlanId(data as SubscriptionSummaryLike | null);
+}
+
+type SubscriptionSummaryLike = { plan?: string; status?: string; trial_ends_at?: string | null; current_period_end?: string | null };
+
+/** Só concede plano pago quando a assinatura está efetivamente vigente. */
+export function effectivePlanId(summary: SubscriptionSummaryLike | null, now: Date = new Date()): string {
+  const plan = summary?.plan ?? "free";
+  if (plan === "free") return "free";
+  const status = summary?.status;
+  if (status === "active") {
+    if (summary?.current_period_end && new Date(summary.current_period_end) < now) return "free";
+    return plan;
+  }
+  if (status === "trial") {
+    if (summary?.trial_ends_at && new Date(summary.trial_ends_at) < now) return "free";
+    return plan;
+  }
+  return "free";
 }
 
 // ── §4 · Model router por plano (contrato §Model Routing) ──────────
@@ -203,4 +221,21 @@ export async function checkIpRateLimit(
   if ((count ?? 0) >= limitPerHour) return false;
   await serviceClient.from("ai_public_rate_limits").insert({ namespace, ip_hash: ipHash });
   return true;
+}
+
+
+// ── Sanitização de mensagens do cliente ─────────────────────────────
+/** Mantém apenas papéis user/assistant com conteúdo texto (limitado), descartando
+ *  qualquer mensagem "system"/"tool" enviada pelo cliente. */
+export function sanitizeChatMessages(raw: unknown, maxMessages = 30, maxChars = 8000): { role: "user" | "assistant"; content: string }[] {
+  if (!Array.isArray(raw)) return [];
+  const out: { role: "user" | "assistant"; content: string }[] = [];
+  for (const m of raw) {
+    if (!m || typeof m !== "object") continue;
+    const role = (m as { role?: unknown }).role;
+    const content = (m as { content?: unknown }).content;
+    if ((role !== "user" && role !== "assistant") || typeof content !== "string") continue;
+    out.push({ role, content: content.slice(0, maxChars) });
+  }
+  return out.slice(-maxMessages);
 }

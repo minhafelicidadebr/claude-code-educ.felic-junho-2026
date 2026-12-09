@@ -5,6 +5,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { mswServer } from '@/test/setup';
 import contract from '../../supabase/functions/season-guide/season-contract.json';
 import guides from '../../supabase/functions/season-guide/role-guides.json';
+import examples from '../../supabase/functions/season-guide/guide-examples.json';
 import SeasonGuide from './SeasonGuide';
 
 const auth = vi.hoisted(() => ({ session: null as { access_token: string } | null, isLoading: false }));
@@ -18,7 +19,7 @@ describe('Guia da Temporada · percurso', () => {
     mswServer.use(http.post(endpoint, async ({ request }) => {
       const { action } = await request.json() as { action: string };
       if (action === 'exit') return new HttpResponse(null, { status: 204 });
-      return HttpResponse.json({ content: { contract, guides }, access: 'visitor', token: 'a'.repeat(64), expiresIn: 1800 });
+      return HttpResponse.json({ content: { contract, guides, examples }, access: 'visitor', token: 'a'.repeat(64), expiresIn: 1800 });
     }));
     render(<MemoryRouter initialEntries={['/guia-da-temporada?entrada=inicial&perfil=ESTUDANTE&etapa=S04']}>
       <SeasonGuide />
@@ -49,7 +50,7 @@ describe('Guia da Temporada · percurso', () => {
     auth.session = { access_token: 'fixture-auth-token' };
     mswServer.use(http.post(endpoint, ({ request }) =>
       request.headers.get('Authorization') === 'Bearer fixture-auth-token'
-        ? HttpResponse.json({ content: { contract, guides }, access: 'institution', role: 'PROFESSOR_MENTOR' })
+        ? HttpResponse.json({ content: { contract, guides, examples }, access: 'institution', role: 'PROFESSOR_MENTOR' })
         : HttpResponse.json({ code: 'access_required' }, { status: 401 }),
     ));
     render(<MemoryRouter initialEntries={[{ pathname: '/guia-da-temporada', state: { from: '/dashboard' } }]}>

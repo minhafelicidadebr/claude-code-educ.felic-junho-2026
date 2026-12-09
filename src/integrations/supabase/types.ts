@@ -4889,6 +4889,22 @@ export type Database = {
         }
         Relationships: []
       }
+      store_catalog: {
+        Row: {
+          item_id: string
+          price: number
+        }
+        ComputedFields: never
+        Insert: {
+          item_id: string
+          price: number
+        }
+        Update: {
+          item_id?: string
+          price?: number
+        }
+        Relationships: []
+      }
       store_purchases: {
         Row: {
           coins_spent: number
@@ -6080,10 +6096,16 @@ export type Database = {
       }
     }
     Functions: {
+      _apply_client_xp: {
+        Args: { _amount: number; _uid: string }
+        Returns: undefined
+      }
       _copsoq_aggregate_school: {
         Args: { p_school_id: string }
         Returns: string
       }
+      _is_end_user_write: { Args: Record<PropertyKey, never>; Returns: boolean }
+      _rpc_assert: { Args: { _ok: boolean }; Returns: boolean }
       _rpc_can_access_school: { Args: { _school: string }; Returns: boolean }
       _rpc_can_access_user: { Args: { _target: string }; Returns: boolean }
       _rpc_is_service: { Args: Record<PropertyKey, never>; Returns: boolean }

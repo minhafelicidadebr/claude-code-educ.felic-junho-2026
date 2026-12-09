@@ -121,7 +121,11 @@ Deno.serve(async (req) => {
     const { data: classTeams } = await admin.from("class_teams").select("id, class_id, name").eq("school_id", schoolId);
     const classByName = new Map((classTeams ?? []).map((c) => [c.class_id.toLowerCase(), c.id]));
 
-    const { data: existingProfiles } = await admin.from("profiles").select("email, school_id").not("email", "is", null);
+    // Só consulta os e-mails presentes neste arquivo (nunca a base inteira).
+    const fileEmails = [...new Set(rows.map((r) => String(r.email ?? "").trim().toLowerCase()).filter(Boolean))].slice(0, 5000);
+    const { data: existingProfiles } = fileEmails.length
+      ? await admin.from("profiles").select("email, school_id").in("email", fileEmails)
+      : { data: [] as { email: string; school_id: string }[] };
     const emailToSchool = new Map((existingProfiles ?? []).map((p) => [String(p.email).toLowerCase(), p.school_id]));
 
     // Plano Master Plus, Onda 5 — assento é limite real do plano, não
@@ -139,6 +143,12 @@ Deno.serve(async (req) => {
     const validationCtx = { schoolId, emailToSchool, classByName, seenInFile, mode, remainingSeats };
     const { results, created: createdCount, skipped, failed: preFailed } = processImportRows(rows, validationCtx);
     let created = createdCount, failed = preFailed;
+    // Não revela se um e-mail pertence a outra escola: resposta genérica.
+    for (let i = 0; i < results.length; i++) {
+      if (results[i].outcome === "exists_other_school") {
+        results[i] = { row: results[i].row, email: results[i].email, outcome: "error", detail: "email_unavailable" };
+      }
+    }
 
     if (mode === "commit") {
       for (let i = 0; i < results.length; i++) {
@@ -155,7 +165,7 @@ Deno.serve(async (req) => {
           email, email_confirm: true, password: crypto.randomUUID(),
         });
         if (authErr || !newAuthUser.user) {
-          results[i] = { row: rowNum, email, outcome: "error", detail: authErr?.message ?? "auth_create_failed" };
+          results[i] = { row: rowNum, email, outcome: "error", detail: "email_unavailable" };
           created--; failed++;
           continue;
         }

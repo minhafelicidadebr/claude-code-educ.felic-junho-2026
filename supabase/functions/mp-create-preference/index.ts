@@ -69,11 +69,14 @@ Deno.serve(async (req) => {
     if (idempotencyKey) {
       const { data: existing } = await supabase
         .from("purchase_intents")
-        .select("external_reference, status")
+        .select("external_reference, status, admin_email")
         .eq("idempotency_key", idempotencyKey)
         .maybeSingle();
+      if (existing && String(existing.admin_email ?? "").toLowerCase() !== String(admin_email ?? "").trim().toLowerCase()) {
+        return jsonResponse({ ok: false, error: "idempotency_key_conflict" }, 409);
+      }
       if (existing && existing.status !== "pending") {
-        return jsonResponse({ ok: false, error: "idempotency_key_already_settled", status: existing.status, external_reference: existing.external_reference }, 409);
+        return jsonResponse({ ok: false, error: "idempotency_key_already_settled" }, 409);
       }
       if (existing) {
         // Já existe uma intent pendente com esta chave — não duplica.
@@ -112,7 +115,9 @@ Deno.serve(async (req) => {
       .single();
     if (ierr) throw ierr;
 
-    const origin = req.headers.get("origin") || "https://gamedafelicidade.com.br";
+    const ALLOWED_RETURN_ORIGINS = ["https://gamedafelicidade.com.br", "https://www.gamedafelicidade.com.br", "https://game-felicidade-fable5.lovable.app"];
+    const reqOrigin = req.headers.get("origin") ?? "";
+    const origin = ALLOWED_RETURN_ORIGINS.includes(reqOrigin) ? reqOrigin : ALLOWED_RETURN_ORIGINS[0];
     const projectId = Deno.env.get("SUPABASE_URL")!.split("//")[1].split(".")[0];
     const webhookUrl = `https://${projectId}.supabase.co/functions/v1/mp-webhook`;
 

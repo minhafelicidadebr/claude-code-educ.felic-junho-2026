@@ -43,6 +43,13 @@
       "when": 1795232212704,
       "tag": "0005_season_guide_visitor_access",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796779028321,
+      "tag": "0006_harden_game_economy_and_rpcs",
+      "breakpoints": true
     }
   ]
 }

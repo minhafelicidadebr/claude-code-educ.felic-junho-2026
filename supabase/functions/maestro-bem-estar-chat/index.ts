@@ -6,7 +6,7 @@
  */
 import {
   requireUser, detectCrisis, crisisStreamResponse, checkRateLimit,
-  resolvePlanId, routeModel, fetchWithTimeout, logAiUsage, estimateTokens,
+  resolvePlanId, sanitizeChatMessages, routeModel, fetchWithTimeout, logAiUsage, estimateTokens,
 } from "../_shared/ai-guard.ts";
 
 const corsHeaders = {
@@ -147,7 +147,7 @@ Deno.serve(async (req) => {
     if (body.userContext) systemParts.push(`## CONTEXTO DO USUÁRIO\n${body.userContext}`);
     const system = systemParts.join("\n\n");
     const model = routeModel(planId, "complex");
-    const finalMessages = [{ role: "system", content: system }, ...body.messages.slice(-12)];
+    const finalMessages = [{ role: "system", content: system }, ...sanitizeChatMessages(body.messages, 12)];
 
     const upstream = await fetchWithTimeout("https://ai.gateway.lovable.dev/v1/chat/completions", {
       method: "POST",

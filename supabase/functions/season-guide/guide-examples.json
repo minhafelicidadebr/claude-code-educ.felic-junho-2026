@@ -1,0 +1,43 @@
+{
+  "story": [
+    {
+      "title": "Como começar",
+      "text": "Uma dupla escreve “Inclua todo mundo na conversa”."
+    },
+    {
+      "title": "O que observar",
+      "text": "Outra dupla testa a instrução e pergunta “Quem começa?”."
+    },
+    {
+      "title": "Como melhorar",
+      "text": "A dupla revisa a instrução. “Convide alguém a começar e ofereça a vez à próxima pessoa, que pode passar.”"
+    }
+  ],
+  "practiceByPhase": {
+    "Preparação": {
+      "situation": "Exemplo. Uma pessoa só tem acesso a um celular compartilhado. A escola combina uma ficha impressa e indica quem recebe.",
+      "apply": "Qual recurso ou apoio ainda precisa estar confirmado antes de convidar a comunidade?"
+    },
+    "Mensurar": {
+      "situation": "Exemplo. A turma observa que o material chega tarde. Registra a condição e escolhe uma prioridade que consegue investigar, preservando a identidade dos colegas.",
+      "apply": "Separe o que foi observado, o que ainda é interpretação e o que pode ser feito em seguida."
+    },
+    "Educar": {
+      "situation": "Exemplo. Outra turma experimenta uma prática de escuta com uma ficha simples e muda a ordem dos passos para caber em seu horário.",
+      "apply": "Que parte da prática precisa ser preservada? Que parte pode ser adaptada ao seu contexto?"
+    },
+    "Transformar": {
+      "situation": "Exemplo. A escola combina uma rota acessível para a atividade. O parceiro entrega o material pactuado. A equipe registra a mudança e a dificuldade que precisou resolver.",
+      "apply": "Que observação permite demonstrar a execução ou o resultado sem depender de fotos de pessoas?"
+    },
+    "Evoluir": {
+      "situation": "Exemplo. A turma escolhe um registro que mostra como a prática mudou após receber retorno e define o que pretende aplicar de novo.",
+      "apply": "Qual evidência você levaria para o portfólio e o que ela permite afirmar?"
+    },
+    "Reciclo": {
+      "situation": "Exemplo. A comissão mantém a ficha impressa, reduz um passo de envio e combina quem testará a nova versão.",
+      "apply": "O que vale manter, ajustar ou retirar no próximo ciclo? Quem acompanha a mudança?"
+    }
+  },
+  "feedback": "A versão revisada indica quem pode começar e o que fazer depois. Experimente o mesmo princípio em uma instrução para um jogo ou atividade de outra turma."
+}

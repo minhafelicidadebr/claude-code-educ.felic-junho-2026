@@ -1,3 +1,4 @@
+import { csvCell } from '@/lib/security/csv-cell';
 import React, { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
@@ -46,8 +47,8 @@ const buildCSV = (rows: any[]) => {
   const lines = rows.map(r => [
     new Date(r.created_at).toLocaleString('pt-BR'),
     r.user_name, r.action, r.resource || '',
-    JSON.stringify(r.metadata).replace(/,/g, ';'),
-  ].map(v => `"${v}"`).join(','));
+    JSON.stringify(r.metadata ?? {}),
+  ].map(csvCell).join(','));
   return [headers.join(','), ...lines].join('\n');
 };
 

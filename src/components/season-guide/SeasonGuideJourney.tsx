@@ -9,7 +9,7 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } 
 import learnersPhoto from '@/assets/landing-v2/adolescentes-escola.jpg';
 import teacherPhoto from '@/assets/landing-v2/professora-alivio.jpg';
 import managerPhoto from '@/assets/landing-v2/gestora-dashboard.jpg';
-import type { GuideContent, GuideManual, GuideWeek } from './guide-types';
+import type { GuideContent, GuideExamples, GuideManual, GuideWeek } from './guide-types';
 import './season-guide.css';
 
 const phases = {
@@ -33,40 +33,11 @@ const stepLabel = (id: string) => {
   return `Semana ${Number(id.slice(1))}`;
 };
 
-const story = [
-  { title: 'Como começar', text: 'Uma dupla escreve “Inclua todo mundo na conversa”.', icon: BookOpen },
-  { title: 'O que observar', text: 'Outra dupla testa a instrução e pergunta “Quem começa?”.', icon: CircleHelp },
-  { title: 'Como melhorar', text: 'A dupla revisa a instrução. “Convide alguém a começar e ofereça a vez à próxima pessoa, que pode passar.”', icon: Check },
-];
+const storyIcons = [BookOpen, CircleHelp, Check];
 
-const practiceByPhase: Record<string, { situation: string; apply: string }> = {
-  Preparação: {
-    situation: 'Exemplo. Uma pessoa só tem acesso a um celular compartilhado. A escola combina uma ficha impressa e indica quem recebe.',
-    apply: 'Qual recurso ou apoio ainda precisa estar confirmado antes de convidar a comunidade?',
-  },
-  Mensurar: {
-    situation: 'Exemplo. A turma observa que o material chega tarde. Registra a condição e escolhe uma prioridade que consegue investigar, preservando a identidade dos colegas.',
-    apply: 'Separe o que foi observado, o que ainda é interpretação e o que pode ser feito em seguida.',
-  },
-  Educar: {
-    situation: 'Exemplo. Outra turma experimenta uma prática de escuta com uma ficha simples e muda a ordem dos passos para caber em seu horário.',
-    apply: 'Que parte da prática precisa ser preservada? Que parte pode ser adaptada ao seu contexto?',
-  },
-  Transformar: {
-    situation: 'Exemplo. A escola combina uma rota acessível para a atividade. O parceiro entrega o material pactuado. A equipe registra a mudança e a dificuldade que precisou resolver.',
-    apply: 'Que observação permite demonstrar a execução ou o resultado sem depender de fotos de pessoas?',
-  },
-  Evoluir: {
-    situation: 'Exemplo. A turma escolhe um registro que mostra como a prática mudou após receber retorno e define o que pretende aplicar de novo.',
-    apply: 'Qual evidência você levaria para o portfólio e o que ela permite afirmar?',
-  },
-  Reciclo: {
-    situation: 'Exemplo. A comissão mantém a ficha impressa, reduz um passo de envio e combina quem testará a nova versão.',
-    apply: 'O que vale manter, ajustar ou retirar no próximo ciclo? Quem acompanha a mudança?',
-  },
-};
 
-function WorkedExample() {
+function WorkedExample({ examples }: { examples?: GuideExamples }) {
+  const story = (examples?.story ?? []).map((item, index) => ({ ...item, icon: storyIcons[index % storyIcons.length] }));
   const [position, setPosition] = useState(0);
   const [readAll, setReadAll] = useState(false);
   const [revealed, setRevealed] = useState(false);
@@ -76,6 +47,7 @@ function WorkedExample() {
       <div><h4 className="font-semibold">{item.title}</h4><p className="mt-1 text-sm leading-relaxed text-muted-foreground">{item.text}</p></div>
     </article>
   );
+  if (story.length === 0) return null;
   return (
     <section className="space-y-3" aria-label="Exemplo fictício de teste de uma instrução">
       <div className="flex flex-wrap items-center justify-between gap-x-2">
@@ -103,15 +75,15 @@ function WorkedExample() {
         {revealed ? 'Ocultar resposta comentada' : 'Ver resposta comentada'}
       </Button>
       <p id="guide-example-feedback" hidden={!revealed} className="rounded-xl border border-border bg-primary/5 p-3 text-sm">
-        A versão revisada indica quem pode começar e o que fazer depois. Experimente o mesmo princípio em uma instrução para um jogo ou atividade de outra turma.
+        {examples?.feedback}
       </p>
     </section>
   );
 }
 
-function InstructionDialog({ week, manual, roleLabel }: { week: GuideWeek; manual: GuideManual; roleLabel: string }) {
+function InstructionDialog({ week, manual, roleLabel, examples }: { week: GuideWeek; manual: GuideManual; roleLabel: string; examples?: GuideExamples }) {
   const heading = useRef<HTMLHeadingElement>(null);
-  const practice = practiceByPhase[week.phase];
+  const practice = examples?.practiceByPhase[week.phase];
   return (
     <Dialog>
       <DialogTrigger asChild>
@@ -130,7 +102,7 @@ function InstructionDialog({ week, manual, roleLabel }: { week: GuideWeek; manua
           {week.id === 'S04' || week.id === 'S05' ? (
             <>
               {week.id === 'S05' && <p className="text-sm font-medium">Antes de abrir o exemplo, recorde o que mudou quando alguém testou sua instrução na semana 4.</p>}
-              <WorkedExample />
+              <WorkedExample examples={examples} />
             </>
           ) : practice && (
             <section className="rounded-2xl border border-border bg-card p-4">
@@ -247,7 +219,7 @@ export function SeasonGuideJourney({
               <div className="flex flex-wrap items-start justify-between gap-4">
                 <div className="max-w-prose"><h3 className="text-sm font-semibold">Quem acompanha seu perfil</h3>
                   <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{manual.reviewer}</p></div>
-                <InstructionDialog week={week} manual={manual} roleLabel={role.label} />
+                <InstructionDialog week={week} manual={manual} roleLabel={role.label} examples={content.examples} />
               </div>
               {!focused && <details className="rounded-xl border border-border px-3 pb-1 text-sm">
                 <summary className="min-h-11 cursor-pointer py-3 font-semibold">Responsabilidades e qualidade da contribuição</summary>
