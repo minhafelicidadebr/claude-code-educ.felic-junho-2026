@@ -97,6 +97,23 @@ for (const rel of new Set(sources)) {
   if (violations.length) fail(`${rel}:${violations.join(',')}: referência operacional de produção fora de uma declaração de bloqueio permitida.`);
 }
 
+// ── 5. Migrations não semeiam identidades nem senhas (achados F-001/F-003) ──
+// Um banco novo montado a partir das migrations (homologação, remix, reset)
+// não pode ganhar conta de login nem senha conhecida. Contas de teste vêm só
+// de fixtures sintéticas fora de supabase/migrations.
+{
+  const migrationsDir = 'supabase/migrations';
+  const migrations = execSync(`git ls-files --cached --others --exclude-standard -- ${migrationsDir}`, { cwd: ROOT, encoding: 'utf8' })
+    .split(/\r?\n/).filter((file) => file.endsWith('.sql'));
+  const seededIdentity = /INSERT\s+INTO\s+auth\.(users|identities)\b/i;
+  const literalPassword = /crypt\s*\(\s*'[^']+'/i;
+  for (const rel of migrations) {
+    const sql = readFileSync(resolve(ROOT, rel), 'utf8');
+    if (seededIdentity.test(sql)) fail(`${rel}: migration insere em auth.users/auth.identities. Contas não podem nascer de migration.`);
+    if (literalPassword.test(sql)) fail(`${rel}: migration contém senha literal em crypt(). Use segredo aleatório gerado no banco.`);
+  }
+}
+
 // ── Resultado ───────────────────────────────────────────────────────
 if (failures.length > 0) {
   console.error('❌ check-env-hygiene falhou:');
