@@ -26,7 +26,7 @@ import { assertNonProductionEnvironment } from '../lib/assert-non-production';
 
 assertNonProductionEnvironment('reconcile-billing', { requireProductMode: 'demo' });
 
-import { createClient } from '@supabase/supabase-js';
+import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import type { Database } from '../../src/integrations/supabase/types';
 
 const URL = process.env.VITE_SUPABASE_URL!;
@@ -48,12 +48,12 @@ interface WebhookEventRow { id: string; event_ref: string; event_status: string;
 async function main() {
   // purchase_intents.seats_quantity e payment_webhook_events inteira são
   // Onda 5 (types.ts gerado não foi regenerado contra staging real ainda
-  // — não existe staging). `as any` só no nome da tabela/coluna nova,
-  // mesmo padrão de AdminBilling.tsx:'invoices' as any.
+  // — não existe staging). cast só no nome da tabela/coluna nova,
+  // mesmo padrão de AdminBilling.tsx:cliente não tipado.
   const [{ data: intents }, { data: subs }, { data: webhookEvents }] = await Promise.all([
-    admin.from('purchase_intents' as any).select('id, external_reference, school_id, plan, status, seats_quantity, created_at').order('created_at', { ascending: false }).limit(500) as unknown as Promise<{ data: IntentRow[] | null }>,
+    (admin as unknown as SupabaseClient).from('purchase_intents').select('id, external_reference, school_id, plan, status, seats_quantity, created_at').order('created_at', { ascending: false }).limit(500) as unknown as Promise<{ data: IntentRow[] | null }>,
     admin.from('subscriptions').select('id, school_id, plan, status, seats_included, contract_type, mp_payment_id, cancel_at_period_end, current_period_end').limit(2000) as unknown as Promise<{ data: SubscriptionRow[] | null }>,
-    admin.from('payment_webhook_events' as any).select('id, event_ref, event_status, external_reference, result, received_at').order('received_at', { ascending: false }).limit(500) as unknown as Promise<{ data: WebhookEventRow[] | null }>,
+    (admin as unknown as SupabaseClient).from('payment_webhook_events').select('id, event_ref, event_status, external_reference, result, received_at').order('received_at', { ascending: false }).limit(500) as unknown as Promise<{ data: WebhookEventRow[] | null }>,
   ]);
 
   const subsBySchool = new Map((subs ?? []).map((s) => [s.school_id, s]));

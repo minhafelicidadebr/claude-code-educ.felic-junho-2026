@@ -88,7 +88,7 @@ Deno.serve(async (req) => {
       });
     }
 
-    const result = data as any;
+    const result = data as { status?: string; rows?: unknown } | null;
     if (!result || result.status !== "ready") {
       return new Response(JSON.stringify({ error: result?.status ?? "no_data" }), {
         status: 422,

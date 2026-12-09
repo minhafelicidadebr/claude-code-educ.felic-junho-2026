@@ -3,7 +3,7 @@
 // Computes demographic parity, disparate impact, and statistical parity
 // Reference: Barocas, Hardt, Narayanan - "Fairness and Machine Learning" (2023)
 // ============================================================
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.4";
+import { createClient, type SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.57.4";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -28,18 +28,27 @@ function statisticalParityDiff(refRate: number, cmpRate: number): number {
   return Math.abs(refRate - cmpRate);
 }
 
+interface FairnessFinding {
+  metric: string;
+  ref: string;
+  cmp: string;
+  di: number;
+  spd: number;
+  alert: boolean;
+}
+
 async function auditMetric(
-  supabase: any,
+  supabase: SupabaseClient,
   metricName: string,
   protectedAttr: string,
   groups: GroupStats[],
   thresholdPct: number,
-): Promise<any[]> {
+): Promise<FairnessFinding[]> {
   if (groups.length < 2) return [];
   // Reference group = largest sample
   groups.sort((a, b) => b.total - a.total);
   const ref = groups[0];
-  const findings: any[] = [];
+  const findings: FairnessFinding[] = [];
 
   for (let i = 1; i < groups.length; i++) {
     const cmp = groups[i];
@@ -105,15 +114,15 @@ Deno.serve(async (req) => {
     if (!user) return new Response(JSON.stringify({ error: "unauthorized" }), { status: 401, headers: corsHeaders });
 
     const { data: roles } = await supabaseAdmin.from("user_roles").select("role").eq("user_id", user.id);
-    const isAdmin = roles?.some((r: any) => r.role === "admin_rede");
+    const isAdmin = roles?.some((r: { role: string }) => r.role === "admin_rede");
     if (!isAdmin) return new Response(JSON.stringify({ error: "forbidden" }), { status: 403, headers: corsHeaders });
 
-    const findings: any[] = [];
+    const findings: FairnessFinding[] = [];
 
     // === Metric 1: AI access rate by gender ===
     const { data: aiByGender } = await supabaseAdmin.rpc("compute_ai_access_by_demographic", {
       p_attribute: "gender",
-    }).select() as any;
+    }).select() as { data: unknown };
 
     // Fallback: compute inline via raw counts
     const { data: dems } = await supabaseAdmin
@@ -123,13 +132,13 @@ Deno.serve(async (req) => {
 
     if (dems && dems.length >= 20) {
       // AI usage by gender
-      const userIds = dems.map((d: any) => d.user_id);
+      const userIds = dems.map((d: { user_id: string }) => d.user_id);
       const { data: aiUsers } = await supabaseAdmin
         .from("ai_usage_log")
         .select("user_id")
         .in("user_id", userIds)
         .gte("created_at", new Date(Date.now() - 30 * 86400000).toISOString());
-      const aiSet = new Set(aiUsers?.map((u: any) => u.user_id));
+      const aiSet = new Set(aiUsers?.map((u: { user_id: string }) => u.user_id));
 
       for (const attr of ["gender", "race_self_declared", "region"] as const) {
         const groupMap = new Map<string, { positive: number; total: number }>();

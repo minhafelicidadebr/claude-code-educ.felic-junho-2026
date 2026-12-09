@@ -115,7 +115,7 @@ async function main() {
       const actionId = await createAction(tenantA.schoolId);
       await admin.from('nr1_action_plans').update({ status: 'em_andamento' } as never).eq('id', actionId);
       const { data: rows } = await table(admin, 'nr1_action_transitions').select('from_status, to_status').eq('action_id', actionId);
-      const ok = Array.isArray(rows) && rows.length === 1 && (rows[0] as any).to_status === 'em_andamento';
+      const ok = Array.isArray(rows) && rows.length === 1 && (rows[0] as { to_status?: string }).to_status === 'em_andamento';
       record('3. transição gera histórico automático', ok, JSON.stringify(rows));
     }
 
