@@ -1,10 +1,10 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { BOOLEAN_FEATURE_KEYS, LIMIT_FEATURE_KEYS } from '../src/lib/saas/features';
 
-const MIGRATIONS = resolve(fileURLToPath(new URL('.', import.meta.url)), '../supabase/migrations');
+// vitest roda da raiz do repo; em jsdom, import.meta.url não é file:.
+const MIGRATIONS = resolve(process.cwd(), 'supabase/migrations');
 
 /** Chaves semeadas em plan_features: tuplas ('plano','chave', ...) dentro de INSERT INTO public.plan_features. */
 function seededKeys(): Set<string> {
