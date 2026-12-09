@@ -6,6 +6,8 @@
 export const SAAS_FLAGS = {
   /** Aplica as cores de `tenant_branding` no tema do app (useTenantBranding). */
   tenantTheme: false,
+  /** FeatureGate passa a bloquear recurso fora do plano (desligado = tudo liberado, como hoje). */
+  planEnforcement: false,
 } as const;
 
 export type SaasFlag = keyof typeof SAAS_FLAGS;

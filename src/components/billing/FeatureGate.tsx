@@ -1,6 +1,7 @@
 import React from 'react';
 import { useSubscription } from '@/hooks/useSubscription';
 import type { BooleanFeatureKey } from '@/lib/saas/features';
+import { isSaasFlagOn } from '@/lib/saas/flags';
 import { Button } from '@/components/ui/button';
 import { Lock, ArrowUpRight } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
@@ -18,7 +19,8 @@ export const FeatureGate: React.FC<FeatureGateProps> = ({
   const { hasFeature, plan } = useSubscription();
   const navigate = useNavigate();
 
-  if (hasFeature(feature)) return <>{children}</>;
+  // Com a flag desligada nenhum plano bloqueia nada (comportamento atual do produto).
+  if (!isSaasFlagOn('planEnforcement') || hasFeature(feature)) return <>{children}</>;
   if (fallback) return <>{fallback}</>;
   if (!showUpgrade) return null;
 
@@ -28,7 +30,7 @@ export const FeatureGate: React.FC<FeatureGateProps> = ({
         <Lock className="h-6 w-6 text-primary" />
       </div>
       <div>
-        <p className="text-sm font-bold text-foreground">Recurso disponível no plano Pro</p>
+        <p className="text-sm font-bold text-foreground">Recurso não incluído no seu plano</p>
         <p className="text-xs text-muted-foreground mt-1">
           Plano atual: <span className="font-bold capitalize">{plan}</span>
         </p>
