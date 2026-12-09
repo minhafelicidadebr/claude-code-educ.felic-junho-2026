@@ -47,7 +47,7 @@ export const VideoLab: React.FC<VideoLabProps> = ({ currentModule, userName, onC
   const pillarConfig = PERMA_CONFIG[currentModule];
 
   const filteredVideos = useMemo(() =>
-    TED_VIDEOS.filter(v => v.categories.includes(currentModule as any)).slice(0, 4),
+    TED_VIDEOS.filter(v => (v.categories as readonly string[]).includes(currentModule)).slice(0, 4),
     [currentModule]
   );
 

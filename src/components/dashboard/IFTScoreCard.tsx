@@ -8,6 +8,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Badge } from '@/components/ui/badge';
 import { Sparkles, TrendingUp, Info, ChevronRight, Leaf, Sun, Sprout, Flower2 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import type { DiagnosticResult } from '@/lib/types';
 
 interface IFTScoreCardProps {
   stats: {
@@ -15,7 +16,7 @@ interface IFTScoreCardProps {
     streak: number;
     completedMissions: string[];
   };
-  diagnosticResults: any[];
+  diagnosticResults: DiagnosticResult[];
   practiceCount?: number;
 }
 

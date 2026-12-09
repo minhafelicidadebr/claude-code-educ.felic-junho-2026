@@ -288,7 +288,7 @@ export const PermaComboTracker: React.FC<{ todayCompleted: Mission[] }> = ({ tod
       </p>
       <div className="flex gap-1.5">
         {Object.entries(PERMA_CONFIG).map(([k, cfg]) => {
-          const on = uniquePillars.includes(k as any);
+          const on = (uniquePillars as readonly string[]).includes(k);
           return (
             <div
               key={k}

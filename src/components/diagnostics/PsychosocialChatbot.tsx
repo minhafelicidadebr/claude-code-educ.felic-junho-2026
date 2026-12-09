@@ -147,7 +147,7 @@ export function PsychosocialChatbot() {
       </CardHeader>
 
       <CardContent className="flex-1 flex flex-col gap-3 p-0 overflow-hidden">
-        <ScrollArea className="flex-1 px-4 py-4" ref={scrollRef as any}>
+        <ScrollArea className="flex-1 px-4 py-4" ref={scrollRef}>
           <div className="space-y-4">
             {messages.map((m, i) => (
               <div key={i} className={`flex gap-3 ${m.role === 'user' ? 'justify-end' : 'justify-start'}`}>

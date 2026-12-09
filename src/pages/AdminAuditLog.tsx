@@ -41,7 +41,18 @@ const ACTION_OPTIONS = [
   { value: 'export_report_pdf', label: 'Exportar PDF' },
 ];
 
-const buildCSV = (rows: any[]) => {
+/** Linha de `get_audit_log_filtered` (RPC fora do types.ts gerado). */
+interface AuditRow {
+  id: string;
+  created_at: string;
+  user_name: string | null;
+  action: string;
+  resource: string | null;
+  metadata: unknown;
+  total_count: number;
+}
+
+const buildCSV = (rows: AuditRow[]) => {
   const headers = ['Data/Hora', 'Usuário', 'Ação', 'Recurso', 'Metadata'];
   const lines = rows.map(r => [
     new Date(r.created_at).toLocaleString('pt-BR'),
@@ -59,7 +70,7 @@ const AdminAuditLog: React.FC = () => {
     return d.toISOString().split('T')[0];
   });
   const [dateTo, setDateTo] = useState(() => new Date().toISOString().split('T')[0]);
-  const [detailRow, setDetailRow] = useState<any>(null);
+  const [detailRow, setDetailRow] = useState<AuditRow | null>(null);
 
   const { data: rows = [], isLoading, refetch } = useQuery({
     queryKey: ['audit-log', actionFilter, dateFrom, dateTo, page],
@@ -71,7 +82,7 @@ const AdminAuditLog: React.FC = () => {
         p_limit: PAGE_SIZE,
         p_offset: page * PAGE_SIZE,
       });
-      return data || [];
+      return (data || []) as AuditRow[];
     },
   });
 
@@ -155,7 +166,7 @@ const AdminAuditLog: React.FC = () => {
                   </tr>
                 </thead>
                 <tbody>
-                  {rows.map((row: any) => (
+                  {rows.map((row) => (
                     <tr key={row.id} className="border-b border-border/50 hover:bg-muted/30">
                       <td className="py-2.5 px-4 text-muted-foreground text-xs whitespace-nowrap">
                         {format(new Date(row.created_at), "dd/MM/yy HH:mm", { locale: ptBR })}

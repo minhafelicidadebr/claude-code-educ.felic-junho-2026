@@ -25,7 +25,8 @@ import { fileURLToPath } from "node:url";
 // 195 → 165 — catch/onError tipados com errorMessage (9/12/2026).
 // 165 → 114 — tipos explícitos em dashboards, Auth, Ferramentas, Boss Battle e Embaixadoria (9/12/2026).
 // 114 → 71 — ícones por nome (IconRegistry), hooks de dashboard/SRE/offline tipados (9/12/2026).
-const BUDGET = 71;
+// 71 → 37 — páginas e componentes: ícones/badges, listas de dados, Dashboard/Profile/Missions (9/12/2026).
+const BUDGET = 37;
 
 const SRC = resolve(fileURLToPath(new URL(".", import.meta.url)), "../src");
 const RE = /: any\b|as any\b|<any>|any\[\]|Record<string, any>|Array<any>/;

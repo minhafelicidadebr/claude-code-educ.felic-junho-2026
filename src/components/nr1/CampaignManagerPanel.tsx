@@ -83,7 +83,7 @@ export function CampaignManagerPanel({ orgId }: Props) {
               </div>
               <div className="space-y-1">
                 <Label>Versão do instrumento</Label>
-                <Select value={version} onValueChange={(v) => setVersion(v as any)}>
+                <Select value={version} onValueChange={(v) => setVersion(v as typeof version)}>
                   <SelectTrigger><SelectValue /></SelectTrigger>
                   <SelectContent>
                     {Object.values(COPSOQ_INSTRUMENTS).map((i) => (

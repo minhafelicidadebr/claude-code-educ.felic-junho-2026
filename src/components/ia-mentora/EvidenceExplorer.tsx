@@ -36,7 +36,7 @@ export const EvidenceExplorer: React.FC<EvidenceExplorerProps> = ({
       summary: v.summary,
       keyInsight: v.keyInsight,
       duration: v.duration,
-      tedSlug: (v as any).tedSlug,
+      tedSlug: (v as { tedSlug?: string }).tedSlug,
       youtubeId: v.youtubeId,
       linkStatus: 'VERIFIED' as const,
     }));
@@ -44,7 +44,7 @@ export const EvidenceExplorer: React.FC<EvidenceExplorerProps> = ({
 
   const filtered = useMemo(() => {
     return evidence.filter(e => {
-      const pillarMatch = selectedPillar === 'ALL' || e.permaFactors.includes(selectedPillar as any);
+      const pillarMatch = selectedPillar === 'ALL' || (e.permaFactors as readonly string[]).includes(selectedPillar);
       const searchMatch = !searchQuery ||
         e.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
         e.speaker.toLowerCase().includes(searchQuery.toLowerCase()) ||

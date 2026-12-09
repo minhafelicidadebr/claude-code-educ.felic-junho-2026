@@ -148,7 +148,7 @@ const VideoModal: React.FC<VideoModalProps> = ({ video, isOpen, onClose }) => {
           {/* Content Side */}
           <div className="lg:w-2/5 flex flex-col overflow-hidden">
             {/* Tabs Header */}
-            <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as any)} className="flex flex-col h-full">
+            <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as typeof activeTab)} className="flex flex-col h-full">
               <TabsList className="w-full rounded-none border-b border-border bg-card/50 p-0 h-12 flex-shrink-0">
                 <TabsTrigger 
                   value="watch" 
@@ -561,7 +561,7 @@ const BemEstarTV: React.FC = () => {
         const lote = parseInt(activeFilter.replace('Lote ', ''));
         videos = videos.filter(v => v.lote === lote);
       } else {
-        videos = videos.filter(v => v.categories.includes(activeFilter as any));
+        videos = videos.filter(v => (v.categories as readonly string[]).includes(activeFilter));
       }
     }
 

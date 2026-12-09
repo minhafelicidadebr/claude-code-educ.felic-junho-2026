@@ -2,7 +2,7 @@ import React, { useState, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useGamification } from '@/contexts/GamificationContext';
 import { MISSIONS_DB, PERMA_CONFIG } from '@/lib/gamification-data';
-import { Mission } from '@/lib/types';
+import { Mission, type CheckInEntry } from '@/lib/types';
 import {
   Flame, Trophy, Calendar, CheckSquare, Target,
   ChevronRight, Sparkles, Clock, Star, Play, Check,
@@ -422,7 +422,7 @@ export const Missions = () => {
     const today = new Date();
     const days: boolean[] = [];
     const checkInDates = new Set(
-      (stats.checkInHistory || []).map((c: any) => {
+      (stats.checkInHistory || []).map((c: CheckInEntry & { createdAt?: string; timestamp?: string }) => {
         const d = new Date(c.date || c.createdAt || c.timestamp || Date.now());
         return d.toDateString();
       })
@@ -438,7 +438,7 @@ export const Missions = () => {
   // Set de datas ativas (ISO YYYY-MM-DD) para heatmap
   const activeDates = useMemo(() => {
     const set = new Set<string>();
-    (stats.checkInHistory || []).forEach((c: any) => {
+    (stats.checkInHistory || []).forEach((c: CheckInEntry & { createdAt?: string; timestamp?: string }) => {
       const d = new Date(c.date || c.createdAt || c.timestamp || Date.now());
       set.add(d.toISOString().slice(0, 10));
     });
