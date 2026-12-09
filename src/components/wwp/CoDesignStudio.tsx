@@ -252,7 +252,7 @@ function CustomBlockInput({ onAdd }: { onAdd: (text: string) => void }) {
       />
       <button
         onClick={() => { onAdd(val); setVal(''); }}
-        className="text-[10px] px-1.5 rounded bg-primary text-primary-foreground hover:bg-primary/90"
+        className="text-[10px] px-1.5 rounded bg-primary text-primary-foreground hover:bg-primary/95"
       >
         +
       </button>

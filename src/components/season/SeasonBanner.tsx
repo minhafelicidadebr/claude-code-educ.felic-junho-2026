@@ -4,7 +4,14 @@
 // ============================================
 
 import React from 'react';
+import { Link } from 'react-router-dom';
 import { useActiveSeason } from '@/hooks/useActiveSeason';
+import { useSupabaseAuth } from '@/hooks/useAuth';
+import { Role } from '@/lib/types';
+import { canAccessRoute } from '@/config/routePermissions';
+import { Button } from '@/components/ui/button';
+import { AlertTriangle, CalendarX } from 'lucide-react';
+import { describeTiming, type SeasonView } from '@/lib/season-state';
 import { PHASE_CONFIG } from '@/lib/season-data';
 import { 
   Search, GraduationCap, Rocket, TrendingUp, 
@@ -13,7 +20,8 @@ import {
 } from 'lucide-react';
 import { Progress } from '@/components/ui/progress';
 import { cn } from '@/lib/utils';
-import { motion } from 'framer-motion';
+import { motion, MotionConfig } from 'framer-motion';
+import { useReducedMotion } from '@/hooks/useReducedMotion';
 
 // Phase icon mapping
 const PhaseIcon: Record<string, React.ElementType> = {
@@ -127,12 +135,76 @@ interface SeasonBannerProps {
   className?: string;
 }
 
-export const SeasonBanner: React.FC<SeasonBannerProps> = ({ variant = 'full', className }) => {
-  const { season, chapter, progress, phaseConfig, isLoading } = useActiveSeason();
+const SEASON_ADMIN_ROUTE = '/admin/temporadas';
 
-  if (isLoading) {
+type NoticeView = Exclude<SeasonView, { kind: 'loading' } | { kind: 'ready' }>;
+
+/** Estado explícito quando não há temporada utilizável. Recursos independentes seguem acessíveis. */
+export const SeasonStatusNotice: React.FC<{ view: NoticeView; role?: Role; onRetry?: () => void; className?: string }> = ({
+  view, role, onRetry, className,
+}) => {
+  const canConfigure = !!role && canAccessRoute(role, SEASON_ADMIN_ROUTE);
+  const whoToContact = role === Role.GESTOR_ESCOLAR
+    ? 'Procure a administração da rede para configurar a temporada.'
+    : 'Procure a coordenação ou a gestão da sua escola.';
+
+  let title: string;
+  let body: string;
+  if (view.kind === 'none') {
+    title = 'Sem temporada configurada';
+    body = canConfigure
+      ? 'Nenhuma temporada está ativa. Cadastre ou ative uma temporada para que as etapas apareçam aqui.'
+      : `Ainda não há uma temporada ativa. ${whoToContact}`;
+  } else if (view.kind === 'multiple') {
+    title = 'Configuração da temporada inconsistente';
+    body = canConfigure
+      ? 'Há mais de uma temporada marcada como ativa. Deixe apenas uma ativa para que a etapa vigente seja exibida.'
+      : `A etapa vigente não pode ser exibida no momento. ${whoToContact}`;
+  } else if (view.kind === 'invalid') {
+    title = 'Configuração da temporada inválida';
+    body = canConfigure
+      ? `Revise a temporada ativa: ${view.reasons.join('; ')}.`
+      : `A etapa vigente não pode ser exibida no momento. ${whoToContact}`;
+  } else {
+    title = 'Não foi possível carregar a temporada';
+    body = 'Verifique sua conexão e tente novamente. Os demais recursos continuam disponíveis.';
+  }
+  const Icon = view.kind === 'none' ? CalendarX : AlertTriangle;
+
+  return (
+    <section
+      role={view.kind === 'error' ? 'alert' : 'status'}
+      aria-labelledby="season-status-title"
+      className={cn('rounded-xl border border-border bg-card p-4 flex flex-col sm:flex-row sm:items-center gap-3', className)}
+    >
+      <Icon className="h-5 w-5 shrink-0 text-muted-foreground" aria-hidden="true" />
+      <div className="flex-1">
+        <h2 id="season-status-title" className="font-semibold text-foreground">{title}</h2>
+        <p className="text-sm text-muted-foreground">{body}</p>
+      </div>
+      {view.kind === 'error' && onRetry && (
+        <Button type="button" variant="outline" className="min-h-11" onClick={onRetry}>Tentar novamente</Button>
+      )}
+      {view.kind !== 'error' && canConfigure && (
+        <Button asChild variant="outline" className="min-h-11">
+          <Link to={SEASON_ADMIN_ROUTE}>Abrir gestão de temporadas</Link>
+        </Button>
+      )}
+    </section>
+  );
+};
+
+const SeasonBannerInner: React.FC<SeasonBannerProps> = ({ variant = 'full', className }) => {
+  const reducedMotion = useReducedMotion();
+  const { view, season, chapter, progress, phaseConfig, stage, refresh } = useActiveSeason();
+  const { user } = useSupabaseAuth();
+
+  if (view.kind === 'loading') {
     return (
-      <div className={cn(
+      <div
+        role="status"
+        aria-label="Carregando temporada"
+        className={cn(
         "bg-card rounded-2xl border border-border p-6 animate-pulse",
         className
       )}>
@@ -143,7 +215,13 @@ export const SeasonBanner: React.FC<SeasonBannerProps> = ({ variant = 'full', cl
     );
   }
 
+  if (view.kind !== 'ready') {
+    if (variant === 'minimal') return null;
+    return <SeasonStatusNotice view={view} role={user?.role} onRetry={refresh} className={className} />;
+  }
+
   if (!season || !chapter || !phaseConfig) return null;
+  const stageLabel = stage ? `Etapa ${stage} · ` : '';
 
   const colors = phaseColors[season.phase] || phaseColors.mensurar;
   const IconComponent = PhaseIcon[phaseConfig.icon] || Search;
@@ -171,31 +249,34 @@ export const SeasonBanner: React.FC<SeasonBannerProps> = ({ variant = 'full', cl
   if (variant === 'compact') {
     return (
       <motion.div 
-        initial={{ opacity: 0, y: -10 }}
+        initial={reducedMotion ? false : { opacity: 0, y: -10 }}
         animate={{ opacity: 1, y: 0 }}
         className={cn(
-          "bg-gradient-to-r rounded-xl border p-4 flex items-center justify-between gap-4",
+          "bg-gradient-to-r rounded-xl border p-4 flex flex-col items-start justify-between gap-3 sm:flex-row sm:items-center sm:gap-4",
           colors.bg, colors.border, colors.glow,
           className
         )}
       >
-        <div className="flex items-center gap-3">
-          <div className={cn("p-2 rounded-lg bg-card/50 border", colors.border)}>
+        <div className="flex min-w-0 max-w-full items-center gap-3">
+          <div className={cn("shrink-0 p-2 rounded-lg bg-card/50 border", colors.border)}>
             <IconComponent className={cn("h-5 w-5", colors.text)} />
           </div>
-          <div>
-            <div className="flex items-center gap-2">
-              <span className="font-bold text-foreground">{season.name}</span>
+          <div className="min-w-0 break-words">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="min-w-0 font-bold text-foreground [overflow-wrap:anywhere]">{season.name}</span>
               <span className={cn("text-xs font-bold uppercase px-2 py-0.5 rounded-full", colors.text, "bg-card/50 border", colors.border)}>
                 {phaseConfig.label}
               </span>
             </div>
-            <span className="text-xs text-muted-foreground">
-              Capítulo {chapter.number}: {chapter.title}
+            <span className="block text-xs text-muted-foreground" data-testid="season-banner-chapter">
+              {stageLabel}Capítulo {chapter.number}: {chapter.title}
             </span>
+            {progress && (
+              <span className="block text-xs text-muted-foreground" data-testid="season-banner-timing">{describeTiming(progress)}</span>
+            )}
           </div>
         </div>
-        
+
         <div className="flex items-center gap-4">
           <div className="hidden md:flex items-center gap-2 text-xs text-muted-foreground">
             <Sword className="h-3 w-3 text-destructive" />
@@ -203,8 +284,9 @@ export const SeasonBanner: React.FC<SeasonBannerProps> = ({ variant = 'full', cl
           </div>
           {progress && (
             <div className="flex items-center gap-2">
-              <Progress value={progress.overallProgress} className="w-24 h-2" />
-              <span className="text-xs font-mono text-muted-foreground">{progress.overallProgress}%</span>
+              <span className="sr-only sm:not-sr-only text-xs text-muted-foreground">Tempo decorrido</span>
+              <Progress value={progress.timeElapsedPct} aria-label={`Tempo decorrido da temporada: ${progress.timeElapsedPct}%`} className="w-24 h-2" />
+              <span className="text-xs font-mono text-muted-foreground">{progress.timeElapsedPct}%</span>
             </div>
           )}
         </div>
@@ -215,7 +297,7 @@ export const SeasonBanner: React.FC<SeasonBannerProps> = ({ variant = 'full', cl
   // Full variant - rich narrative banner with animated timeline
   return (
     <motion.div 
-      initial={{ opacity: 0, y: -20 }}
+      initial={reducedMotion ? false : { opacity: 0, y: -20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.5 }}
       className={cn(
@@ -253,7 +335,7 @@ export const SeasonBanner: React.FC<SeasonBannerProps> = ({ variant = 'full', cl
             
             <div>
               <div className="flex items-center gap-2 mb-1">
-                <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">
+                <span className="text-[0.625rem] font-bold text-muted-foreground uppercase tracking-widest">
                   Temporada Ativa
                 </span>
                 <motion.div
@@ -306,7 +388,7 @@ export const SeasonBanner: React.FC<SeasonBannerProps> = ({ variant = 'full', cl
               <div className="flex items-center gap-3 px-4 py-3 rounded-xl bg-destructive/10 border border-destructive/20">
                 <Sword className="h-5 w-5 text-destructive" />
                 <div>
-                  <span className="text-[10px] font-bold text-destructive uppercase tracking-wider block">
+                  <span className="text-[0.625rem] font-bold text-destructive uppercase tracking-wider block">
                     Antagonista
                   </span>
                   <span className="text-sm font-bold text-foreground">
@@ -343,7 +425,7 @@ export const SeasonBanner: React.FC<SeasonBannerProps> = ({ variant = 'full', cl
                 <span className="text-xs text-muted-foreground">Semana</span>
               </div>
               <span className="text-2xl font-bold text-foreground">
-                {progress.currentWeek}<span className="text-sm text-muted-foreground">/{progress.totalWeeks}</span>
+                {progress.currentWeek ?? '—'}<span className="text-sm text-muted-foreground">/{progress.totalWeeks}</span>
               </span>
             </div>
 
@@ -359,10 +441,11 @@ export const SeasonBanner: React.FC<SeasonBannerProps> = ({ variant = 'full', cl
 
             <div className="col-span-2 bg-card/60 backdrop-blur-sm rounded-xl p-4 border border-border/50">
               <div className="flex items-center justify-between mb-3">
-                <span className="text-xs text-muted-foreground">Progresso da Temporada</span>
-                <span className="text-sm font-bold text-foreground">{progress.overallProgress}%</span>
+                <span className="text-xs text-muted-foreground">Tempo decorrido da temporada</span>
+                <span className="text-sm font-bold text-foreground">{progress.timeElapsedPct}%</span>
               </div>
-              <Progress value={progress.overallProgress} className="h-2.5" />
+              <Progress value={progress.timeElapsedPct} aria-label={`Tempo decorrido da temporada: ${progress.timeElapsedPct}%`} className="h-2.5" />
+              <p className="mt-2 text-[0.6875rem] text-muted-foreground">Mede o calendário, não a conclusão das entregas.</p>
             </div>
           </div>
         )}
@@ -381,6 +464,17 @@ export const SeasonBanner: React.FC<SeasonBannerProps> = ({ variant = 'full', cl
         </motion.div>
       </div>
     </motion.div>
+  );
+};
+
+
+/** Respeita prefers-reduced-motion e o painel de acessibilidade: desliga transformações animadas. */
+export const SeasonBanner: React.FC<SeasonBannerProps> = props => {
+  const reduced = useReducedMotion();
+  return (
+    <MotionConfig reducedMotion={reduced ? 'always' : 'user'}>
+      <SeasonBannerInner {...props} />
+    </MotionConfig>
   );
 };
 

@@ -154,7 +154,7 @@ export const SpacedRepExp: React.FC<ExpProps> = ({ onComplete, onPractice }) => 
               <button
                 key={q}
                 onClick={() => rate(q)}
-                className="py-2 rounded-lg bg-secondary hover:bg-emerald-500 hover:text-white border border-border text-sm font-bold transition"
+                className="py-2 rounded-lg bg-secondary hover:bg-emerald-700 hover:text-white border border-border text-sm font-bold transition"
                 aria-label={`Nota ${q}`}
               >
                 {q}
@@ -370,7 +370,7 @@ export const WorkedExp: React.FC<ExpProps> = ({ onComplete, onPractice }) => {
           className="w-full rounded-xl bg-secondary/60 border border-border/50 p-3 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-500/40"
         />
       )}
-      <Button onClick={advance} disabled={cur.input && txt.trim().length < 3} className="w-full bg-gradient-to-r from-yellow-500 to-amber-500 text-white">
+      <Button onClick={advance} disabled={cur.input && txt.trim().length < 3} className="w-full bg-gradient-to-r from-yellow-500 to-amber-500 text-slate-950">
         {step + 1 >= FADING_STEPS.length ? 'Concluir treino' : 'Avançar'} <ChevronRight className="h-3 w-3 ml-1" />
       </Button>
     </div>
@@ -418,7 +418,7 @@ export const StoryExp: React.FC<ExpProps> = ({ onComplete, onPractice }) => {
       <Button
         disabled={!valid}
         onClick={onComplete}
-        className="w-full bg-gradient-to-r from-violet-500 to-fuchsia-500 text-white"
+        className="w-full bg-gradient-to-r from-violet-700 to-fuchsia-700 text-white"
       >
         <BookMarked className="h-4 w-4 mr-2" /> Selar minha história
       </Button>
@@ -501,7 +501,7 @@ export const MindMapExp: React.FC<ExpProps> = ({ onComplete, onPractice }) => {
               onClick={() => toggle(s)}
               className={cn(
                 'text-xs px-2.5 py-1 rounded-full border transition',
-                on ? 'bg-cyan-500 text-white border-cyan-500' : 'bg-secondary border-border hover:border-cyan-500/40',
+                on ? 'bg-cyan-500 text-slate-950 border-cyan-500' : 'bg-secondary border-border hover:border-cyan-500/40',
               )}
             >
               {ICON_FOR[s]} {s}
@@ -548,7 +548,7 @@ export const JournalExp: React.FC<ExpProps> = ({ onComplete, onPractice }) => {
         </div>
         <p className="text-xs text-muted-foreground mt-2">segundos para refletir</p>
         {!running && left === 60 && (
-          <Button size="sm" className="mt-2 bg-blue-500" onClick={() => setRunning(true)}>
+          <Button size="sm" className="mt-2 bg-blue-500 text-slate-950" onClick={() => setRunning(true)}>
             Iniciar 60s
           </Button>
         )}
@@ -563,7 +563,7 @@ export const JournalExp: React.FC<ExpProps> = ({ onComplete, onPractice }) => {
           className="w-full rounded-xl bg-secondary/60 border border-border/50 p-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/40"
         />
       </div>
-      <Button onClick={finish} disabled={txt.trim().length < 8} className="w-full bg-blue-500 text-white">
+      <Button onClick={finish} disabled={txt.trim().length < 8} className="w-full bg-blue-500 text-slate-950">
         <Heart className="h-4 w-4 mr-2" /> Selar reflexão (+40 XP)
       </Button>
     </div>
@@ -623,7 +623,7 @@ export const ChallengeExp: React.FC<ExpProps> = ({ onComplete, onPractice }) => 
             </span>
           </div>
           <p className="text-sm text-foreground leading-relaxed">{MICRO[today]}</p>
-          <Button size="sm" className="mt-3 bg-red-500 text-white" onClick={() => toggle(today)}>
+          <Button size="sm" className="mt-3 bg-red-500 text-slate-950" onClick={() => toggle(today)}>
             <Check className="h-3 w-3 mr-1.5" /> Feito hoje
           </Button>
         </motion.div>
@@ -638,7 +638,7 @@ export const ChallengeExp: React.FC<ExpProps> = ({ onComplete, onPractice }) => 
             className={cn(
               'aspect-square rounded-lg text-[10px] font-bold border transition flex items-center justify-center',
               d
-                ? 'bg-red-500 text-white border-red-500 shadow-sm shadow-red-500/40'
+                ? 'bg-red-500 text-slate-950 border-red-500 shadow-sm shadow-red-500/40'
                 : i === today
                   ? 'bg-red-500/10 border-red-500/50 text-red-600 animate-pulse'
                   : 'bg-secondary border-border text-muted-foreground hover:border-red-500/30',
