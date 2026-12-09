@@ -18,7 +18,16 @@ const PINNED_SOURCE_SHA256: Record<string, string> = {
     "e23224868708302dae8de3521fa871c7e3e0bcd5fa0bd7a355fea634114705d7",
 };
 
-const NO_OP_MIGRATION = `-- Cópia local sanitizada: registros históricos de identidade omitidos.
+// Fontes canônicas já neutralizadas no repositório (F-001/F-003, 9/12/2026).
+// Aceitas como entrada já sanitizada e copiadas sem alteração.
+const NEUTRALIZED_SOURCE_SHA256: Record<string, string> = {
+  [HISTORICAL_BOOTSTRAP_MIGRATIONS.identity]:
+    "d1bbdc94439a174eadce8619a22f630510ae42b917c3132901e8b993bc247d2d",
+  [HISTORICAL_BOOTSTRAP_MIGRATIONS.inviteSeed]:
+    "d9eb2d5dacc37ccec00743da4e797e8bff2752237727546c5fb356b7dd45e9f5",
+};
+
+const NO_OP_MIGRATION =`-- Cópia local sanitizada: registros históricos de identidade omitidos.
 -- Não adicionar este artefato ao CLI antes dos gates de isolamento e memória.
 SELECT 1;
 `;
@@ -57,8 +66,8 @@ export function sanitizePinnedMigration(
   source: Uint8Array,
   expectedSha256: string,
 ): SanitizedMigration {
-  const pinned = PINNED_SOURCE_SHA256[name];
-  if (!pinned || expectedSha256 !== pinned || sha256(source) !== pinned) {
+  const accepted = [PINNED_SOURCE_SHA256[name], NEUTRALIZED_SOURCE_SHA256[name]].filter(Boolean);
+  if (accepted.length === 0 || !accepted.includes(expectedSha256) || sha256(source) !== expectedSha256) {
     throw new Error(`Sanitização recusada: fonte não reconhecida para ${name}.`);
   }
 
@@ -71,6 +80,12 @@ export function sanitizeKnownMigrationContent(name: string, source: Uint8Array):
   const sql = Buffer.from(source).toString("utf8");
   let sanitizedSql: string;
   let decision: SanitizedMigration["decision"];
+
+  const neutralized = NEUTRALIZED_SOURCE_SHA256[name];
+  if (neutralized && sha256(source) === neutralized) {
+    decision = name === HISTORICAL_BOOTSTRAP_MIGRATIONS.identity ? "identity-rows-omitted" : "invite-profile-rows-omitted";
+    return { name, contents: Buffer.from(source), decision };
+  }
 
   if (name === HISTORICAL_BOOTSTRAP_MIGRATIONS.identity) {
     for (const required of [
@@ -136,7 +151,8 @@ export function sanitizeMigrationHistory(sourceMigrations: SourceMigration[]): {
 
   const decisions = new Map<string, SanitizedMigration>();
   for (const source of sourceMigrations) {
-    const expected = PINNED_SOURCE_SHA256[source.name];
+    const neutralized = NEUTRALIZED_SOURCE_SHA256[source.name];
+    const expected = neutralized && sha256(source.contents) === neutralized ? neutralized : PINNED_SOURCE_SHA256[source.name];
     if (expected) decisions.set(source.name, sanitizePinnedMigration(source.name, source.contents, expected));
   }
 
