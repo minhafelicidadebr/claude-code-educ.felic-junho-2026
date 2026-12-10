@@ -1,8 +1,15 @@
 # Mapa de telas: núcleo do piloto e congeladas
 
-9/12/2026. 69 rotas. **Congelar** não é remover: a tela continua no ar como
+9/12/2026. 68 caminhos de rota distintos em `AppRoutes.tsx`: **29 no núcleo**,
+**36 congelados** e 3 de sistema (`/login` e `/florescer` redirecionam, `*` é
+a página 404). **Congelar** não é remover: a tela continua no ar como
 está, mas não recebe funcionalidade nova até o piloto provar o núcleo.
 Correção de bug e de segurança segue valendo para todas.
+
+A versão executável deste mapa é `src/config/routeScope.ts`. O teste
+`scripts/route-scope.test.ts` falha se uma rota nova entrar sem
+classificação, se uma entrada apontar para rota que não existe, ou se as
+tabelas abaixo divergirem do código. Ao mudar o escopo, mude os dois.
 
 ## Núcleo do piloto (recebe investimento)
 
