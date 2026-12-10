@@ -118,8 +118,8 @@ const OrgDashboard = () => {
           )}
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-          {(schools as any[]).map((school: any, i: number) => {
-            const cert = CERT_COLORS[school.certification_level] || CERT_COLORS.none;
+          {schools.map((school, i) => {
+            const cert = CERT_COLORS[school.certification_level ?? 'none'] || CERT_COLORS.none;
             return (
               <motion.div key={school.school_id} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 + i * 0.03 }}>
                 <Card className="hover:border-primary/30 transition-colors cursor-pointer" onClick={() => navigate('/dashboard')}>

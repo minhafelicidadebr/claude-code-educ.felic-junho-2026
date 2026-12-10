@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import type { Tables } from '@/integrations/supabase/types';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
@@ -36,7 +37,7 @@ const EVENT_TYPES = {
 };
 
 // ── EVENT CARD ──
-const EventCard: React.FC<{ event: any; onParticipate: () => void; hasParticipated: boolean }> = ({ event, onParticipate, hasParticipated }) => {
+const EventCard: React.FC<{ event: Tables<'flash_events'>; onParticipate: () => void; hasParticipated: boolean }> = ({ event, onParticipate, hasParticipated }) => {
   const type = EVENT_TYPES[event.event_type as keyof typeof EVENT_TYPES] || EVENT_TYPES.custom;
   const TypeIcon = type.icon;
   
@@ -160,7 +161,7 @@ const EventCard: React.FC<{ event: any; onParticipate: () => void; hasParticipat
 };
 
 // ── FAMILY MISSION CARD ──
-const FamilyMissionCard: React.FC<{ mission: any }> = ({ mission }) => {
+const FamilyMissionCard: React.FC<{ mission: Tables<'family_missions'> }> = ({ mission }) => {
   const startDate = mission.start_date ? new Date(mission.start_date) : null;
   const isActive = mission.status === 'active';
 

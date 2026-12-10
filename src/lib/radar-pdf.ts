@@ -150,12 +150,14 @@ export function generateRadarPdf(p: Params): jsPDF {
   doc.setDrawColor(...BRAND.primary);
   doc.setLineWidth(1.5);
   doc.setFillColor(BRAND.primary[0], BRAND.primary[1], BRAND.primary[2]);
-  const oldGState: any = (doc as any).setGState?.((doc as any).GState?.({ opacity: 0.28 }));
+  // API de opacidade do jsPDF é opcional conforme o build; acesso defensivo.
+  const gs = doc as unknown as { setGState?: (g: unknown) => unknown; GState?: (o: { opacity: number }) => unknown };
+  const oldGState = gs.setGState?.(gs.GState?.({ opacity: 0.28 }));
   poly.forEach(([x1, y1], i) => {
     const [x2, y2] = poly[(i + 1) % poly.length];
     doc.line(x1, y1, x2, y2);
   });
-  if (oldGState) (doc as any).setGState((doc as any).GState({ opacity: 1 }));
+  if (oldGState) gs.setGState?.(gs.GState?.({ opacity: 1 }));
 
   // Exposure block (right of radar)
   const fine = estimateFine(p.staffCount);

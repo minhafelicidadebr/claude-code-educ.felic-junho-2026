@@ -134,7 +134,7 @@ export function CampaignManagerPanel({ orgId }: Props) {
         )}
         {campaigns.map((c) => {
           const adherence = c.total_headcount
-            ? Math.min(100, Math.round(((c as any).response_count ?? 0) / c.total_headcount * 100))
+            ? Math.min(100, Math.round(((c as { response_count?: number }).response_count ?? 0) / c.total_headcount * 100))
             : null;
           return (
             <div key={c.id} className="rounded-lg border p-4 space-y-3">

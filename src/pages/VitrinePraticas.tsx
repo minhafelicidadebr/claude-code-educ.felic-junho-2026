@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import type { Tables } from '@/integrations/supabase/types';
 import { motion } from 'framer-motion';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
@@ -24,7 +25,7 @@ const ODS_COLORS: Record<number, string> = {
 };
 
 // ── PRACTICE CARD ──
-const PracticeCard: React.FC<{ practice: any; onView: () => void }> = ({ practice, onView }) => {
+const PracticeCard: React.FC<{ practice: Tables<'best_practices'>; onView: () => void }> = ({ practice, onView }) => {
   const costColors = { low: 'text-green-400', medium: 'text-yellow-400', high: 'text-red-400' };
   const costLabels = { low: 'Baixo', medium: 'Médio', high: 'Alto' };
 
@@ -102,10 +103,10 @@ const PracticeCard: React.FC<{ practice: any; onView: () => void }> = ({ practic
 };
 
 // ── PRACTICE DETAIL DIALOG ──
-const PracticeDetailDialog: React.FC<{ practice: any; open: boolean; onClose: () => void }> = ({ practice, open, onClose }) => {
+const PracticeDetailDialog: React.FC<{ practice: Tables<'best_practices'> | null; open: boolean; onClose: () => void }> = ({ practice, open, onClose }) => {
   if (!practice) return null;
 
-  const steps = Array.isArray(practice.step_by_step) ? practice.step_by_step : [];
+  const steps = (Array.isArray(practice.step_by_step) ? practice.step_by_step : []) as string[];
 
   return (
     <Dialog open={open} onOpenChange={onClose}>
@@ -224,7 +225,7 @@ const VitrinePraticas: React.FC = () => {
   const { user } = useSupabaseAuth();
   const [search, setSearch] = useState('');
   const [activeTab, setActiveTab] = useState('all');
-  const [selectedPractice, setSelectedPractice] = useState<any>(null);
+  const [selectedPractice, setSelectedPractice] = useState<Tables<'best_practices'> | null>(null);
 
   const { data: practices, isLoading } = useQuery({
     queryKey: ['best-practices'],

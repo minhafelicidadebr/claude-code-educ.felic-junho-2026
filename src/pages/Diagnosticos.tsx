@@ -62,10 +62,11 @@ const SCALE_OPTIONS = [
 // Combined surveys list
 // Combined surveys list (unfiltered — filtering happens per-role in the component)
 const ALL_SURVEYS_UNFILTERED = [...SURVEYS_DATA, COPSOQ_SURVEY];
+type AnySurvey = (typeof ALL_SURVEYS_UNFILTERED)[number];
 
 // Survey Card Component
 const SurveyCard = ({ survey, isCompleted, lastResult }: { 
-  survey: typeof SURVEYS_DATA[0]; 
+  survey: AnySurvey; 
   isCompleted: boolean;
   lastResult?: DiagnosticResult;
 }) => {
@@ -1058,7 +1059,7 @@ export const Diagnosticos = () => {
     return ALL_SURVEYS_UNFILTERED.filter(s => canAccessSurvey(user.role, s.id));
   }, [user?.role]);
 
-  const [activeSurvey, setActiveSurvey] = useState<any>(null);
+  const [activeSurvey, setActiveSurvey] = useState<AnySurvey | null>(null);
   const [showReport, setShowReport] = useState<DiagnosticResult | null>(null);
   const [isTaking, setIsTaking] = useState(false);
   const [isCopsoq, setIsCopsoq] = useState(false);
@@ -1075,7 +1076,7 @@ export const Diagnosticos = () => {
 
       // Check if it's COPSOQ
       if (id === 'copsoq-iii') {
-        setActiveSurvey(COPSOQ_SURVEY as any);
+        setActiveSurvey(COPSOQ_SURVEY);
         setIsCopsoq(true);
         const lastResult = diagnosticResults
           .filter(r => r.surveyId === 'copsoq-iii')
@@ -1204,7 +1205,7 @@ export const Diagnosticos = () => {
               />
             ) : (
               <SurveyTaker
-                survey={activeSurvey}
+                survey={activeSurvey as (typeof SURVEYS_DATA)[number]}
                 onComplete={handleComplete}
                 onCancel={() => navigate('/diagnosticos')}
               />
@@ -1219,7 +1220,7 @@ export const Diagnosticos = () => {
             ) : (
               <DiagnosticReport
                 result={showReport}
-                survey={activeSurvey}
+                survey={activeSurvey as (typeof SURVEYS_DATA)[number]}
                 onClose={() => navigate('/diagnosticos')}
                 onRetake={handleRetake}
               />
@@ -1324,7 +1325,7 @@ export const Diagnosticos = () => {
           {ALL_SURVEYS.map((survey) => (
             <SurveyCard
               key={survey.id}
-              survey={survey as any}
+              survey={survey}
               isCompleted={diagnosticResults.some((r) => r.surveyId === survey.id)}
               lastResult={getLastResult(survey.id)}
             />

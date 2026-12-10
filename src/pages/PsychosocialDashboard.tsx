@@ -694,7 +694,7 @@ export const PsychosocialDashboard = () => {
    const [schoolFilter, setSchoolFilter] = useState<string>('all');
    const [classFilter, setClassFilter] = useState<string>('all');
    const [isExporting, setIsExporting] = useState(false);
-   const [copsoqScoresState, setCopsoqScoresState] = useState<any[]>([]);
+   const [copsoqScoresState, setCopsoqScoresState] = useState<React.ComponentProps<typeof ILIBacklog>['scores']>([]);
 
   const { data, isLoading, error, refetch } = useAggregatedCopsoqData(
     schoolFilter === 'all' ? undefined : schoolFilter,

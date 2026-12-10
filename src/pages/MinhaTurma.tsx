@@ -151,7 +151,7 @@ const TeamXPCard: React.FC<{ xp: number; name: string }> = ({ xp, name }) => {
 // ============================================
 // TEAM MEMBERS LIST
 // ============================================
-const TeamMembersList: React.FC<{ members: any[]; currentUserId?: string }> = ({ members, currentUserId }) => {
+const TeamMembersList: React.FC<{ members: ReturnType<typeof useClassTeam>['members']; currentUserId?: string }> = ({ members, currentUserId }) => {
   const roleConfig: Record<string, { label: string; color: string; icon: React.ReactNode }> = {
     leader: { label: 'Líder', color: 'text-xp', icon: <Crown className="h-3 w-3" /> },
     ambassador: { label: 'Embaixador', color: 'text-primary', icon: <Award className="h-3 w-3" /> },
@@ -278,7 +278,7 @@ const NoTeamState: React.FC = () => {
 // ============================================
 // SCHOOL NODE CARD
 // ============================================
-const SchoolNodeCard: React.FC<{ node: any }> = ({ node }) => {
+const SchoolNodeCard: React.FC<{ node: NonNullable<ReturnType<typeof useClassTeam>['schoolNode']> }> = ({ node }) => {
   const certColors: Record<string, string> = {
     none: 'text-muted-foreground border-border',
     bronze: 'text-amber-600 border-amber-600/30 bg-amber-600/10',

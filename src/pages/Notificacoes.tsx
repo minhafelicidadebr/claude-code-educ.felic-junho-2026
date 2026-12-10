@@ -24,7 +24,7 @@ const TYPE_CONFIG: Record<string, { icon: React.ReactNode; color: string; bg: st
 
 // ─── Notification Card ───
 const NotificationCard = ({ notification, onRead, onNavigate }: {
-  notification: any;
+  notification: ReturnType<typeof useNotifications>['notifications'][number];
   onRead: (id: string) => void;
   onNavigate: (path: string) => void;
 }) => {
