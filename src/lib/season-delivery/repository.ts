@@ -2,8 +2,9 @@
 // Porta do repositório da entrega da temporada.
 // Telas dependem SÓ desta interface. Adaptadores:
 // - memory-repository.ts — demonstração e testes (implementado);
-// - Supabase — NÃO implementado: depende do gate T5/T4a–d e do aceite em
-//   banco isolado (ver DASHBOARD_TEMPORADA_ONDAS.md, "Parecer revisável").
+// - rpc-repository.ts — adaptador de servidor PREPARADO (porta injetada,
+//   testado com servidor falso), NÃO ligado a telas: depende do gate T5/T4a–d
+//   e do aceite em banco isolado (ver DASHBOARD_TEMPORADA_ONDAS.md).
 // ============================================
 
 import type { Delivery, DeliveryAction, Dependency, DemoRole } from './delivery';
@@ -43,11 +44,16 @@ export interface SeasonDeliveryRepository {
  * parecer e o futuro adaptador partam dos mesmos tipos.
  */
 export interface ProposedSeasonDeliveryRpcs {
-  season_delivery_start: { args: { p_evidence_id: string }; returns: EvidenceItemRow };
-  season_delivery_save_draft: { args: { p_evidence_id: string; p_text: string }; returns: EvidenceItemRow };
-  season_delivery_submit: { args: { p_evidence_id: string }; returns: EvidenceItemRow };
+  /** Alinhado a docs/security/season-delivery-gate-proposal.sql (B6): uma função, três ações. */
+  season_delivery_student_action: {
+    args: { p_evidence_id: string; p_action: 'start' | 'save_draft' | 'submit'; p_expected_status: EvidenceStatus; p_text: string | null };
+    returns: EvidenceItemRow;
+  };
   review_season_delivery: {
-    args: { p_evidence_id: string; p_decision: ReviewDecision; p_notes: string | null; p_rubric: Record<string, number> | null };
+    args: {
+      p_evidence_id: string; p_decision: ReviewDecision; p_expected_status: EvidenceStatus;
+      p_notes: string | null; p_rubric: Record<string, number> | null;
+    };
     returns: EvidenceReviewRow;
   };
   /** Agregado da gestão: contagens por estado, sem texto. */

@@ -379,6 +379,7 @@ Autorizado pela proprietária. Não usa banco nem migration e não faz chamadas 
     - `evidence_items.status` é texto sem `CHECK`, então `available` não exige mudar constraint.
 - `src/lib/season-delivery/repository.ts`: porta `SeasonDeliveryRepository` com `list`, `apply`, `listDependencies` e `resolveDependency`, mais `DeliveryActor`.
   - Também tipa os **RPCs propostos** (`season_delivery_start/save_draft/submit`, `review_season_delivery`, `season_delivery_counts`, `authorize_season_dependency`), ainda sem implementação.
+  - **10/12/2026:** o tipo foi alinhado ao SQL proposto (`season_delivery_student_action` com `p_expected_status`; `review_season_delivery` com `p_expected_status`). `src/lib/season-delivery/rpc-repository.ts` implementa o adaptador de servidor sobre uma porta injetada (`SeasonDeliveryGateway`), traduz as chaves de erro do SQL em mensagens para a pessoa e redige o conteúdo para a gestão também no cliente. Testado contra um servidor falso com o mesmo ciclo do adaptador em memória. **Não ligado a nenhuma tela, sem migration, sem chamada real ao banco.**
 - `src/lib/season-delivery/memory-repository.ts`: adaptador em memória que reproduz a visibilidade **proposta** no parecer:
   - estudante vê só as próprias entregas;
   - professor vê só as turmas em que é mentor, na mesma escola;
