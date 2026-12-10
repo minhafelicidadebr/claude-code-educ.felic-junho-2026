@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import { Sparkles, Heart, Brain, Zap, Activity, ArrowRight, Shield } from 'lucide-react';
 import { ALL_TOOLS, type ToolData } from '@/lib/tools-data';
 import { useNavigate } from 'react-router-dom';
+import { onActivateKey } from "@/lib/a11y/activate-on-key";
 
 interface RecommendedToolsProps {
   wellbeingState: string;
@@ -63,6 +64,9 @@ export const RecommendedTools: React.FC<RecommendedToolsProps> = ({ wellbeingSta
             key={tool.id}
             className="flex items-center gap-3 p-3 bg-card rounded-xl border border-border cursor-pointer hover:border-primary/30 transition-all group"
             onClick={() => navigate(`/ferramentas/${tool.id}`)}
+            role="link"
+            tabIndex={0}
+            onKeyDown={onActivateKey(() => navigate(`/ferramentas/${tool.id}`))}
           >
             <div className={`w-10 h-10 rounded-lg bg-gradient-to-br ${tool.gradient} flex items-center justify-center flex-shrink-0`}>
               <Brain className="h-5 w-5 text-white" />

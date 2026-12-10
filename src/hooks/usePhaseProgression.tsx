@@ -29,7 +29,7 @@ export function usePhaseProgression(schoolId?: string) {
         .select('*')
         .eq('school_id', schoolId)
         .eq('season_id', season.id)
-        .maybeSingle() as any;
+        .maybeSingle();
       if (error) throw error;
       return data as PhaseProgress | null;
     },
@@ -57,7 +57,7 @@ export function usePhaseProgression(schoolId?: string) {
     mutationFn: async () => {
       if (!schoolId || !season?.id) throw new Error('Missing data');
       const { error } = await untypedDb
-        .from('season_phase_progress' as any)
+        .from('season_phase_progress')
         .update({
           current_phase: 'educar',
           advanced_at: new Date().toISOString(),

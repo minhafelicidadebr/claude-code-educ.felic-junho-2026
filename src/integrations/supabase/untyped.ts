@@ -8,7 +8,7 @@ import { supabase } from './client';
  * chamada é o cliente tipado. Ao regenerar os tipos a partir do banco de
  * homologação (`supabase gen types`), migrar as chamadas deste cliente para
  * `supabase` e apagar este arquivo. Ponto único de escape, em vez de
- * `supabase as any` espalhado pelo código.
+ * casts genéricos do cliente espalhados pelo código.
  *
  * A leitura de `supabase` é feita a cada acesso (Proxy), não capturada no
  * carregamento do módulo: assim os testes que trocam o mock do cliente por

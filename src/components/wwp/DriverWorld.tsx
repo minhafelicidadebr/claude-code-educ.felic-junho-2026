@@ -8,6 +8,7 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
 import * as Lucide from 'lucide-react';
+import type { IconRegistry } from '@/lib/icon-registry';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -34,7 +35,7 @@ import { useWWPProgress } from '@/hooks/useWWPProgress';
 import { WWP_EARN_RULES, type EarnAction } from '@/lib/wwp/gamification-economy';
 
 const Icon = ({ name, className }: { name: string; className?: string }) => {
-  const C = (Lucide as any)[name];
+  const C = (Lucide as unknown as IconRegistry)[name];
   return C ? <C className={className} /> : <Lucide.Circle className={className} />;
 };
 

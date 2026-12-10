@@ -63,11 +63,7 @@ const admin = createClient<Database>(URL, SERVICE_ROLE_KEY, { auth: { autoRefres
 // (expires_at) não estão no types.ts gerado — sem staging pra rodar
 // `supabase gen types`. Um ponto de escape tipado, reusado, em vez de
 // espalhar cast pelo arquivo (mesmo padrão de reconcile-billing.ts).
-type LooseTable = {
-  select: (cols: string) => any;
-  update: (values: Record<string, unknown>) => any;
-  delete: () => any;
-};
+type LooseTable = ReturnType<SupabaseClient['from']>;
 function table(client: SupabaseClient<Database>, name: string): LooseTable {
   return (client.from as unknown as (t: string) => LooseTable)(name);
 }

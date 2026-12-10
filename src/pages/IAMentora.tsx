@@ -118,7 +118,7 @@ const TypingIndicator = () => (
 // ============================================
 // PERMA CONTEXT BAR
 // ============================================
-const PermaContextBar: React.FC<{ stats: any }> = ({ stats }) => {
+const PermaContextBar: React.FC<{ stats: ReturnType<typeof useGamification>['stats'] }> = ({ stats }) => {
   const items = [
     { label: 'XP', value: stats.xp.toLocaleString(), icon: Zap, color: 'text-xp' },
     { label: 'Streak', value: `${stats.streak}d`, icon: Activity, color: 'text-streak' },
@@ -218,7 +218,7 @@ const MessageBubble: React.FC<{
 
         {!isUser && message.content && !isStreaming && (
           <div className="flex items-center gap-1 mt-1 px-1 opacity-0 group-hover:opacity-100 transition-opacity">
-            <Button variant="ghost" size="icon" className="h-6 w-6 rounded-md" onClick={handleCopy}>
+            <Button variant="ghost" size="icon" aria-label={copied ? "Copiado" : "Copiar resposta"} className="h-6 w-6 rounded-md" onClick={handleCopy}>
               {copied ? <Check className="h-3 w-3 text-green-500" /> : <Copy className="h-3 w-3 text-muted-foreground" />}
             </Button>
             <span className="text-[10px] text-muted-foreground">
@@ -789,7 +789,7 @@ const IAMentora: React.FC = () => {
                 />
                 <Button
                   type="submit"
-                  size="icon"
+                  size="icon" aria-label="Enviar mensagem"
                   disabled={!inputValue.trim() || isLoading}
                   className={cn(
                     "absolute right-2.5 bottom-2.5 rounded-xl h-9 w-9 transition-all",

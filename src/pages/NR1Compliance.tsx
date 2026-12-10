@@ -1,6 +1,8 @@
 import React, { useState, useMemo } from 'react';
+import type { RecommendedAction } from '@/lib/recommendation/nr1PlaybookRecommendationEngine';
 import { motion, AnimatePresence } from 'framer-motion';
 import * as LucideIcons from 'lucide-react';
+import type { IconRegistry } from '@/lib/icon-registry';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -35,7 +37,7 @@ import { CampaignManagerPanel } from '@/components/nr1/CampaignManagerPanel';
 import { CampaignResultsDashboard } from '@/components/nr1/CampaignResultsDashboard';
 
 const Icon = ({ name, className }: { name: string; className?: string }) => {
-  const C = (LucideIcons as any)[name];
+  const C = (LucideIcons as unknown as IconRegistry)[name];
   return C ? <C className={className} /> : <LucideIcons.Circle className={className} />;
 };
 
@@ -513,7 +515,7 @@ const ReadinessChecklist = () => {
 
 // ── Campaigns Tab ──
 const NR1CampaignsTabContent = () => {
-  const { org } = useOrganization() as any;
+  const { org } = useOrganization();
   return (
     <div className="space-y-4">
       <CampaignManagerPanel orgId={org?.id ?? null} />
@@ -527,14 +529,14 @@ const NR1Compliance = () => {
   const [selectedMotor, setSelectedMotor] = useState<NR1Motor | null>(null);
   const [activeTab, setActiveTab] = useState('command');
   const [highlightedActionId, setHighlightedActionId] = useState<string | undefined>(undefined);
-  const [promoteTarget, setPromoteTarget] = useState<any | null>(null);
+  const [promoteTarget, setPromoteTarget] = useState<RecommendedAction | null>(null);
 
   const handleOpenAction = (actionId: string) => {
     setHighlightedActionId(actionId);
     setActiveTab('action-plan');
   };
 
-  const handlePromoteAction = (action: any) => setPromoteTarget(action);
+  const handlePromoteAction = (action: RecommendedAction) => setPromoteTarget(action);
   const handleCreated = (newId: string) => {
     setHighlightedActionId(newId);
     setActiveTab('action-plan');

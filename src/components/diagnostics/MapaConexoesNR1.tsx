@@ -14,6 +14,7 @@
 import React, { useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
 import * as LucideIcons from 'lucide-react';
+import type { IconRegistry } from '@/lib/icon-registry';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -34,7 +35,7 @@ const CATEGORY_STYLE: Record<FRPRTCategory, { color: string; bg: string; label: 
 };
 
 const Icon = ({ name, className }: { name: string; className?: string }) => {
-  const C = (LucideIcons as any)[name];
+  const C = (LucideIcons as unknown as IconRegistry)[name];
   return C ? <C className={className} /> : <LucideIcons.Circle className={className} />;
 };
 

@@ -41,8 +41,12 @@ interface Payload {
   website?: string; // honeypot
 }
 
-function validate(p: any): { ok: true; data: Payload } | { ok: false; error: string } {
-  if (!p || typeof p !== "object") return { ok: false, error: "payload_invalido" };
+function validate(input: unknown): { ok: true; data: Payload } | { ok: false; error: string } {
+  if (!input || typeof input !== "object") return { ok: false, error: "payload_invalido" };
+  const p = input as {
+    school_name?: unknown; contact_name?: unknown; email?: unknown; staff_count?: unknown;
+    answers?: Record<string, unknown>; maturity_level?: unknown; score_breakdown?: unknown; website?: unknown;
+  };
   const emailRe = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
   if (typeof p.school_name !== "string" || p.school_name.trim().length < 2 || p.school_name.length > 200)
     return { ok: false, error: "school_name_invalido" };
@@ -65,7 +69,7 @@ function validate(p: any): { ok: true; data: Payload } | { ok: false; error: str
   if (!p.score_breakdown || typeof p.score_breakdown !== "object")
     return { ok: false, error: "score_breakdown_invalido" };
   if (p.website && String(p.website).trim() !== "") return { ok: false, error: "bot_detected" };
-  return { ok: true, data: p as Payload };
+  return { ok: true, data: p as unknown as Payload };
 }
 
 Deno.serve(async (req) => {

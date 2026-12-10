@@ -62,10 +62,11 @@ const SCALE_OPTIONS = [
 // Combined surveys list
 // Combined surveys list (unfiltered — filtering happens per-role in the component)
 const ALL_SURVEYS_UNFILTERED = [...SURVEYS_DATA, COPSOQ_SURVEY];
+type AnySurvey = (typeof ALL_SURVEYS_UNFILTERED)[number];
 
 // Survey Card Component
 const SurveyCard = ({ survey, isCompleted, lastResult }: { 
-  survey: typeof SURVEYS_DATA[0]; 
+  survey: AnySurvey; 
   isCompleted: boolean;
   lastResult?: DiagnosticResult;
 }) => {
@@ -198,7 +199,9 @@ const QuestionView = ({
             whileHover={{ scale: 1.05 }}
             whileTap={{ scale: 0.95 }}
             onClick={() => onAnswer(option.value)}
-            className={`flex flex-col items-center gap-2 p-4 md:p-6 rounded-2xl border-2 transition-all duration-300 ${
+            aria-pressed={currentAnswer === option.value}
+            aria-label={`${option.value} — ${option.label}`}
+            className={`flex min-w-0 flex-col items-center gap-2 px-1 py-3 sm:p-4 md:p-6 rounded-2xl border-2 transition-all duration-300 ${
               currentAnswer === option.value
                 ? `${option.color} border-transparent text-white shadow-lg`
                 : 'bg-card border-border hover:border-muted-foreground/50'
@@ -207,7 +210,7 @@ const QuestionView = ({
             <span className={`text-2xl md:text-3xl font-bold ${currentAnswer === option.value ? 'text-white' : 'text-foreground'}`}>
               {option.value}
             </span>
-            <span className={`text-[10px] md:text-xs font-medium ${currentAnswer === option.value ? 'text-white/90' : 'text-muted-foreground'}`}>
+            <span className={`w-full text-center text-[10px] md:text-xs font-medium leading-tight [overflow-wrap:anywhere] hyphens-auto ${currentAnswer === option.value ? 'text-white/90' : 'text-muted-foreground'}`}>
               {option.label}
             </span>
           </motion.button>
@@ -263,7 +266,7 @@ const DiagnosticReport = ({
             Realizado em {format(parseISO(result.date), "d 'de' MMMM 'de' yyyy", { locale: ptBR })}
           </p>
         </div>
-        <Button variant="ghost" size="icon" onClick={onClose}>
+        <Button variant="ghost" size="icon" aria-label="Fechar resultado" onClick={onClose}>
           <X className="h-5 w-5" />
         </Button>
       </div>
@@ -651,7 +654,9 @@ const CopsoqQuestionView = ({
             whileHover={{ scale: 1.03 }}
             whileTap={{ scale: 0.97 }}
             onClick={() => onAnswer(option.value)}
-            className={`flex flex-col items-center gap-2 p-3 md:p-4 rounded-xl border-2 transition-all duration-300 ${
+            aria-pressed={currentAnswer === option.value}
+            aria-label={`${option.value} — ${option.label}`}
+            className={`flex min-w-0 flex-col items-center gap-2 px-1 py-3 sm:p-3 md:p-4 rounded-xl border-2 transition-all duration-300 ${
               currentAnswer === option.value
                 ? `${option.color} border-transparent text-white shadow-lg`
                 : 'bg-card border-border hover:border-muted-foreground/50'
@@ -660,7 +665,7 @@ const CopsoqQuestionView = ({
             <span className={`text-xl md:text-2xl font-bold ${currentAnswer === option.value ? 'text-white' : 'text-foreground'}`}>
               {option.value}
             </span>
-            <span className={`text-[9px] md:text-[10px] font-medium text-center leading-tight ${currentAnswer === option.value ? 'text-white/90' : 'text-muted-foreground'}`}>
+            <span className={`w-full text-[9px] md:text-[10px] font-medium text-center leading-tight [overflow-wrap:anywhere] hyphens-auto ${currentAnswer === option.value ? 'text-white/90' : 'text-muted-foreground'}`}>
               {option.label}
             </span>
           </motion.button>
@@ -721,7 +726,7 @@ const CopsoqReport = ({
             Realizado em {format(parseISO(result.date), "d 'de' MMMM 'de' yyyy 'às' HH:mm", { locale: ptBR })}
           </p>
         </div>
-        <Button variant="ghost" size="icon" onClick={onClose}>
+        <Button variant="ghost" size="icon" aria-label="Fechar resultado" onClick={onClose}>
           <X className="h-5 w-5" />
         </Button>
       </div>
@@ -1058,7 +1063,7 @@ export const Diagnosticos = () => {
     return ALL_SURVEYS_UNFILTERED.filter(s => canAccessSurvey(user.role, s.id));
   }, [user?.role]);
 
-  const [activeSurvey, setActiveSurvey] = useState<any>(null);
+  const [activeSurvey, setActiveSurvey] = useState<AnySurvey | null>(null);
   const [showReport, setShowReport] = useState<DiagnosticResult | null>(null);
   const [isTaking, setIsTaking] = useState(false);
   const [isCopsoq, setIsCopsoq] = useState(false);
@@ -1075,7 +1080,7 @@ export const Diagnosticos = () => {
 
       // Check if it's COPSOQ
       if (id === 'copsoq-iii') {
-        setActiveSurvey(COPSOQ_SURVEY as any);
+        setActiveSurvey(COPSOQ_SURVEY);
         setIsCopsoq(true);
         const lastResult = diagnosticResults
           .filter(r => r.surveyId === 'copsoq-iii')
@@ -1204,7 +1209,7 @@ export const Diagnosticos = () => {
               />
             ) : (
               <SurveyTaker
-                survey={activeSurvey}
+                survey={activeSurvey as (typeof SURVEYS_DATA)[number]}
                 onComplete={handleComplete}
                 onCancel={() => navigate('/diagnosticos')}
               />
@@ -1219,7 +1224,7 @@ export const Diagnosticos = () => {
             ) : (
               <DiagnosticReport
                 result={showReport}
-                survey={activeSurvey}
+                survey={activeSurvey as (typeof SURVEYS_DATA)[number]}
                 onClose={() => navigate('/diagnosticos')}
                 onRetake={handleRetake}
               />
@@ -1324,7 +1329,7 @@ export const Diagnosticos = () => {
           {ALL_SURVEYS.map((survey) => (
             <SurveyCard
               key={survey.id}
-              survey={survey as any}
+              survey={survey}
               isCompleted={diagnosticResults.some((r) => r.surveyId === survey.id)}
               lastResult={getLastResult(survey.id)}
             />

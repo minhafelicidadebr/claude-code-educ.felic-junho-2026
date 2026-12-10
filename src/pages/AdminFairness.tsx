@@ -11,7 +11,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Progress } from "@/components/ui/progress";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { ShieldAlert, ShieldCheck, AlertTriangle, RefreshCw, CheckCircle2, Scale, Activity } from "lucide-react";
+import { ShieldAlert, ShieldCheck, AlertTriangle, RefreshCw, CheckCircle2, Scale, Activity, type LucideIcon } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
@@ -239,7 +239,7 @@ const AdminFairness: React.FC = () => {
   );
 };
 
-const KpiCard: React.FC<{ label: string; value: number; icon: any; tone: "primary" | "warning" | "success" | "destructive" | "muted" }> = ({ label, value, icon: Icon, tone }) => {
+const KpiCard: React.FC<{ label: string; value: number; icon: LucideIcon; tone: "primary" | "warning" | "success" | "destructive" | "muted" }> = ({ label, value, icon: Icon, tone }) => {
   const toneClass = {
     primary: "text-primary bg-primary/10",
     warning: "text-amber-600 bg-amber-500/10",

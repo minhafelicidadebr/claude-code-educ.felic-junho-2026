@@ -181,8 +181,8 @@ function buildSystemPrompt(ctx: {
   userRole: string;
   userName?: string;
   orgName?: string;
-  latestCopsoq?: any;
-  orgAvg?: any;
+  latestCopsoq?: unknown;
+  orgAvg?: unknown;
 }) {
   const contextBlock = `
 # CONTEXTO INJETADO
@@ -224,8 +224,8 @@ Deno.serve(async (req) => {
     let userRole = 'trabalhador';
     let userName: string | undefined;
     let orgName: string | undefined;
-    let latestCopsoq: any = null;
-    let orgAvg: any = null;
+    let latestCopsoq: unknown = null;
+    let orgAvg: unknown = null;
     let schoolId: string | null = null;
 
     try {

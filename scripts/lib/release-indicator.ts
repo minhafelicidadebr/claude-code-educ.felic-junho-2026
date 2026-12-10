@@ -101,7 +101,7 @@ export const GATE_CATALOG: Record<string, GateKind> = {
   'check-hex': 'regression',
   coverage: 'regression',
   // Informativo: dívida histórica documentada, não bloqueia hoje.
-  lint: 'informative',
+  lint: 'regression',
 };
 
 export function classifyGate(name: string): GateKind {

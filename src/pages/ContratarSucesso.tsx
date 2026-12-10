@@ -82,7 +82,7 @@ export default function ContratarSucesso() {
                   <code className="text-xs flex-1 bg-background p-2 rounded border border-border truncate">
                     {inviteUrl}
                   </code>
-                  <Button size="icon" variant="outline" onClick={() => {
+                  <Button size="icon" aria-label="Copiar link de convite" variant="outline" onClick={() => {
                     navigator.clipboard.writeText(inviteUrl);
                     toast({ title: "Link copiado!" });
                   }}><Copy className="h-3.5 w-3.5" /></Button>

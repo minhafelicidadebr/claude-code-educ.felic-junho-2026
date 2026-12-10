@@ -4,7 +4,7 @@ import { useGamification } from '@/contexts/GamificationContext';
 import { useSupabaseAuth } from '@/hooks/useAuth';
 import { BADGES, calculateLevel, LEVELS, PERMA_CONFIG } from '@/lib/gamification-data';
 import { ROLE_LABELS } from '@/lib/rbac';
-import { Role } from '@/lib/types';
+import { Role, type DiagnosticResult, type CheckInEntry } from '@/lib/types';
 import { Progress } from '@/components/ui/progress';
 import { Button } from '@/components/ui/button';
 import {
@@ -97,7 +97,7 @@ const LevelProgressHero = ({ currentXp }: { currentXp: number }) => {
 };
 
 // ─── PERMA Radar Dashboard ───
-const PermaProfile = ({ diagnosticResults }: { diagnosticResults: any[] }) => {
+const PermaProfile = ({ diagnosticResults }: { diagnosticResults: DiagnosticResult[] }) => {
   const lastResult = diagnosticResults[0];
   
   if (!lastResult) {
@@ -165,7 +165,7 @@ const PermaProfile = ({ diagnosticResults }: { diagnosticResults: any[] }) => {
 };
 
 // ─── Diagnostic Evolution Timeline ───
-const DiagnosticEvolution = ({ diagnosticResults }: { diagnosticResults: any[] }) => {
+const DiagnosticEvolution = ({ diagnosticResults }: { diagnosticResults: DiagnosticResult[] }) => {
   if (diagnosticResults.length < 2) return null;
 
   const evolutionData = [...diagnosticResults].reverse().map((r, i) => ({
@@ -223,7 +223,7 @@ const DiagnosticEvolution = ({ diagnosticResults }: { diagnosticResults: any[] }
 };
 
 // ─── XP History Chart ───
-const XpJourney = ({ checkInHistory }: { checkInHistory: any[] }) => {
+const XpJourney = ({ checkInHistory }: { checkInHistory: CheckInEntry[] }) => {
   if (checkInHistory.length < 3) return null;
 
   const data = checkInHistory.slice(0, 14).reverse().map(c => ({
@@ -395,7 +395,7 @@ export const Profile = () => {
     checkInHistory: []
   };
 
-  const diagnostics: unknown[] = []; // This would typically come from an API
+  const diagnostics: DiagnosticResult[] = []; // This would typically come from an API
 
   return (
     <div className="space-y-6 md:space-y-8 max-w-5xl mx-auto pb-12">

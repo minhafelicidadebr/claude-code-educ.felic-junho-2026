@@ -79,12 +79,12 @@ export function NR1EvidenceChain() {
     const last = chain[chain.length - 1];
     const types: EvidenceBlock['type'][] = ['reuniao', 'documento', 'intervencao'];
     const t = types[chain.length % types.length];
-    const titles: Record<typeof t, string> = {
+    const titles: Partial<Record<EvidenceBlock['type'], string>> = {
       reuniao: `Reunião SESMT #${chain.length + 1}`,
       documento: `Anexo PGR · v${chain.length}`,
       intervencao: `Ação corretiva ${chain.length + 1}`,
-    } as any;
-    const block = await buildBlock(chain.length, last?.hash ?? GENESIS_HASH, t, titles[t], 'Sistema', { auto: true });
+    };
+    const block = await buildBlock(chain.length, last?.hash ?? GENESIS_HASH, t, titles[t] ?? t, 'Sistema', { auto: true });
     setChain((c) => [...c, block]);
     setValid(null);
   };

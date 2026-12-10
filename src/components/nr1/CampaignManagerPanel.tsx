@@ -83,7 +83,7 @@ export function CampaignManagerPanel({ orgId }: Props) {
               </div>
               <div className="space-y-1">
                 <Label>Versão do instrumento</Label>
-                <Select value={version} onValueChange={(v) => setVersion(v as any)}>
+                <Select value={version} onValueChange={(v) => setVersion(v as typeof version)}>
                   <SelectTrigger><SelectValue /></SelectTrigger>
                   <SelectContent>
                     {Object.values(COPSOQ_INSTRUMENTS).map((i) => (
@@ -134,7 +134,7 @@ export function CampaignManagerPanel({ orgId }: Props) {
         )}
         {campaigns.map((c) => {
           const adherence = c.total_headcount
-            ? Math.min(100, Math.round(((c as any).response_count ?? 0) / c.total_headcount * 100))
+            ? Math.min(100, Math.round(((c as { response_count?: number }).response_count ?? 0) / c.total_headcount * 100))
             : null;
           return (
             <div key={c.id} className="rounded-lg border p-4 space-y-3">

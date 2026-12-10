@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import type { Tables } from '@/integrations/supabase/types';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useSupabaseAuth } from '@/hooks/useAuth';
 import { useClassTeam } from '@/hooks/useClassTeam';
@@ -55,7 +56,7 @@ const STATUS_CONFIG = {
 };
 
 // ── PROJECT CARD ──
-const ProjectCard: React.FC<{ project: any; onView: () => void }> = ({ project, onView }) => {
+const ProjectCard: React.FC<{ project: Tables<'ods_projects'>; onView: () => void }> = ({ project, onView }) => {
   const ods = ODS_DATA.find(o => o.id === project.ods_primary);
   const status = STATUS_CONFIG[project.status as keyof typeof STATUS_CONFIG];
   const StatusIcon = status?.icon || FileText;
@@ -91,7 +92,7 @@ const ProjectCard: React.FC<{ project: any; onView: () => void }> = ({ project, 
                 {project.duration_weeks} semanas
               </div>
             )}
-            {project.xp_awarded > 0 && (
+            {(project.xp_awarded ?? 0) > 0 && (
               <div className="flex items-center gap-1 text-primary">
                 <Sparkles className="w-3.5 h-3.5" />
                 +{project.xp_awarded} XP
@@ -301,7 +302,7 @@ const ProjetosODS: React.FC = () => {
   const { team, isLoading: teamLoading } = useClassTeam();
   const queryClient = useQueryClient();
   const [activeTab, setActiveTab] = useState('all');
-  const [selectedProject, setSelectedProject] = useState<any>(null);
+  const [selectedProject, setSelectedProject] = useState<Tables<'ods_projects'> | null>(null);
 
   const { data: projects, isLoading } = useQuery({
     queryKey: ['ods-projects', team?.id],

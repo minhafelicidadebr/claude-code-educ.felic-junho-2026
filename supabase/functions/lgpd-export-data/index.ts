@@ -59,7 +59,7 @@ Deno.serve(async (req) => {
     }).eq("id", request_id);
 
     // Aggregate user data across all tables
-    const archive: Record<string, any> = {
+    const archive: Record<string, unknown> = {
       _metadata: {
         user_id: user.id,
         email: user.email,

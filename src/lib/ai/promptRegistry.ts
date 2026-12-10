@@ -36,11 +36,12 @@ export function getFallbackMessage(dynamicType: DynamicType): string {
 }
 
 // Simple output validation
-export function validateOutput(dynamicType: DynamicType, output: any): boolean {
+export function validateOutput(dynamicType: DynamicType, output: unknown): boolean {
   if (!output) return false;
   if (typeof output === 'string' && output.trim().length > 0) return true;
-  if (dynamicType === 'quiz' && output.question && Array.isArray(output.options)) return true;
-  if (dynamicType === 'flashcards' && Array.isArray(output.cards)) return true;
-  if (dynamicType === 'simulador' && output.scenario) return true;
+  const o = output as { question?: unknown; options?: unknown; cards?: unknown; scenario?: unknown };
+  if (dynamicType === 'quiz' && o.question && Array.isArray(o.options)) return true;
+  if (dynamicType === 'flashcards' && Array.isArray(o.cards)) return true;
+  if (dynamicType === 'simulador' && o.scenario) return true;
   return typeof output === 'object';
 }

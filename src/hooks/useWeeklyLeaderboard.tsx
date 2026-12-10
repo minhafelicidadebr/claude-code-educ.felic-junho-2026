@@ -47,7 +47,7 @@ export const useWeeklyLeaderboard = () => {
         const { data: rankData, error: rankError } = await supabase
           .rpc('get_user_rank_details', { p_user_id: user.id });
         if (!rankError && rankData) {
-          const r = rankData as any;
+          const r = rankData as { global_rank?: number; school_rank?: number | null; class_rank?: number | null; xp_earned?: number; school_id?: string | null; class_id?: string | null };
           setUserRank({
             global_rank: r.global_rank || 0,
             school_rank: r.school_rank || null,

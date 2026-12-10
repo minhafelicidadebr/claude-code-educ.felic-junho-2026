@@ -7,6 +7,7 @@
 import { useMemo, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import * as Lucide from 'lucide-react';
+import type { IconRegistry } from '@/lib/icon-registry';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -127,7 +128,7 @@ export function CoDesignStudio({
         {/* Tabuleiro de 4 colunas */}
         <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
           {COLS.map((c) => {
-            const ColIcon = (Lucide as any)[c.icon] ?? Lucide.Box;
+            const ColIcon = (Lucide as unknown as IconRegistry)[c.icon] ?? Lucide.Box;
             const cBlocks = blocks.filter((b) => b.col === c.id);
             const isHover = hoverCol === c.id;
             const meetsMin = cBlocks.length >= c.minBlocks;

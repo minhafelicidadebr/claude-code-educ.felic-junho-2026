@@ -7,7 +7,7 @@ export interface QueueItem {
   id: string;
   entity_type: EntityType;
   operation: 'insert' | 'update' | 'upsert';
-  payload: Record<string, any>;
+  payload: Record<string, unknown>;
   idempotency_key: string;
   status: QueueItemStatus;
   retry_count: number;
@@ -22,7 +22,7 @@ export interface DraftItem {
   draft_type: 'ia_mentora' | 'evidence_notes' | 'reflection' | 'checkin_note';
   scope_type: string;
   scope_id: string;
-  payload: Record<string, any>;
+  payload: Record<string, unknown>;
   updated_at: number;
 }
 

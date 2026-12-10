@@ -3,6 +3,7 @@
  * Camadas: sombra projetada → orbe vidro com gradient radial → ícone Lucide elevado.
  */
 import * as Lucide from 'lucide-react';
+import type { IconRegistry } from '@/lib/icon-registry';
 import { motion } from 'framer-motion';
 
 const SIZES = {
@@ -40,7 +41,7 @@ export function DriverIcon3D({
   size?: keyof typeof SIZES;
   hover?: boolean;
 }) {
-  const Icon = (Lucide as any)[iconName] ?? Lucide.Sparkles;
+  const Icon = (Lucide as unknown as IconRegistry)[iconName] ?? Lucide.Sparkles;
   const s = SIZES[size];
   const [h, sat, l] = TONE_HUES[tone];
   const color1 = `hsl(${h} ${sat}% ${l}%)`;

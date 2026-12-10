@@ -194,7 +194,7 @@ export function AlegrIAChat({ driver }: { driver: WWPDriver }) {
             }}
             disabled={streaming}
           />
-          <Button onClick={send} disabled={streaming || !input.trim()} size="icon" className="h-11 w-11 shrink-0">
+          <Button onClick={send} disabled={streaming || !input.trim()} size="icon" aria-label="Enviar mensagem" className="h-11 w-11 shrink-0">
             {streaming ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
           </Button>
         </div>

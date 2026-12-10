@@ -28,14 +28,14 @@ interface SeasonCheckpoint {
   checkpoint_type: string;
   title: string;
   description: string | null;
-  criteria_json: any[];
+  criteria_json: unknown[];
   reached: boolean;
   reached_at: string | null;
 }
 
 interface ReadinessSnapshot {
   readiness_score: number;
-  snapshot_data: Record<string, any>;
+  snapshot_data: Record<string, unknown>;
   computed_at: string;
 }
 
@@ -97,7 +97,7 @@ export function useSeasonOperations() {
 
   const updateTaskStatus = useMutation({
     mutationFn: async ({ taskId, status }: { taskId: string; status: string }) => {
-      const update: any = { status, updated_at: new Date().toISOString() };
+      const update: { status: string; updated_at: string; completed_at?: string; completed_by?: string } = { status, updated_at: new Date().toISOString() };
       if (status === 'completed') {
         update.completed_at = new Date().toISOString();
         update.completed_by = user?.id;

@@ -6,17 +6,17 @@ import React, { useState } from "react";
 import { useLGPDPortal, type LGPDRequestType } from "@/hooks/useLGPDPortal";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
+import { Badge, type BadgeProps } from "@/components/ui/badge";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { Download, FileJson, Trash2, Edit3, Eye, Copy, Lock, Clock, CheckCircle2 } from "lucide-react";
+import { Download, FileJson, Trash2, Edit3, Eye, Copy, Lock, Clock, CheckCircle2, type LucideIcon } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
 import { format, formatDistanceToNow } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { errorMessage } from '@/lib/errors';
 
-const REQUEST_TYPES: { type: LGPDRequestType; icon: any; label: string; description: string; tone: string; article: string }[] = [
+const REQUEST_TYPES: { type: LGPDRequestType; icon: LucideIcon; label: string; description: string; tone: string; article: string }[] = [
   { type: "access", icon: Eye, label: "Acessar dados", description: "Confirmação de quais dados pessoais possuímos sobre você", tone: "primary", article: "Art. 18, I" },
   { type: "export", icon: FileJson, label: "Exportar dados", description: "Receba uma cópia completa em formato JSON estruturado", tone: "primary", article: "Art. 18, II" },
   { type: "portability", icon: Copy, label: "Portabilidade", description: "Transferir seus dados para outro serviço (formato interoperável)", tone: "primary", article: "Art. 18, V" },
@@ -24,7 +24,7 @@ const REQUEST_TYPES: { type: LGPDRequestType; icon: any; label: string; descript
   { type: "deletion", icon: Trash2, label: "Eliminar dados", description: "Solicitar anonimização irreversível dos seus dados pessoais", tone: "destructive", article: "Art. 18, VI" },
 ];
 
-const STATUS_BADGE: Record<string, { label: string; variant: any }> = {
+const STATUS_BADGE: Record<string, { label: string; variant: BadgeProps['variant'] }> = {
   pending: { label: "Pendente", variant: "outline" },
   processing: { label: "Processando", variant: "secondary" },
   ready: { label: "Pronto", variant: "default" },

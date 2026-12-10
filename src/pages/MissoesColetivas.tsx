@@ -4,6 +4,9 @@ import { CollectiveMissionsPanel } from '@/components/missions/CollectiveMission
 import { useClassTeam } from '@/hooks/useClassTeam';
 import { useSupabaseAuth } from '@/hooks/useAuth';
 import { useCollectiveMissions } from '@/hooks/useCollectiveMissions';
+
+type ClassTeamState = ReturnType<typeof useClassTeam>;
+type MissionStats = ReturnType<typeof useCollectiveMissions>['stats'];
 import { Role } from '@/lib/types';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -22,7 +25,7 @@ import { FeatureShowcase } from '@/components/showcase/FeatureShowcase';
 // ============================================
 // HERO BANNER - Team Mission Command Center
 // ============================================
-const MissionHeroBanner: React.FC<{ team: any; activeSeason: any; missionStats: any }> = ({ team, activeSeason, missionStats }) => {
+const MissionHeroBanner: React.FC<{ team: NonNullable<ClassTeamState['team']>; activeSeason: ClassTeamState['activeSeason']; missionStats: MissionStats }> = ({ team, activeSeason, missionStats }) => {
   const phase = activeSeason?.phase || 'mensurar';
   const phaseConfig = PHASE_CONFIG[phase] || PHASE_CONFIG.mensurar;
   const chapterNum = activeSeason?.chapter_number || 1;
@@ -140,7 +143,7 @@ const MissionHeroBanner: React.FC<{ team: any; activeSeason: any; missionStats: 
 // ============================================
 // ACHIEVEMENT MILESTONES
 // ============================================
-const AchievementMilestones: React.FC<{ stats: any }> = ({ stats }) => {
+const AchievementMilestones: React.FC<{ stats: MissionStats }> = ({ stats }) => {
   const milestones = [
     { target: 1, label: 'Primeira Missão', icon: Star, achieved: stats.completed >= 1 },
     { target: 3, label: 'Trio de Vitórias', icon: Trophy, achieved: stats.completed >= 3 },

@@ -8,7 +8,7 @@ import { useTeamLeaderboard } from '@/hooks/useTeamLeaderboard';
 import { useActiveSeason } from '@/hooks/useActiveSeason';
 import { useCurrentChapter } from '@/hooks/useCurrentChapter';
 import { calculateLevel } from '@/lib/gamification-data';
-import { Role } from '@/lib/types';
+import { Role, type GamificationStats, type DiagnosticResult } from '@/lib/types';
 import { motion, AnimatePresence } from 'framer-motion';
 import { StreakCalendar } from '@/components/dashboard/StreakCalendar';
 import { DailyInsightCard } from '@/components/dashboard/DailyInsightCard';
@@ -36,6 +36,7 @@ import {
   RadarChart, Radar, PolarGrid, PolarAngleAxis, PolarRadiusAxis,
   ResponsiveContainer, AreaChart, Area, XAxis, YAxis, Tooltip
 } from 'recharts';
+import { onActivateKey } from "@/lib/a11y/activate-on-key";
 
 const parseCheckInDate = (dateStr: string): Date => {
   if (dateStr.length === 10 && dateStr.includes('-')) {
@@ -245,7 +246,7 @@ const SmartActionCard: React.FC<SmartAction> = ({ title, description, cta, icon,
 };
 
 // ─── Stats Row ───
-const StatsRow = ({ stats, lastDiagnostic }: { stats: any; lastDiagnostic: any }) => {
+const StatsRow = ({ stats, lastDiagnostic }: { stats: GamificationStats; lastDiagnostic: DiagnosticResult | undefined }) => {
   const items = [
     { label: 'Sequência', value: <span className="flex items-center gap-1"><AnimatedCounter value={stats.streak} duration={0.8} /> <Flame className="h-4 w-4 text-streak" /></span>, color: 'bg-streak' },
     { label: 'Missões', value: <AnimatedCounter value={stats.completedMissions.length} duration={0.8} />, color: 'bg-primary' },
@@ -362,6 +363,9 @@ const WellbeingPulse = () => {
 
       <div 
         onClick={() => navigate('/diagnosticos')}
+        role="link"
+        tabIndex={0}
+        onKeyDown={onActivateKey(() => navigate('/diagnosticos'))}
         className="mt-3 pt-3 border-t border-border cursor-pointer group"
       >
         <div className="flex items-center justify-between">
@@ -431,9 +435,9 @@ const MiniLeaderboard = () => {
 };
 
 // ─── Smart Recommendations Engine ───
-function getSmartActions(stats: any, diagnosticResults: any[], wellbeingState: string): SmartAction[] {
+function getSmartActions(stats: GamificationStats, diagnosticResults: DiagnosticResult[], wellbeingState: string): SmartAction[] {
   const actions: SmartAction[] = [];
-  const hasCheckInToday = stats.checkInHistory.some((c: any) => {
+  const hasCheckInToday = stats.checkInHistory.some((c) => {
     try { return isToday(parseCheckInDate(c.date)); } catch { return false; }
   });
   const hasDiagnostic = diagnosticResults.length > 0;

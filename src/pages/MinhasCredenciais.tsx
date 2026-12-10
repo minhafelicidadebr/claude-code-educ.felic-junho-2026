@@ -6,22 +6,22 @@ import React, { useState } from "react";
 import { useVerifiableCredentials, type SharePlatform } from "@/hooks/useVerifiableCredentials";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
+import { Badge, type BadgeProps } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
-import { Award, Linkedin, Twitter, MessageCircle, Mail, Link2, QrCode, ShieldCheck, Calendar, Copy } from "lucide-react";
+import { Award, Linkedin, Twitter, MessageCircle, Mail, Link2, QrCode, ShieldCheck, Calendar, Copy, type LucideIcon } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { errorMessage } from '@/lib/errors';
 
-const STATUS_BADGE: Record<string, { label: string; variant: any }> = {
+const STATUS_BADGE: Record<string, { label: string; variant: BadgeProps['variant'] }> = {
   active: { label: "Ativa", variant: "default" },
   revoked: { label: "Revogada", variant: "destructive" },
   expired: { label: "Expirada", variant: "outline" },
   suspended: { label: "Suspensa", variant: "secondary" },
 };
 
-const SHARE_PLATFORMS: { p: SharePlatform; icon: any; label: string }[] = [
+const SHARE_PLATFORMS: { p: SharePlatform; icon: LucideIcon; label: string }[] = [
   { p: "linkedin", icon: Linkedin, label: "LinkedIn" },
   { p: "twitter", icon: Twitter, label: "Twitter" },
   { p: "whatsapp", icon: MessageCircle, label: "WhatsApp" },
