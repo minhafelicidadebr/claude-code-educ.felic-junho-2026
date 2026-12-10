@@ -13,6 +13,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { useWWPProgress } from '@/hooks/useWWPProgress';
+import { csvCell } from '@/lib/security/csv-cell';
 import { WWP_DRIVERS } from '@/lib/wwp/drivers';
 import { WWP_DYNAMICS } from '@/lib/wwp/learning-dynamics';
 
@@ -20,8 +21,8 @@ function downloadCsv(filename: string, rows: Array<Record<string, string | numbe
   if (rows.length === 0) return;
   const headers = Object.keys(rows[0]);
   const csv = [
-    headers.join(','),
-    ...rows.map((r) => headers.map((h) => JSON.stringify(r[h] ?? '')).join(',')),
+    headers.map(csvCell).join(','),
+    ...rows.map((r) => headers.map((h) => csvCell(r[h])).join(',')),
   ].join('\n');
   const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
   const url = URL.createObjectURL(blob);
