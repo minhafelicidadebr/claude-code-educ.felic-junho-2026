@@ -149,8 +149,8 @@ const ActiveStepPanel: React.FC<{
         <p className="text-sm text-muted-foreground">{step.description}</p>
 
         <div className="space-y-2">
-          <label className="text-sm font-medium text-foreground">{step.prompt}</label>
-          <Textarea
+          <label htmlFor="loop-resposta" className="text-sm font-medium text-foreground">{step.prompt}</label>
+          <Textarea id="loop-resposta"
             value={response}
             onChange={e => onResponseChange(e.target.value)}
             placeholder="Escreva sua resposta aqui..."

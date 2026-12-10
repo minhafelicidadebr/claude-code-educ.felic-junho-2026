@@ -11,11 +11,12 @@ import { A11Y_RULES, scanTsx, type A11yRule } from "./lib/a11y-scan";
 
 // Medido em 9/12/2026, após nomear os 17 botões de ícone e dar teclado
 // aos 6 cards clicáveis. NUNCA subir: só descer.
+// 10/12/2026: 125 -> 96, campos das telas do núcleo do piloto rotulados.
 const BUDGET: Record<A11yRule, number> = {
   "img-sem-alt": 0,
   "botao-icone-sem-nome": 0,
   "clique-sem-teclado": 0,
-  "campo-sem-rotulo": 125,
+  "campo-sem-rotulo": 96,
 };
 
 const SRC = resolve(process.cwd(), "src");

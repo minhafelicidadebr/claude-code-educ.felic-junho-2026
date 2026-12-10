@@ -273,7 +273,7 @@ const CheckInForm = ({ onComplete }: { onComplete: () => void }) => {
               <p className="text-muted-foreground">Uma nota rápida sobre seu dia (opcional)</p>
             </div>
 
-            <Textarea
+            <Textarea aria-label="Nota sobre o seu dia (opcional)"
               value={note}
               onChange={(e) => setNote(e.target.value)}
               placeholder="Como foi seu dia? O que influenciou seu bem-estar?"

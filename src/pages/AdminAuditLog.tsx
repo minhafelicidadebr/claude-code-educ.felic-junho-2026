@@ -121,12 +121,12 @@ const AdminAuditLog: React.FC = () => {
         <CardContent className="p-4">
           <div className="flex flex-wrap items-end gap-3">
             <div>
-              <label className="text-xs text-muted-foreground block mb-1">De</label>
-              <Input type="date" value={dateFrom} onChange={e => setDateFrom(e.target.value)} className="w-36" />
+              <label htmlFor="auditoria-de" className="text-xs text-muted-foreground block mb-1">De</label>
+              <Input id="auditoria-de" type="date" value={dateFrom} onChange={e => setDateFrom(e.target.value)} className="w-36" />
             </div>
             <div>
-              <label className="text-xs text-muted-foreground block mb-1">Até</label>
-              <Input type="date" value={dateTo} onChange={e => setDateTo(e.target.value)} className="w-36" />
+              <label htmlFor="auditoria-ate" className="text-xs text-muted-foreground block mb-1">Até</label>
+              <Input id="auditoria-ate" type="date" value={dateTo} onChange={e => setDateTo(e.target.value)} className="w-36" />
             </div>
             <div>
               <label className="text-xs text-muted-foreground block mb-1">Ação</label>

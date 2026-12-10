@@ -139,8 +139,8 @@ const SeasonForm: React.FC<{
         </DialogHeader>
         <div className="space-y-4">
           <div>
-            <Label>Nome *</Label>
-            <Input value={form.name} onChange={e => setForm(f => ({ ...f, name: e.target.value }))} placeholder="Brasília Viva – A Rede que Conecta" />
+            <Label htmlFor="admin-temporada-nome">Nome *</Label>
+            <Input id="admin-temporada-nome" value={form.name} onChange={e => setForm(f => ({ ...f, name: e.target.value }))} placeholder="Brasília Viva – A Rede que Conecta" />
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div>
@@ -155,31 +155,31 @@ const SeasonForm: React.FC<{
               </Select>
             </div>
             <div>
-              <Label>Capítulo Nº</Label>
-              <Input type="number" value={form.chapter_number} onChange={e => setForm(f => ({ ...f, chapter_number: parseInt(e.target.value) || 0 }))} />
+              <Label htmlFor="admin-temporada-capitulo-n">Capítulo Nº</Label>
+              <Input id="admin-temporada-capitulo-n" type="number" value={form.chapter_number} onChange={e => setForm(f => ({ ...f, chapter_number: parseInt(e.target.value) || 0 }))} />
             </div>
           </div>
           <div>
-            <Label>Título do Capítulo</Label>
-            <Input value={form.chapter_title} onChange={e => setForm(f => ({ ...f, chapter_title: e.target.value }))} placeholder="O Espelho da Rede" />
+            <Label htmlFor="admin-temporada-titulo-do-capitulo">Título do Capítulo</Label>
+            <Input id="admin-temporada-titulo-do-capitulo" value={form.chapter_title} onChange={e => setForm(f => ({ ...f, chapter_title: e.target.value }))} placeholder="O Espelho da Rede" />
           </div>
           <div>
-            <Label>Antagonista</Label>
-            <Input value={form.antagonist} onChange={e => setForm(f => ({ ...f, antagonist: e.target.value }))} placeholder="A Desconexão" />
+            <Label htmlFor="admin-temporada-antagonista">Antagonista</Label>
+            <Input id="admin-temporada-antagonista" value={form.antagonist} onChange={e => setForm(f => ({ ...f, antagonist: e.target.value }))} placeholder="A Desconexão" />
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <Label>Data Início *</Label>
-              <Input type="date" value={form.start_date} onChange={e => setForm(f => ({ ...f, start_date: e.target.value }))} />
+              <Label htmlFor="admin-temporada-data-inicio">Data Início *</Label>
+              <Input id="admin-temporada-data-inicio" type="date" value={form.start_date} onChange={e => setForm(f => ({ ...f, start_date: e.target.value }))} />
             </div>
             <div>
-              <Label>Data Fim *</Label>
-              <Input type="date" value={form.end_date} onChange={e => setForm(f => ({ ...f, end_date: e.target.value }))} />
+              <Label htmlFor="admin-temporada-data-fim">Data Fim *</Label>
+              <Input id="admin-temporada-data-fim" type="date" value={form.end_date} onChange={e => setForm(f => ({ ...f, end_date: e.target.value }))} />
             </div>
           </div>
           <div>
-            <Label>Descrição</Label>
-            <Textarea value={form.description} onChange={e => setForm(f => ({ ...f, description: e.target.value }))} rows={3} />
+            <Label htmlFor="admin-temporada-descricao">Descrição</Label>
+            <Textarea id="admin-temporada-descricao" value={form.description} onChange={e => setForm(f => ({ ...f, description: e.target.value }))} rows={3} />
           </div>
           <div className="flex justify-end gap-2">
             <Button variant="outline" onClick={onClose}>Cancelar</Button>

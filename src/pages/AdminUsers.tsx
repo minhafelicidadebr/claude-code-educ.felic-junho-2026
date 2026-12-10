@@ -182,8 +182,8 @@ const UserDetailModal = ({ user, schools, onUpdate }: { user: UserRecord; school
           {editing ? (
             <div className="space-y-4">
               <div className="space-y-2">
-                <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Nome</Label>
-                <Input value={form.name} onChange={e => setForm(f => ({ ...f, name: e.target.value }))} />
+                <Label htmlFor="admin-usuarios-nome" className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Nome</Label>
+                <Input id="admin-usuarios-nome" value={form.name} onChange={e => setForm(f => ({ ...f, name: e.target.value }))} />
               </div>
 
               <div className="space-y-2">
@@ -227,13 +227,13 @@ const UserDetailModal = ({ user, schools, onUpdate }: { user: UserRecord; school
               </div>
 
               <div className="space-y-2">
-                <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Turma / Classe</Label>
-                <Input value={form.class_id} onChange={e => setForm(f => ({ ...f, class_id: e.target.value }))} placeholder="Ex: 3° Ano A" />
+                <Label htmlFor="admin-usuarios-turma-classe" className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Turma / Classe</Label>
+                <Input id="admin-usuarios-turma-classe" value={form.class_id} onChange={e => setForm(f => ({ ...f, class_id: e.target.value }))} placeholder="Ex: 3° Ano A" />
               </div>
 
               <div className="space-y-2">
-                <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Bio</Label>
-                <Textarea value={form.bio} onChange={e => setForm(f => ({ ...f, bio: e.target.value }))} placeholder="Informações adicionais..." rows={3} />
+                <Label htmlFor="admin-usuarios-bio" className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Bio</Label>
+                <Textarea id="admin-usuarios-bio" value={form.bio} onChange={e => setForm(f => ({ ...f, bio: e.target.value }))} placeholder="Informações adicionais..." rows={3} />
               </div>
 
               <DialogFooter>
@@ -342,8 +342,8 @@ const SchoolManagement = ({ schools, onRefresh }: { schools: SchoolNode[]; onRef
             </h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">ID da Escola *</Label>
-                <Input
+                <Label htmlFor="admin-usuarios-id-da-escola" className="text-xs font-bold uppercase tracking-wider text-muted-foreground">ID da Escola *</Label>
+                <Input id="admin-usuarios-id-da-escola"
                   value={form.school_id}
                   onChange={e => setForm(f => ({ ...f, school_id: e.target.value }))}
                   placeholder="ex: escola-viva-taguatinga"
@@ -351,8 +351,8 @@ const SchoolManagement = ({ schools, onRefresh }: { schools: SchoolNode[]; onRef
                 <p className="text-[10px] text-muted-foreground">Identificador único, sem espaços</p>
               </div>
               <div className="space-y-2">
-                <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Nome da Escola *</Label>
-                <Input
+                <Label htmlFor="admin-usuarios-nome-da-escola" className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Nome da Escola *</Label>
+                <Input id="admin-usuarios-nome-da-escola"
                   value={form.node_name}
                   onChange={e => setForm(f => ({ ...f, node_name: e.target.value }))}
                   placeholder="ex: Escola Estadual Viva Taguatinga"
@@ -360,8 +360,8 @@ const SchoolManagement = ({ schools, onRefresh }: { schools: SchoolNode[]; onRef
               </div>
             </div>
             <div className="space-y-2">
-              <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Lema / Motto</Label>
-              <Input
+              <Label htmlFor="admin-usuarios-lema-motto" className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Lema / Motto</Label>
+              <Input id="admin-usuarios-lema-motto"
                 value={form.node_motto}
                 onChange={e => setForm(f => ({ ...f, node_motto: e.target.value }))}
                 placeholder="ex: Transformando vidas pelo bem-estar"
@@ -513,12 +513,12 @@ const TeamManagement = ({ schools, teams, onRefresh }: { schools: SchoolNode[]; 
                 </Select>
               </div>
               <div className="space-y-2">
-                <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Série *</Label>
-                <Input value={form.yearLabel} onChange={e => setForm(f => ({ ...f, yearLabel: e.target.value }))} placeholder="Ex: 8º Ano ou 2ª Série" />
+                <Label htmlFor="admin-usuarios-serie" className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Série *</Label>
+                <Input id="admin-usuarios-serie" value={form.yearLabel} onChange={e => setForm(f => ({ ...f, yearLabel: e.target.value }))} placeholder="Ex: 8º Ano ou 2ª Série" />
               </div>
               <div className="space-y-2">
-                <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Turma *</Label>
-                <Input value={form.section} onChange={e => setForm(f => ({ ...f, section: e.target.value.toUpperCase() }))} placeholder="Ex: A, B, Única" />
+                <Label htmlFor="admin-usuarios-turma" className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Turma *</Label>
+                <Input id="admin-usuarios-turma" value={form.section} onChange={e => setForm(f => ({ ...f, section: e.target.value.toUpperCase() }))} placeholder="Ex: A, B, Única" />
               </div>
             </div>
 
@@ -763,7 +763,7 @@ const AdminUsers: React.FC = () => {
           <div className="flex flex-col sm:flex-row gap-3">
             <div className="relative flex-1">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-              <Input placeholder="Buscar por nome, email ou escola..." value={search} onChange={e => setSearch(e.target.value)} className="pl-9 bg-card" />
+              <Input aria-label="Buscar por nome, email ou escola" placeholder="Buscar por nome, email ou escola..." value={search} onChange={e => setSearch(e.target.value)} className="pl-9 bg-card" />
               {search && (
                 <button onClick={() => setSearch('')} className="absolute right-3 top-1/2 -translate-y-1/2">
                   <X className="h-4 w-4 text-muted-foreground hover:text-foreground" />
