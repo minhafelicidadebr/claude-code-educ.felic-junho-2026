@@ -59,6 +59,7 @@ function buildSystemPrompt(b: ReqBody): string {
 import {
   jsonResponse, requireUser, detectCrisis, crisisStreamResponse, checkRateLimit,
   resolvePlanId, routeModel, fetchWithTimeout, logAiUsage, estimateTokens,
+  sanitizeChatMessages,
 } from "../_shared/ai-guard.ts";
 
 Deno.serve(async (req) => {
@@ -112,7 +113,7 @@ Deno.serve(async (req) => {
         stream: true,
         messages: [
           { role: "system", content: system },
-          ...body.messages.slice(-10), // janela curta — economia + foco
+          ...sanitizeChatMessages(body.messages, 10), // janela curta — economia + foco
         ],
       }),
     });

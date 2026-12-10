@@ -10,6 +10,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.4";
 import {
   jsonResponse, detectCrisis, crisisStreamResponse, checkIpRateLimit,
   fetchWithTimeout, requireUser,
+  sanitizeChatMessages,
 } from "../_shared/ai-guard.ts";
 
 const corsHeaders = {
@@ -134,7 +135,7 @@ Deno.serve(async (req) => {
         stream: true,
         messages: [
           { role: "system", content: SYSTEM_PROMPT },
-          ...messages.slice(-10),
+          ...sanitizeChatMessages(messages, 10),
         ],
       }),
     });
