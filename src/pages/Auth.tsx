@@ -424,7 +424,7 @@ export const Auth = () => {
                             >
                               <div className="relative">
                                 <School className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                                <Input
+                                <Input aria-label="Nome da nova escola"
                                   value={newSchoolName}
                                   onChange={(e) => setNewSchoolName(e.target.value)}
                                   placeholder="Nome da nova escola"

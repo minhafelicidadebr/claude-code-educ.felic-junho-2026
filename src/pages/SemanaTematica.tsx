@@ -95,12 +95,12 @@ const SemanaTematica = () => {
       {showCreate && (
         <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} className="bg-card rounded-2xl border border-border p-6 space-y-4">
           <h3 className="font-bold text-foreground">Criar Semana Temática</h3>
-          <Input placeholder="Título (ex: Semana da Gentileza)" className="bg-background" />
+          <Input aria-label="Título da semana" placeholder="Título (ex: Semana da Gentileza)" className="bg-background" />
           <div className="grid grid-cols-2 gap-3">
-            <Input type="date" className="bg-background" />
-            <Input type="date" className="bg-background" />
+            <Input aria-label="Data de início" type="date" className="bg-background" />
+            <Input aria-label="Data de fim" type="date" className="bg-background" />
           </div>
-          <Textarea placeholder="Descreva os desafios diários..." className="bg-background min-h-[80px]" />
+          <Textarea aria-label="Desafios diários" placeholder="Descreva os desafios diários..." className="bg-background min-h-[80px]" />
           <div className="flex gap-2">
             <Button className="flex-1">Criar Semana</Button>
             <Button variant="ghost" onClick={() => setShowCreate(false)}>Cancelar</Button>

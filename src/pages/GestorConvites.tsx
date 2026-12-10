@@ -245,8 +245,8 @@ const GestorConvites: React.FC = () => {
                 </Select>
               </div>
               <div>
-                <Label>Mensagem (opcional)</Label>
-                <Input value={note} onChange={(e) => setNote(e.target.value)} placeholder="Boas-vindas, contexto…" maxLength={120} />
+                <Label htmlFor="convites-mensagem-opcional">Mensagem (opcional)</Label>
+                <Input id="convites-mensagem-opcional" value={note} onChange={(e) => setNote(e.target.value)} placeholder="Boas-vindas, contexto…" maxLength={120} />
               </div>
             </div>
           </div>
@@ -266,7 +266,7 @@ const GestorConvites: React.FC = () => {
           <div className="flex items-center gap-2">
             <div className="relative">
               <Search className="h-4 w-4 text-muted-foreground absolute left-2 top-1/2 -translate-y-1/2" />
-              <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Buscar e-mail ou perfil" className="pl-8 h-9 w-56" />
+              <Input aria-label="Buscar e-mail ou perfil" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Buscar e-mail ou perfil" className="pl-8 h-9 w-56" />
             </div>
             <Button variant="ghost" size="icon" onClick={load} disabled={loadingList} aria-label="Atualizar">
               {loadingList ? <Loader2 className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4" />}

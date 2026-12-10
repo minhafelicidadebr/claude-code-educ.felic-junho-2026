@@ -166,8 +166,8 @@ const MeusDados: React.FC = () => {
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-2">
-            <label className="text-sm font-medium">Motivo (opcional)</label>
-            <Textarea
+            <label htmlFor="meus-dados-motivo-opcional" className="text-sm font-medium">Motivo (opcional)</label>
+            <Textarea id="meus-dados-motivo-opcional"
               value={reason}
               onChange={(e) => setReason(e.target.value)}
               placeholder="Descreva brevemente o motivo da solicitação"
