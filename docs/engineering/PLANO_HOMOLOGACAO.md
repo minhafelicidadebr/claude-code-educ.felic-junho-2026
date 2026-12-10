@@ -32,7 +32,7 @@ estudante–mentor–gestor. Sai daqui a prova que libera as Fases 3 e 4.
 | 2. Paridade | `bun run check-migration-parity` e `supabase migration list` | Mesma lista no repositório e no banco |
 | 3. Dados sintéticos | `scripts/local-bootstrap/synthetic-fixtures.ts` (escolas A e B, um usuário por perfil) | Nenhum e-mail fora de domínio reservado |
 | 4. Isolamento | `bun run security-test:cross-tenant`, `:is-admin`, `:billing`, `:action-plan` | Todos verdes |
-| 5. Casos de RLS | `docs/security/REVISAO_SEGURANCA_2026-12-09.md` §4 e `season-delivery-gate-cases.md` | Cada caso com resultado registrado |
+| 5. Casos de RLS | `docs/security/REVISAO_SEGURANCA_2026-12-09.md` §4 e `season-delivery-gate-cases.md` (folha gerada por `bun run scripts/staging/season-gate-roteiro.ts`, sem conexão) | Cada caso com resultado registrado |
 | 6. Smoke | `bun run smoke:staging` | Tabela final verde |
 | 7. E2E | `E2E_ALLOW_WRITES=true bun run e2e` contra staging | 8 fluxos passando |
 | 8. Restauração | `bun run restore:verify` | Backup restaurado e verificado |
