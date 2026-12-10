@@ -175,7 +175,7 @@ Responda com um questionamento socrático ou contra-argumento. Seja provocativo 
               className="min-h-[60px] text-sm"
               onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); handleSubmit(); } }}
             />
-            <Button size="icon" onClick={handleSubmit} disabled={!userInput.trim()} className="shrink-0 h-14 w-14">
+            <Button size="icon" aria-label="Enviar argumento" onClick={handleSubmit} disabled={!userInput.trim()} className="shrink-0 h-14 w-14">
               <Send className="h-4 w-4" />
             </Button>
           </div>

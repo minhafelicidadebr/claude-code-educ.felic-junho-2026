@@ -345,7 +345,7 @@ const DiagnosticResultsDashboard: React.FC<DiagnosticResultsDashboardProps> = ({
       <div className="flex-shrink-0 pb-3">
         <div className={cn('relative rounded-2xl p-4 border border-border bg-gradient-to-r', avatar.bgGradient)}>
           <div className="flex items-center gap-3">
-            <Button variant="ghost" size="icon" onClick={onBack}><ArrowLeft className="h-4 w-4" /></Button>
+            <Button variant="ghost" size="icon" aria-label="Voltar" onClick={onBack}><ArrowLeft className="h-4 w-4" /></Button>
             <div className="w-10 h-10 rounded-full overflow-hidden border-2 border-primary/30">
               <img src={avatar.image} alt={avatar.name} className="w-full h-full object-cover" />
             </div>

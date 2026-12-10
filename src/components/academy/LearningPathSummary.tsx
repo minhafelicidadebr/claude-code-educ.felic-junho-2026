@@ -5,6 +5,7 @@ import { ALL_COURSES } from '@/lib/academy-data';
 import { useAcademyProgress } from '@/hooks/useAcademyProgress';
 import { useNavigate } from 'react-router-dom';
 import { AnimatedCounter } from '@/components/dashboard/AnimatedCounter';
+import { onActivateKey } from "@/lib/a11y/activate-on-key";
 
 export const LearningPathSummary: React.FC = () => {
   const { getCourseProgress, isLoading } = useAcademyProgress();
@@ -71,6 +72,9 @@ export const LearningPathSummary: React.FC = () => {
         <div
           className="bg-primary/10 rounded-xl border border-primary/20 p-4 text-center cursor-pointer group"
           onClick={() => navigate(`/academia/${stats.nextCourse!.id}`)}
+          role="link"
+          tabIndex={0}
+          onKeyDown={onActivateKey(() => navigate(`/academia/${stats.nextCourse!.id}`))}
         >
           <ArrowRight className="h-5 w-5 text-primary mx-auto mb-1 group-hover:translate-x-1 transition-transform" />
           <div className="text-xs font-bold text-primary truncate">{stats.nextCourse.title}</div>

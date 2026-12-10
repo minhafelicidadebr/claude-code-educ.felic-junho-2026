@@ -98,7 +98,7 @@ const AcolhimentoModal: React.FC<AcolhimentoModalProps> = ({ open, onClose }) =>
           {/* Close button */}
           <Button
             variant="ghost"
-            size="icon"
+            size="icon" aria-label="Fechar"
             onClick={onClose}
             className="absolute top-4 right-4 z-10 h-8 w-8 rounded-full"
           >

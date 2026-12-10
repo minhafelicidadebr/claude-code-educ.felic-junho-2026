@@ -264,7 +264,7 @@ const DiagnosticReport = ({
             Realizado em {format(parseISO(result.date), "d 'de' MMMM 'de' yyyy", { locale: ptBR })}
           </p>
         </div>
-        <Button variant="ghost" size="icon" onClick={onClose}>
+        <Button variant="ghost" size="icon" aria-label="Fechar resultado" onClick={onClose}>
           <X className="h-5 w-5" />
         </Button>
       </div>
@@ -722,7 +722,7 @@ const CopsoqReport = ({
             Realizado em {format(parseISO(result.date), "d 'de' MMMM 'de' yyyy 'às' HH:mm", { locale: ptBR })}
           </p>
         </div>
-        <Button variant="ghost" size="icon" onClick={onClose}>
+        <Button variant="ghost" size="icon" aria-label="Fechar resultado" onClick={onClose}>
           <X className="h-5 w-5" />
         </Button>
       </div>

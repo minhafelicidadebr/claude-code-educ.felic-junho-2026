@@ -19,6 +19,7 @@ import { Progress } from '@/components/ui/progress';
 import { Textarea } from '@/components/ui/textarea';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
+import { onActivateKey } from "@/lib/a11y/activate-on-key";
 
 interface VideoLabProps {
   currentModule: string; // 'P'|'E'|'R'|'M'|'A'|'V'
@@ -113,6 +114,9 @@ export const VideoLab: React.FC<VideoLabProps> = ({ currentModule, userName, onC
             <div
               key={video.id}
               onClick={() => handleSelectVideo(video)}
+              role="button"
+              tabIndex={0}
+              onKeyDown={onActivateKey(() => handleSelectVideo(video))}
               className="cursor-pointer group rounded-2xl border border-border bg-card hover:border-primary/40 hover:bg-primary/5 transition-all p-3 flex gap-3"
             >
               <div className="w-24 h-16 rounded-xl bg-secondary shrink-0 relative overflow-hidden">
