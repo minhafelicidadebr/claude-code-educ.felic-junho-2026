@@ -1,0 +1,15 @@
+/**
+ * Flags da base SaaS (Fase 6). TUDO DESLIGADO até a dona decidir pacotes e
+ * marca por instituição. Ligar uma flag é uma mudança de código revisada em
+ * PR, de propósito: não há env nem tabela que ligue isso em produção.
+ */
+export const SAAS_FLAGS = {
+  /** Aplica as cores de `tenant_branding` no tema do app (useTenantBranding). */
+  tenantTheme: false,
+} as const;
+
+export type SaasFlag = keyof typeof SAAS_FLAGS;
+
+export function isSaasFlagOn(flag: SaasFlag, flags: Readonly<Record<SaasFlag, boolean>> = SAAS_FLAGS): boolean {
+  return flags[flag] === true;
+}

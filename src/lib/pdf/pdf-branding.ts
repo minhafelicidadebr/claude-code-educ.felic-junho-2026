@@ -48,6 +48,12 @@ function relativeLuminance([r, g, b]: Rgb): number {
   return 0.2126 * ch(r) + 0.7152 * ch(g) + 0.0722 * ch(b);
 }
 
+/** Razão de contraste WCAG entre duas cores (1 a 21). */
+export function contrastRatio(a: Rgb, b: Rgb): number {
+  const [hi, lo] = [relativeLuminance(a), relativeLuminance(b)].sort((x, y) => y - x);
+  return (hi + 0.05) / (lo + 0.05);
+}
+
 /** Razão de contraste WCAG entre a cor e o branco. */
 export function contrastWithWhite(rgb: Rgb): number {
   return 1.05 / (relativeLuminance(rgb) + 0.05);

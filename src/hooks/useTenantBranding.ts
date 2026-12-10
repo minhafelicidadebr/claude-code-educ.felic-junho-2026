@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { BRAND } from "@/lib/brand";
+import { isSaasFlagOn } from "@/lib/saas/flags";
+import { buildTenantTheme } from "@/lib/saas/tenant-theme";
 
 // Onda 16: o domínio canônico de produção é first-party — sem isso, mover o
 // app para gamedafelicidade.com.br faria o hook tratá-lo como custom_domain
@@ -79,13 +81,16 @@ export function useTenantBranding(schoolId?: string) {
   return { branding, loading };
 }
 
+/**
+ * Aplica só as cores que passam no piso de contraste (buildTenantTheme) e só
+ * com a flag `tenantTheme` ligada. Antes aplicava qualquer cor do banco.
+ */
 function applyBranding(b: TenantBranding) {
+  if (!isSaasFlagOn("tenantTheme")) return;
   const root = document.documentElement;
-  root.style.setProperty("--primary", b.primary_hsl);
-  root.style.setProperty("--secondary", b.secondary_hsl);
-  root.style.setProperty("--accent", b.accent_hsl);
-  root.style.setProperty("--background", b.background_hsl);
-  root.style.setProperty("--foreground", b.foreground_hsl);
+  for (const [name, value] of Object.entries(buildTenantTheme(b).vars)) {
+    root.style.setProperty(name, value);
+  }
 
   if (b.favicon_url) {
     let link = document.querySelector<HTMLLinkElement>("link[rel='icon']");
