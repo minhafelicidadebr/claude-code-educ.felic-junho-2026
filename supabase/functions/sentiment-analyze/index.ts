@@ -134,6 +134,18 @@ Deno.serve(async (req: Request) => {
     const emotion = String(parsed.emotion_primary || 'neutro').toLowerCase();
 
     // Persist to check_ins + log
+    const { data: ownedCheckIn } = await supabase
+      .from('check_ins')
+      .select('id')
+      .eq('id', body.check_in_id)
+      .eq('user_id', userId)
+      .maybeSingle();
+    if (!ownedCheckIn) {
+      return new Response(JSON.stringify({ error: 'check_in not found' }), {
+        status: 404, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
+
     await supabase
       .from('check_ins')
       .update({
