@@ -1,6 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import * as LucideIcons from 'lucide-react';
+import type { IconRegistry } from '@/lib/icon-registry';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -35,7 +36,7 @@ import { CampaignManagerPanel } from '@/components/nr1/CampaignManagerPanel';
 import { CampaignResultsDashboard } from '@/components/nr1/CampaignResultsDashboard';
 
 const Icon = ({ name, className }: { name: string; className?: string }) => {
-  const C = (LucideIcons as any)[name];
+  const C = (LucideIcons as unknown as IconRegistry)[name];
   return C ? <C className={className} /> : <LucideIcons.Circle className={className} />;
 };
 

@@ -17,6 +17,7 @@ import {
 } from '@/components/ui/tabs';
 import {
   Copy, Mail, Send, Trash2, Users, Loader2, RefreshCw, Search, ShieldAlert, CheckCircle2, Clock, XCircle,
+  type LucideIcon,
 } from 'lucide-react';
 import { untypedDb } from '@/integrations/supabase/untyped';
 import { errorMessage } from '@/lib/errors';
@@ -59,7 +60,7 @@ const statusOf = (row: InviteRow): 'pendente' | 'aceito' | 'expirado' | 'revogad
   return 'pendente';
 };
 
-const STATUS_META: Record<string, { label: string; icon: any; cls: string }> = {
+const STATUS_META: Record<string, { label: string; icon: LucideIcon; cls: string }> = {
   pendente:  { label: 'Pendente',  icon: Clock,        cls: 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-200' },
   aceito:    { label: 'Aceito',    icon: CheckCircle2, cls: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200' },
   expirado:  { label: 'Expirado',  icon: ShieldAlert,  cls: 'bg-muted text-muted-foreground' },
@@ -273,7 +274,7 @@ const GestorConvites: React.FC = () => {
           </div>
         </CardHeader>
         <CardContent>
-          <Tabs value={tab} onValueChange={(v) => setTab(v as any)}>
+          <Tabs value={tab} onValueChange={(v) => setTab(v as typeof tab)}>
             <TabsList className="grid grid-cols-5 w-full md:w-auto">
               <TabsTrigger value="all">Todos ({counts.all})</TabsTrigger>
               <TabsTrigger value="pendente">Pendentes ({counts.pendente})</TabsTrigger>

@@ -1328,7 +1328,7 @@ export const getFeaturedVideo = (): TEDVideo => {
 export const filterByCategory = (category: string): TEDVideo[] => {
   if (category === 'Todos') return TED_VIDEOS;
   return TED_VIDEOS.filter(v => 
-    v.categories.includes(category as any) || 
+    (v.categories as readonly string[]).includes(category) || 
     v.lote.toString() === category.replace('Lote ', '')
   );
 };

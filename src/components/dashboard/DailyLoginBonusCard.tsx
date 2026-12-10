@@ -12,7 +12,7 @@ export const DailyLoginBonusCard: React.FC = () => {
   const { claimed, loading, claimBonus, currentDay } = useDailyLoginBonus();
   const prefersReduced = useReducedMotion();
   const [showReward, setShowReward] = useState(false);
-  const [reward, setReward] = useState<any>(null);
+  const [reward, setReward] = useState<Awaited<ReturnType<typeof claimBonus>> | null>(null);
 
   const handleClaim = async () => {
     const result = await claimBonus();
@@ -66,7 +66,7 @@ export const DailyLoginBonusCard: React.FC = () => {
           {BONUS_SCHEDULE[currentDay - 1]?.loot && (
             <span className="flex items-center gap-1"><Package className="h-3.5 w-3.5 text-purple-400" aria-hidden="true" />Loot</span>
           )}
-          {(BONUS_SCHEDULE[currentDay - 1] as any)?.gems && (
+          {(BONUS_SCHEDULE[currentDay - 1] as { gems?: number } | undefined)?.gems && (
             <span className="flex items-center gap-1"><Gem className="h-3.5 w-3.5 text-cyan-400" aria-hidden="true" />Gem</span>
           )}
         </div>
@@ -104,7 +104,7 @@ export const DailyLoginBonusCard: React.FC = () => {
             <Sparkles className="h-10 w-10 text-primary mb-3" aria-hidden="true" />
             <p className="font-bold text-lg text-foreground">Dia {reward.day}!</p>
             <p className="text-primary font-semibold">+{reward.xp} XP • +{reward.coins} Moedas</p>
-            {reward.gems > 0 && <p className="text-cyan-400 text-sm mt-1">+{reward.gems} Gem 💎</p>}
+            {(reward.gems ?? 0) > 0 && <p className="text-cyan-400 text-sm mt-1">+{reward.gems} Gem 💎</p>}
             {reward.loot_box && <p className="text-purple-400 text-sm mt-1">Loot Box {reward.loot_box}! 🎁</p>}
             <p className="text-xs text-muted-foreground mt-3">Toque para fechar</p>
           </motion.div>

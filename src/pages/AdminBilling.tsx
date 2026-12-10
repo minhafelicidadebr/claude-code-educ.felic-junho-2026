@@ -43,6 +43,15 @@ const FEATURES_MATRIX = [
   { key: 'white_label', label: 'White Label', free: '—', starter: '—', pro: '—', rede: '✓' },
 ];
 
+/** Linha de `invoices` (tabela fora do types.ts gerado). */
+interface Invoice {
+  id: string;
+  created_at: string;
+  description: string | null;
+  amount_cents: number;
+  status: string;
+}
+
 const AdminBilling = () => {
   const { plan, status, daysLeft, isLoading, summary } = useSubscription();
   const { user } = useSupabaseAuth();
@@ -65,7 +74,7 @@ const AdminBilling = () => {
         .eq('school_id', user.schoolId)
         .order('created_at', { ascending: false })
         .limit(20);
-      return (data as any[]) || [];
+      return (data || []) as Invoice[];
     },
     enabled: !!user?.schoolId,
   });
@@ -170,7 +179,7 @@ const AdminBilling = () => {
               </p>
             ) : (
               <div className="space-y-2">
-                {invoices.map((inv: any) => (
+                {invoices.map((inv) => (
                   <div key={inv.id} className="flex items-center justify-between p-3 rounded-lg bg-muted/50">
                     <div>
                       <p className="text-sm font-medium text-foreground">{inv.description || 'Fatura'}</p>
