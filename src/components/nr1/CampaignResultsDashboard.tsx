@@ -14,11 +14,14 @@ import { useNr1Campaigns } from '@/hooks/useNr1Campaigns';
 import { useNr1CampaignRawResponses } from '@/hooks/useNr1Results';
 import { aggregateCampaign, DOMAIN_LABEL, RISK_BAND_LABEL, type SubscaleScore } from '@/lib/nr1/copsoq-scoring';
 import { exportCopsoqPdf } from '@/lib/nr1/copsoq-pdf';
+import type { PdfBranding } from '@/lib/pdf/pdf-branding';
 import { errorMessage } from '@/lib/errors';
 
 interface Props {
   orgId: string | null;
   orgName?: string;
+  /** Marca da organização no PDF (só chega aqui com a flag pdfBranding ligada). */
+  pdfBranding?: PdfBranding;
 }
 
 const BAND_CLASS: Record<SubscaleScore['band'], string> = {
@@ -33,7 +36,7 @@ const BAND_BADGE: Record<SubscaleScore['band'], 'default' | 'secondary' | 'destr
   high: 'destructive',
 };
 
-export function CampaignResultsDashboard({ orgId, orgName }: Props) {
+export function CampaignResultsDashboard({ orgId, orgName, pdfBranding }: Props) {
   const { data: campaigns = [] } = useNr1Campaigns(orgId);
   const [campaignId, setCampaignId] = useState<string | null>(null);
   const [aiNarrative, setAiNarrative] = useState<string | null>(null);
@@ -82,6 +85,7 @@ export function CampaignResultsDashboard({ orgId, orgName }: Props) {
       orgName,
       aggregate,
       narrative: aiNarrative,
+      branding: pdfBranding,
     });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');

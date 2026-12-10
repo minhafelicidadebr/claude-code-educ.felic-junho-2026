@@ -9,8 +9,9 @@ describe('SAAS_FLAGS — base SaaS desligada', () => {
   it('tema da instituição nasce desligado', () => {
     expect(SAAS_FLAGS.tenantTheme).toBe(false);
     expect(isSaasFlagOn('tenantTheme')).toBe(false);
-    expect(isSaasFlagOn('tenantTheme', { tenantTheme: true, planEnforcement: false })).toBe(true);
+    expect(isSaasFlagOn('tenantTheme', { tenantTheme: true, planEnforcement: false, pdfBranding: false })).toBe(true);
     expect(SAAS_FLAGS.planEnforcement).toBe(false);
+    expect(SAAS_FLAGS.pdfBranding).toBe(false);
   });
 });
 

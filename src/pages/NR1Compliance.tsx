@@ -35,6 +35,8 @@ import { useSupabaseAuth } from '@/hooks/useAuth';
 import { useOrganization } from '@/hooks/useOrganization';
 import { CampaignManagerPanel } from '@/components/nr1/CampaignManagerPanel';
 import { CampaignResultsDashboard } from '@/components/nr1/CampaignResultsDashboard';
+import { isSaasFlagOn } from '@/lib/saas/flags';
+import { resolveOrgPdfBranding } from '@/lib/pdf/pdf-branding';
 
 const Icon = ({ name, className }: { name: string; className?: string }) => {
   const C = (LucideIcons as unknown as IconRegistry)[name];
@@ -519,7 +521,11 @@ const NR1CampaignsTabContent = () => {
   return (
     <div className="space-y-4">
       <CampaignManagerPanel orgId={org?.id ?? null} />
-      <CampaignResultsDashboard orgId={org?.id ?? null} orgName={org?.name} />
+      <CampaignResultsDashboard
+        orgId={org?.id ?? null}
+        orgName={org?.name}
+        pdfBranding={isSaasFlagOn('pdfBranding') && org ? resolveOrgPdfBranding(org) : undefined}
+      />
     </div>
   );
 };
