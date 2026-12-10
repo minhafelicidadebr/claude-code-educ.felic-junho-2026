@@ -8,6 +8,8 @@ export const SAAS_FLAGS = {
   tenantTheme: false,
   /** FeatureGate passa a bloquear recurso fora do plano (desligado = tudo liberado, como hoje). */
   planEnforcement: false,
+  /** Relatório COPSOQ/NR-1 em PDF com nome e cor da organização (rodapé mantém produto + instituto). */
+  pdfBranding: false,
 } as const;
 
 export type SaasFlag = keyof typeof SAAS_FLAGS;
