@@ -8,6 +8,8 @@ import {
   jsonResponse, requireUser, checkRateLimit, resolvePlanId, routeModel,
   fetchWithTimeout, logAiUsage, estimateTokens,
 } from "../_shared/ai-guard.ts";
+import { DEFAULT_TOOL_CALL_LIMITS, validateToolCalls } from "../_shared/agent-tool-calls.ts";
+import { TOOLS } from "./tools.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -19,70 +21,10 @@ const LOVABLE_AI_KEY = Deno.env.get("LOVABLE_API_KEY");
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SUPABASE_SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 
-// ── Tool schemas (OpenAI-compatible) ────────────────────────
-const TOOLS = [
-  {
-    type: "function",
-    function: {
-      name: "schedule_checkin",
-      description: "Sugere ao usuário fazer um check-in emocional. Use quando o usuário ficou sem check-in por 2+ dias.",
-      parameters: {
-        type: "object",
-        properties: {
-          urgency: { type: "string", enum: ["low", "medium", "high"] },
-          message: { type: "string", description: "Mensagem acolhedora em português brasileiro" },
-        },
-        required: ["urgency", "message"],
-      },
-    },
-  },
-  {
-    type: "function",
-    function: {
-      name: "recommend_practice",
-      description: "Recomenda uma prática socioemocional baseada no contexto do usuário.",
-      parameters: {
-        type: "object",
-        properties: {
-          practice_type: { type: "string", enum: ["respiracao", "gratidao", "mindfulness", "movimento", "diario"] },
-          duration_min: { type: "number", description: "Duração estimada em minutos (3-15)" },
-          rationale: { type: "string", description: "Por que esta prática agora?" },
-        },
-        required: ["practice_type", "duration_min", "rationale"],
-      },
-    },
-  },
-  {
-    type: "function",
-    function: {
-      name: "notify_mentor",
-      description: "Notifica o mentor humano da escola para acompanhamento. Use quando há sinais consistentes de baixo bem-estar.",
-      parameters: {
-        type: "object",
-        properties: {
-          severity: { type: "string", enum: ["info", "warning", "urgent"] },
-          summary: { type: "string", description: "Resumo objetivo (sem dados clínicos sensíveis)" },
-        },
-        required: ["severity", "summary"],
-      },
-    },
-  },
-  {
-    type: "function",
-    function: {
-      name: "send_encouragement",
-      description: "Envia mensagem de encorajamento positivo (ex: streak crescendo, marco alcançado).",
-      parameters: {
-        type: "object",
-        properties: {
-          milestone: { type: "string" },
-          message: { type: "string" },
-        },
-        required: ["milestone", "message"],
-      },
-    },
-  },
-];
+// Tool schemas: ./tools.ts (compartilhado com os testes de saída simulada).
+
+// recommend_practice.duration_min: o schema descreve 3-15 minutos.
+const TOOL_LIMITS = { ...DEFAULT_TOOL_CALL_LIMITS, numberRanges: { "recommend_practice.duration_min": [3, 15] as const } };
 
 interface UserContext {
   userId: string;
@@ -167,7 +109,7 @@ async function executeAction(
         type: "INFO",
         title: toolName === "send_encouragement" ? "Você está indo bem! 🌱" : "Mensagem da AlegrIA 💚",
         message,
-        link_to: toolName === "schedule_checkin" ? "/check-in" : "/praticas",
+        link_to: toolName === "schedule_checkin" ? "/checkin" : "/praticas",
       });
       break;
     }
@@ -275,17 +217,18 @@ Contexto atual do usuário:
 
     const ai = await aiResponse.json();
     const choice = ai.choices?.[0];
-    const toolCalls = choice?.message?.tool_calls ?? [];
     const reasoning = choice?.message?.content ?? "";
+    // Saída do modelo é entrada não confiável: só executa o que passa no schema e no teto.
+    const { accepted, rejected } = validateToolCalls(choice?.message?.tool_calls ?? [], TOOLS, TOOL_LIMITS);
+    if (rejected.length > 0) console.warn("[mentor-agent] tool calls rejeitadas", rejected);
 
     const executed: Array<{ tool: string; action_id?: string }> = [];
-    for (const tc of toolCalls) {
+    for (const tc of accepted) {
       try {
-        const args = JSON.parse(tc.function.arguments);
-        const actionId = await executeAction(supabase, user.id, tc.function.name, args, reasoning);
-        executed.push({ tool: tc.function.name, action_id: actionId });
+        const actionId = await executeAction(supabase, user.id, tc.name, tc.args, reasoning);
+        executed.push({ tool: tc.name, action_id: actionId });
       } catch (e) {
-        console.error("[mentor-agent] tool exec failed", tc.function.name, e);
+        console.error("[mentor-agent] tool exec failed", tc.name, e);
       }
     }
 
@@ -302,6 +245,7 @@ Contexto atual do usuário:
       JSON.stringify({
         success: true,
         executed,
+        rejected,
         reasoning,
         context: { riskTier: ctx.riskTier, daysNoCheckin: ctx.daysNoCheckin, streak: ctx.streak },
       }),
