@@ -99,8 +99,8 @@ describe('classificação dos gates', () => {
     expect(classifyGate('check-hex')).toBe('regression');
   });
 
-  it('lint segue informativo enquanto a dívida histórica existir', () => {
-    expect(classifyGate('lint')).toBe('informative');
+  it('lint é regressão desde que chegou a 0 erro (não pode voltar a crescer)', () => {
+    expect(classifyGate('lint')).toBe('regression');
   });
 
   it('gate desconhecido cai em crítico — fail-closed', () => {

@@ -146,7 +146,7 @@ serve(async (req) => {
     }
 
     // P04 + Onda 4: crise nunca chega ao modelo (guarda única, ver _shared/ai-guard.ts)
-    const lastUserMessage = messages?.filter((m: any) => m.role === 'user').pop();
+    const lastUserMessage = messages?.filter((m: { role: string; content: string }) => m.role === 'user').pop();
     if (lastUserMessage && detectCrisis(lastUserMessage.content)) {
       return crisisStreamResponse();
     }
@@ -223,7 +223,7 @@ INSTRUÇÕES DE PERSONALIZAÇÃO:
     // P05: Cross-session memory injection
     if (memories && memories.length > 0) {
       enhancedSystemPrompt += `\n\n## Memórias Relevantes do Usuário (use naturalmente, não liste mecanicamente):
-${memories.map((m: any) => `- [${m.memory_type}] ${m.content}`).join('\n')}
+${memories.map((m: { memory_type: string; content: string }) => `- [${m.memory_type}] ${m.content}`).join('\n')}
 
 INSTRUÇÕES:
 - Referencie memórias sutilmente para demonstrar continuidade

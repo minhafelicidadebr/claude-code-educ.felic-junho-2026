@@ -57,8 +57,8 @@ Deno.serve(async (req) => {
 
     // Authorization: only admin_rede or gestor_escolar can issue
     const { data: roles } = await admin.from("user_roles").select("role").eq("user_id", user.id);
-    const isAdminRede = roles?.some((r: any) => r.role === "admin_rede");
-    const isGestor = roles?.some((r: any) => r.role === "gestor_escolar");
+    const isAdminRede = roles?.some((r: { role: string }) => r.role === "admin_rede");
+    const isGestor = roles?.some((r: { role: string }) => r.role === "gestor_escolar");
     if (!isAdminRede && !isGestor) return new Response(JSON.stringify({ error: "forbidden" }), { status: 403, headers: corsHeaders });
 
     // Fail-closed (Onda 5): sem a chave Ed25519, NÃO emitimos — nunca cair

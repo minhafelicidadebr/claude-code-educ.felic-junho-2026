@@ -3,7 +3,7 @@
 // Tool calling with Lovable AI Gateway (Gemini 2.5 Flash)
 // ============================================================
 
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
+import { createClient, type SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 import {
   jsonResponse, requireUser, checkRateLimit, resolvePlanId, routeModel,
   fetchWithTimeout, logAiUsage, estimateTokens,
@@ -93,8 +93,7 @@ interface UserContext {
   activeGoals: Array<{ goal_type: string; current_value: number; target_value: number }>;
 }
 
-// deno-lint-ignore no-explicit-any
-async function gatherContext(supabase: any, userId: string): Promise<UserContext> {
+async function gatherContext(supabase: SupabaseClient, userId: string): Promise<UserContext> {
   const { data: lastCheckin } = await supabase
     .from("check_ins")
     .select("created_at, mood")
@@ -138,8 +137,7 @@ async function gatherContext(supabase: any, userId: string): Promise<UserContext
 }
 
 async function executeAction(
-  // deno-lint-ignore no-explicit-any
-  supabase: any,
+  supabase: SupabaseClient,
   userId: string,
   toolName: string,
   args: Record<string, unknown>,
