@@ -71,6 +71,28 @@ export function resolvePdfBranding(
   return { ...base, institutionName: name, logoUrl: tenant.logo_url || null, primary };
 }
 
+/** Aceita "#0f766e" ou "0f766e" (organizations.primary_color guarda HEX). */
+export function hexToRgb(input: string | null | undefined): Rgb | null {
+  const m = input?.trim().match(/^#?([0-9a-f]{6})$/i);
+  if (!m) return null;
+  const n = parseInt(m[1], 16);
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+}
+
+/**
+ * Marca da ORGANIZAÇÃO (rede/empresa) nos PDFs de NR-1, que são por
+ * organização e não por escola. Mesmo piso de contraste do cabeçalho.
+ */
+export function resolveOrgPdfBranding(
+  org: { name?: string | null; logo_url?: string | null; primary_color?: string | null } | null | undefined,
+): PdfBranding {
+  const base = { productName: BRAND.name, endorsement: BRAND.institute };
+  if (!org) return { ...base, institutionName: null, logoUrl: null, primary: DEFAULT_PDF_PRIMARY };
+  const rgb = hexToRgb(org.primary_color);
+  const primary = rgb && contrastWithWhite(rgb) >= MIN_HEADER_CONTRAST ? rgb : DEFAULT_PDF_PRIMARY;
+  return { ...base, institutionName: org.name?.trim() || null, logoUrl: org.logo_url || null, primary };
+}
+
 /** Linha de rodapé: instituição (se houver) · produto · endosso. */
 export function pdfEndorsementLine(b: PdfBranding): string {
   return [b.institutionName, b.productName, b.endorsement].filter(Boolean).join(' · ');
