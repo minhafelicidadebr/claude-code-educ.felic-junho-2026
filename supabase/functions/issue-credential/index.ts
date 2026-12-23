@@ -96,8 +96,8 @@ Deno.serve(async (req) => {
     if (!isAdminRede) {
       const { data: issuer } = await admin
         .from("profiles").select("school_id").eq("user_id", user.id).single();
-      const targetSchool = body.school_id || subject?.school_id;
-      if (!issuer?.school_id || issuer.school_id !== targetSchool) {
+      if (!subject?.school_id || !issuer?.school_id || issuer.school_id !== subject.school_id
+          || (body.school_id && body.school_id !== subject.school_id)) {
         return new Response(
           JSON.stringify({ error: "forbidden_cross_school", detail: "Gestor só emite credencial para a própria escola." }),
           { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" } },
@@ -170,7 +170,7 @@ Deno.serve(async (req) => {
       subject_user_id: body.subject_user_id,
       issuer_id: ISSUER_DID,
       issuer_name: ISSUER_NAME,
-      school_id: body.school_id || subject?.school_id,
+      school_id: isAdminRede ? (body.school_id || subject?.school_id) : subject?.school_id,
       credential_subject: vc.credentialSubject,
       achievement_id: body.achievement_id,
       achievement_name: body.achievement_name,
