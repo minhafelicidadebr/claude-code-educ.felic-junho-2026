@@ -3,6 +3,7 @@ import {
   CORS_HEADERS as corsHeaders, jsonResponse, requireUser, detectCrisis,
   crisisStreamResponse, checkRateLimit, resolvePlanId, routeModel,
   fetchWithTimeout, logAiUsage, estimateTokens,
+  sanitizeChatMessages,
 } from "../_shared/ai-guard.ts";
 
 // ══════════════════════════════════════════════════
@@ -233,7 +234,7 @@ INSTRUÇÕES:
     }
 
     const model = routeModel(planId, 'simple');
-    const finalMessages = [{ role: "system", content: enhancedSystemPrompt }, ...messages];
+    const finalMessages = [{ role: "system", content: enhancedSystemPrompt }, ...sanitizeChatMessages(messages)];
 
     const response = await fetchWithTimeout("https://ai.gateway.lovable.dev/v1/chat/completions", {
       method: "POST",

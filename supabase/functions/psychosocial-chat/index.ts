@@ -14,6 +14,7 @@ import {
   CORS_HEADERS as corsHeaders, jsonResponse, requireUser, detectCrisis,
   crisisStreamResponse, checkRateLimit, resolvePlanId, routeModel,
   fetchWithTimeout, logAiUsage, estimateTokens,
+  sanitizeChatMessages,
 } from "../_shared/ai-guard.ts";
 
 // ============================================
@@ -292,7 +293,7 @@ Deno.serve(async (req) => {
     }
 
     const systemPrompt = buildSystemPrompt({ userRole, userName, orgName, latestCopsoq, orgAvg });
-    const finalMessages = [{ role: 'system', content: systemPrompt }, ...messages];
+    const finalMessages = [{ role: 'system', content: systemPrompt }, ...sanitizeChatMessages(messages)];
     const model = routeModel(planId, 'complex');
 
     const aiRes = await fetchWithTimeout('https://ai.gateway.lovable.dev/v1/chat/completions', {
