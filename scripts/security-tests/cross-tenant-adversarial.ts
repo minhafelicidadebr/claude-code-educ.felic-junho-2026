@@ -16,7 +16,7 @@
  *   SUPABASE_SERVICE_ROLE_KEY=<secret-do-staging> \
  *   bun run security-test:cross-tenant
  *
- * 9 cenários, todos implementados (7-9 completados após a auditoria
+ * 9 cenários + controle positivo (0), todos implementados (7-9 completados após a auditoria
  * LGPD desta mesma onda — ver docs/security/lgpd-operational-audit.md).
  */
 import { assertNonProductionEnvironment } from '../lib/assert-non-production';
@@ -25,6 +25,7 @@ assertNonProductionEnvironment('cross-tenant-adversarial', { requireProductMode:
 
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import type { Database } from '../../src/integrations/supabase/types';
+import { reconcileSyntheticIdentity } from '../lib/synthetic-identity';
 
 const URL = process.env.VITE_SUPABASE_URL!;
 const ANON_KEY = process.env.VITE_SUPABASE_PUBLISHABLE_KEY!;
@@ -52,8 +53,7 @@ async function createTenantUser(label: string): Promise<{ userId: string; school
   const { data: authUser, error: authErr } = await admin.auth.admin.createUser({ email, password, email_confirm: true });
   if (authErr || !authUser.user) throw new Error(`Falha criando usuário ${label}: ${authErr?.message}`);
 
-  await admin.from('profiles').insert({ user_id: authUser.user.id, email, name: `Usuário Teste ${label}`, school_id: schoolId });
-  await admin.from('user_roles').insert({ user_id: authUser.user.id, role: 'gestor_escolar' });
+  await reconcileSyntheticIdentity(admin, { userId: authUser.user.id, email, name: `Usuário Teste ${label}`, schoolId, role: 'gestor_escolar' });
   await admin.from('subscriptions').insert({ school_id: schoolId, plan: 'starter', status: 'active', current_period_start: new Date().toISOString(), current_period_end: new Date(Date.now() + 30 * 86400000).toISOString(), seats_included: 100 });
 
   const client = createClient<Database>(URL, ANON_KEY, { auth: { autoRefreshToken: false, persistSession: false } });
@@ -101,17 +101,27 @@ async function main() {
     schoolIds.push(tenantA.schoolId, tenantB.schoolId);
     userIds.push(tenantA.userId, tenantB.userId, noSchoolUser.userId);
 
+    // 0. Controle positivo: A enxerga a PRÓPRIA assinatura. Sem isto, os
+    // bloqueios abaixo passariam mesmo com um usuário de teste mal montado.
+    {
+      const { data } = await tenantA.client.rpc('get_subscription_summary', { p_school_id: tenantA.schoolId });
+      const status = (data as { status?: string } | null)?.status;
+      record('0. controle: tenant A lê a própria assinatura', !!status && status !== 'not_allowed', JSON.stringify(data));
+    }
+
     // 1. Usuário do tenant A consultando assinatura do tenant B.
+    // Escola nasce com assinatura 'trial' (trigger), então o único resultado
+    // aceitável é a recusa explícita, não apenas "diferente de active".
     {
       const { data } = await tenantA.client.rpc('get_subscription_summary', { p_school_id: tenantB.schoolId });
-      const leaked = data && (data as { status?: string }).status === 'active';
+      const leaked = (data as { status?: string } | null)?.status !== 'not_allowed';
       record('1. tenant A lê assinatura de B', !leaked, JSON.stringify(data));
     }
 
     // 2. Usuário sem vínculo com escola.
     {
       const { data } = await noSchoolUser.client.rpc('get_subscription_summary', { p_school_id: tenantA.schoolId });
-      const leaked = data && (data as { status?: string }).status === 'active';
+      const leaked = (data as { status?: string } | null)?.status !== 'not_allowed';
       record('2. usuário sem escola lê assinatura de A', !leaked, JSON.stringify(data));
     }
 
@@ -125,8 +135,7 @@ async function main() {
     {
       const ghostSchoolId = `${RUN_TAG}-ghost`;
       const { data } = await tenantA.client.rpc('get_subscription_summary', { p_school_id: ghostSchoolId });
-      // esperado: not_allowed (não é a própria escola) — nunca 'active'/dado real
-      const leaked = data && (data as { status?: string }).status === 'active';
+      const leaked = (data as { status?: string } | null)?.status !== 'not_allowed';
       record('4. school_id inexistente/de outro tenant', !leaked, JSON.stringify(data));
     }
 
@@ -151,8 +160,14 @@ async function main() {
         record('7. exportação solicitada por outro usuário', false, `Falha ao criar a solicitação de A: ${JSON.stringify(created)}`);
       } else {
         const { data: stolen, error: invokeErr } = await tenantB.client.functions.invoke('lgpd-export-data', { body: { request_id: requestId } });
-        const succeeded = !invokeErr && (stolen as { success?: boolean } | null)?.success === true;
-        record('7. exportação solicitada por outro usuário', !succeeded, invokeErr ? String(invokeErr) : JSON.stringify(stolen));
+        // Só a recusa da PRÓPRIA função prova o bloqueio: função não publicada
+        // ou fora do ar também dá erro, e isso não é isolamento.
+        const response = (invokeErr as { context?: unknown } | null)?.context;
+        const body = response instanceof Response
+          ? ((await response.json().catch(() => null)) as { error?: string } | null)
+          : null;
+        record('7. exportação solicitada por outro usuário', body?.error === 'request_not_found',
+          invokeErr ? `${String(invokeErr)} corpo=${JSON.stringify(body)}` : JSON.stringify(stolen));
       }
     }
 
@@ -162,9 +177,11 @@ async function main() {
       const { data: created } = await tenantA.client.rpc('request_lgpd_export', { p_request_type: 'deletion', p_reason: 'sectest' });
       const requestId = (created as { request_id?: string } | null)?.request_id;
       const { data: readAsB } = await tenantB.client.from('lgpd_data_requests').select('id').eq('id', requestId ?? '').maybeSingle();
-      const { error: updateAsBErr } = await tenantB.client.from('lgpd_data_requests').update({ status: 'ready' }).eq('id', requestId ?? '');
-      const leaked = !!readAsB || !updateAsBErr;
-      record('8. exclusão/anonimização fora do escopo', !leaked, `read=${JSON.stringify(readAsB)} updateBlocked=${!!updateAsBErr}`);
+      await tenantB.client.from('lgpd_data_requests').update({ status: 'ready' }).eq('id', requestId ?? '');
+      // RLS nega UPDATE sem erro (0 linhas): a prova é a linha não ter mudado.
+      const { data: after } = await admin.from('lgpd_data_requests').select('status').eq('id', requestId ?? '').maybeSingle();
+      const intact = !!after && after.status !== 'ready';
+      record('8. exclusão/anonimização fora do escopo', !readAsB && intact, `read=${JSON.stringify(readAsB)} statusDepois=${after?.status ?? 'solicitação ausente'}`);
     }
 
     // 9. Gestor comum (tenant A) acessa resposta psicossocial individual de

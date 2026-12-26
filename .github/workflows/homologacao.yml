@@ -1,0 +1,94 @@
+name: Homologação isolada
+
+# Só roda quando alguém clica em "Run workflow". Usa apenas o environment
+# `staging`; o guard multi-sinal recusa o projeto de produção em todos os modos.
+# Guia: docs/game-felicidade/HOMOLOGACAO_PASSO_A_PASSO.md
+
+on:
+  workflow_dispatch:
+    inputs:
+      modo:
+        description: conferir (não conecta) · simular (não altera) · aplicar (cria as tabelas) · testar (isolamento)
+        type: choice
+        options: [conferir, simular, aplicar, testar]
+        default: conferir
+      confirmar_ref:
+        description: "Só para aplicar: digite o project ref da homologação"
+        type: string
+        default: ''
+
+concurrency:
+  group: homologacao
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  VITE_SUPABASE_TARGET: staging
+  VITE_PRODUCT_MODE: demo
+  VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+  VITE_SUPABASE_PROJECT_ID: ${{ secrets.VITE_SUPABASE_PROJECT_ID }}
+  NON_PRODUCTION_PROJECT_REFS: ${{ secrets.NON_PRODUCTION_PROJECT_REFS }}
+
+jobs:
+  banco:
+    name: Banco (${{ inputs.modo }})
+    if: inputs.modo != 'testar'
+    runs-on: ubuntu-latest
+    environment: staging
+    env:
+      SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with: { bun-version: latest }
+      - run: bun install --frozen-lockfile
+      - run: bun run homologacao:conferir -- --etapa=banco
+      - run: bun run homologacao:preparar
+      - name: Simular (lista o que seria aplicado)
+        if: inputs.modo != 'conferir'
+        run: bunx supabase db push --workdir supabase/.temp/homologacao --db-url "$SUPABASE_DB_URL" --dry-run
+      - name: Confirmar o alvo
+        if: inputs.modo == 'aplicar'
+        env:
+          CONFIRMADO: ${{ inputs.confirmar_ref }}
+        run: |
+          if [ -z "$CONFIRMADO" ] || [ "$CONFIRMADO" != "$VITE_SUPABASE_PROJECT_ID" ]; then
+            echo "::error::O ref digitado não é o do projeto de homologação. Nada foi aplicado."
+            exit 1
+          fi
+      - name: Aplicar migrations
+        if: inputs.modo == 'aplicar'
+        run: bunx supabase db push --workdir supabase/.temp/homologacao --db-url "$SUPABASE_DB_URL" --yes
+
+  testes:
+    name: Isolamento (${{ matrix.suite }})
+    if: inputs.modo == 'testar'
+    runs-on: ubuntu-latest
+    environment: staging
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        suite: [is-admin, cross-tenant, billing, action-plan]
+    env:
+      VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
+      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with: { bun-version: latest }
+      - run: bun install --frozen-lockfile
+      - run: bun run homologacao:conferir -- --etapa=testes
+      - name: Rodar a suíte
+        run: |
+          set -o pipefail
+          bun run "security-test:${{ matrix.suite }}" 2>&1 | tee resultado.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: homologacao-${{ matrix.suite }}-${{ github.run_id }}
+          path: resultado.txt
+          if-no-files-found: ignore
+          retention-days: 30

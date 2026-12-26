@@ -24,6 +24,7 @@ assertNonProductionEnvironment('restore-verify', { requireProductMode: 'demo' })
 
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import type { Database } from '../../src/integrations/supabase/types';
+import { reconcileSyntheticIdentity } from '../lib/synthetic-identity';
 import { CRITICAL_DB_FUNCTIONS } from '../../supabase/functions/_shared/health';
 
 const URL = process.env.VITE_SUPABASE_URL!;
@@ -119,8 +120,7 @@ async function main() {
       const { data: au, error: aErr } = await admin.auth.admin.createUser({ email, password, email_confirm: true });
       if (aErr || !au.user) throw new Error(`setup usuário: ${aErr?.message}`);
       userIds.push(au.user.id);
-      await admin.from('profiles').insert({ user_id: au.user.id, email, name: 'Restore Test', school_id: schoolA } as never);
-      await admin.from('user_roles').insert({ user_id: au.user.id, role: 'gestor_escolar' } as never);
+      await reconcileSyntheticIdentity(admin, { userId: au.user.id, email, name: 'Restore Test', schoolId: schoolA, role: 'gestor_escolar' });
 
       const client = createClient<Database>(URL, ANON_KEY, { auth: { autoRefreshToken: false, persistSession: false } });
       await client.auth.signInWithPassword({ email, password });

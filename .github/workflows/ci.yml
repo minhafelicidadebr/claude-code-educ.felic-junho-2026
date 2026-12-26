@@ -187,6 +187,14 @@ jobs:
           E2E_EMAIL: ${{ secrets.E2E_EMAIL }}
           E2E_PASSWORD: ${{ secrets.E2E_PASSWORD }}
           E2E_ALLOW_WRITES: ${{ secrets.E2E_ALLOW_WRITES }}
+          # Sem estes sinais o guard multi-sinal pula os specs de escrita e o
+          # job ficaria verde sem testar nada (ver e2e/support/env.ts).
+          VITE_SUPABASE_TARGET: staging
+          VITE_PRODUCT_MODE: demo
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_PROJECT_ID: ${{ secrets.VITE_SUPABASE_PROJECT_ID }}
+          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
+          NON_PRODUCTION_PROJECT_REFS: ${{ secrets.NON_PRODUCTION_PROJECT_REFS }}
       - name: Upload Playwright report + traces
         if: failure()
         uses: actions/upload-artifact@v4

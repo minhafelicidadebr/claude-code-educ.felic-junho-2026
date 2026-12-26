@@ -68,14 +68,15 @@ async function createPerson(
 
   const { data: profile, error: profileError } = await admin
     .from('profiles')
-    .insert({
+    // upsert: o trigger handle_new_user já criou o perfil deste usuário.
+    .upsert({
       user_id: authUser.user.id,
       name: opts.name,
       email: opts.email,
       school_id: opts.schoolId,
       class_id: opts.classId,
       has_completed_onboarding: true,
-    })
+    }, { onConflict: 'user_id' })
     .select('id')
     .single();
   if (profileError || !profile) {

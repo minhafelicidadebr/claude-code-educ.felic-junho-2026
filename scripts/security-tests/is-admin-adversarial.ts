@@ -34,6 +34,9 @@ assertNonProductionEnvironment('is-admin-adversarial', { requireProductMode: 'de
 
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import type { Database } from '../../src/integrations/supabase/types';
+import { reconcileSyntheticIdentity } from '../lib/synthetic-identity';
+
+type AppRole = Database['public']['Enums']['app_role'];
 
 const URL = process.env.VITE_SUPABASE_URL!;
 const ANON_KEY = process.env.VITE_SUPABASE_PUBLISHABLE_KEY!;
@@ -59,20 +62,20 @@ function callIsAdmin(client: SupabaseClient<Database>, userId: string | null) {
   return client.rpc('is_admin', { _user_id: userId as string });
 }
 
-async function createUser(label: string, opts: { role?: string; withProfile?: boolean; schoolId?: string }) {
+async function createUser(label: string, opts: { role?: AppRole; withProfile?: boolean; schoolId?: string }) {
   const email = `${RUN_TAG}-${label}@${EMAIL_DOMAIN}`;
   const password = crypto.randomUUID();
   const { data: authUser, error } = await admin.auth.admin.createUser({ email, password, email_confirm: true });
   if (error || !authUser.user) throw new Error(`Falha criando ${label}: ${error?.message}`);
   const userId = authUser.user.id;
 
-  if (opts.withProfile !== false) {
-    await admin.from('profiles').insert({
-      user_id: userId, email, name: `Teste ${label}`, school_id: opts.schoolId ?? null,
-    } as never);
-  }
-  if (opts.role) {
-    await admin.from('user_roles').insert({ user_id: userId, role: opts.role } as never);
+  await reconcileSyntheticIdentity(admin, {
+    userId, email, name: `Teste ${label}`, schoolId: opts.schoolId ?? null, role: opts.role,
+  });
+  if (opts.withProfile === false) {
+    // O trigger de cadastro sempre cria perfil; este cenário exige a ausência dele.
+    const { error: removeError } = await admin.from('profiles').delete().eq('user_id', userId);
+    if (removeError) throw new Error(`Falha removendo perfil de ${label}: ${removeError.message}`);
   }
 
   const client = createClient<Database>(URL, ANON_KEY, { auth: { autoRefreshToken: false, persistSession: false } });

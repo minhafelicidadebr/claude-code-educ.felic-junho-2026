@@ -27,4 +27,4 @@ Atualizada em 23/11/2026.
 
 ## Destravador principal
 
-- [ ] **HA10 — Criar o projeto Supabase de homologação (staging)** (`.claude/autonomy/EXTERNAL_ACTIONS.md` #1). Sem ele, H2 segue BLOCKED e nenhuma proposta SQL (C0 etapa 1, D2-B, PA1, T4/T5, trilha de auditoria) pode ser provada nem aplicada.
+- [ ] **HA10 — Criar o projeto Supabase de homologação (staging)** seguindo [`HOMOLOGACAO_PASSO_A_PASSO.md`](HOMOLOGACAO_PASSO_A_PASSO.md). Sem ele, H2 segue BLOCKED e nenhuma proposta SQL (C0 etapa 1, D2-B, PA1, T4/T5, trilha de auditoria) pode ser provada nem aplicada.
