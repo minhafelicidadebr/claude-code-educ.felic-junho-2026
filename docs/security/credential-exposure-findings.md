@@ -18,6 +18,7 @@ Revisado em 29/10/2026. Este registro omite e-mails, senhas, tokens e valores re
 - A migration recebida `20260922110404_gate09_disable_sre_cron_local_default.sql` desagenda posteriormente. **Ela não prova ausência de execução entre as migrations**, e afeta o job sem condicionar ao ambiente local.
 - Comentários anteriores atribuíam eliminação da janela a esse desagendamento. Essa afirmação foi corrigida na documentação; o SQL recebido foi preservado, não aplicado.
 - Estado: **BLOCKED para inicialização** até comprovar controle prévio de efeitos externos e bootstrap sem dados/segredos reais.
+- 26/12/2026: a migration não passa num banco novo (erro de sintaxe). Na cópia de homologação (`bun run homologacao:preparar`) ela vira no-op; a original segue inalterada.
 - Procedimento e provas: [homologação local](../engineering/local-homologation-procedure.md).
 
 ## F-003 — P0: perfil e convite embutidos no bootstrap histórico

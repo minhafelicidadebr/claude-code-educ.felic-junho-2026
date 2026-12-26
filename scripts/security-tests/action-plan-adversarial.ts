@@ -23,6 +23,7 @@ assertNonProductionEnvironment('action-plan-adversarial', { requireProductMode: 
 
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import type { Database } from '../../src/integrations/supabase/types';
+import { reconcileSyntheticIdentity } from '../lib/synthetic-identity';
 
 const URL = process.env.VITE_SUPABASE_URL!;
 const ANON_KEY = process.env.VITE_SUPABASE_PUBLISHABLE_KEY!;
@@ -51,8 +52,7 @@ async function createManager(label: string): Promise<{ userId: string; schoolId:
   await admin.from('school_nodes').insert({ school_id: schoolId, node_name: `Escola Ação ${label} (${RUN_TAG})`, city: 'Brasília', state: 'DF' });
   const { data: authUser, error: authErr } = await admin.auth.admin.createUser({ email, password, email_confirm: true });
   if (authErr || !authUser.user) throw new Error(`Falha criando usuário ${label}: ${authErr?.message}`);
-  await admin.from('profiles').insert({ user_id: authUser.user.id, email, name: `Gestor Ação ${label}`, school_id: schoolId });
-  await admin.from('user_roles').insert({ user_id: authUser.user.id, role: 'gestor_escolar' });
+  await reconcileSyntheticIdentity(admin, { userId: authUser.user.id, email, name: `Gestor Ação ${label}`, schoolId, role: 'gestor_escolar' });
 
   const client = createClient<Database>(URL, ANON_KEY, { auth: { autoRefreshToken: false, persistSession: false } });
   const { error: signInErr } = await client.auth.signInWithPassword({ email, password });

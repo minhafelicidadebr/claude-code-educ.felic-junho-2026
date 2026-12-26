@@ -132,7 +132,9 @@ export async function seedGamification(
 
   // ── Persistência em lotes de 1.000 ──
   for (let i = 0; i < statsRows.length; i += 1000) {
-    await admin.from('gamification_stats').insert(statsRows.slice(i, i + 1000));
+    // upsert: o trigger handle_new_user já criou a linha zerada de cada pessoa.
+    const { error } = await admin.from('gamification_stats').upsert(statsRows.slice(i, i + 1000), { onConflict: 'user_id' });
+    if (error) throw new Error(`[04-gamification] Falha gravando gamification_stats: ${error.message}`);
   }
   for (let i = 0; i < missionRows.length; i += 1000) {
     await admin.from('missions_completed').insert(missionRows.slice(i, i + 1000));

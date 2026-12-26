@@ -8,7 +8,7 @@
 # Para ativar:
 #   1. Descomentar o bloco `on:` abaixo.
 #   2. Criar o environment "staging" no GitHub (Settings > Environments)
-#      com os secrets STAGING_SUPABASE_URL / STAGING_SUPABASE_ANON_KEY
+#      com os secrets VITE_SUPABASE_URL / _PROJECT_ID / _PUBLISHABLE_KEY
 #      e um required reviewer para o gate manual.
 #   3. Trocar o step de "echo" pelo deploy real (Lovable webhook,
 #      Vercel/Netlify CLI, ou o host que a Fase 5 definir).
@@ -34,9 +34,9 @@ jobs:
         env:
           GAME_BUILD_TARGET: staging
           VITE_SUPABASE_TARGET: staging
-          VITE_SUPABASE_PROJECT_ID: ${{ secrets.STAGING_SUPABASE_PROJECT_ID }}
-          VITE_SUPABASE_URL: ${{ secrets.STAGING_SUPABASE_URL }}
-          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.STAGING_SUPABASE_ANON_KEY }}
+          VITE_SUPABASE_PROJECT_ID: ${{ secrets.VITE_SUPABASE_PROJECT_ID }}
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
       - name: Deploy (placeholder)
         run: |
           echo "TODO (Fase 5): substituir por deploy real."

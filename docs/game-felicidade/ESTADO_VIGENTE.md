@@ -27,7 +27,8 @@ históricos: confira a data deles antes de tratar algo ali como atual.
 
 ## Bloqueios e decisões abertas
 
-- Projeto Supabase de homologação (HA10) ainda não criado.
+- Projeto Supabase de homologação (HA10) ainda não criado. Ferramentas prontas,
+  runtime NOT_RUN: `HOMOLOGACAO_PASSO_A_PASSO.md`.
 - Rotação da credencial do achado F-001 não confirmada
   (`docs/security/credential-exposure-findings.md`).
 - Decisões HA7 (escolas) e demais itens em `ACOES_HUMANAS_PENDENTES.md`.
